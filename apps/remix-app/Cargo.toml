@@ -1,0 +1,47 @@
+# The Remix Builder app on Lintel. Its own workspace: Lintel is a local path dependency that CI does not have (RMX-1.2).
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[workspace]
+resolver = "3"
+
+[package]
+name = "remix-app"
+version = "0.0.0"
+description = "Remix Builder: make your own remix of Afterglow for ReactOS, in a small native app on Lintel"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+publish = false
+rust-version = "1.98"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[[bin]]
+name = "remix-builder"
+path = "src/main.rs"
+
+# Lintel has no remote yet (its UIK-2: local only), so it is a path dependency on a clone beside this repository:
+# ~/source/liminal-hq-labs/lintel next to ~/source/liminal-hq-labs/remix-builder. When Lintel is published this becomes a
+# git dependency at a pinned commit. If Lintel is not usable, the CLI does not wait for it (RMX-27). CPU-only: the GPU
+# backend is Lintel's `gpu` feature, left off until the app needs it.
+[dependencies]
+lintel-core = { path = "../../../lintel/crates/lintel-core" }
+lintel-i18n = { path = "../../../lintel/crates/lintel-i18n" }
+lintel-scene = { path = "../../../lintel/crates/lintel-scene" }
+lintel-shell = { path = "../../../lintel/crates/lintel-shell", default-features = false }
+lintel-text = { path = "../../../lintel/crates/lintel-text" }
+lintel-tokens = { path = "../../../lintel/crates/lintel-tokens" }
+lintel-widgets = { path = "../../../lintel/crates/lintel-widgets" }
+
+# Lintel's workspace patches winit for the Wayland shadow margin and popups (its UIK-202). A patch applies only at a
+# workspace root, so this workspace repeats it, pointing at Lintel's vendored copy.
+[patch.crates-io]
+winit = { path = "../../../lintel/third_party/winit" }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
+codegen-units = 1

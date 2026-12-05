@@ -1,0 +1,17 @@
+# The remix folder model: layout, ownership and the recipe types the CLI and the app share.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[package]
+name = "remix-model"
+description = "The remix folder model: layout, ownership and the recipe types the CLI and the app share"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

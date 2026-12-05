@@ -1,0 +1,27 @@
+# The remix command line: make, check and build a remix of Afterglow for ReactOS.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[package]
+name = "remix-cli"
+description = "The remix command line: make, check and build a remix of Afterglow for ReactOS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+# The binary's name is RMX-3's; this line is the swap.
+[[bin]]
+name = "remix"
+path = "src/main.rs"
+
+[dependencies]
+remix-model = { path = "../remix-model" }
+remix-licence = { path = "../remix-licence" }
+remix-preview = { path = "../remix-preview" }

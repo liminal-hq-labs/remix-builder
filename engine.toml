@@ -1,0 +1,18 @@
+# The engine this repository drives: rl, from reactos-liminal, at a pinned tag and commit (RMX-1.1, RMX-53).
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Nothing reads this file yet. `remix doctor` (WP-RMX-5) checks the rl it finds against it, and the packaging (WP-RMX-13)
+# bundles the source tarball it names. The remix stages (`rl schema`, `rl kit`, `rl remix-iso`, `rl remix-verify`, `--events`)
+# are not in any rl release yet; they are the Python work packages in docs/work-packages.md, and the pin moves to the first
+# tag that carries them.
+
+[rl]
+repository = "liminal-hq-labs/reactos-liminal"
+tag = "v0.1.0-rc.3"
+commit = "8cf8f62bc769be361068ed78ec05126e28f8ad29"
+# The release asset that carries the engine's source (docs/release.md in reactos-liminal).
+source_asset = "reactos-liminal-v0.1.0-rc.3-source.tar.gz"
+# Measured when the packaging lands; empty until then.
+source_sha256 = ""

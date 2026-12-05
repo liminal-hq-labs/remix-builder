@@ -1,0 +1,7 @@
+# Builds the app into the repository's own target folder, so the app and the root workspace share one folder.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[build]
+target-dir = "../../target"
