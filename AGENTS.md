@@ -18,7 +18,9 @@
 
 ## Project status
 
-{{PROJECT_TITLE}} is a [Liminal HQ Labs](https://github.com/liminal-hq-labs) experiment: {{PROJECT_DESCRIPTION}}. It is **experimental**, so interfaces, file formats and behaviour may change between any two commits. `SPEC.md` is the source of truth for behaviour, and `docs/decisions.md` records why. The [Labs charter](https://github.com/liminal-hq-labs/.github/blob/main/docs/labs-charter.md) covers what that status means and how a project graduates.
+Remix Builder is a [Liminal HQ Labs](https://github.com/liminal-hq-labs) experiment: the `remix` command line and a small native app, on the Lintel toolkit, for making your own remix of Afterglow for ReactOS. It is **experimental**, so interfaces, file formats and behaviour may change between any two commits. `SPEC.md` is the source of truth for behaviour, and `docs/decisions.md` records why. The [Labs charter](https://github.com/liminal-hq-labs/.github/blob/main/docs/labs-charter.md) covers what that status means and how a project graduates.
+
+The repository is the memory: `SPEC.md` (behaviour), `docs/decisions.md` (`RMX-n`, reserved in `docs/ids`), `docs/progress.md` (phase log, newest first), `docs/work-packages.md` (who owns what) and one doc per topic. A fresh agent resumes from these alone. The plan they were written from lives outside the repository, in `~/Documents/Liminal HQ/Remix builder/` (`PLAN.md`, `OWNER DECISIONS.md`, `SCREENS.md`); those files are read-only inputs, and the repository's copies win.
 
 ## Spelling and writing
 
@@ -72,7 +74,10 @@
 - **Shared CI images** come from [`liminal-hq/.github`](https://github.com/liminal-hq/.github) (`ci-rust`, `ci-web`, `tauri-ci-desktop` and others). Pick the leanest tier that fits and pin it by digest. A project image belongs here only when no shared tier covers it.
 - **Dependabot** is off. Add `.github/dependabot.yml` only when the project opts in (see `docs/new-project.md`).
 
-<!-- Add the project's toolchain pin, build container and single local gate (for example `make validate`) here. -->
+- **Toolchain:** Rust 1.98.0 (`rust-toolchain.toml`), edition 2024, the same pin as Lintel and `rl`'s `tools/afterfetch`. CI runs in the shared `ci-rust` image, pinned by digest.
+- **Two workspaces.** The root workspace (`crates/*`) is what CI builds. The app, `apps/remix-app`, is its own workspace, excluded from the root, because it depends on Lintel by a local path (`../../../lintel`) that CI does not have, and Lintel's winit patch only applies at a workspace root (RMX-1.2). Build it with `cargo check --manifest-path apps/remix-app/Cargo.toml` on a machine with Lintel cloned beside this repository.
+- **One target folder.** Both workspaces build into `target/` at the repository root (`apps/remix-app/.cargo/config.toml` points there), so a local build of the app does not make a second copy of the shared dependencies. Prefer `cargo check` to `cargo build`; disk is tight on the build machines.
+- **The engine** is `rl` from [reactos-liminal](https://github.com/liminal-hq-labs/reactos-liminal) at the tag and commit in `engine.toml`. Never edit `rl` from here: engine changes are that repository's pull requests (the Python work packages in `docs/work-packages.md`).
 
 ## Licence headers
 
@@ -89,9 +94,13 @@ Use `#` comments for shell, YAML, TOML and Dockerfiles, and an XML comment for S
 
 ## Architecture rules
 
-<!-- The few rules that keep the design honest, for example "core first: the library has no UI dependency" or "all I/O is async". Delete this comment when the first rule lands. -->
-
 - **SPEC first.** A change to behaviour, interfaces, settings or defaults updates `SPEC.md` in the same change.
+- **`rl` is the engine.** Rust never re-implements recipe resolution, locks, cabinets, the first-logon script or ISO writing. It reads `rl schema --json`, calls `rl explain`, `rl lock` and `rl remix-iso`, and reads their JSON (RMX-2).
+- **The folder is the interface.** The app edits a remix folder through `remix-model`, the same library the CLI uses, and journals each edit as a `remix` command; the app never builds in-process and never runs QEMU or `rl` itself, only `remix build` and `remix verify` as child processes (RMX-8, PLAN §4.4).
+- **No UI in the crates.** `remix-model`, `remix-cli`, `remix-licence` and `remix-preview` have no toolkit dependency, so they build on every host and survive a toolkit change (RMX-27).
+- **The checker is independent.** `remix-licence` checks the package `rl` writes without sharing its code, so the generator cannot mark its own homework (RMX-35).
+- **No network surprises.** Nothing connects at start; every download is shown with its size and asked for first; `--offline` never opens a socket (RMX-23).
+- **Owned folders only.** `remix` writes only inside a folder that holds `.remix/owned` or an empty folder it then marks (SPEC "Safety").
 
 ## Testing
 
@@ -99,6 +108,9 @@ Use `#` comments for shell, YAML, TOML and Dockerfiles, and an XML comment for S
 - `bash scripts/check-banner.sh` — hero banner rules and text fit (needs `xmllint`, `rsvg-convert`, `python3` and Chromium; `--shots DIR` writes frames to look at)
 - `docker run --rm -v "$PWD:/workdir" davidanson/markdownlint-cli2:v0.17.2 "**/*.md"` — markdown
 - `docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:stable scripts/*.sh` — shell scripts
+- `python3 scripts/check-ids.py` and `python3 -m unittest discover -s scripts/tests` — decision ids and the CI gate
+- `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` — the root workspace
+- `cargo check --manifest-path apps/remix-app/Cargo.toml` — the app, locally only (needs Lintel beside this repository)
 - `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint` — workflows
 
 State exactly what was and was not run when reporting results.
@@ -108,14 +120,24 @@ State exactly what was and was not run when reporting results.
 - Update `SPEC.md` when behaviour changes, and add or amend a `docs/decisions.md` entry when a decision is made. A change that alters behaviour without touching the doc that describes it is incomplete.
 - `README.md` is for people who want to use or understand the project: short, scannable, no padding. Keep architecture and history out of it, and keep the `> **Status:**` line honest.
 - `CLAUDE.md` is a summary of this file. Keep them in sync.
+- **Decision ids.** `RMX-n`, sub-decisions `RMX-n.m`. Reserve a block with `scripts/next-id.sh RMX COUNT OWNER` before writing a plan (it writes a file in `docs/ids` and counts other branches' blocks, so `git fetch` first). `docs/decisions.md` merges as a union, so append rows at the end.
+- **Owner decisions.** When a call is the owner's, take a default, make it a one-line swap and record it as `OWNER DECISION: question | default taken | where to swap` in `docs/decisions.md` and the progress entry.
+- **Evidence** (screenshots, recordings, built folders) goes to `~/Documents/Liminal HQ/Remix builder/<package>/`, with a note on what each shows and does not verify.
 
 ## Repository layout
 
 ```text
 README.md SPEC.md AGENTS.md CLAUDE.md LICENSE-APACHE LICENSE-MIT
-.editorconfig .markdownlint.jsonc .gitignore rustfmt.toml
-assets/        hero banner
-docs/          decisions and project notes
-scripts/       header check, banner check and its Chromium text-fit harness
-.github/       CI workflow, issue and pull request templates, release notes configuration
+.editorconfig .markdownlint.jsonc .gitignore .gitattributes rustfmt.toml rust-toolchain.toml
+Cargo.toml Cargo.lock engine.toml
+crates/
+  remix-model/     the remix folder, its layout and the recipe types
+  remix-cli/       the `remix` binary
+  remix-licence/   the independent licence-package checker
+  remix-preview/   the desktop mock, wallpaper conversion and icon frames
+apps/remix-app/    the Lintel app, its own workspace (not built by CI)
+assets/            hero banner
+docs/              specification topics, decisions, ids, progress, work packages
+scripts/           header, banner and id checks, the CI gate
+.github/           CI workflow, issue and pull request templates, release notes configuration
 ```

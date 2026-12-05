@@ -1,0 +1,14 @@
+# Line endings are normalised, and the decisions ledger is append-only, so two branches that each add rows merge without a conflict.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+* text=auto
+
+# A row added by both sides is not a conflict either, so the result can hold both versions; `scripts/check-ids.py` catches a duplicated decision id.
+docs/decisions.md merge=union
+
+*.bmp binary
+*.ico binary
+*.png binary
+*.iso binary

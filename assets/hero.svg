@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	{{PROJECT_TITLE}} hero banner: the Liminal HQ Labs placeholder, a small flask bubbling on a bench.
+	Remix Builder hero banner: the Liminal HQ Labs placeholder, a flask of Afterglow rose and violet, remixing on a bench.
 
 	(c) Copyright 2026 Liminal HQ, Scott Morris
 	SPDX-License-Identifier: Apache-2.0 OR MIT
@@ -14,8 +14,8 @@
 	at the frames (docs/new-project.md has the commands).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="hero-title hero-desc" data-loop="9">
-	<title id="hero-title">{{PROJECT_TITLE}}</title>
-	<desc id="hero-desc">{{PROJECT_TITLE}}: {{PROJECT_DESCRIPTION}}. A Liminal HQ Labs experiment. An animated banner shows a flask of glowing lime liquid bubbling on a lab bench.</desc>
+	<title id="hero-title">Remix Builder</title>
+	<desc id="hero-desc">Remix Builder: Make your own remix of Afterglow for ReactOS. A Liminal HQ Labs experiment. An animated banner shows a flask of glowing rose and violet liquid bubbling on a lab bench.</desc>
 
 	<style>
 		.ui { font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Adwaita Sans', Inter, sans-serif; }
@@ -46,9 +46,9 @@
 			<stop offset="1" stop-color="#f43f5e"/>
 		</linearGradient>
 		<linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
-			<stop offset="0" stop-color="#bef264"/>
-			<stop offset="0.25" stop-color="#a3e635"/>
-			<stop offset="1" stop-color="#4ade80"/>
+			<stop offset="0" stop-color="#fbcfe8"/>
+			<stop offset="0.25" stop-color="#f472b6"/>
+			<stop offset="1" stop-color="#a855f7"/>
 		</linearGradient>
 		<radialGradient id="wash">
 			<stop offset="0" stop-color="#a78bfa" stop-opacity="0.16"/>
@@ -67,9 +67,9 @@
 
 		<!-- Left: title, description, status chip -->
 		<!-- hero-text:start (system font; outline it for the final wordmark) -->
-		<text class="ui" x="56" y="128" font-size="60" font-weight="800" letter-spacing="-1" fill="url(#afterglow)">{{PROJECT_TITLE}}</text>
+		<text class="ui" x="56" y="128" font-size="60" font-weight="800" letter-spacing="-1" fill="url(#afterglow)">Remix Builder</text>
 		<!-- hero-text:end -->
-		<text class="ui" x="56" y="172" font-size="18" font-weight="500" fill="#e0e0e0">{{PROJECT_DESCRIPTION}}</text>
+		<text class="ui" x="56" y="172" font-size="18" font-weight="500" fill="#e0e0e0">Make your own remix of Afterglow for ReactOS</text>
 		<g class="ui" font-size="13" font-weight="600" fill="#b4bfce">
 			<rect id="chip-status" data-box="" x="56" y="200" width="134" height="28" rx="14" fill="#a3e635" fill-opacity="0.08" stroke="#a3e635" stroke-opacity="0.45"/>
 			<circle class="motion" cx="74" cy="214" r="4" fill="#a3e635">
@@ -83,14 +83,14 @@
 		<!-- Right: a flask bubbling on the bench -->
 		<rect x="860" y="257" width="300" height="2" fill="#b4bfce" opacity="0.35"/>
 		<g class="motion">
-			<ellipse cx="980" cy="212" rx="90" ry="56" fill="#4ade80" opacity="0.2" filter="url(#haze)">
+			<ellipse cx="980" cy="212" rx="90" ry="56" fill="#f472b6" opacity="0.2" filter="url(#haze)">
 				<animate attributeName="opacity" dur="4.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values="0.16;0.32;0.16"/>
 			</ellipse>
 		</g>
-		<ellipse class="static" cx="980" cy="212" rx="90" ry="56" fill="#4ade80" opacity="0.24" filter="url(#haze)"/>
+		<ellipse class="static" cx="980" cy="212" rx="90" ry="56" fill="#f472b6" opacity="0.24" filter="url(#haze)"/>
 		<g clip-path="url(#flask-in)">
 			<path fill="url(#liquid)" d="M900 200H1060V260H900Z"/>
-			<g class="motion" fill="#ecfccb">
+			<g class="motion" fill="#fdf2f8">
 				<circle cx="962" cy="244" r="3" opacity="0">
 					<animate attributeName="cy" dur="3s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.05;0.7;1" keySplines="0 0 1 1;0.5 0 0.8 1;0 0 1 1" values="244;244;204;204"/>
 					<animate attributeName="opacity" dur="3s" repeatCount="indefinite" keyTimes="0;0.05;0.15;0.6;0.7;1" values="0;0;0.85;0.85;0;0"/>
@@ -104,7 +104,7 @@
 					<animate attributeName="opacity" dur="3s" repeatCount="indefinite" keyTimes="0;0.4;0.5;0.85;0.95;1" values="0;0;0.85;0.85;0;0"/>
 				</circle>
 			</g>
-			<g class="static" fill="#ecfccb" opacity="0.8">
+			<g class="static" fill="#fdf2f8" opacity="0.8">
 				<circle cx="962" cy="226" r="3"/>
 				<circle cx="990" cy="214" r="4"/>
 				<circle cx="1010" cy="236" r="2.5"/>
