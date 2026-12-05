@@ -1,0 +1,41 @@
+# Documentation
+
+[SPEC.md](../SPEC.md) is the source of truth for behaviour; these pages hold the detail it points to.
+
+| Page | What it holds |
+|---|---|
+| [remix-model.md](remix-model.md) | What a remix is, the base kit, how the delta is applied, what a remix can never change, the remix folder, the preview, safety |
+| [recipe-keys.md](recipe-keys.md) | Every recipe key a remix can set, the configuration patterns, Quill as a recipe |
+| [registry-values.md](registry-values.md) | How a remix reaches the registry, and the proposed typography and Porchlight keys for the Afterglow fork's settings |
+| [cli.md](cli.md) | The `remix` command line: the seam with `rl`, every command, the contract |
+| [events.md](events.md) | The JSON-lines event protocol between `rl`, `remix` and the app, and the error codes |
+| [licences.md](licences.md) | The licence package, the checks that fail a build, the warnings that never do, the licence manager |
+| [app-screens.md](app-screens.md) | The app's behaviour, then every screen and dialog with its strings |
+| [lintel.md](lintel.md) | Lintel's real state, how the app depends on it, and its gaps |
+| [packaging.md](packaging.md) | Hosts, packages, and the plan's reconciliation with the toolkit plan |
+| [testing.md](testing.md) | The CI gates the plan sets |
+| [work-packages.md](work-packages.md) | WP-RMX-0 to WP-RMX-18: where each lands, finish lines, ownership, budgets, waves, the first demo |
+| [decisions.md](decisions.md) | Every `RMX-n` decision and proposal, with defaults and where to swap |
+| [progress.md](progress.md) | Phase log, newest first |
+| [new-project.md](new-project.md) | The Labs template's checklist for a new project |
+
+## Where the plan's sections went
+
+These pages were written from the remix builder plan of 2026-12-03, which stays outside the repository in `~/Documents/Liminal HQ/Remix builder/` with `OWNER DECISIONS.md` and `SCREENS.md`. Numbers such as 3.3 or §2.1 in these pages are the plan's sections:
+
+| Plan section | Now in |
+|---|---|
+| §1.1 to §1.3, §1.5 (the model, the kit, the delta, what cannot change) | [remix-model.md](remix-model.md) |
+| §1.4 (what a user can change) | [recipe-keys.md](recipe-keys.md) |
+| §2.1, §2.2 (where the CLI lives, its commands) | [cli.md](cli.md) |
+| §2.3 (patterns) | [recipe-keys.md](recipe-keys.md) |
+| §2.4 (the remix folder) | [remix-model.md](remix-model.md) |
+| §3 (licences) | [licences.md](licences.md) |
+| §4 and `SCREENS.md` (the app) | [app-screens.md](app-screens.md) |
+| §5, §6 (preview, safety) | [remix-model.md](remix-model.md) |
+| §7, §7a (packaging, the toolkit plan) | [packaging.md](packaging.md), and Lintel's real state in [lintel.md](lintel.md) |
+| §8 (CI gates) | [testing.md](testing.md) |
+| §9, §11 (work packages, the first demo) | [work-packages.md](work-packages.md) |
+| §10 (Quill) | [recipe-keys.md](recipe-keys.md) |
+| §12 (what the plan does not verify) | [progress.md](progress.md) |
+| `OWNER DECISIONS.md` | [decisions.md](decisions.md), RMX-1 to RMX-44 |
