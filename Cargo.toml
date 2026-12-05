@@ -1,0 +1,37 @@
+# The Remix Builder workspace: the crates CI builds. The app is its own workspace (RMX-1.2).
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[workspace]
+resolver = "3"
+members = [
+	"crates/remix-cli",
+	"crates/remix-licence",
+	"crates/remix-model",
+	"crates/remix-preview",
+]
+# The Lintel app depends on Lintel by a local path that CI does not have, and needs Lintel's winit patch at its own
+# workspace root, so it is a workspace of its own and not a member here (RMX-1.2).
+exclude = ["apps/remix-app"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+publish = false
+rust-version = "1.98"
+repository = "https://github.com/liminal-hq-labs/remix-builder"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
+codegen-units = 1
