@@ -1,0 +1,11 @@
+# Decision-id block RMX-45 to RMX-50. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+prefix = "RMX"
+first = 45
+last = 50
+owner = "typography"
+status = "reserved"
+source = "docs/registry-values.md"

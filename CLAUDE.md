@@ -4,16 +4,19 @@ A summary of [AGENTS.md](AGENTS.md), which is canonical. Keep the two in sync.
 
 ## What this is
 
-{{PROJECT_TITLE}} is a Liminal HQ Labs experiment: {{PROJECT_DESCRIPTION}}. Experimental, so anything may change. Behaviour lives in `SPEC.md`, decisions in `docs/decisions.md`.
+Remix Builder is a Liminal HQ Labs experiment: the `remix` command line and a small native app on Lintel for making your own remix of Afterglow for ReactOS. `rl` (reactos-liminal) is the engine, pinned in `engine.toml`. Experimental, so anything may change. Behaviour lives in `SPEC.md`, decisions in `docs/decisions.md` (`RMX-n`), progress in `docs/progress.md`, work packages in `docs/work-packages.md`. The plan's originals are in `~/Documents/Liminal HQ/Remix builder/` and are read-only.
 
 ## Rules to remember
 
 - **Canadian English.** Real em dashes. Sentence case. No hard-wrapped markdown prose. Ship the result, not the journey: no "this PR" or reviewer names in code or docs.
 - **Conventional Commits.** Body in markdown with bold labels and no headings, hard-wrapped, written to a file and committed with `git commit -F`. End with a `Co-Authored-By` trailer.
 - **Git.** Topic branches, merge commits only, branches deleted on merge. Never push, tag, publish or dispatch workflows unless asked. Never `git add -A` or `git commit -a`. `PLAN.md` stays out of git.
-- **Formatting.** Tabs everywhere except YAML. Rust uses rustfmt with hard tabs (`rustfmt.toml`).
+- **Formatting.** Tabs everywhere except YAML. Rust uses rustfmt with hard tabs (`rustfmt.toml`), toolchain 1.98.0.
+- **Two workspaces.** The root (`crates/*`) is what CI builds; `apps/remix-app` is its own workspace on Lintel by local path, built locally only, into the shared `target/` (RMX-1.2). Prefer `cargo check`; disk is tight.
+- **Architecture.** `rl` is the engine and Rust never re-implements it; the app edits through `remix-model` and builds only by spawning `remix build`; no UI in the crates; the licence checker is independent; no network without consent; write only in owned folders.
+- **Decision ids.** `RMX-n`, reserved with `scripts/next-id.sh RMX COUNT OWNER` (fetch first); append rows at the end of `docs/decisions.md`. Owner calls are recorded as `OWNER DECISION: question | default taken | where to swap`.
 - **Headers.** SPDX header on every source, script, YAML, TOML and SVG file: summary line, blank, "(c) Copyright 2026 Liminal HQ, Scott Morris", `SPDX-License-Identifier: Apache-2.0 OR MIT`.
-- **CI.** One job per check. Shared images come from `liminal-hq/.github`. Dependabot is off unless the project opts in.
+- **CI.** One job per check; `CI result` is the one required check and a test keeps its `needs` complete. Shared images come from `liminal-hq/.github`. Dependabot is off unless the project opts in.
 - **Docs.** Update `SPEC.md` and `docs/decisions.md` in the same change as the behaviour.
 
 ## Commands
@@ -22,4 +25,9 @@ A summary of [AGENTS.md](AGENTS.md), which is canonical. Keep the two in sync.
 bash scripts/check-headers.sh
 bash scripts/check-banner.sh     # add --shots /tmp/shots for review frames
 docker run --rm -v "$PWD:/workdir" davidanson/markdownlint-cli2:v0.17.2 "**/*.md"
+python3 scripts/check-ids.py && python3 -m unittest discover -s scripts/tests
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo check --manifest-path apps/remix-app/Cargo.toml   # local only, needs ../lintel
 ```

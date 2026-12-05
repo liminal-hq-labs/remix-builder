@@ -1,10 +1,10 @@
-# {{PROJECT_TITLE}} specification
+# Remix Builder specification
 
 <!-- The source of truth for behaviour. A change that alters behaviour updates this file in the same change. Delete the guidance comments as sections fill in. -->
 
 ## Purpose
 
-{{PROJECT_DESCRIPTION}}.
+Make your own remix of Afterglow for ReactOS.
 
 <!-- One paragraph: the problem, who has it and what this does about it. -->
 
