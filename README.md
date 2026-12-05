@@ -34,7 +34,10 @@ cargo run -p remix-cli -- --help
 ## Documentation
 
 - [SPEC.md](SPEC.md) — behaviour and interfaces
-- [docs/decisions.md](docs/decisions.md) — decisions and why
+- [docs/](docs/README.md) — the remix model, recipe keys, the command line, the event protocol, licences, the app's screens, Lintel, packaging
+- [docs/work-packages.md](docs/work-packages.md) — what gets built, in what order
+- [docs/decisions.md](docs/decisions.md) — decisions and why, and the owner's open calls
+- [docs/progress.md](docs/progress.md) — phase log
 - [AGENTS.md](AGENTS.md) — contributor and agent rules
 
 ## Contributing

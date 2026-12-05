@@ -7,5 +7,5 @@ prefix = "RMX"
 first = 45
 last = 50
 owner = "typography"
-status = "reserved"
-source = "docs/registry-values.md"
+status = "in use"
+source = "docs/decisions.md"
