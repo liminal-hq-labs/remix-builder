@@ -2,6 +2,60 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-06 — Waves 1 to 4 merged: the folder, the engine's recipe and kit, licences, the build driver
+
+### Done
+
+- **Engine.** WP-RMX-18 (package and fork probe), WP-RMX-1 (recipe keys, `schema`, `explain`, `lock`), WP-RMX-4a (licence inventory for the fork disc) and WP-RMX-2 (base kit): `remix-engine` now has `probe`, `doctor`, `schema`, `explain`, `lock`, `inventory` and `kit`, tested on a synthetic disc in CI and on the proxy disc locally (a kit of 620 KiB in 1.6 s; coverage clean on 1,320 disc and 1,108 cabinet files).
+- **Rust.** WP-RMX-5 (the workspace, `remix-model`, `remix-events`, the folder commands), WP-RMX-4b (the licence checker), WP-RMX-8 (the preview crate, then `remix preview` and the conversion in `add wallpaper`), WP-RMX-6 (six patterns), WP-RMX-17 (`remix licences` and `remix-sources`) and WP-RMX-7 (`check`, `build`, `verify`). Every `remix` command works and none answers "not built yet". `remix-model` embeds the engine's committed schema, with a drift test on both sides.
+- **Decisions.** Every row the packages left in `docs/briefs/*/…-DECISION-ROWS.md` is numbered in [decisions.md](decisions.md): RMX-79 to RMX-90 (WP-RMX-5 and 7, in their own blocks) and RMX-91 to RMX-152 (WP-RMX-18, 1, 4a, 2, 4b, 8, 6, 17, the preview wiring, the schema swap, and two of the orchestrator's calls). `SPEC.md`, `docs/engine.md`, `docs/cli.md`, `docs/README.md`, `README.md` and `AGENTS.md` describe what exists.
+
+### Evidence
+
+Each folder under `~/Documents/Liminal HQ/Remix builder/` has a `NOTES.md` saying what each capture shows and does not verify.
+
+- `WP-RMX-18/`: `probe` on the proxy, the synthetic disc, an old `rl` disc and a text file; `doctor`; the proxy's size budget.
+- `WP-RMX-1/`: `explain` of a remix and of one with refused keys, `lock` and `lock --check` with drift, the schema, the pytest run.
+- `WP-RMX-4a/`: the inventory on the proxy (from the table and from a fork checkout), coverage, the rendered notices.
+- `WP-RMX-2/`: `kit.json`, `base.json`, `sources.json` and the kit tar's listing from the proxy.
+- `WP-RMX-4b/`: checker reports for a good package, three failures and the Microsoft warning.
+- `WP-RMX-5/`: a transcript of the folder commands against the fake engine, the test patterns and a stand-in disc.
+- `WP-RMX-6/`: `remix patterns` and the `remix.toml` that `init` makes from each of the five patterns that resolve (`minimal` waits for trim).
+- `WP-RMX-8/`: the mock in all ten schemes, the wallpaper fits; `phase2/` the CLI's `remix preview` output and a converted JPEG.
+- `WP-RMX-17/`: a `remix licences` transcript and a 1 GB fetch held in 5.7 MB of memory.
+- `WP-RMX-7/`: a `--json` build transcript, the `out/` listing, a receipt, cancel honoured and cancel after the grace.
+
+### Not verified
+
+- **No remix disc exists.** `remix-iso`, `remix-verify` and `remix-image` are stubs; `check`, `build` and `verify` ran only against the fake engine, so no real build, test boot or `v86` image, and the 50 MB resident budget of a build, are measured.
+- **`remix` against the real engine fails**: `remix` passes `--memory-max` before the engine command, and the engine does not accept it yet, so `explain`, `lock`, `check` and `build` end with `engine.failed` outside the tests (the fake engine takes the flag). `init` does not hit it.
+- **`SOURCE.txt` and `source/` disagree** on packaged file names (RMX-111, RMX-143): `notices.py` names the URL's last part, `remix-sources` writes `<id>-<sha8>.<ext>`.
+- **Guesses about the guest**: the registry value types for the desktop and mouse keys (RMX-103), the boot-name rule against FreeLoader (RMX-98), ReactOS's drawing of the converted BMP and the icons; real upstream URLs and HTTPS for `licences fetch`.
+- **The app** beyond its window skeleton (WP-RMX-10 is running).
+
+### Owner decisions waiting
+
+New since the last entry; each has a default taken and a one-place swap. The earlier ones below still wait.
+
+- OWNER DECISION: the limits for `image.*` and `install.*` | the engine's own ranges | `engine/src/remix_engine/schema.py` (RMX-97)
+- OWNER DECISION: split `afterglow-fork`'s two licences into two components | one component | `engine/src/remix_engine/data/fork-components.toml` (RMX-108)
+- OWNER DECISION: keep `kit --measure-sources` as the engine's one network path | keep it, opt-in | `commands/kit.py` and `kit.measure_sources` (RMX-121)
+- OWNER DECISION: Microsoft files among the user's only warn | warn | `remix-licence` `warnings` to `checks` (RMX-123)
+- OWNER DECISION: the preview's font | Afterglow UI | `FONT_BYTES` in `crates/remix-preview/src/mock.rs` (RMX-131)
+- OWNER DECISION: what the `retro` pattern sets | `dusk-light`, tiled, 16 px icons, linear mouse | `patterns/retro.toml` (RMX-134)
+- OWNER DECISION: what the `kiosk` pattern drops and shows | the three stock links, `Graphite`, a placeholder startup program | `patterns/kiosk.toml` (RMX-135)
+- OWNER DECISION: may a script's `--json` imply download consent | no | `crates/remix-cli/src/cmd/licences/fetch.rs` (RMX-138)
+- OWNER DECISION: show shortcuts in the mock when `desktop.hide_icons` is set | yes | `crates/remix-preview/src/mock.rs` (RMX-144)
+- OWNER DECISION: convert a wallpaper with the folder's fit | yes | `crates/remix-cli/src/cmd/add/wallpaper.rs` (RMX-145)
+- OWNER DECISION: add `identity` to the engine's schema or keep the Rust fallback | keep the fallback | `KeySpec::identity_field` (RMX-149)
+
+### Next
+
+- **The engine's `--memory-max`** as a small branch right after WP-RMX-3 merges (both touch `cli.py`), then a real `remix explain` and `lock` on the proxy.
+- **`SOURCE.txt` names** read from `source/manifest.json` (RMX-111), in the same small engine branch or WP-RMX-3.
+- **Wave 5:** WP-RMX-3 (Delta assembler `remix-iso`) and WP-RMX-10 (App shell and editing screens) are running; WP-RMX-19 part A (the `quill-tryme` pattern and `docs/quill.md`) can start beside them.
+- **Wave 6:** WP-RMX-9 (Test boot `remix-verify`) after WP-RMX-3, with WP-RMX-7's real-engine evidence (an identity build on the proxy disc); WP-RMX-11 after WP-RMX-10.
+
 ## 2026-12-05 — Engine in this repository, the fork base and the Quill finish line (planning)
 
 ### Done

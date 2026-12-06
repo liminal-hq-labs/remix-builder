@@ -2,7 +2,7 @@
 
 Written from the remix builder plan of 2026-12-03 (`PLAN.md` in `~/Documents/Liminal HQ/Remix builder/`, which stays outside the repository); numbers such as 3.3 or §2.1 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
 
-The owner's rule (2026-12-03): the tool generates a licence package with every remix and fails the build when **what the tool itself ships** is incomplete, because that is the tool keeping itself honest. What the user does with their own files and how they share the result is theirs: the tool shows warnings they can read and ignore, never refusals. The tool is not legal advice, and says so in the package's `README.txt`, on the licence screen and in this repository's docs.
+The owner's rule (2026-12-03): the tool generates a licence package with every remix and fails the build when **what the tool itself ships** is incomplete, because that is the tool keeping itself honest. What the user does with their own files and how they share the result is theirs: the tool shows warnings they can read and ignore, never refusals. The tool is not legal advice, and says so in the package's `REMIX-README.txt`, on the licence screen and in this repository's docs.
 
 ## Contents
 

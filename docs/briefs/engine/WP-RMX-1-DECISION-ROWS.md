@@ -1,5 +1,7 @@
 # WP-RMX-1 — decision rows for the lead
 
+Integrated into docs/decisions.md as RMX-95 to RMX-103.
+
 Rows to append to `docs/decisions.md` once the lead has reserved ids with `scripts/next-id.sh`. Each row's id is `RMX-?` until then.
 
 | Id | Decision | Choice and why |

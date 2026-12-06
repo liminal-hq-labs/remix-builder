@@ -1,5 +1,7 @@
 # WP-RMX-8B — wanted edits for `SPEC.md`, `docs/decisions.md` and `docs/progress.md`
 
+Integrated into docs/decisions.md as RMX-144 to RMX-146 (RMX-?a to RMX-?c in order).
+
 The builder of this change may not edit those files. Whoever merges it applies the text below (reserve ids with `scripts/next-id.sh RMX 3 WP-RMX-8B` first, then replace `RMX-?a` to `RMX-?c`), and then deletes this file.
 
 ## `SPEC.md`

@@ -1,5 +1,7 @@
 # WP-RMX-7 — decision rows and SPEC edits for the lead
 
+Integrated into docs/decisions.md as RMX-83 to RMX-90.
+
 Rows to append to `docs/decisions.md`; ids RMX-83 to RMX-90 are reserved for WP-RMX-7 (`docs/ids/RMX-83-90-wp-rmx-7.toml`). `SPEC.md`, `docs/decisions.md`, `docs/progress.md` and `docs/work-packages.md` were left alone, as asked; `docs/cli.md` and `docs/events.md` are updated.
 
 | Id | Decision | Choice and why | Default and swap |

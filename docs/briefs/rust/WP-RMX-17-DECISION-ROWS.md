@@ -1,5 +1,7 @@
 # WP-RMX-17 decision rows and SPEC text
 
+Integrated into docs/decisions.md as RMX-138 to RMX-143 (RMX-A to RMX-F in order).
+
 For the lead to reserve ids (`scripts/next-id.sh RMX 6 WP-RMX-17`), append to `docs/decisions.md` and merge into `SPEC.md`; this builder was told not to touch either file. Columns follow the table in `docs/decisions.md`.
 
 ## Decision rows

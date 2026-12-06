@@ -1,5 +1,7 @@
 # Schema swap decision rows
 
+Integrated into docs/decisions.md as RMX-147 to RMX-150.
+
 Rows for the lead to append to `docs/decisions.md` once ids are reserved (`scripts/next-id.sh RMX 4 SCHEMA-SWAP`). The ids are left as `RMX-?`. This builder was told not to touch `docs/decisions.md` or `SPEC.md`.
 
 | Id | Decision | Default taken | Why |
