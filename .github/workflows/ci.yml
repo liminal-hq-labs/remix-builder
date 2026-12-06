@@ -237,6 +237,52 @@ jobs:
           ulimit -v 4000000
           timeout 600 python3 -m pytest -q
 
+  # The engine as one zipapp: built twice, the bytes compared, then run on the synthetic disc. Nothing is published or released.
+  engine-package:
+    name: Engine package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install the disc tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso genisoimage gcab cabextract mtools zstd
+
+      - name: Build the zipapp twice and compare
+        run: |
+          bash scripts/build-engine.sh "${RUNNER_TEMP}/engine-a"
+          bash scripts/build-engine.sh "${RUNNER_TEMP}/engine-b"
+          cmp "${RUNNER_TEMP}/engine-a/remix-engine.pyz" "${RUNNER_TEMP}/engine-b/remix-engine.pyz"
+          cmp "${RUNNER_TEMP}/engine-a/remix-engine.pyz.sha256" "${RUNNER_TEMP}/engine-b/remix-engine.pyz.sha256"
+
+      - name: Run it on the synthetic disc
+        env:
+          PYZ: ${{ runner.temp }}/engine-a/remix-engine.pyz
+        run: |
+          "$PYZ" --version
+          PYTHONPATH=engine/tests python3 -c "import fakedisc, pathlib; fakedisc.make_fork_disc(pathlib.Path('${RUNNER_TEMP}/fork.iso'), pathlib.Path('${RUNNER_TEMP}'))"
+          "$PYZ" --work "${RUNNER_TEMP}/work" probe "${RUNNER_TEMP}/fork.iso" --json
+
+      - name: Upload the zipapp
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: remix-engine
+          path: |
+            ${{ runner.temp }}/engine-a/remix-engine.pyz
+            ${{ runner.temp }}/engine-a/remix-engine.pyz.sha256
+          retention-days: 7
+          if-no-files-found: error
+
   # The one check a ruleset requires. A job skipped by its own `if:` counts as passing, so this fails on anything that is not a
   # success. Every gating job above must be listed in `needs`; a test enforces it.
   ci-result:
@@ -255,6 +301,7 @@ jobs:
       - test
       - engine-lint
       - engine-tests
+      - engine-package
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

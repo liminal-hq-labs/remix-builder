@@ -43,12 +43,12 @@ def test_usage_errors_exit_2(capsys):
 def test_version(capsys):
 	with pytest.raises(SystemExit) as done:
 		cli.main(["--version"])
-	assert done.value.code == 0 and capsys.readouterr().out == "remix-engine 0.1.0\n"
+	assert done.value.code == 0 and capsys.readouterr().out == "remix-engine 0.1.0 (unknown)\n"
 
 
 def test_it_runs_as_a_module_from_src():
 	done = subprocess.run([sys.executable, "-m", "remix_engine", "--version"], cwd=SRC, capture_output=True, text=True, check=False)
-	assert done.returncode == 0 and done.stdout == "remix-engine 0.1.0\n"
+	assert done.returncode == 0 and done.stdout == "remix-engine 0.1.0 (unknown)\n"
 
 
 def test_the_work_folder_comes_from_the_option_then_the_environment_then_the_default(tmp_path, monkeypatch):
