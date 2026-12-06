@@ -46,6 +46,18 @@ fn failing(data: &Value) -> Vec<(String, String)> {
 		.collect()
 }
 
+/// Replaces the free-space figure on the disk item, which depends on the machine, with a placeholder.
+fn without_free_space(mut data: Value) -> Value {
+	for item in data["items"].as_array_mut().unwrap() {
+		if item["id"] == "disk" && item["state"] == "ready" {
+			let text = item["text"].as_str().unwrap();
+			let (_, rest) = text.split_once(" free ").expect("a free-space figure");
+			item["text"] = json!(format!("<SPACE> free {rest}"));
+		}
+	}
+	data
+}
+
 #[test]
 fn a_good_folder_is_ready_and_matches_its_golden() {
 	let fixture = Fixture::new();
@@ -53,7 +65,7 @@ fn a_good_folder_is_ready_and_matches_its_golden() {
 	assert_eq!(code, Some(0), "{data}");
 	assert_eq!(data["ready"], true);
 	assert!(failing(&data).is_empty());
-	common::golden("check", &fixture.world.normalise(&data));
+	common::golden("check", &without_free_space(fixture.world.normalise(&data)));
 	assert_eq!(item(&data, "kvm")["state"], "skipped");
 }
 
