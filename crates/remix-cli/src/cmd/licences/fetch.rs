@@ -241,11 +241,13 @@ fn go(
 			eprintln!("{title} ({} of {total})", index + 1);
 		}
 		let mut last = Instant::now() - Duration::from_secs(1);
+		let mut sent: Option<u64> = None;
 		let mut progress = |done: u64, size: u64| {
 			let finished = size > 0 && done >= size;
-			if !finished && last.elapsed() < Duration::from_millis(250) {
+			if sent == Some(done) || (!finished && last.elapsed() < Duration::from_millis(250)) {
 				return;
 			}
+			sent = Some(done);
 			last = Instant::now();
 			if ctx.json {
 				stream.emit(Event::Progress {
