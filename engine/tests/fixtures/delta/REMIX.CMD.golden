@@ -34,7 +34,9 @@ echo remix: status shortcut-02 @NONCE@ %RC% >> "%LOG%"
 if "%REMIX_TESTBOOT%"=="1" echo remix: status shortcut-02 @NONCE@ %RC% >> COM1
 rem remove-link-01
 set RC=0
-if exist "%ALLUSERSPROFILE%\Desktop\Command Prompt.lnk" del /q "%ALLUSERSPROFILE%\Desktop\Command Prompt.lnk"
+if exist "%ALLUSERSPROFILE%\Desktop\Command Prompt.lnk" del /f /q "%ALLUSERSPROFILE%\Desktop\Command Prompt.lnk"
+if exist "%USERPROFILE%\Desktop\Command Prompt.lnk" del /f /q "%USERPROFILE%\Desktop\Command Prompt.lnk"
+if exist "%ALLUSERSPROFILE%\..\Default User\Desktop\Command Prompt.lnk" del /f /q "%ALLUSERSPROFILE%\..\Default User\Desktop\Command Prompt.lnk"
 if errorlevel 1 set RC=1
 if not "%RC%"=="0" set FAILED=1
 echo remix: status remove-link-01 @NONCE@ %RC% >> "%LOG%"

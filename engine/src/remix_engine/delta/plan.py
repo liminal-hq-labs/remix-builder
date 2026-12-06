@@ -23,6 +23,8 @@ LIVE_WALLPAPERS = "reactos/Web/Wallpaper/"
 LIVE_THEMES = "reactos/Resources/Themes/Afterglow/"
 LIVE_DESKTOP = "Profiles/All Users/Desktop/"
 ALL_USERS = "%ALLUSERSPROFILE%"
+# The links the fork's setup puts on the desktop (shortcuts.inf and afterglow's own; the install CD adds Install ReactOS).
+STOCK_LINKS = ("Afterglow Read Me", "Applications Manager", "Command Prompt", "Install ReactOS")
 STAGING = "Remix\\payload"
 REMIX_COMPONENT = "remix"
 
@@ -203,12 +205,21 @@ def _shortcuts(resolved, plan: Plan, actions: list[firstlogon.Action]) -> None:
 
 
 def _removals(resolved, tree: Path, plan: Plan, actions: list[firstlogon.Action]) -> None:
-	for number, name in enumerate(resolved.value("desktop.remove_links"), 1):
+	names = list(resolved.value("desktop.remove_links"))
+	if resolved.value("desktop.hide_icons"):
+		# Hiding the icons is for a desktop with only the remix's own shortcuts, so the stock links go too.
+		names += [name for name in STOCK_LINKS if name.casefold() not in {n.casefold() for n in names}]
+	for number, name in enumerate(names, 1):
 		firstlogon.check_text(name, "the link name")
-		link = f"{ALL_USERS}\\Desktop\\{name}.lnk"
+		# Setup makes the stock links in the Default User desktop (syssetup's `DesktopShortcuts` use
+		# CSIDL_DESKTOP), which the first logon copies into the user's profile; the live disc keeps them in All Users. A link can be in any
+		# of the three, so each is cleared.
+		places = (f"{ALL_USERS}\\Desktop", "%USERPROFILE%\\Desktop", f"{ALL_USERS}\\..\\Default User\\Desktop")
 		actions.append(
 			firstlogon.Action(
-				f"remove-link-{number:02d}", f"delete {name}.lnk from the All Users desktop", (f'if exist "{link}" del /q "{link}"',)
+				f"remove-link-{number:02d}",
+				f"delete {name}.lnk from the desktops",
+				tuple(f'if exist "{where}\\{name}.lnk" del /f /q "{where}\\{name}.lnk"' for where in places),
 			)
 		)
 		live = LIVE_DESKTOP + f"{name}.lnk"
