@@ -17,7 +17,7 @@ Remix Builder is a Liminal HQ Labs experiment: the `remix` command line, a small
 - **Architecture.** `remix-engine` is the engine and Rust never re-implements it; the app edits through `remix-model` and builds only by spawning `remix` (`check`, `build`, `doctor`, `licences fetch`) and the desktop's opener (RMX-213); no UI in the crates; the licence checker is independent; no network without consent; write only in owned folders.
 - **Decision ids.** `RMX-n`, reserved with `scripts/next-id.sh RMX COUNT OWNER` (fetch first); append rows at the end of `docs/decisions.md`. Owner calls are recorded as `OWNER DECISION: question | default taken | where to swap`.
 - **Headers.** SPDX header on every source, script, YAML, TOML and SVG file: summary line, blank, "(c) Copyright 2026 Liminal HQ, Scott Morris", `SPDX-License-Identifier: Apache-2.0 OR MIT`.
-- **CI.** One job per check; `CI result` is the one required check and a test keeps its `needs` complete. Shared images come from `liminal-hq/.github`. Dependabot is off unless the project opts in.
+- **CI.** One job per check; `CI result` is the one required check and a test keeps its `needs` complete. Shared images come from `liminal-hq/.github`, with one exception: this repository's own `ghcr.io/liminal-hq-labs/remix-builder-ci` (`docker/ci`, `docs/ci-image.md`), built on `ci-rust` and pinned by digest. Dependabot is off unless the project opts in.
 - **Docs.** Update `SPEC.md` and `docs/decisions.md` in the same change as the behaviour.
 
 ## Commands

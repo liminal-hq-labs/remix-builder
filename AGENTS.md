@@ -71,7 +71,7 @@ The repository is the memory: `SPEC.md` (behaviour), `docs/decisions.md` (`RMX-n
 
 - **Editor settings:** `.editorconfig` is authoritative: tabs everywhere except YAML, which uses spaces.
 - **Rust**, if the project uses it, is formatted with rustfmt using hard tabs (`rustfmt.toml`). Strictness comes from CI: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` and the test suite.
-- **Shared CI images** come from [`liminal-hq/.github`](https://github.com/liminal-hq/.github) (`ci-rust`, `ci-web`, `tauri-ci-desktop` and others). Pick the leanest tier that fits and pin it by digest. A project image belongs here only when no shared tier covers it.
+- **Shared CI images** come from [`liminal-hq/.github`](https://github.com/liminal-hq/.github) (`ci-rust`, `ci-web`, `tauri-ci-desktop` and others). Pick the leanest tier that fits and pin it by digest. A project image belongs here only when no shared tier covers it, and this repository's is the one: `ghcr.io/liminal-hq-labs/remix-builder-ci`, built from `docker/ci/Dockerfile` on the pinned `ci-rust` image and published by `.github/workflows/ci-image.yml` (see [docs/ci-image.md](docs/ci-image.md)).
 - **Dependabot** is off. Add `.github/dependabot.yml` only when the project opts in (see `docs/new-project.md`).
 
 - **Toolchain:** Rust 1.98.0 (`rust-toolchain.toml`), edition 2024, the same pin as Lintel. CI runs the Rust jobs in the shared `ci-rust` image, pinned by digest. The engine needs Python 3.12 or later and nothing outside the standard library; `ruff` (tabs, line length 140) and `pytest` are its dev tools, and its CI jobs run on `ubuntu-24.04` with the disc tools from apt.

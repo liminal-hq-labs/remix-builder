@@ -1,0 +1,139 @@
+# Builds the Remix Builder CI image (docker/ci/Dockerfile). A pull request builds it and runs the smoke test; main publishes it.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+name: CI image
+
+on:
+  pull_request:
+    paths:
+      - 'docker/ci/**'
+      - '.github/workflows/ci-image.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'docker/ci/**'
+      - '.github/workflows/ci-image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-image-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/liminal-hq-labs/remix-builder-ci
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  image:
+    name: Build and publish the CI image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Only this job may write packages. A pull request (and a run from a fork) builds without pushing.
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    env:
+      PUSH: ${{ github.event_name != 'pull_request' && 'true' || 'false' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Log in to GHCR
+        if: env.PUSH == 'true'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,format=long,prefix=
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      # Loaded into the local daemon first, so the smoke test runs on exactly what is then pushed (the layers come from the cache).
+      - name: Build the image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: docker/ci/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: remix-builder-ci:smoke
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test
+        run: |
+          docker run --rm remix-builder-ci:smoke bash -euxo pipefail -c '
+            python3 --version
+            xorriso -version
+            mkisofs --version
+            gcab --version
+            cabextract --version
+            zstd --version
+            qemu-system-i386 --version
+            shellcheck --version
+            cargo --version
+          '
+
+      - name: Push the image
+        id: push
+        if: env.PUSH == 'true'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: docker/ci/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Write the summary
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "## CI image"
+            echo ""
+            if [ "${PUSH}" = "true" ]; then
+              echo "Published \`${IMAGE}\`."
+              echo ""
+              echo "- Digest: \`${DIGEST}\`"
+              echo "- Pin: \`${IMAGE}@${DIGEST}\`"
+              echo ""
+              echo "### Tags"
+              while read -r tag; do echo "- \`${tag}\`"; done <<< "${TAGS}"
+            else
+              echo "Built and smoke-tested; not pushed (pull request)."
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+          if [ "${PUSH}" = "true" ]; then
+            echo "digest=${DIGEST}"
+          fi
