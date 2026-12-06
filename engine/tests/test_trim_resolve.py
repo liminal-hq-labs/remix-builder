@@ -61,8 +61,8 @@ def test_the_entries_are_sorted_and_stable_whatever_the_order_asked():
 def test_on_the_iso_target_gecko_and_winevdm_stay_with_a_reason():
 	selection = resolve.select(inputs(profile="compact", target="iso"), Kit())
 	assert set(selection.groups) == COMPACT - {"gecko"} and selection.kept_addons == ("gecko",)
-	assert "Browser engine (Wine Gecko) stay on this disc" in resolve.words(inputs(profile="compact", target="iso"), Kit())
-	assert "Setup would ask to download them" in resolve.words(inputs(profile="compact", target="iso"), Kit())
+	assert "Browser engine (Wine Gecko) stays on this disc" in resolve.words(inputs(profile="compact", target="iso"), Kit())
+	assert "Setup would ask to download it" in resolve.words(inputs(profile="compact", target="iso"), Kit())
 
 
 def test_the_addons_switch_lifts_the_iso_rule():

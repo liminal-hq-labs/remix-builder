@@ -290,6 +290,8 @@ def _build(remix_dir: Path, kit: Path, stage: Path, install_cd: bool, run: _Run,
 			raise EngineError("guard.mismatch", f"the base disc already has {name}", subject=name)
 	texts = planmod.licence_texts(resolved)
 	plan = planmod.build(resolved, opened, root, notice_files, token)
+	for path in resolved.value("trim.files"):
+		run.warning("WARN-TRIM-PATH", f"{path} is left off outside the named groups, which is not tested: boot the remix and look", path)
 	testcd_plan = plan if plan.script is not None else planmod.build(resolved, opened, root, notice_files, token, force_script=True)
 	_cabinet(tree, plan, texts, scratch / "cab", theme_unattend=True)
 	for name, data in notice_files.items():

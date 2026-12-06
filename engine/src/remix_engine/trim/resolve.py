@@ -299,8 +299,10 @@ def words(inputs: Inputs, kit, data: Data | None = None) -> str:
 	)
 	if selection.kept_addons:
 		names = " and ".join(selection.data.groups[group_id].title for group_id in selection.kept_addons)
+		many = len(selection.kept_addons) > 1
 		text += (
-			f". {names} stay on this disc: without them Setup would ask to download them (the fork's {ADDONS_SWITCH} switch lifts this); "
-			"a remix for the v86 target leaves them off"
+			f". {names} {'stay' if many else 'stays'} on this disc: without {'them' if many else 'it'} Setup would ask to download "
+			f"{'them' if many else 'it'} (the fork's {ADDONS_SWITCH} switch lifts this); a remix for the v86 target leaves "
+			f"{'them' if many else 'it'} off"
 		)
 	return text

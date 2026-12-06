@@ -161,10 +161,9 @@ def _trim_section(page: "_Page", selection) -> None:
 		page.para(name, indent=" " * 4, first="  - ")
 	if selection.kept_addons:
 		page.blank()
-		kept = " and ".join(data.groups[group_id].title for group_id in selection.kept_addons)
+		kept = ", ".join(data.groups[group_id].title for group_id in selection.kept_addons)
 		page.para(
-			f"{kept} stay on this disc and are installed by Setup, because on a disc installed by hand Setup would ask to "
-			"download them if they were left off."
+			f"Left on the disc and installed by Setup: {kept}. A disc installed by hand would ask to download an add-on that was left off."
 		)
 
 

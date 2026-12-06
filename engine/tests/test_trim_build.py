@@ -186,7 +186,7 @@ def test_on_the_iso_target_gecko_stays_and_the_payload_says_why(base):
 	payload = json.loads(result.payload.read_text())["install"]["trim"]
 	assert payload["kept_addons"] == ["gecko"] and "gecko" not in payload["groups"]
 	assert b"wine_gecko-2.40-x86.msi=1" in disc_files(result.iso)["i386/reactos.inf"]
-	assert "stay on this disc" in (stage / "REMIX-CHANGES.txt").read_text()
+	assert "Left on the disc and installed by Setup: Browser engine (Wine Gecko)" in (stage / "REMIX-CHANGES.txt").read_text()
 
 
 def test_every_group_and_the_tour_off_build_and_audit_clean(base):
@@ -254,9 +254,25 @@ def test_a_trim_files_path_that_is_protected_or_unknown_is_refused_when_the_reci
 		assert refused.value.code == code and refused.value.subject == "trim.files"
 
 
+def test_a_trim_files_path_naming_a_file_a_shortcut_uses_is_dangling(base):
+	sets = {"remix.target": "v86", "trim.files": ["C:\\ReactOS\\system32\\sol.exe"]}
+	with pytest.raises(EngineError) as refused:
+		remix_iso.build(base.remix(sets), base.kit, base.stage(), work=base.work)
+	assert refused.value.code == "trim.dangling" and "sol.exe" in refused.value.message
+
+
 def test_a_trim_files_path_removes_just_that_file_and_warns(base):
-	sets = {"remix.target": "v86", "trim.files": ["C:\\ReactOS\\system32\\telnet.exe"]}
-	assert recipe.load(base.remix(sets, lock=False), recipe.load_kit(base.kit)).value("trim.files")
+	events = []
+
+	class Collector:
+		def __getattr__(self, name):
+			return lambda *args, **kwargs: events.append((name, args))
+
+	sets = {"remix.target": "v86", "trim.files": ["C:\\ReactOS\\system32\\cards.dll"]}
+	result = remix_iso.build(base.remix(sets), base.kit, base.stage(), events=Collector(), work=base.work)
+	trim = json.loads(result.payload.read_text())["install"]["trim"]
+	assert [item["path"] for item in trim["removed"]] == ["ReactOS/system32/cards.dll"] and trim["groups"] == []
+	assert any(name == "warning" and args[0] == "WARN-TRIM-PATH" for name, args in events)
 
 
 def test_the_trim_stage_is_quick_on_the_synthetic_disc(base):
