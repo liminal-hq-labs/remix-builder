@@ -82,21 +82,6 @@ fn the_apps_tabs_draw() {
 }
 
 #[test]
-fn the_placeholders_say_they_are_not_built_yet() {
-	let fixture = fixture_named("the_placeholders_say_they_are_not_built_yet");
-	let folder = showcase(&fixture);
-	for (screen, name) in [
-		(Screen::Licences, "licences"),
-		(Screen::Build, "build"),
-		(Screen::Result, "result"),
-	] {
-		let mut ui = shown(app(Some(&folder), screen), ThemeId::Afterglow, "en-CA");
-		assert!(ui.a11y_text().contains("Built in WP-RMX-11"));
-		assert_shown(&mut ui, &format!("{name}/dark"), &[1.0]);
-	}
-}
-
-#[test]
 fn a_screen_with_no_remix_open_says_so_and_offers_start() {
 	for screen in [
 		Screen::Appearance,
@@ -104,6 +89,9 @@ fn a_screen_with_no_remix_open_says_so_and_offers_start() {
 		Screen::Apps,
 		Screen::Trim,
 		Screen::Branding,
+		Screen::Licences,
+		Screen::Build,
+		Screen::Result,
 	] {
 		let mut ui = shown(app(None, screen), ThemeId::Afterglow, "en-CA");
 		let text = ui.a11y_text();
