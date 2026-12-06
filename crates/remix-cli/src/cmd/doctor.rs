@@ -157,6 +157,21 @@ pub fn run(ctx: &Ctx) -> Result<Reply, CliError> {
 				"commit": engine.commit,
 			});
 			engine_ok = true;
+			if let Some(mismatch) = engine::check_bundle(&engine.root) {
+				let text = format!(
+					"{} does not match its .sha256 file (expected {}, found {}); the bundle is damaged or was changed",
+					mismatch.file.display(),
+					mismatch.expected,
+					mismatch.found
+				);
+				engine_ok = false;
+				engine_problem = Some(text.clone());
+				warnings.push(Warning {
+					code: "tool.version".to_string(),
+					text,
+					subject: Some(mismatch.file.display().to_string()),
+				});
+			}
 			if let Some(pinned) = pins_engine_version(ctx)
 				&& older(&engine.version, &pinned)
 			{
