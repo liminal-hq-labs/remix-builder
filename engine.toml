@@ -1,18 +1,21 @@
-# The engine this repository drives: rl, from reactos-liminal, at a pinned tag and commit (RMX-1.1, RMX-53).
+# The engine this repository builds and the host tools it was tested with (RMX-61, RMX-68).
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 #
-# Nothing reads this file yet. `remix doctor` (WP-RMX-5) checks the rl it finds against it, and the packaging (WP-RMX-13)
-# bundles the source tarball it names. The remix stages (`rl schema`, `rl kit`, `rl remix-iso`, `rl remix-verify`, `--events`)
-# are not in any rl release yet; they are the Python work packages in docs/work-packages.md, and the pin moves to the first
-# tag that carries them.
+# The engine is `remix-engine` in engine/ (standard-library Python), not a pinned outside project. `remix doctor` compares
+# the tools it finds with [tools] and warns on a difference, never failing on a newer version. WP-RMX-20 makes the zipapp
+# named here and may refine this file; the versions are this machine's, as recorded in the engine briefs.
 
-[rl]
-repository = "liminal-hq-labs/reactos-liminal"
-tag = "v0.1.0-rc.3"
-commit = "8cf8f62bc769be361068ed78ec05126e28f8ad29"
-# The release asset that carries the engine's source (docs/release.md in reactos-liminal).
-source_asset = "reactos-liminal-v0.1.0-rc.3-source.tar.gz"
-# Measured when the packaging lands; empty until then.
-source_sha256 = ""
+[engine]
+version = "0.1.0"
+zipapp = "remix-engine.pyz"
+requires_python = ">=3.12"
+
+[tools]
+xorriso = "1.5.8"
+mkisofs = "3.02a09"
+gcab = "1.6"
+cabextract = "1.11"
+qemu-system-i386 = "11.1.3"
+zstd = "1.5.7"

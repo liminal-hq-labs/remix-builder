@@ -10,11 +10,11 @@
 
 Make your own remix of Afterglow for ReactOS.
 
-Pick a pattern, change the colours, wallpapers, shortcuts and programs, and get your own installable disc with a licence package beside it. A remix is a small folder — a recipe, a lock and your files — that the `remix` command line and the Remix Builder app both write, so anything made in the app can be rebuilt byte for byte from the command line later. The heavy lifting is done by `rl`, the [reactos-liminal](https://github.com/liminal-hq-labs/reactos-liminal) engine; this repository is the front end around it.
+Pick a pattern, change the colours, wallpapers, shortcuts and programs, and get your own installable disc with a licence package beside it. A remix is a small folder — a recipe, a lock and your files — that the `remix` command line and the Remix Builder app both write, so anything made in the app can be rebuilt byte for byte from the command line later. This repository holds both the front end and the engine, `remix-engine`, which reads the Afterglow Remaster's disc and writes your remix of it.
 
 Remix Builder is unofficial: it is not made, endorsed or supported by the ReactOS Project, and the licence package it writes is not legal advice.
 
-> **Status:** experimental, and nothing works yet. The repository holds the specification, the decisions and a Rust workspace whose commands all answer "not built yet" with the work package that builds them. There are no releases.
+> **Status:** experimental, and nothing works yet. The repository holds the specification, the decisions, a Rust workspace whose commands all answer "not built yet" with the work package that builds them, and an engine that can so far only identify a disc and check the host. There are no releases.
 
 ## What it's for
 
@@ -22,20 +22,22 @@ Remix Builder is unofficial: it is not made, endorsed or supported by the ReactO
 - Trying a colour scheme or a darker look across the whole desktop without building ReactOS.
 - Shipping a remix to other people with every licence text, credit and source pointer it needs, checked by the tool.
 - Recreating someone's remix from its folder, or from the commands that made it.
+- Building a disk image a web page can boot, as Quill's Try ReactOS page does.
 
 ## Install and run
 
-Nothing to install yet. From source, with the pinned Rust toolchain:
+Nothing to install yet. From source, with the pinned Rust toolchain and Python 3.12 or later:
 
 ```sh
 cargo run -p remix-cli -- --help
+PYTHONPATH=engine/src python3 -P -m remix_engine --help
 ```
 
 ## Documentation
 
 - [SPEC.md](SPEC.md) — behaviour and interfaces
 - [docs/](docs/README.md) — the remix model, recipe keys, the command line, the event protocol, licences, the app's screens, Lintel, packaging
-- [docs/work-packages.md](docs/work-packages.md) — what gets built, in what order
+- [docs/work-packages.md](docs/work-packages.md) — what gets built, in what order; [docs/briefs/](docs/briefs/RECONCILIATION.md) holds each package's brief
 - [docs/decisions.md](docs/decisions.md) — decisions and why, and the owner's open calls
 - [docs/progress.md](docs/progress.md) — phase log
 - [AGENTS.md](AGENTS.md) — contributor and agent rules

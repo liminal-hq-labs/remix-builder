@@ -4,7 +4,7 @@ A summary of [AGENTS.md](AGENTS.md), which is canonical. Keep the two in sync.
 
 ## What this is
 
-Remix Builder is a Liminal HQ Labs experiment: the `remix` command line and a small native app on Lintel for making your own remix of Afterglow for ReactOS. `rl` (reactos-liminal) is the engine, pinned in `engine.toml`. Experimental, so anything may change. Behaviour lives in `SPEC.md`, decisions in `docs/decisions.md` (`RMX-n`), progress in `docs/progress.md`, work packages in `docs/work-packages.md`. The plan's originals are in `~/Documents/Liminal HQ/Remix builder/` and are read-only.
+Remix Builder is a Liminal HQ Labs experiment: the `remix` command line, a small native app on Lintel and the Python engine `remix-engine` (`engine/`) for making your own remix of Afterglow for ReactOS from the Afterglow Remaster's disc. `rl` (reactos-liminal) is retired: reference code to copy from, never edited. Experimental, so anything may change. Behaviour lives in `SPEC.md`, decisions in `docs/decisions.md` (`RMX-n`), progress in `docs/progress.md`, work packages in `docs/work-packages.md`, briefs in `docs/briefs/` (the engine–Rust contract is `docs/briefs/engine/INTERFACES.md`). The plan's originals are in `~/Documents/Liminal HQ/Remix builder/` and are read-only.
 
 ## Rules to remember
 
@@ -12,8 +12,9 @@ Remix Builder is a Liminal HQ Labs experiment: the `remix` command line and a sm
 - **Conventional Commits.** Body in markdown with bold labels and no headings, hard-wrapped, written to a file and committed with `git commit -F`. End with a `Co-Authored-By` trailer.
 - **Git.** Topic branches, merge commits only, branches deleted on merge. Never push, tag, publish or dispatch workflows unless asked. Never `git add -A` or `git commit -a`. `PLAN.md` stays out of git.
 - **Formatting.** Tabs everywhere except YAML. Rust uses rustfmt with hard tabs (`rustfmt.toml`), toolchain 1.98.0.
-- **Two workspaces.** The root (`crates/*`) is what CI builds; `apps/remix-app` is its own workspace on Lintel by local path, built locally only, into the shared `target/` (RMX-1.2). Prefer `cargo check`; disk is tight.
-- **Architecture.** `rl` is the engine and Rust never re-implements it; the app edits through `remix-model` and builds only by spawning `remix build`; no UI in the crates; the licence checker is independent; no network without consent; write only in owned folders.
+- **Two workspaces.** The root (`crates/*`) is what CI builds; `apps/remix-app` is its own workspace on Lintel by local path, built locally only, into the shared `target/` (RMX-1.2). Concurrent builders each use `CARGO_TARGET_DIR=/mnt/games/scratch/remix-builder/target/wp-rmx-<n>`; heavy scratch and `REMIX_WORK` go under `/mnt/games/scratch/remix-builder` (RMX-67). Prefer `cargo check`; disk is tight.
+- **The engine.** Python 3.12+, standard library only, ruff (tabs) and pytest; run as `python3 -P -m remix_engine` with `PYTHONPATH` set to `engine/src` or `remix-engine.pyz` (RMX-68).
+- **Architecture.** `remix-engine` is the engine and Rust never re-implements it; the app edits through `remix-model` and builds only by spawning `remix` (`build`, `verify`, `check`, `doctor`, `licences fetch`); no UI in the crates; the licence checker is independent; no network without consent; write only in owned folders.
 - **Decision ids.** `RMX-n`, reserved with `scripts/next-id.sh RMX COUNT OWNER` (fetch first); append rows at the end of `docs/decisions.md`. Owner calls are recorded as `OWNER DECISION: question | default taken | where to swap`.
 - **Headers.** SPDX header on every source, script, YAML, TOML and SVG file: summary line, blank, "(c) Copyright 2026 Liminal HQ, Scott Morris", `SPDX-License-Identifier: Apache-2.0 OR MIT`.
 - **CI.** One job per check; `CI result` is the one required check and a test keeps its `needs` complete. Shared images come from `liminal-hq/.github`. Dependabot is off unless the project opts in.
@@ -30,4 +31,5 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo check --manifest-path apps/remix-app/Cargo.toml   # local only, needs ../lintel
+cd engine && ruff check . && ruff format --check . && (ulimit -v 4000000; timeout 600 python3 -m pytest -q)
 ```
