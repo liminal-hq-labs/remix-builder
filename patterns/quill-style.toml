@@ -1,0 +1,59 @@
+# Quill style: an app folder, two shortcuts with icons, a wallpaper, a logon program and its licence, on the iso target.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[pattern]
+id = "quill-style"
+title = "Quill style"
+summary = "An app folder, two shortcuts with icons, its own wallpaper and a program started at logon"
+needs = ["themes-10"]
+
+[recipe]
+extends = "base:afterglow"
+
+[base]
+kind = "afterglow-fork"
+
+[wallpapers]
+default = "Quill"
+
+[[wallpapers.extra]]
+source = "wallpapers/quill.bmp"
+name = "Quill"
+component = "quill"
+
+[[files]]
+source = "files/Quill/QUILL.EXE"
+destination = "C:\\Program Files\\Quill\\QUILL.EXE"
+component = "quill"
+
+[[files]]
+source = "files/Quill/quill.ico"
+destination = "C:\\Program Files\\Quill\\quill.ico"
+component = "quill"
+
+[[shortcuts]]
+name = "Quill"
+target = "C:\\Program Files\\Quill\\QUILL.EXE"
+working_dir = "C:\\Program Files\\Quill"
+icon = "C:\\Program Files\\Quill\\quill.ico"
+place = "desktop"
+
+[[shortcuts]]
+name = "Quill"
+target = "C:\\Program Files\\Quill\\QUILL.EXE"
+icon = "C:\\Program Files\\Quill\\quill.ico"
+place = "programs"
+folder = "Quill"
+
+[[startup]]
+name = "Quill"
+command = "C:\\Program Files\\Quill\\QUILL.EXE"
+
+[[components]]
+id = "quill"
+name = "Quill"
+licence = "Apache-2.0 OR MIT"
+copyright = "Liminal HQ"
+licence_files = ["licences/quill/LICENSE-APACHE", "licences/quill/LICENSE-MIT"]

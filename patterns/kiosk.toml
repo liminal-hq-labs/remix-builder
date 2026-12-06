@@ -1,0 +1,27 @@
+# Kiosk: one wallpaper, no desktop icons or stock links, and one program started at logon.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[pattern]
+id = "kiosk"
+title = "Kiosk"
+summary = "One wallpaper, a bare desktop and one program started at logon"
+needs = ["themes-10"]
+
+[recipe]
+extends = "base:afterglow"
+
+[base]
+kind = "afterglow-fork"
+
+[wallpapers]
+default = "Graphite"
+
+[desktop]
+hide_icons = true
+remove_links = ["Afterglow Read Me", "Command Prompt", "Install ReactOS"]
+
+[[startup]]
+name = "Kiosk"
+command = "C:\\Program Files\\Kiosk\\KIOSK.EXE"
