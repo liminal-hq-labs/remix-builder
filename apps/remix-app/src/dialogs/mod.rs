@@ -5,11 +5,14 @@
 
 //! The dialogs (`docs/app-screens.md`, "Dialogs"). Each is an ordinary Lintel [`App`](lintel_core::app::App) that
 //! answers through an [`AnswerSlot`], opened by the main window with [`open_child`] in a modal child window
-//! (`lintel_shell::dialog_window`), so the tests drive each one headless without a window. D4 to D6 are WP-RMX-11's.
+//! (`lintel_shell::dialog_window`), so the tests drive each one headless without a window.
 
 pub mod add_files;
 pub mod add_shortcut;
+pub mod cancel;
 pub mod consent;
+pub mod error;
+pub mod fetch;
 pub mod preferences;
 
 use std::sync::Arc;
@@ -178,5 +181,87 @@ pub fn open_about(app: &RemixBuilder) -> Task<Msg> {
 				.arg("version", env!("CARGO_PKG_VERSION"))
 				.ui(),
 		),
+	)
+}
+
+/// Opens D2, the download consent, listing `items`.
+pub fn open_consent(app: &RemixBuilder, items: Vec<consent::Item>) -> Task<Msg> {
+	let saved_in = app.work_folder().to_string_lossy().to_string();
+	open_child(
+		app,
+		consent::SIZE,
+		Some(s(msg::COMMON_CANCEL)),
+		false,
+		Msg::DownloadAnswered,
+		move |slot| {
+			consent::Consent::new(
+				items,
+				saved_in,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
+}
+
+/// Opens D4, asking whether to cancel the build.
+pub fn open_cancel(app: &RemixBuilder) -> Task<Msg> {
+	open_child(
+		app,
+		cancel::SIZE,
+		Some(s(msg::CANCEL_KEEP)),
+		false,
+		Msg::CancelAnswered,
+		move |slot| {
+			cancel::CancelBuild::new(Arc::new(move |answer| {
+				slot.send(answer);
+			}))
+		},
+	)
+}
+
+/// Opens D5 for an `error` event.
+pub fn open_error(app: &RemixBuilder, error: remix_events::ErrorEvent) -> Task<Msg> {
+	open_child(
+		app,
+		error::SIZE,
+		Some(s(msg::ERROR_CLOSE)),
+		error::Answer::Close,
+		Msg::ErrorAnswered,
+		move |slot| {
+			error::ErrorDialog::new(
+				&error,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
+}
+
+/// Opens D6, the consent to fetch sources.
+pub fn open_fetch(app: &RemixBuilder, items: Vec<consent::Item>, total: String) -> Task<Msg> {
+	let saved_in = app
+		.work_folder()
+		.join("sources")
+		.to_string_lossy()
+		.to_string();
+	open_child(
+		app,
+		fetch::SIZE,
+		Some(s(msg::COMMON_CANCEL)),
+		false,
+		Msg::FetchAnswered,
+		move |slot| {
+			fetch::FetchSources::new(
+				items,
+				total,
+				saved_in,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
 	)
 }

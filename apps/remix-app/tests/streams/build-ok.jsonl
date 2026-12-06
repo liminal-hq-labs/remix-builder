@@ -1,0 +1,59 @@
+{"v":1,"kind":"stage","id":"preflight","n":1,"of":11,"title":"Check the folder and host"}
+{"v":1,"kind":"log","level":"info","text":"folder ok, 1 wallpaper, 2 files","source":"remix"}
+{"v":1,"kind":"stage","id":"folder","n":2,"of":11,"title":"Read the remix folder"}
+{"v":1,"kind":"log","level":"info","text":"folder: starting","source":"engine"}
+{"v":1,"kind":"progress","id":"folder","done":8000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"folder: 8 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"folder","done":16000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"folder: 16 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"folder","done":24000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"folder: 24 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"folder","done":32000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"folder: 32 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"stage","id":"base","n":3,"of":11,"title":"Check the base disc"}
+{"v":1,"kind":"log","level":"info","text":"base: starting","source":"engine"}
+{"v":1,"kind":"progress","id":"base","done":8000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"base: 8 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"base","done":16000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"base: 16 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"base","done":24000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"base: 24 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"base","done":32000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"base: 32 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"stage","id":"extract","n":4,"of":11,"title":"Read the disc"}
+{"v":1,"kind":"log","level":"info","text":"extract: starting","source":"engine"}
+{"v":1,"kind":"progress","id":"extract","done":8000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"extract: 8 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"extract","done":16000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"extract: 16 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"extract","done":24000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"extract: 24 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"extract","done":32000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"extract: 32 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"stage","id":"cabinet","n":5,"of":11,"title":"Write the remix cabinet"}
+{"v":1,"kind":"log","level":"info","text":"cabinet: starting","source":"engine"}
+{"v":1,"kind":"progress","id":"cabinet","done":8000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"cabinet: 8 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"cabinet","done":16000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"cabinet: 16 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"cabinet","done":24000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"cabinet: 24 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"progress","id":"cabinet","done":32000000,"total":32000000,"unit":"bytes"}
+{"v":1,"kind":"log","level":"info","text":"cabinet: 32 MB of 32 MB","source":"engine"}
+{"v":1,"kind":"stage","id":"live","n":6,"of":11,"title":"Prepare the live files"}
+{"v":1,"kind":"log","level":"info","text":"live: notices written","source":"engine"}
+{"v":1,"kind":"warning","code":"WARN-UNDECLARED","text":"C:\\Sunset\\README.TXT has no licence declared.","subject":"files/Sunset/README.TXT"}
+{"v":1,"kind":"stage","id":"iso","n":7,"of":11,"title":"Write the disc"}
+{"v":1,"kind":"log","level":"info","text":"iso: read back, answers stock, 1302 files","source":"engine"}
+{"v":1,"kind":"artefact","kind_of":"iso","path":"sunset.iso","sha256":"1f0cabababababababababababababababababababababababababababab9a2e"}
+{"v":1,"kind":"stage","id":"licences","n":8,"of":11,"title":"Write the licence texts"}
+{"v":1,"kind":"stage","id":"package","n":9,"of":11,"title":"Finish the licence package"}
+{"v":1,"kind":"artefact","kind_of":"package","path":"licences","sha256":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}
+{"v":1,"kind":"stage","id":"boot_install","n":10,"of":11,"title":"Install in the test machine"}
+{"v":1,"kind":"log","level":"debug","text":"vm: private QEMU started, 768 MB, no network","source":"qemu"}
+{"v":1,"kind":"artefact","kind_of":"screenshot","path":"test-boot/install.png"}
+{"v":1,"kind":"log","level":"info","text":"Setup is copying files","source":"qemu"}
+{"v":1,"kind":"stage","id":"boot_logon","n":11,"of":11,"title":"Wait for the first logon"}
+{"v":1,"kind":"artefact","kind_of":"screenshot","path":"test-boot/desktop.png"}
+{"v":1,"kind":"artefact","kind_of":"receipt","path":"receipt.json","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}
+{"v":1,"kind":"done","outcome":"verified","receipt":"out/receipt.json"}

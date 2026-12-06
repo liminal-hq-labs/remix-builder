@@ -99,21 +99,11 @@ fn the_pseudo_locales_generate_every_string() {
 }
 
 #[test]
-fn tokens_are_filled_and_the_placeholder_files_are_empty() {
+fn tokens_are_filled() {
 	let _turn = LOCALE.lock().unwrap_or_else(|e| e.into_inner());
 	i18n::set_locale("en-CA");
 	let text = i18n::t(msg::APP_WINDOW_TITLE)
 		.arg("remix", "Sunset")
 		.resolve();
 	assert_eq!(text, "Sunset — Remix Builder");
-	for file in ["s7-licences", "s8-build", "s9-result", "d4-d6"] {
-		let path =
-			Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("messages/en-CA/{file}.toml"));
-		let body = fs::read_to_string(path).unwrap();
-		assert!(
-			body.lines()
-				.all(|line| line.trim().is_empty() || line.starts_with('#')),
-			"{file} is WP-RMX-11's"
-		);
-	}
 }

@@ -113,3 +113,16 @@ pub fn bmp_picture(bytes: &[u8]) -> Option<Picture> {
 	}
 	Picture::new(width, rows, rgba)
 }
+
+/// A PNG, JPEG or BMP file as a picture, shrunk to fit the mock's size (a test-boot screenshot).
+pub fn picture_of(path: &std::path::Path) -> Option<Picture> {
+	let bytes = std::fs::read(path).ok()?;
+	let bmp = remix_preview::convert_wallpaper_on(
+		&bytes,
+		remix_preview::MOCK_SIZE,
+		remix_preview::Fit::Fit,
+		[0, 0, 0],
+	)
+	.ok()?;
+	bmp_picture(&bmp)
+}
