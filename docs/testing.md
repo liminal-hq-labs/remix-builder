@@ -4,7 +4,7 @@ The gates the plan sets. Today CI runs the checks in `AGENTS.md`; each gate belo
 
 | Gate | What it proves | Where |
 |---|---|---|
-| Schema drift | the committed `schema/recipe-schema.json` equals `rl schema --json` | every pull request |
+| Schema drift | the committed `engine/schema/recipe-schema.json` equals `remix-engine schema --json` (RMX-71) | every pull request |
 | Licence package golden | a synthetic base kit (a small fixture tree, no ReactOS binaries) plus each pattern gives a package byte-equal to `tests/golden/licences/<pattern>/`; update with `RMX_UPDATE_GOLDEN=1` | every pull request |
 | Licence negative fixtures | one fixture per check code in 3.3, each must fail with that code; one per warning code in 3.4, each must warn and still build | every pull request |
 | Packaged sources | a fixture catalogue served from a local test server: sizes before fetch, a bad SHA-256 rejected and deleted, an interrupted fetch resumed, `--offline` with a full cache never opens a socket, `source/manifest.json` and `SOURCE.txt` golden | every pull request |

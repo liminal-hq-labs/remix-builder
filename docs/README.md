@@ -7,14 +7,16 @@
 | [remix-model.md](remix-model.md) | What a remix is, the base kit, how the delta is applied, what a remix can never change, the remix folder, the preview, safety |
 | [recipe-keys.md](recipe-keys.md) | Every recipe key a remix can set, the configuration patterns, Quill as a recipe |
 | [registry-values.md](registry-values.md) | How a remix reaches the registry, and the proposed typography and Porchlight keys for the Afterglow fork's settings |
-| [cli.md](cli.md) | The `remix` command line: the seam with `rl`, every command, the contract |
-| [events.md](events.md) | The JSON-lines event protocol between `rl`, `remix` and the app, and the error codes |
+| [cli.md](cli.md) | The `remix` command line: the seam with the engine, every command, the contract |
+| [events.md](events.md) | The JSON-lines event protocol between the engine, `remix` and the app, and the error codes |
+| [briefs/engine/INTERFACES.md](briefs/engine/INTERFACES.md) | The contract between the engine, `remix`, the app and Quill: commands, events, the kit, the inventory, the lock, the payload manifest, the licence package, the `v86` output |
 | [licences.md](licences.md) | The licence package, the checks that fail a build, the warnings that never do, the licence manager |
 | [app-screens.md](app-screens.md) | The app's behaviour, then every screen and dialog with its strings |
 | [lintel.md](lintel.md) | Lintel's real state, how the app depends on it, and its gaps |
 | [packaging.md](packaging.md) | Hosts, packages, and the plan's reconciliation with the toolkit plan |
 | [testing.md](testing.md) | The CI gates the plan sets |
-| [work-packages.md](work-packages.md) | WP-RMX-0 to WP-RMX-18: where each lands, finish lines, ownership, budgets, waves, the first demo |
+| [work-packages.md](work-packages.md) | WP-RMX-0 to WP-RMX-20: order, waves, status, the first demo and the Quill demo |
+| [briefs/](briefs/RECONCILIATION.md) | Each package's whole brief, engine and Rust, and how the two sides' contracts were reconciled |
 | [decisions.md](decisions.md) | Every `RMX-n` decision and proposal, with defaults and where to swap |
 | [progress.md](progress.md) | Phase log, newest first |
 | [new-project.md](new-project.md) | The Labs template's checklist for a new project |
@@ -36,6 +38,6 @@ These pages were written from the remix builder plan of 2026-12-03, which stays 
 | §7, §7a (packaging, the toolkit plan) | [packaging.md](packaging.md), and Lintel's real state in [lintel.md](lintel.md) |
 | §8 (CI gates) | [testing.md](testing.md) |
 | §9, §11 (work packages, the first demo) | [work-packages.md](work-packages.md) |
-| §10 (Quill) | [recipe-keys.md](recipe-keys.md) |
+| §10 (Quill) | [recipe-keys.md](recipe-keys.md); superseded by WP-RMX-19 ([briefs/engine/WP-RMX-19.md](briefs/engine/WP-RMX-19.md)) |
 | §12 (what the plan does not verify) | [progress.md](progress.md) |
 | `OWNER DECISIONS.md` | [decisions.md](decisions.md), RMX-1 to RMX-44 |

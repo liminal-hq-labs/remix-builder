@@ -18,9 +18,9 @@
 
 ## Project status
 
-Remix Builder is a [Liminal HQ Labs](https://github.com/liminal-hq-labs) experiment: the `remix` command line and a small native app, on the Lintel toolkit, for making your own remix of Afterglow for ReactOS. It is **experimental**, so interfaces, file formats and behaviour may change between any two commits. `SPEC.md` is the source of truth for behaviour, and `docs/decisions.md` records why. The [Labs charter](https://github.com/liminal-hq-labs/.github/blob/main/docs/labs-charter.md) covers what that status means and how a project graduates.
+Remix Builder is a [Liminal HQ Labs](https://github.com/liminal-hq-labs) experiment: the `remix` command line, a small native app on the Lintel toolkit, and the Python engine `remix-engine` behind them, for making your own remix of Afterglow for ReactOS from the Afterglow Remaster's disc. It is **experimental**, so interfaces, file formats and behaviour may change between any two commits. `SPEC.md` is the source of truth for behaviour, and `docs/decisions.md` records why. The [Labs charter](https://github.com/liminal-hq-labs/.github/blob/main/docs/labs-charter.md) covers what that status means and how a project graduates.
 
-The repository is the memory: `SPEC.md` (behaviour), `docs/decisions.md` (`RMX-n`, reserved in `docs/ids`), `docs/progress.md` (phase log, newest first), `docs/work-packages.md` (who owns what) and one doc per topic. A fresh agent resumes from these alone. The plan they were written from lives outside the repository, in `~/Documents/Liminal HQ/Remix builder/` (`PLAN.md`, `OWNER DECISIONS.md`, `SCREENS.md`); those files are read-only inputs, and the repository's copies win.
+The repository is the memory: `SPEC.md` (behaviour), `docs/decisions.md` (`RMX-n`, reserved in `docs/ids`), `docs/progress.md` (phase log, newest first), `docs/work-packages.md` (who owns what, in what order), `docs/briefs/` (each package's whole brief, and `engine/INTERFACES.md`, the contract between the engine and Rust) and one doc per topic. A fresh agent resumes from these alone. The plan they were written from lives outside the repository, in `~/Documents/Liminal HQ/Remix builder/` (`PLAN.md`, `OWNER DECISIONS.md`, `SCREENS.md`); those files are read-only inputs, and the repository's copies win.
 
 ## Spelling and writing
 
@@ -74,10 +74,11 @@ The repository is the memory: `SPEC.md` (behaviour), `docs/decisions.md` (`RMX-n
 - **Shared CI images** come from [`liminal-hq/.github`](https://github.com/liminal-hq/.github) (`ci-rust`, `ci-web`, `tauri-ci-desktop` and others). Pick the leanest tier that fits and pin it by digest. A project image belongs here only when no shared tier covers it.
 - **Dependabot** is off. Add `.github/dependabot.yml` only when the project opts in (see `docs/new-project.md`).
 
-- **Toolchain:** Rust 1.98.0 (`rust-toolchain.toml`), edition 2024, the same pin as Lintel and `rl`'s `tools/afterfetch`. CI runs in the shared `ci-rust` image, pinned by digest.
+- **Toolchain:** Rust 1.98.0 (`rust-toolchain.toml`), edition 2024, the same pin as Lintel. CI runs the Rust jobs in the shared `ci-rust` image, pinned by digest. The engine needs Python 3.12 or later and nothing outside the standard library; `ruff` (tabs, line length 140) and `pytest` are its dev tools, and its CI jobs run on `ubuntu-24.04` with the disc tools from apt.
 - **Two workspaces.** The root workspace (`crates/*`) is what CI builds. The app, `apps/remix-app`, is its own workspace, excluded from the root, because it depends on Lintel by a local path (`../../../lintel`) that CI does not have, and Lintel's winit patch only applies at a workspace root (RMX-1.2). Build it with `cargo check --manifest-path apps/remix-app/Cargo.toml` on a machine with Lintel cloned beside this repository.
-- **One target folder.** Both workspaces build into `target/` at the repository root (`apps/remix-app/.cargo/config.toml` points there), so a local build of the app does not make a second copy of the shared dependencies. Prefer `cargo check` to `cargo build`; disk is tight on the build machines.
-- **The engine** is `rl` from [reactos-liminal](https://github.com/liminal-hq-labs/reactos-liminal) at the tag and commit in `engine.toml`. Never edit `rl` from here: engine changes are that repository's pull requests (the Python work packages in `docs/work-packages.md`).
+- **One target folder.** Both workspaces build into `target/` at the repository root (`apps/remix-app/.cargo/config.toml` points there), so a local build of the app does not make a second copy of the shared dependencies. When several builders work at once, each sets `CARGO_TARGET_DIR=/mnt/games/scratch/remix-builder/target/wp-rmx-<n>` instead and deletes it on merge (RMX-67). Prefer `cargo check` to `cargo build`; disk is tight on the build machines.
+- **Scratch.** The engine's work folder is `$REMIX_WORK` (default `~/.cache/remix-builder`); on this machine heavy scratch, the proxy base disc and kits go under `/mnt/games/scratch/remix-builder`, never `/tmp` or `/home` (RMX-67).
+- **The engine** is `remix-engine` in `engine/` (`engine/src/remix_engine/`), standard-library Python, run as `python3 -P -m remix_engine` with `PYTHONPATH` set to `engine/src` or the zipapp `remix-engine.pyz` (RMX-61, RMX-68). `engine.toml` names its version and the host tools it was tested with. `rl` (reactos-liminal) is retired: read-only reference code to copy from, with the source module and commit named in each copied file, never edited from here.
 
 ## Licence headers
 
@@ -95,11 +96,11 @@ Use `#` comments for shell, YAML, TOML and Dockerfiles, and an XML comment for S
 ## Architecture rules
 
 - **SPEC first.** A change to behaviour, interfaces, settings or defaults updates `SPEC.md` in the same change.
-- **`rl` is the engine.** Rust never re-implements recipe resolution, locks, cabinets, the first-logon script or ISO writing. It reads `rl schema --json`, calls `rl explain`, `rl lock` and `rl remix-iso`, and reads their JSON (RMX-2).
-- **The folder is the interface.** The app edits a remix folder through `remix-model`, the same library the CLI uses, and journals each edit as a `remix` command; the app never builds in-process and never runs QEMU or `rl` itself, only `remix build` and `remix verify` as child processes (RMX-8, PLAN §4.4).
+- **`remix-engine` is the engine.** Rust never re-implements recipe resolution, locks, kits, cabinets, the first-logon script, ISO writing, the test boot or the `v86` image. It embeds the schema `remix-engine schema --json` prints (`engine/schema/recipe-schema.json`), calls `explain`, `lock`, `kit`, `remix-iso`, `remix-verify` and `remix-image`, and reads their JSON and event lines as [docs/briefs/engine/INTERFACES.md](docs/briefs/engine/INTERFACES.md) says (RMX-2, RMX-61, RMX-71).
+- **The folder is the interface.** The app edits a remix folder through `remix-model`, the same library the CLI uses, and journals each edit as a `remix` command; the app never builds in-process and never runs QEMU or the engine itself, only `remix build`, `remix verify`, `remix check`, `remix doctor` and `remix licences fetch` as child processes (RMX-8, RMX-73, PLAN §4.4).
 - **No UI in the crates.** `remix-model`, `remix-cli`, `remix-licence` and `remix-preview` have no toolkit dependency, so they build on every host and survive a toolkit change (RMX-27).
-- **The checker is independent.** `remix-licence` checks the package `rl` writes without sharing its code, so the generator cannot mark its own homework (RMX-35).
-- **No network surprises.** Nothing connects at start; every download is shown with its size and asked for first; `--offline` never opens a socket (RMX-23).
+- **The checker is independent.** `remix-licence` checks the package the engine writes without sharing its code, so the generator cannot mark its own homework (RMX-35, RMX-74).
+- **No network surprises.** Nothing connects at start; every download is shown with its size and asked for first; `--offline` never opens a socket; the engine never opens one at all (RMX-23).
 - **Owned folders only.** `remix` writes only inside a folder that holds `.remix/owned` or an empty folder it then marks (SPEC "Safety").
 
 ## Testing
@@ -111,6 +112,7 @@ Use `#` comments for shell, YAML, TOML and Dockerfiles, and an XML comment for S
 - `python3 scripts/check-ids.py` and `python3 -m unittest discover -s scripts/tests` — decision ids and the CI gate
 - `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` — the root workspace
 - `cargo check --manifest-path apps/remix-app/Cargo.toml` — the app, locally only (needs Lintel beside this repository)
+- `cd engine && ruff check . && ruff format --check . && (ulimit -v 4000000; timeout 600 python3 -m pytest -q)` — the engine (`-m disc` runs the tests that need the proxy disc)
 - `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint` — workflows
 
 State exactly what was and was not run when reporting results.
@@ -130,14 +132,16 @@ State exactly what was and was not run when reporting results.
 README.md SPEC.md AGENTS.md CLAUDE.md LICENSE-APACHE LICENSE-MIT
 .editorconfig .markdownlint.jsonc .gitignore .gitattributes rustfmt.toml rust-toolchain.toml
 Cargo.toml Cargo.lock engine.toml
+engine/            remix-engine: pyproject.toml, src/remix_engine/, tests/, schema/
 crates/
   remix-model/     the remix folder, its layout and the recipe types
   remix-cli/       the `remix` binary
   remix-licence/   the independent licence-package checker
   remix-preview/   the desktop mock, wallpaper conversion and icon frames
 apps/remix-app/    the Lintel app, its own workspace (not built by CI)
+patterns/          the configuration patterns remix init copies
 assets/            hero banner
-docs/              specification topics, decisions, ids, progress, work packages
+docs/              specification topics, decisions, ids, progress, work packages; briefs/ holds each package's brief
 scripts/           header, banner and id checks, the CI gate
 .github/           CI workflow, issue and pull request templates, release notes configuration
 ```
