@@ -1,0 +1,22 @@
+# Dark: the Graphite scheme, desktop icons hidden.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[pattern]
+id = "dark"
+title = "Dark"
+summary = "Graphite colours and no desktop icons"
+needs = ["themes-10"]
+
+[recipe]
+extends = "base:afterglow"
+
+[base]
+kind = "afterglow-fork"
+
+[appearance]
+scheme = "graphite"
+
+[desktop]
+hide_icons = true

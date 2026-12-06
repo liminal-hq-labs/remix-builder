@@ -1,0 +1,22 @@
+# Minimal: one wallpaper and the stock desktop links removed; the trim comes with WP-RMX-14.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[pattern]
+id = "minimal"
+title = "Minimal"
+summary = "A trimmed disc with one wallpaper and no stock desktop links"
+needs = ["trim-on-disc"]
+
+[recipe]
+extends = "base:afterglow"
+
+[base]
+kind = "afterglow-fork"
+
+[wallpapers]
+default = "Dusk"
+
+[desktop]
+remove_links = ["Afterglow Read Me", "Command Prompt", "Install ReactOS"]

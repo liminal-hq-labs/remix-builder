@@ -1,0 +1,28 @@
+# Retro: a planner's guess at a stock-looking desktop, since the fork has no key for the stock style or the screen size (RMX-24).
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[pattern]
+id = "retro"
+title = "Retro"
+summary = "A light palette, tiled wallpaper, small icons and a linear mouse (a guess at the stock look)"
+needs = ["themes-10"]
+
+[recipe]
+extends = "base:afterglow"
+
+[base]
+kind = "afterglow-fork"
+
+[appearance]
+scheme = "dusk-light"
+
+[wallpapers]
+fit = "tile"
+
+[desktop]
+icon_size = 16
+
+[mouse]
+linear = true

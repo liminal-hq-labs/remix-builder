@@ -1,0 +1,17 @@
+# Afterglow: the identity remix, nothing set, so the disc comes out as published.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[pattern]
+id = "afterglow"
+title = "Afterglow"
+summary = "The Afterglow Remaster as published, nothing changed"
+needs = []
+
+[recipe]
+extends = "base:afterglow"
+
+[base]
+kind = "afterglow-fork"
+
