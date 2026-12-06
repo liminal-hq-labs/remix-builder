@@ -1,0 +1,8 @@
+[Theme]
+DisplayName=Afterglow Dusk
+
+[Control Panel\Desktop]
+Wallpaper=%SystemRoot%\Web\Wallpaper\Dusk.bmp
+
+[VisualStyles]
+ColorStyle=Dusk

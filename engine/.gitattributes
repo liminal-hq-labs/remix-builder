@@ -1,0 +1,6 @@
+# Fixtures are compared byte for byte, so git must not change their line ends.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+tests/fixtures/** -text

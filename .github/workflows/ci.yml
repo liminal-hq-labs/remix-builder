@@ -177,6 +177,66 @@ jobs:
       - name: Run the registry's tests
         run: python3 -m unittest discover -s scripts/tests
 
+  # The engine (engine/): standard-library Python, 3.12 or later. Ruff and pytest are its only tools.
+  engine-lint:
+    name: Engine lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install ruff
+        run: python3 -m pip install ruff
+
+      - name: Check the code
+        run: ruff check .
+
+      - name: Check the formatting
+        run: ruff format --check .
+
+  engine-tests:
+    name: Engine tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install the disc tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso genisoimage gcab cabextract mtools zstd
+
+      - name: Install pytest
+        run: python3 -m pip install pytest
+
+      # The `disc` marker needs the proxy disc, which CI does not have, so those tests are not selected.
+      - name: Run the tests
+        run: |
+          ulimit -v 4000000
+          timeout 600 python3 -m pytest -q
+
   # The one check a ruleset requires. A job skipped by its own `if:` counts as passing, so this fails on anything that is not a
   # success. Every gating job above must be listed in `needs`; a test enforces it.
   ci-result:
@@ -193,6 +253,8 @@ jobs:
       - fmt
       - clippy
       - test
+      - engine-lint
+      - engine-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
