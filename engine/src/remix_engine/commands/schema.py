@@ -1,20 +1,26 @@
-# `remix-engine schema`: the recipe schema. Not built yet; the package that builds it replaces this stub.
+# `remix-engine schema [--json]`: the recipe schema, every key a remix can set.
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 import argparse
 
-from . import not_built
+from .. import canonical, schema
 
 NAME = "schema"
-PACKAGE = "WP-RMX-1"
-HELP = "the recipe schema (not built yet, WP-RMX-1)"
-STUB = True
+HELP = "print the recipe schema: every key a remix can set"
 
 
 def add_arguments(parser: argparse.ArgumentParser) -> None:
-	"""A stub accepts whatever its package will define, so the usage error is the package's to give."""
+	parser.add_argument("--json", action="store_true", help="print the schema as JSON (the form the Rust side reads)")
 
 
 def run(args: argparse.Namespace, context) -> int:
-	return not_built(NAME, PACKAGE)
+	document = schema.document()
+	if args.json:
+		print(canonical.dumps(document), end="")
+		return 0
+	for entry in document["keys"]:
+		kind = entry["type"] if entry["kind"] == "value" else "array of tables"
+		default = f" (default {entry['default']!r})" if entry["kind"] == "value" and entry.get("default") is not None else ""
+		print(f"{entry['key']}: {kind}{default}. {entry['summary']}")
+	return 0
