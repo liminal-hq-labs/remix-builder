@@ -16,6 +16,16 @@ This is how `remix` runs it (RMX-68): `-P` keeps the current folder off the modu
 
 Standard output carries results only. Logs go to standard error as `[tag HH:MM:SS] text`, and events go to standard output with `--events -` (which then carries only event lines) or to `--events FD` (RMX-69). Exit codes: 0 success, 1 the command failed, 2 a usage error, 130 cancelled (RMX-70). A command whose package has not landed exits 1 with `remix-engine NAME: not built yet (WP-RMX-n)`.
 
+## Packaging
+
+`bash scripts/build-engine.sh OUT_DIR` makes `OUT_DIR/remix-engine.pyz` and `OUT_DIR/remix-engine.pyz.sha256`: the package from `engine/src` in one zipapp (`#!/usr/bin/env python3`, entry point `remix_engine.__main__:main`, about 165 KB). It runs on any Python 3.12 or later with nothing installed and no network. `python3 remix-engine.pyz --version` and `python3 -P -m remix_engine` with `PYTHONPATH=remix-engine.pyz` are the same program.
+
+- **Reproducible.** The script copies the package to a staging folder, leaves out `__pycache__`, writes `remix_engine/_build.py` (`VERSION` and `TOOLS` from `engine.toml`, `COMMIT` from `git rev-parse HEAD`, or `unknown` outside git) and a `remix_engine/COMMIT` file, gives every entry the date 1980-01-01 and the same modes, and packs the files in sorted order. Two runs on one commit give the same bytes whatever the umask, clock or time zone; CI builds twice and compares. A checkout has no `_build.py` (it is ignored by git), so `__init__.py` falls back to `0.1.0` and `unknown`.
+- **Data files.** `remix_engine/data/*.toml` are packed with the code and read through `importlib.resources`, so `kit` and `inventory` work from the archive exactly as from a checkout; a test compares the two.
+- **Identity.** `remix-engine --version` prints `remix-engine 0.1.0 (COMMIT)`, answered before the commands are imported (about 10 ms). `doctor` says whether the engine runs from a `zipapp` or a `checkout` and warns, never fails, when a tool's version differs from the one in `engine.toml`'s `[tools]`; a zipapp carries the table inside, a checkout reads `engine.toml`.
+- **How `remix` finds it**, first match wins: `$REMIX_ENGINE` (a path to the `.pyz` or to `engine/src`; when it is set nothing else is tried), `remix-engine.pyz` beside the `remix` binary, `../share/remix-builder/remix-engine.pyz` relative to the binary, then `engine/src` found by walking up from the binary in a checkout. Then it runs `python3 -P -m remix_engine …` with `PYTHONPATH` set to what it found. When none exists the error is `engine.missing`, naming the paths tried. `remix` runs `--version` once per process and expects the first word to be `remix-engine`.
+- **Not done here.** Putting the file in the Linux tarball and the AppImage is WP-RMX-13's; nothing is published, tagged or attached to a release.
+
 ## Commands today
 
 - `probe ISO [--json]` says what a disc is: `afterglow-fork`, `rl-disc` or `unknown` (RMX-91), its volume, publisher, boot entry, Setup hooks, detected features and file count. It reads the disc with `xorriso` and extracts three small INF files into the work folder. A file that is missing or not an ISO exits 1 with `base.missing`.

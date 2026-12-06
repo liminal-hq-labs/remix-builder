@@ -4,11 +4,19 @@ Which hosts build, run and test-boot a remix, and how the app ships. Lintel's ac
 
 | Host | App | Engine (`remix build`) | Test boot |
 |---|---|---|---|
-| Linux x86_64 | yes: a tarball and an AppImage (RMX-17) | **yes**: Python 3.12, `xorriso`, `gcab 1.6`, `genisoimage 1.1.11`, all apt packages on Ubuntu 24.04 (docs/release.md) | yes with KVM; without KVM the install takes hours (Quill's QAGRR workflow note), so the app offers build without test boot |
+| Linux x86_64 | yes: a tarball and an AppImage (RMX-17) | **yes**: Python 3.12 or later and the tools in `engine.toml` (`xorriso 1.5.8`, `mkisofs 3.02a09` or `genisoimage 1.1.11`, `gcab 1.6`, `cabextract 1.11`, `mtools 4`, `qemu-system-i386 11`, `zstd 1.5`), all apt packages on Ubuntu 24.04: `apt install xorriso genisoimage gcab cabextract mtools qemu-system-x86 zstd` (docs/release.md) | yes with KVM; without KVM the install takes hours (Quill's QAGRR workflow note), so the app offers build without test boot |
 | Windows 10 and 11 | after the toolkit's Windows platform package (Lintel WP-UIK-15, its wave 7): MSI, made with Liminal Installer (RMX-17) | later, through WSL 2: the app runs `wsl.exe --exec remix build --events` in a pinned distribution. Not verified | only where WSL 2 exposes KVM (nested virtualisation on Windows 11); not verified |
 | macOS | later: the toolkit plan puts macOS out of scope for v0 (Lintel UIK-5), so an unsigned `.app` in a `.dmg` waits for it | later, through a pinned Linux container (RMX-16); a native run with Homebrew tools is untested (`genisoimage` 1.1.11 and `gcab` availability unknown; a different writer gives different bytes, which `rl doctor` reports) | QEMU without KVM: x86 is emulated on Apple silicon and slow; Intel Macs could use HVF; not verified |
 
 What works only on Linux first: everything that builds, and the app itself while the toolkit is Linux-only. Once the app runs on Windows (and later macOS) it opens, edits, checks the licence package and previews there, because those are Rust and need no engine; Build is disabled with the reason until the WSL or container engine package lands. The `remix` CLI's editing, licence and preview commands build for all three today, since they need no toolkit.
+
+## The engine package
+
+The engine ships as `remix-engine.pyz`, one reproducible zipapp made by `scripts/build-engine.sh` ([engine.md](engine.md#packaging)); its `.sha256` sits beside it. It needs Python 3.12 or later and nothing else of its own.
+
+- **In the Linux tarball and the AppImage** the file goes beside the `remix` binary (the tarball also accepts `share/remix-builder/remix-engine.pyz`), which is where `remix` looks first after `$REMIX_ENGINE`. WP-RMX-13 bundles it; WP-RMX-20 only makes it.
+- **Source offer.** The zipapp is its own source: it holds the engine's `.py` files unmodified, so anyone can unzip it and read or run them. The repository tag the commit in `remix-engine --version` names is the corresponding source, along with `engine.toml` and `scripts/build-engine.sh`, which rebuild the same bytes.
+- **Quill and the app's packages** pin the file by its SHA-256, the value in `remix-engine.pyz.sha256`.
 
 ## Against the toolkit plan
 
