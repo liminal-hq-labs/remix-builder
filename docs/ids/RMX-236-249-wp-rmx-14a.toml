@@ -1,0 +1,11 @@
+# Decision-id block RMX-236 to RMX-249. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+prefix = "RMX"
+first = 236
+last = 249
+owner = "wp-rmx-14a"
+status = "reserved"
+source = "docs/decisions.md"

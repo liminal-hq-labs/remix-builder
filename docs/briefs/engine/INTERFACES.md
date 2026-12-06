@@ -86,6 +86,8 @@ Unchanged from `docs/events.md` version 1: JSON lines, `"v": 1`, kinds `stage`, 
 
 `type` is one of `string` (`max`, optional `pattern`, a regular expression the whole value must match), `bool`, `int` (`min`, `max`), `enum` (`choices`), `path` (relative to the remix folder, must exist), `list` (`of`: an element type), `sha256`. `needs` names `features` from the kit; a key whose need is missing, or whose `bases` lack the folder's base kind, is refused with `key.unsupported`. `test_only` keys (`[install]`) apply to the test install CD and the `v86` image only. An `array-table` key also names its `identity`, the field that names one entry (`name` for `shortcuts`, `startup` and `wallpapers.extra`, `destination` for `files`, `id` for `components`), which `remix remove` uses. The order of `keys` is the canonical table order `remix` writes `remix.toml` in. The full key list is WP-RMX-1's; the committed copy is `engine/schema/recipe-schema.json`, which `remix-model` embeds (RMX-71).
 
+The document also carries a top-level `trim` object for the app (WP-RMX-14a): `profiles` (`id`, `title`, `summary`, `groups`; `full` first, with no groups) and `groups` (the user groups: `id`, `title`, `summary`, `needs`, `addon`, `installed_bytes`, `parts_bytes`). The `trim.profile`, `trim.remove`, `trim.keep` and `trim.files` keys are ordinary scalar keys, so `remix set` needs no code of its own for them; `docs/trim.md` has the rules.
+
 ## The kit (`KIT.tar`, WP-RMX-2)
 
 A reproducible tar (sorted names, mode 0644, uid and gid 0, mtime `0`, no compression) holding:
@@ -184,7 +186,9 @@ The shape in `docs/licences.md`, made exact:
 }
 ```
 
-`remix.sha256` is the SHA-256 of the canonical JSON of the resolved recipe minus `[base]`. `keys` holds every scalar key whose resolved value differs from its default.
+`remix.sha256` is the SHA-256 of the canonical JSON of the resolved recipe minus `[base]`, leaving out the `trim.*` keys while they are at their defaults. `keys` holds every scalar key whose resolved value differs from its default.
+
+A remix that trims something adds a `trim` block: `{"data_sha256": "…", "groups": ["droid", "games"], "removed": [{"name": "sol.exe", "dir_id": 2, "sha256": "…"}]}`, the engine's trim data file's hash (so a change to the data shows as `lock.drift`), the groups left off and the `[SourceFiles]` entries each takes, with the SHA-256 the kit lists for them. A remix that trims nothing has no `trim` block.
 
 ## The remix payload manifest (`NAME.payload.json`, WP-RMX-3)
 
@@ -212,6 +216,8 @@ The shape in `docs/licences.md`, made exact:
 
 `install.files[].how` is `cabinet` (copied by text-mode Setup) or `first-logon` (copied by `REMIX.CMD`). `hive` is `default-user` (`HKCU` lines, which reach every new user), `machine` (`HKLM`) or `classes` (`HKCR`). `first_logon` is `null` when the remix needs none; `testcd_only` lists cabinet files only the test install CD carries (the reporting `REMIX.CMD` of a remix that needs no script). Installed paths are relative to the system drive's root (`ReactOS/...`, `Quill/...`).
 
+A remix that trims adds `install.trim` (the key is absent otherwise; a reader takes a missing key as `null`): `{"profile": "compact", "groups": […], "kept_addons": […], "removed": [{"path": "ReactOS/system32/sol.exe", "sha256": "…", "size": 0, "component": "reactos"}], "absent": ["ReactOS/Installer"], "replaced": [{"path": "ReactOS/inf/shortcuts.inf", "sha256": "…"}], "shortcuts_removed": [{"inf": "shortcuts.inf", "line": "…"}], "registry_removed": [{"hive": "machine", "key": "SOFTWARE\\…", "name": ""}]}`. `removed` are files the installed system must not hold, `absent` folders the install must not make (nothing may be under them), `replaced` the filtered INFs of `reactos.cab` that `remix.cab` carries instead (they are also in `install.files`, so their bytes are checked like any other), `kept_addons` groups the profile names that the `iso` target keeps. `disc.changed` lists `i386/reactos.inf` and `i386/registry.inf`; `reactos.cab` is never in it.
+
 ## The licence package (`out/licences/`)
 
 Who writes which file (RMX-74). The engine's `remix-iso` writes into `STAGE` (WP-RMX-3): `inventory.json`, `REMIX-README.txt`, `REMIX-CHANGES.txt`, `SOURCE.txt`, `CREDITS.txt` and `LICENSES/`. `remix` (WP-RMX-7, with WP-RMX-17 for sources) moves them into `out/licences/` and adds `README-AFTERGLOW.txt` and `AFTERGLOW-CHANGES.txt` copied from the kit's `notices/`, `INVENTORY.txt` (a plain rendering of `inventory.json`), `WARNINGS.txt`, `source/` with `source/manifest.json` when sources are included, and `SHA256SUMS` last. There is no `NOTICE.txt`, `CHANGES.txt` or `README.txt`: `REMIX-README.txt` carries the unofficial sentence and "not legal advice" that `LIC-UNOFFICIAL` looks for. `remix-licence` checks the result without sharing the engine's code (RMX-35).
@@ -238,6 +244,8 @@ ASCII lines, CRLF: `remix: start NONCE`, `remix: status ACTION NONCE RC` (one pe
 ```
 
 `outcome` is `verified` or `failed`; a failure also names its `error` code at the top level (`"error": "logon.failed"`).
+
+When the payload has `install.trim`, the report adds `trim`: `{"removed_present": [], "absent_present": [], "registry_present": [], "dangling_links": [{"link": "…", "target": "…"}], "empty_folders": [], "links_checked": 97}`. Every list should be empty; the first entry that is not makes the run `failed` with `logon.failed`. A shortcut is checked when it is under `Documents and Settings/*/` in `Desktop`, `Start Menu` or the Quick Launch folder and its target is a path on the system drive; an empty `Startup` or `Administrative Tools` folder is how Setup leaves them and is not counted.
 
 ## The `v86` output (`out/v86/`, WP-RMX-15) — what Quill consumes
 

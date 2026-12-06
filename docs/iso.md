@@ -21,3 +21,7 @@ The disc is written beside its destination as `NAME.iso.part`, read back, and on
 - every file FreeLoader opens at boot to be found by its own comparison;
 - the boot entry to be x86 and no-emulation with a load size of 4 and to point at `/loader/isoboot.bin`;
 - the hybrid record to carry the `0x55AA` signature, partition type `0x96` and the boot image's address.
+
+## Trim
+
+With `[trim]` set, the cabinet stage ([remix-model.md](remix-model.md), "How the delta is applied") also leaves lines out of the disc's own INFs, and the disc writer carries the result like any other edited file. The three files that change are `i386/reactos.inf` (the `[SourceFiles]` lines of the groups, and the `[Directories]` line of any folder left without a file, unless it had none in the base), `i386/registry.inf` (exact values, each present once) and `i386/txtsetup.sif` as for every remix. The INFs that live inside `reactos.cab` (`shortcuts.inf`, `rosapps_shortcuts.inf`, `syssetup.inf`) are read from the cabinet, checked against the kit's SHA-256, filtered, and written into `remix.cab` under the same name and directory id; their lines are taken out of `reactos.inf`, so Setup installs the filtered copy and never queues the original. `reactos.cab` is byte for byte what the base ships, the disc keeps its size, and the read-back checks every changed file like the rest. [trim.md](trim.md) has the groups, the refusals and the add-on rule.
