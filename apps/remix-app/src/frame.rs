@@ -128,22 +128,25 @@ impl RemixBuilder {
 			)
 			.into()],
 		);
+		let open = self.session.is_some();
+		let running = self.run.as_ref().is_some_and(|run| run.running());
 		let build = Menu::new(
 			ui(msg::MENU_BUILD),
 			[
 				MenuItem::new(ui(msg::MENU_CHECK), Msg::Go(Screen::Build))
-					.enabled(false)
+					.enabled(open && !running)
 					.into(),
-				MenuItem::new(ui(msg::MENU_BUILD_ONLY), Msg::Go(Screen::Build))
+				MenuItem::new(ui(msg::MENU_BUILD_ONLY), Msg::StartBuild(false))
 					.shortcut(Shortcut::ctrl('b'))
-					.enabled(false)
+					.enabled(open && !running)
 					.into(),
-				MenuItem::new(ui(msg::MENU_BUILD_AND_BOOT), Msg::Go(Screen::Build))
+				MenuItem::new(ui(msg::MENU_BUILD_AND_BOOT), Msg::StartBuild(true))
 					.shortcut(Shortcut::ctrl('b').with_shift())
-					.enabled(false)
+					.enabled(open && !running)
 					.into(),
-				MenuItem::new(ui(msg::MENU_CANCEL_BUILD), Msg::Noop)
-					.enabled(false)
+				MenuItem::new(ui(msg::MENU_CANCEL_BUILD), Msg::AskCancel)
+					.shortcut(Shortcut::ctrl('.'))
+					.enabled(running)
 					.into(),
 			],
 		);
@@ -193,7 +196,13 @@ impl RemixBuilder {
 		} else {
 			s(msg::STATUS_NO_REMIX)
 		};
-		[base, saved, s(msg::STATUS_LAST_BUILD_NONE)].join(" · ")
+		let last = match self.receipt.as_ref() {
+			Some(receipt) => t(msg::RESULT_STATUS_LAST)
+				.arg("outcome", &receipt.outcome)
+				.resolve(),
+			None => s(msg::STATUS_LAST_BUILD_NONE),
+		};
+		[base, saved, last].join(" · ")
 	}
 
 	fn nav(&self) -> Element<Msg> {
