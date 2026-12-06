@@ -3,8 +3,8 @@
 // (c) Copyright 2026 Liminal HQ, Scott Morris
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-//! S2 (`docs/app-screens.md`). The schemes are the schema's choices (the fork has ten), not a list in the app. Keys the
-//! schema names differently (`desktop.*` or the older `settings.*`) are found through [`Session::first_key`]. The
+//! S2 (`docs/app-screens.md`). The schemes are the schema's choices (the fork has ten), not a list in the app. Keys are
+//! looked up by their schema names (`desktop.*`, `mouse.linear`) through [`Session::first_key`]. The
 //! preview is `remix-preview`'s mock, drawn off the UI thread and always labelled "Preview, not a screenshot".
 
 use lintel_core::element::Element;
@@ -132,7 +132,7 @@ impl RemixBuilder {
 			),
 			note(ui(msg::APPEARANCE_DISPLAY_NOTE)),
 		];
-		if let Some(key) = session.first_key(&["desktop.icon_size", "settings.icon_size"]) {
+		if let Some(key) = session.first_key(&["desktop.icon_size"]) {
 			let current = session.string(key);
 			let mut sizes: Vec<String> = ["16", "24", "32", "40", "48"]
 				.iter()
@@ -163,8 +163,7 @@ impl RemixBuilder {
 				),
 			));
 		}
-		if let Some(key) = session.first_key(&["desktop.hide_icons", "settings.hide_desktop_icons"])
-		{
+		if let Some(key) = session.first_key(&["desktop.hide_icons"]) {
 			left.push(self.flag(key, msg::APPEARANCE_HIDE_ICONS));
 		}
 		if session.has_key("mouse.linear") {

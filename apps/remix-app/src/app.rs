@@ -1051,20 +1051,17 @@ impl RemixBuilder {
 	fn add_wallpaper(&mut self, path: &Path) -> Task<Msg> {
 		let name = wallpaper_name(path);
 		let path = path.to_path_buf();
-		let Ok(bmp) = std::fs::read(&path) else {
+		let Some(bmp) = self
+			.session
+			.as_ref()
+			.and_then(|session| preview::wallpaper_bmp(session, &path))
+		else {
 			self.notice = Some(Notice {
-				text: Words::Text(t(msg::WALLPAPERS_BMP_ONLY)),
+				text: Words::Text(t(msg::WALLPAPERS_UNREADABLE)),
 				error: true,
 			});
 			return Task::none();
 		};
-		if preview::bmp_picture(&bmp).is_none() {
-			self.notice = Some(Notice {
-				text: Words::Text(t(msg::WALLPAPERS_BMP_ONLY)),
-				error: true,
-			});
-			return Task::none();
-		}
 		let default = self
 			.session
 			.as_ref()

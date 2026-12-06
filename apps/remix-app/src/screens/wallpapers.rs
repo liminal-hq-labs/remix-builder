@@ -93,7 +93,7 @@ impl RemixBuilder {
 			names.push((lintel_i18n::UiText::data(default.clone()), default.clone()));
 		}
 		let selected = names.iter().position(|(_, value)| *value == default);
-		let fit_key = session.first_key(&["wallpapers.fit", "settings.wallpaper_style"]);
+		let fit_key = session.first_key(&["wallpapers.fit"]);
 		let fit_options =
 			|session: &crate::session::Session, key: &str| -> Vec<(lintel_i18n::UiText, String)> {
 				session

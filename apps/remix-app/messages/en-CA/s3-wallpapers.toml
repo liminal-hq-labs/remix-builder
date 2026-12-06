@@ -26,5 +26,5 @@
 "wallpapers.name" = "Name"
 "wallpapers.col_picture" = "Picture"
 "wallpapers.pick_title" = "Choose a wallpaper"
-"wallpapers.bmp_only" = "Only 24-bit BMP pictures can be added until picture conversion lands in the command line."
+"wallpapers.unreadable" = "That picture could not be read. Choose a PNG, JPEG or BMP."
 "wallpapers.thumb_alt" = "Wallpaper {name}"
