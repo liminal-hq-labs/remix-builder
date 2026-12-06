@@ -18,6 +18,7 @@ from ..events import Events, open_events
 from ..hashing import sha256_file
 from ..locks import PathLock
 from ..log import log
+from ..vm import serial
 from ..vm import verify as diskcheck
 from ..vm.mtools import MtoolsError
 from ..vm.stages import InstallResult, Timeouts, install
@@ -93,8 +94,6 @@ def _checks(disk: Path, payload: dict) -> tuple[dict | None, str | None]:
 
 def _problems(result: InstallResult, checks: dict | None, unreadable: str | None, nonce: str) -> str | None:
 	"""The first thing that makes the run a failure, in words; `None` when the boot verified. A stage error comes first."""
-	from ..vm import serial
-
 	if result.error is not None:
 		return None
 	why = serial.judge(result.logon, nonce)
