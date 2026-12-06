@@ -67,7 +67,7 @@ memory_mb = 256
 [desktop]
 icon_size = 32
 hide_icons = true
-remove_links = ["Afterglow Read Me", "Applications Manager", "Command Prompt", "Install ReactOS"]
+remove_links = ["Afterglow Read Me", "Command Prompt", "Install ReactOS"]
 
 [mouse]
 linear = true

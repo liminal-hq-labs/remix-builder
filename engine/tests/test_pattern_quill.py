@@ -48,7 +48,7 @@ def test_it_resolves_cleanly_and_its_keys_reach_the_lock(folder, tmp_path):
 	assert len(lock["files"]) == 19 and lock["reg_files"][0]["source"] == "reg/quill-errors.reg"
 	assert [row["name"] for row in resolved.tables("startup")] == ["Quill", "HostLink", "HostLinkTray"]
 	assert resolved.value("image.size_mib") == 4096 and resolved.value("image.audio") == "ac97"
-	# The look of the old Quill remix: only the two Quill shortcuts, the stock links gone, Quill opening the demo letter from `Run`, no tour.
+	# The old Quill remix's look: two Quill shortcuts, stock links gone, the demo letter opened from `Run`.
 	assert [row["name"] for row in resolved.tables("shortcuts")] == ["Quill", "Quill (Windows 3.x, slow)"]
-	assert lock["keys"]["desktop.remove_links"] == ["Afterglow Read Me", "Applications Manager", "Command Prompt", "Install ReactOS"]
+	assert lock["keys"]["desktop.remove_links"] == ["Afterglow Read Me", "Command Prompt", "Install ReactOS"]
 	assert resolved.tables("startup")[0]["command"] == '"C:\\Quill\\QUILL32.EXE" "C:\\Quill\\DEMO.QLD"'

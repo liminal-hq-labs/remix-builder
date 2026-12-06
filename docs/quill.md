@@ -15,12 +15,13 @@
 - [Guarantees](#guarantees)
 - [How Quill's harness calls us](#how-quills-harness-calls-us)
 - [What Quill changes to adopt it](#what-quill-changes-to-adopt-it)
+- [Measured, part B](#measured-part-b)
 - [What the v86 target still needs](#what-the-v86-target-still-needs)
 - [Changing the contract](#changing-the-contract)
 
 ## Status
 
-Part A of WP-RMX-19 is written: the pattern `patterns/quill-tryme.toml` resolves under `remix-engine explain` and `remix init --pattern quill-tryme` makes the folder. **The image itself is not built yet.** `remix-engine remix-image` answers "not built yet (WP-RMX-15)", so no `DIST` exists and the harness has not run against one. Everything under [Output](#output-the-v86-folder) is the target shape from INTERFACES.md, not something measured. [What the v86 target still needs](#what-the-v86-target-still-needs) lists what is missing.
+Parts A and B of WP-RMX-19 are done on this machine. The pattern `patterns/quill-tryme.toml` resolves and builds, `scripts/build-v86.sh` makes `DIST`, and Quill's own `build-state.sh`, `check-state.sh` and `tools/stage-web.py` ran against it unchanged: all three succeed, and the page, served locally, restores the state and shows Quill's demo letter on the Afterglow desktop. [Measured](#measured-part-b) has the numbers and what did not pass. Not done: Pages deployment, mobile browsers, a public URL, and Quill's own pull requests ([What Quill changes](#what-quill-changes-to-adopt-it)).
 
 ## Who supplies what
 
@@ -57,12 +58,11 @@ Quill's own script fills three folders from its build before each build:
 
 The pattern ships placeholder text in each so it resolves before Quill's script runs; `remix check` and the lock hash whatever is there. The three components are `quill` (`Apache-2.0 OR MIT`, `https://github.com/liminal-hq-labs/quill`), `v86-host-link` (`Apache-2.0 OR MIT`, the licence files in that repository) and `ghostwriter` (`Apache-2.0 OR MIT`, `https://github.com/liminal-hq-labs/afterglow-savers`, at the commit Quill's build pins).
 
-What the recipe sets, in the words of `remix explain`: `remix.target = "v86"`, `remix.distribution = "public"`, `[image]` `size_mib = 4096`, `chunk = 8388608`, `level = 19`, `audio = "ac97"`, `memory_mb = 256`; `desktop.icon_size = 32`, `desktop.hide_icons = true`, `desktop.remove_links` the fork's three stock links; `mouse.linear = true`; `welcome.tour = "menu"`; three `[[startup]]` entries (`Quill` opening `C:\Quill\DEMO.QLD`, `HostLink`, `HostLinkTray`); a desktop shortcut "Quill" with `QUILLDESK.ICO`. The recipe leaves English (Canada) to the fork's defaults.
+What the recipe sets, in the words of `remix explain`: `remix.target = "v86"`, `remix.distribution = "public"`, `[image]` `size_mib = 4096`, `chunk = 8388608`, `level = 19`, `audio = "ac97"`, `memory_mb = 256`; `desktop.icon_size = 32`, `desktop.hide_icons = true`, `desktop.remove_links` the fork's three stock links; `mouse.linear = true`; `welcome.tour = "menu"`; three `[[startup]]` entries (`Quill` opening `C:\Quill\DEMO.QLD`, `HostLink`, `HostLinkTray`); two desktop shortcuts, "Quill" (`QUILLDESK.ICO`) and "Quill (Windows 3.x, slow)" (through `C:\Program Files\otvdm\otvdmw.exe`, read from an installed disk, `QUILL31DESK.ICO`). With `desktop.hide_icons` the four stock links are removed too, so the desktop shows only the two shortcuts. The recipe leaves English (Canada) to the fork's defaults.
 
-Three things the pattern holds back, each with its reason:
+Two things the pattern holds back, each with its reason:
 
 - **`[install]`** (`computer_name = "QUILLDEMO"`, `owner_name = "Quill demo"`) is a comment. The schema marks these keys test-only and refuses them on a `public` remix, and the `v86` target is `public`. The engine has to let the `v86` target set them.
-- **The Windows 3.x shortcut** ("Quill (Windows 3.x, slow)", through `otvdmw.exe`) waits until the installed path of `otvdmw.exe` is read from an installed disk. The kit has the `optional-winevdm` feature.
 - **`welcome.tour = "menu"`** is refused by a kit without the `porchlight` feature (the proxy disc has none), with `key.unsupported`. The owner's default is that the engine accepts it as a no-op with a warning on such a base; that change is the recipe's owner's.
 
 ## Command
@@ -76,10 +76,10 @@ remix-engine remix-iso --dir REMIX --kit KIT.tar --out STAGE --install-cd       
 remix-engine remix-image --dir REMIX --kit KIT.tar --build STAGE --out DIST [--extra KEY=VALUE]... [--events FD]
 ```
 
-`remix-image` is WP-RMX-15's and does not exist yet. The stable entry point for Quill is a thin script that runs these four in order and writes nothing outside `--out` and the work folder:
+The stable entry point for Quill is a thin script that runs these in order (`kit` only when no kit is cached) and writes nothing outside `--out` and the work folder:
 
 ```text
-scripts/build-v86.sh --remix DIR --iso ISO --out DIST [--work DIR] [--extra quill_commit=SHA] [--events FILE]
+scripts/build-v86.sh --remix DIR --iso ISO --out DIST [--kit KIT.tar] [--work DIR] [--extra quill_commit=SHA] [--events FILE] [--shots DIR] [--keep-image]
 ```
 
 | Option | Meaning |
@@ -90,10 +90,13 @@ scripts/build-v86.sh --remix DIR --iso ISO --out DIST [--work DIR] [--extra quil
 | `--work DIR` | The engine's work folder (default `$REMIX_WORK`). Heavy scratch: 8 GiB of sparse images and the parts. |
 | `--extra KEY=VALUE` | Recorded in `build-manifest.json` `pinned.extra`. Keys `[a-z0-9_]+`, values printable ASCII up to 200 characters. Quill passes `quill_commit`. |
 | `--events FILE` | Keep the event stream (below) in a file. |
+| `--kit KIT.tar` | The base kit; default `WORK/kits/<disc sha256>.tar`, made from `--iso` when it is not there. |
+| `--shots DIR` | Copy the install's pictures and the cold boot's desktop to a folder to look at. |
+| `--keep-image` | Keep the installed raw disk under the work folder (to read it with mtools). |
 
-Later the same build is `remix build --target v86` (WP-RMX-7), with the script left as an alias. Quill is told when that changes by a new contract number.
+`scripts/build-with-remix.sh` is the reference for Quill's own `build-with-remix.sh`: it fills the remix folder (step 1 of [How Quill's harness calls us](#how-quills-harness-calls-us)) from a Quill checkout, read-only, and calls `build-v86.sh`. Later the same build is `remix build --target v86` (WP-RMX-7), with the script left as an alias. Quill is told when that changes by a new contract number.
 
-The script, when it exists, returns:
+The script returns:
 
 | Exit code | Meaning |
 |---|---|
@@ -168,7 +171,7 @@ What Quill reads, from `tools/stage-web.py`:
 
 Quill's `build-state.sh`, `check-state.sh` and `stage-web.py` check for `DIST/parts/manifest.json` and refuse a `DIST` inside their repository; they add `state.l22.bin.zst`, `state.audio.json` and their own logs to `DIST`, which this repository never touches.
 
-The target size is the same as QAGRR's: a 4 GiB image in 512 parts of 8 MiB, zstd level 19. QAGRR's were 51 to 55 MB of parts and a 13 to 14 MB state. The fork image is a full install, so expect more: the budget is parts under 80 MB, to be measured.
+The target size is the same as QAGRR's: a 4 GiB image in 512 parts of 8 MiB, zstd level 19. QAGRR's were 51 to 55 MB of parts and a 13 to 14 MB state. The fork image is a full install, so expect more: the budget was parts under 80 MB; measured, it is 109.8 MB ([Measured, part B](#measured-part-b)).
 
 ## Versions
 
@@ -220,24 +223,49 @@ Quill's own pull requests; none is made from this repository.
 
 QAGRR is not retired by this contract; the old chain and its state stay until Quill's owner moves them.
 
+## Measured, part B
+
+Run on 2026-12-06 at Quill commit `52874c2c` (programs built from a clone of that commit, the checkout itself untouched), the fork disc `afterglow-19688d0.iso` and its kit, on one machine with KVM. The evidence (pictures, manifests, logs) is in `~/Documents/Liminal HQ/Remix builder/WP-RMX-19/partB/`, with a `NOTES.md` saying what each shows.
+
+| What | Result |
+|---|---|
+| Build, `build-with-remix.sh` | 11 minutes (install 82 s, logon and cold boot 393 s, normal form 1 s, parts 28 s), under the 30 minute budget. The logon stage was about 85 s with the placeholder files in WP-RMX-15; with Quill's real programs it is five times that, cause not found |
+| `build-state.sh DIST` | passes; state 16,099,862 bytes compressed (108.9 MB raw), under 25 MB, over QAGRR's 13 to 14 MB |
+| `check-state.sh DIST` | passes, no failures: desktop in 0.5 s, Quill's window with the demo letter, File > Open dialog |
+| `stage-web.py DIST --out`, then `--check` | pass |
+| Parts | 512 parts (466 zero), 109,804,406 bytes compressed, **over the 80 MB budget** and about twice QAGRR's 51 to 55 MB |
+| Page, served locally, `check-clean.ts` | passes: restores the state, Quill's demo letter on the Afterglow desktop, "PC connected", clipboard chip green |
+| A restore's cost | 29 requests, 41.1 MB served (18.9 MB of state, 22.2 MB of parts), desktop in 0.36 s unthrottled |
+| Guest memory | the cold boot (QEMU) and Quill's v86 harness both reach the desktop at 256 MB; no retry at 384 MB was needed |
+| Host link | `HOSTLINK.EXE` runs: COM1 carried 1,578 bytes in the cold boot, the page shows it connected, and the text clipboard works both ways (`check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30; see below) |
+
+`check-host-link.ts` and `check-clipboard.ts` were written for Quill's own test disk and a state saved on it (`hl-e2e.img`, with the test-only `HLCLIP.EXE`), and were pointed here at `DIST` with `--state` and `--disk`. They pass for ASCII and Latin-1 text both ways, the Print Screen picture, recovery after a restart mid-transfer, the power cycle and the toggle. They fail on RTF (it needs `HLCLIP.EXE`, which is never on a product disk), on the 1 MiB round trips (the push did not finish in the check's time; not explained, so not claimed as a defect of the image or of the check), on the button writing to the clipboard, and on a `blob:` request counted as not same-origin. These eight failures are a check meant for another disk, run on this one; they are not shown to be faults of the image.
+
+What dominates the parts (compressed with zstd level 19 per group on the installed disk, about 424 MiB of files in all):
+
+| Group | On disk | Compressed | Note |
+|---|---:|---:|---|
+| `Installer/3d17.msi` | 26.7 MiB | about 27.8 MB | an installer package (not identified further), already compressed, so it does not shrink; the largest single cost |
+| Wine Gecko (`system32/gecko`) | 55 MiB | about 22.1 MB | `xul.dll` alone is 39 MiB |
+| WineVDM (`Program Files/otvdm`) | 28 MiB | about 3.8 MB | the Windows 3.x shortcut needs it |
+| Wallpapers (`Web/Wallpaper`, 20 bitmaps) | 47 MiB | about 7.1 MB | the page uses one |
+| Fonts | 16.5 MiB | about 6.0 MB | |
+| The rest (`system32`, drivers, hives, event logs) | about 250 MiB | about 43 MB | |
+
+Without the fork changed, dropping the `.msi`, Gecko and the unused wallpapers would cut about 57 MB, to about 52 MB of parts, under the budget. All three are trim on the disc (WP-RMX-14), which the base cannot apply yet.
+
 ## What the v86 target still needs
 
-The pattern resolves and a folder can be made. The image does not exist. Specifically, from WP-RMX-15 and the other briefs:
+Done, since part A listed twelve things: the image (`remix-image`, WP-RMX-15) and the unattended install; automatic logon (the fork leaves it on); the normal form, parts, manifests and the Quill reader fixture; the sound card driver (`ac97` in `[image]`); `desktop.hide_icons` and the four stock links; the installed path of `otvdmw.exe` (`C:\Program Files\otvdm\otvdmw.exe`, read from the installed disk, so the Windows 3.x shortcut is in the pattern); the real wallpaper, programs and host-link helpers; `scripts/build-v86.sh` and its shellcheck; and part B.
 
-1. **`remix-engine remix-image`** itself (`engine/src/remix_engine/commands/remix_image.py`, `engine/src/remix_engine/image/`): today `cli.py` answers "not built yet (WP-RMX-15)". It needs `--dir`, `--kit`, `--build`, `--out`, repeatable `--extra`, `--events` and `--keep-image`, and must refuse a recipe whose `remix.target` is not `v86`.
-2. **`vm.install` from WP-RMX-9**, which does not exist yet: the unattended install of the remix's install CD (`remix-iso --install-cd`) onto a sparse 4096 MiB raw disk at `-m 768` with `-device AC97` and no network card, ending in the first-logon nonce on COM1 and a power-off.
-3. **A first-logon check on the finished disk.** The fork's unattended install may not leave automatic logon on. If it does not, a `test_only` key `install.auto_logon` (default true on the `v86` target) and the `Winlogon` values through `remixreg.inf` are WP-RMX-1's and WP-RMX-3's; the image is proved only by one more QEMU boot to the desktop.
-4. **The `[install]` answers on a `public` remix.** The schema refuses `install.computer_name` and `install.owner_name` there, so the pattern leaves them out. Either `remix.target = "v86"` exempts them, or the pattern's `remix.distribution` drops to `private`, which also changes the licence package's warnings. This is a WP-RMX-1 change.
-5. **The normal form and the parts writer**, ported from `rl` (`normalform.py`, `fatwalk.py`, `fatcheck.py`, `hivenormal.py`, `zerofree.py`, the parts half of `mtools.py`, `parts.py`), with the partition offset read from the MBR, `parts/manifest.json` written the `rl` way and every part read back and its image checksum compared.
-6. **`build-manifest.json` and `image.json`** as above, with `--extra` validated.
-7. **The `welcome.tour = "menu"` no-op** on a base without Porchlight, and a disc that carries Porchlight to test the real thing.
-8. **Registry values for the sound card.** QAGRR set `ac97-record-mic` and `ac97-volume-control`; whether the fork needs them as a `reg/` file is read from an installed disk, which needs item 2.
-9. **The installed desktop's link names and the installed path of `otvdmw.exe`**, read from an installed disk, to confirm `desktop.remove_links` (which today names the three links in the kit's `base.json`) and add the Windows 3.x shortcut.
-10. **A real wallpaper, programs and licence texts** in Quill's remix folder, and its `HOSTLINK` and other hashes checked, which Quill's script does (part B).
-11. **`scripts/build-v86.sh`** and its shellcheck, the Quill reader fixture in `engine/tests/fixtures/quill-reader/` (the parsing rules `stage-web.py` applies to the two manifests, copied with its commit named), and `docs/v86.md`.
-12. **Part B**: a run of Quill's own harness on a real `DIST` (`build-state.sh`, `check-state.sh`, `stage-web.py`), the page restored, Quill's demo letter shown on the Afterglow desktop and the host link's clipboard working, with sizes measured against QAGRR's. If the guest does not reach the desktop in 256 MB, it is retried at 384 MB and raised as an owner decision; Quill's default is not changed from here.
+Still owed:
 
-None of this has been run. What is checked: under `remix-engine explain` against the proxy kit the pattern resolves with one refusal, `welcome.tour` (`key.unsupported`, no Porchlight), so `remix-engine lock` also stops there until item 7 lands; against a kit that has the `porchlight` feature it resolves and locks cleanly; and `remix init --pattern quill-tryme` makes the folder.
+1. **`[install]` answers on a `public` remix** (the computer name `QUILLDEMO`, the owner "Quill demo"): the pattern still leaves them out, and the guest shows `MYCOMPUTERNAME` as its domain. A WP-RMX-1 change or an owner decision.
+2. **`welcome.tour = "menu"`** is still refused by a kit without Porchlight; on the fork's kit (which has it) the tour does not open, as the cold-boot picture shows.
+3. **The sound card's registry values** (`ac97-record-mic`, `ac97-volume-control`): not added; the state's sound card registered and no sound was played.
+4. **Size.** Parts 109.8 MB against 80 MB; trim on the disc (WP-RMX-14).
+5. **Quill's own pull requests** ([What Quill changes](#what-quill-changes-to-adopt-it)).
+6. **The logon stage's time** with the real programs (393 s), and the four quick-launch icons the fork's taskbar shows, which the old QAGRR desktop did not.
 
 ## Changing the contract
 
