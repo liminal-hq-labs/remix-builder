@@ -19,6 +19,10 @@ rust-version = "1.98"
 unsafe_code = "forbid"
 missing_docs = "warn"
 
+[lib]
+name = "remix_app"
+path = "src/lib.rs"
+
 [[bin]]
 name = "remix-builder"
 path = "src/main.rs"
@@ -35,6 +39,25 @@ lintel-shell = { path = "../../../lintel/crates/lintel-shell", default-features 
 lintel-text = { path = "../../../lintel/crates/lintel-text" }
 lintel-tokens = { path = "../../../lintel/crates/lintel-tokens" }
 lintel-widgets = { path = "../../../lintel/crates/lintel-widgets" }
+
+# The app's own crates. All five are named now, so WP-RMX-11 never edits this manifest.
+remix-events = { path = "../../crates/remix-events" }
+remix-licence = { path = "../../crates/remix-licence" }
+remix-model = { path = "../../crates/remix-model" }
+remix-preview = { path = "../../crates/remix-preview" }
+remix-sources = { path = "../../crates/remix-sources" }
+
+# Settings file and reading the recipe, versions as the root workspace pins them.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml_edit = "0.25"
+# The accessibility node types the app-local widgets describe themselves with; the version Lintel's core uses.
+accesskit = "=0.25.2"
+
+[dev-dependencies]
+# The headless harness for the goldens (it carries the GPU backend and the PNG encoder, which the binary must not).
+lintel-test = { path = "../../../lintel/crates/lintel-test" }
+tempfile = "3"
 
 # Lintel's workspace patches winit for the Wayland shadow margin and popups (its UIK-202). A patch applies only at a
 # workspace root, so this workspace repeats it, pointing at Lintel's vendored copy.

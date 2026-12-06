@@ -1,0 +1,20 @@
+# Preferences.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+"prefs.title" = "Preferences"
+"prefs.work_folder" = "Work folder for downloads and scratch"
+"prefs.work_folder_note" = "Large files go here, not in your remix folder."
+"prefs.offline" = "Never download; use only files already here"
+"prefs.memory" = "Memory limit for a build"
+"prefs.memory_value" = "{gib} GiB"
+"prefs.memory_none" = "No limit"
+"prefs.theme" = "Theme"
+"prefs.theme_system" = "Follow the system"
+"prefs.theme_dark" = "Dark"
+"prefs.theme_light" = "Light"
+"prefs.reduced_motion" = "Reduce motion"
+"prefs.engine" = "Build engine"
+"prefs.engine_linux" = "This computer"
+"prefs.engine_unavailable" = "Building needs Linux for now. You can edit, preview and check licences here."

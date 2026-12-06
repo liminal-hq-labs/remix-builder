@@ -1,0 +1,15 @@
+# Screen S5, System trim.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+"trim.heading" = "System trim"
+"trim.unavailable" = "Trimming is not available on a disc yet. The published Afterglow disc installs the full ReactOS; a trimmed disc is planned. Your choice is kept in the recipe and applies when it lands."
+"trim.profile" = "Profile"
+"trim.full" = "Full — every program, game, screensaver and font"
+"trim.compact" = "Compact — no browser engine, games or extra fonts"
+"trim.not_yet" = "not available yet"
+"trim.extra" = "Extra removals"
+"trim.add_list" = "Add list…"
+"trim.none" = "(none)"
+"trim.summary_unknown" = "Files on the disc: known once the kit is cached"
