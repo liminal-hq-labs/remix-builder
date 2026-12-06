@@ -8,19 +8,24 @@ A remix is a folder. Its recipe extends the recipe the published disc was built 
 
 ## The base kit
 
-A delta needs to know exactly what the published disc holds. The disc carries the bytes (the patched DLLs, the style, the wallpapers and the first-logon files are all inside `i386/afterglow.cab`), but not their description. So each published ISO gets a **base kit** beside it (a release asset, `afterglow-remix-kit-vX.Y.Z.tar`):
+A delta needs to know exactly what the published disc holds. The disc carries the bytes, but not their description: which files it has and what each should hash to, what is inside `i386/reactos.cab`, which themes and wallpapers exist, what the boot menu calls its entries, and where its licences and sources are. So each fork disc gets a **base kit**, a small tar that `remix-engine kit` writes from the disc itself (a fork release would carry it as an asset, see [release-kit.md](release-kit.md)):
 
-| File | What | From |
+| File | What | Read from |
 |---|---|---|
-| `kit.json` | schema, the ISO's SHA-256 and size, the reactos-liminal tag and commit, the writer and cabinet writer identities, the first-logon nonce | new, `rl kit` |
-| `disc-tree.json` | every file of the published disc: path, size, SHA-256 (the guard list for every delta edit) | new; the iso-verify run already lists the tree (`published-iso-tree.txt`) |
-| `afterglow.payload.json` | the image's payload manifest the disc was assembled from (RL-78) | exists, beside the image |
-| `disc-changes.json` | the assembly's edits (the content of `CHANGES.txt` section 6) as data | new, from `iso.Assembly` |
-| `recipes/` | the recipe chain at the tag (`afterglow.toml`, its lock, the named `.reg` files under `guest/reg/`, the trim profiles) | copied |
-| `inventory.json` | the licence inventory of the base disc (section 3) | new |
-| `SHA256SUMS` | every file above | new |
+| `kit.json` | schema, kind (`afterglow-fork`), the disc's SHA-256, size, volume, publisher and file name, the fork's repository and, when given, its commit and whether the README was checked against it, the ReactOS tag and commit, the detected `features`, the engine's version, the tools' versions and which one read the cabinet | the disc's volume descriptor, `probe`, the engine's table |
+| `disc-tree.json` | every file of the disc: path, size, SHA-256 (the guard list for every edit) | the extracted disc |
+| `cab-tree.json` | every `[SourceFiles]` entry of `reactos.inf` with its directory id and directory, and the size and SHA-256 of the file inside `reactos.cab` | `reactos.inf` and `cabextract` |
+| `base.json` | the ten themes (id, file, install path, colour style, wallpaper, SHA-256), the default style path, the wallpapers, the boot title and entries and the installed entry's name, the live desktop's `.lnk` files, the `reactos.inf` directory ids, and the registry values the recipe's keys own, as `i386/registry.inf` sets them | the `.theme` files, `freeldr.ini`, `Profiles/All Users/Desktop/`, `reactos.inf`, `registry.inf` |
+| `inventory.json` | the licence inventory of the disc (see [licences.md](licences.md)) | `inventory.base`, from the engine's table or the fork's checkout |
+| `sources.json` | the sources that can be packaged: the ReactOS commit, the fork's commit when the kit knows it, the Afterglow art and savers, Wine Gecko, WineVDM, and the remix folder (made at build time), with a SHA-256 and size that stay empty until measured | the inventory's pins |
+| `notices/` | the disc's `README-AFTERGLOW.txt`, `AFTERGLOW-CHANGES.txt` and `LICENSES/`, as bytes, for the licence package | the extracted disc |
+| `SHA256SUMS` | every file above | written last |
 
-Until a disc is released, a developer builds one locally (`rl image`, then `rl iso`, then `rl kit`) and the remix names it with `[base] iso_path` instead of `url`. That is the Labs mode; a public remix needs a released disc and kit (RMX-5, RMX-6).
+The tar is reproducible: sorted names, mode 0644 (0755 for folders), owner 0, no names, time 0, ustar, uncompressed, so two runs on one disc give the same bytes. `kit.open` checks `SHA256SUMS` and `kit.json`'s schema before it gives anything back, and a failure is `kit.mismatch`. A kit is refused for any disc `probe` does not call `afterglow-fork` (`base.kind`). The disc is extracted once into `$REMIX_WORK/extract/<iso sha256>/`, reused while its `.complete` marker still matches its listing, and `reactos.cab` is read as one stream because it holds some names twice (`notepad.exe` is in two folders), so its files are never extracted into one folder. A cabinet file that `reactos.inf` does not list, or a listed one the cabinet does not hold, fails the kit.
+
+`--fork DIR --fork-commit SHA` records the commit the disc was built from and compares the disc's `README-AFTERGLOW.txt` with the fork's copy at that commit (`git show`, the checkout is never changed): equal gives `fork.checked = readme`, different stops with `kit.mismatch`. It also lets the inventory read the fork's pins instead of the engine's table. A kit with no commit builds only private remixes.
+
+Until a disc is released, a developer builds the kit from a local disc (`remix-engine kit --iso afterglow.iso --out kit.tar`), and the remix names the disc by path instead of by address. That is the Labs mode; a public remix needs a released disc and kit (RMX-5, RMX-6).
 
 ## How the delta is applied
 

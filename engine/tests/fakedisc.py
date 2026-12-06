@@ -21,7 +21,7 @@ def make_cabinet(path: Path, work: Path, members: dict[str, bytes]) -> None:
 	source.mkdir(parents=True)
 	for name, data in members.items():
 		(source / name).write_bytes(data)
-	subprocess.run(["gcab", "-c", "-z", str(path), *(str(source / name) for name in members)], check=True, capture_output=True)
+	subprocess.run(["gcab", "-c", "-z", "-n", str(path), *(str(source / name) for name in members)], check=True, capture_output=True)
 
 
 def build_tree(tree: Path, work: Path, rl: bool = False, drop: tuple[str, ...] = ()) -> Path:
