@@ -38,6 +38,9 @@ pub fn generated_byte(offset: u64) -> u8 {
 	(offset.wrapping_mul(31).wrapping_add(7) % 251) as u8
 }
 
+/// A request seen: its path and its `Range` header.
+pub type Seen = (String, Option<String>);
+
 /// One URL the server answers.
 #[derive(Clone)]
 pub struct Route {
@@ -68,7 +71,7 @@ pub struct Server {
 	/// `http://127.0.0.1:PORT`.
 	pub base: String,
 	accepts: Arc<AtomicUsize>,
-	requests: Arc<Mutex<Vec<(String, Option<String>)>>>,
+	requests: Arc<Mutex<Vec<Seen>>>,
 	stop: Arc<AtomicBool>,
 	port: u16,
 }
@@ -114,7 +117,7 @@ impl Server {
 	}
 
 	/// Every request seen: its path and its `Range` header.
-	pub fn requests(&self) -> Vec<(String, Option<String>)> {
+	pub fn requests(&self) -> Vec<Seen> {
 		self.requests.lock().unwrap().clone()
 	}
 
@@ -134,7 +137,7 @@ impl Drop for Server {
 fn serve(
 	mut stream: TcpStream,
 	routes: &[Route],
-	requests: &Mutex<Vec<(String, Option<String>)>>,
+	requests: &Mutex<Vec<Seen>>,
 	cuts: &Mutex<Vec<String>>,
 ) -> std::io::Result<()> {
 	let mut head = Vec::new();

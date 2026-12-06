@@ -11,6 +11,8 @@ use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
+use crate::cmd::LicencesCmd;
+
 /// `remix`.
 #[derive(Debug, Parser)]
 #[command(
@@ -121,10 +123,8 @@ pub enum Command {
 	#[command(after_help = "Not built yet: WP-RMX-8 (Preview and wallpaper conversion) builds it.")]
 	Preview(Anything),
 	/// The licence manager: components, declarations, packaged sources and checks
-	#[command(
-		after_help = "Not built yet: WP-RMX-17 (Licence manager and packaged sources) builds it."
-	)]
-	Licences(Anything),
+	#[command(subcommand)]
+	Licences(LicencesCmd),
 	/// Check everything that can fail before a build, then show the warnings
 	#[command(after_help = "Not built yet: WP-RMX-7 (Build driver) builds it.")]
 	Check(Anything),

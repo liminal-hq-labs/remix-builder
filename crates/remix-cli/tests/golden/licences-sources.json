@@ -1,0 +1,52 @@
+{
+  "free_bytes": 0,
+  "sources": [
+    {
+      "id": "reactos",
+      "included": false,
+      "name": "ReactOS 0.4.16",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 612368384,
+      "state": "missing",
+      "url": "https://example.invalid/reactos/archive/822e8647792a2c43f033e3e00ed273d59f163c7b.tar"
+    },
+    {
+      "id": "wine-gecko",
+      "included": false,
+      "name": "Wine Gecko 2.40",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "size": 104857600,
+      "state": "missing",
+      "url": "https://example.invalid/wine-gecko/2.40/wine-mozilla-2.40-src.tar.bz2"
+    },
+    {
+      "id": "winevdm",
+      "included": false,
+      "name": "WineVDM (otvdm)",
+      "sha256": null,
+      "size": null,
+      "state": "not-available",
+      "url": "https://example.invalid/otvdm/archive/bc73d62b3da399efc76796f659eff85e2e7e9a45.tar"
+    },
+    {
+      "id": "mingw-runtime",
+      "included": false,
+      "name": "MinGW runtime DLLs",
+      "sha256": null,
+      "size": null,
+      "state": "not-available",
+      "url": null
+    },
+    {
+      "id": "remix-folder",
+      "included": false,
+      "name": "Your remix folder (recipe, lock and your files)",
+      "sha256": null,
+      "size": null,
+      "state": "local",
+      "url": null
+    }
+  ],
+  "to_fetch_bytes": 0,
+  "total_included_bytes": 0
+}

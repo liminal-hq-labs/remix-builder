@@ -1,0 +1,20 @@
+{
+  "not_legal_advice": "This package lists what the remix contains and where its source is. It is not legal advice.",
+  "warnings": [
+    {
+      "code": "WARN-UNDECLARED",
+      "subject": "files/Sunset/NOTES.TXT",
+      "text": "This file has no licence declared. It is listed as \"Your files (licence not declared)\"."
+    },
+    {
+      "code": "WARN-UNDECLARED",
+      "subject": "files/Sunset/TOOL.EXE",
+      "text": "This file has no licence declared. It is listed as \"Your files (licence not declared)\"."
+    },
+    {
+      "code": "WARN-UNDECLARED",
+      "subject": "wallpapers/lake.bmp",
+      "text": "This file has no licence declared. It is listed as \"Your files (licence not declared)\"."
+    }
+  ]
+}
