@@ -7,12 +7,15 @@ import textwrap
 import unicodedata
 from urllib.parse import urlparse
 
+from .trim import resolve as trimresolve
+
 FORK_URL = "https://github.com/liminal-hq-labs/afterglow-for-reactos"
 UNOFFICIAL = (
 	"This remix is unofficial. It is not made, endorsed or supported by the ReactOS Project. ReactOS is a trademark of the ReactOS Project."
 )
 NOT_LEGAL_ADVICE = "This package lists what the remix contains and where its source is. It is not legal advice."
 WIDTH = 78
+NOT_INSTALLED = "On the disc, not installed by this remix."
 
 
 def ascii_text(text: str) -> str:
@@ -103,6 +106,12 @@ def render_readme(resolved, kit_info: dict) -> bytes:
 		("CREDITS.txt", "who made the parts, and every wallpaper"),
 	):
 		page.para(f"{name}: {what}", indent=" " * 4, first="  ")
+	if _trim_selection(resolved):
+		page.blank()
+		page.para(
+			"Some programs on the disc are not installed by this remix. They are still on the disc, so their licences and source are "
+			"listed here as for the rest; REMIX-CHANGES.txt says which."
+		)
 	page.blank()
 	page.heading("Licences and source")
 	page.para(
@@ -116,6 +125,47 @@ def render_readme(resolved, kit_info: dict) -> bytes:
 	page.heading("Not legal advice")
 	page.para(NOT_LEGAL_ADVICE)
 	return page.bytes()
+
+
+def _trim_selection(resolved):
+	selection = trimresolve.selection_of(resolved)
+	return selection if selection else None
+
+
+def _trim_section(page: "_Page", selection) -> None:
+	"""The part of `REMIX-CHANGES.txt` that says what is left off the installed system, and which ReactOS files were changed to do it."""
+	data = selection.data
+	groups = [data.groups[group_id] for group_id in selection.groups]
+	page.blank()
+	page.heading("Left off the installed system")
+	page.para(
+		"Setup installs what the disc's file lists name. This remix takes the lines for the groups below out of those lists, together with "
+		"the shortcuts, registry values and registrations that point at them, so none of it is installed. The programs are still on the "
+		"disc, in reactos.cab, which this remix does not change; their licences and sources stay in this package."
+	)
+	page.blank()
+	for group in groups:
+		count = len(group.files)
+		page.para(f"{group.title}: {group.summary.rstrip('.')} ({count} file{'s' if count != 1 else ''}).", indent=" " * 4, first="  - ")
+	page.blank()
+	page.para("ReactOS files this remix changes (they stay under the ReactOS licences, in the reactos component):")
+	changed = ["i386/reactos.inf"]
+	if any(group.registry for group in groups):
+		changed.append("i386/registry.inf")
+	infs = {item.inf for group in groups for item in (*group.shortcuts, *group.shortcut_folders)}
+	if any(group.syssetup for group in groups):
+		infs.add("syssetup.inf")
+	removed = {entry.name.casefold() for entry in selection.entries}
+	changed += [f"inf/{name} (in remix.cab)" for name in sorted(infs) if name.casefold() not in removed]
+	for name in changed:
+		page.para(name, indent=" " * 4, first="  - ")
+	if selection.kept_addons:
+		page.blank()
+		kept = " and ".join(data.groups[group_id].title for group_id in selection.kept_addons)
+		page.para(
+			f"{kept} stay on this disc and are installed by Setup, because on a disc installed by hand Setup would ask to "
+			"download them if they were left off."
+		)
 
 
 def render_changes(resolved) -> bytes:
@@ -134,6 +184,9 @@ def render_changes(resolved) -> bytes:
 		page.para(f"{change.words.rstrip('.')}.", indent=" " * 4, first="  - ")
 		if change.where:
 			page.para(f"Where: {change.where}", indent=" " * 4)
+	selection = _trim_selection(resolved)
+	if selection:
+		_trim_section(page, selection)
 	return page.bytes()
 
 
@@ -171,6 +224,8 @@ def render_source(resolved, kit_info: dict, inventory: dict, catalogue: list[dic
 		page.para(f"Version: {component['version'] or 'not stated'}", indent="    ")
 		page.para(f"Licence: {component['licence']}", indent="    ")
 		page.para(f"Source: {component['source'] or 'no source note was given'}", indent="    ")
+		if component.get("installed") is False:
+			page.para(NOT_INSTALLED, indent="    ")
 	page.blank()
 	page.heading("Source packaged with this remix")
 	if variant == "none":
@@ -218,6 +273,8 @@ def render_credits(resolved, inventory: dict, base_info: dict | None = None) -> 
 		page.para(f"Licence: {component['licence']}. Copyright: {component['copyright'] or 'not stated'}", indent="    ")
 		for credit in component["credits"]:
 			page.para(credit, indent="    ")
+		if component.get("installed") is False:
+			page.para(NOT_INSTALLED, indent="    ")
 	themes = next((component for component in inventory["components"] if component["id"] == "afterglow-themes"), None)
 	page.blank()
 	page.heading("Wallpapers")

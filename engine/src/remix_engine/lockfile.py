@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import __version__, canonical, hashing, recipe, safepaths
 from .errors import EngineError
+from .trim import resolve as trimresolve
 
 NAME = "remix.lock.json"
 SCHEMA_VERSION = 1
@@ -33,10 +34,35 @@ def _source(resolved: recipe.Resolved, source_id: str) -> dict:
 	return {"id": source_id, "url": entry.get("url"), "sha256": entry.get("sha256"), "size": entry.get("size")}
 
 
+def _trim(resolved: recipe.Resolved) -> dict | None:
+	"""The lock's `trim` block: the data file's hash, the groups and the files left off with their hashes. `None` for a remix that trims
+	nothing, so its lock is the one it had before trimming existed."""
+	selection = trimresolve.selection_of(resolved)
+	if not selection:
+		return None
+	rows = {
+		(row["name"].casefold(), row["dir_id"]): row["sha256"]
+		for row in (resolved.kit.cab_tree["files"] if resolved.kit and resolved.kit.cab_tree else [])
+	}
+	return {
+		"data_sha256": selection.data.sha256,
+		"groups": list(selection.groups),
+		"removed": [{"name": entry.name, "dir_id": entry.dir_id, "sha256": rows.get(entry.key)} for entry in selection.entries],
+	}
+
+
 def document(resolved: recipe.Resolved) -> dict:
 	"""The lock for a resolved recipe, in INTERFACES.md's shape. Hashes every file the recipe names."""
 	folder = resolved.folder
 	kit = resolved.kit
+	trim = _trim(resolved)
+	lock = _document(resolved, folder, kit)
+	if trim is not None:
+		lock["trim"] = trim
+	return lock
+
+
+def _document(resolved: recipe.Resolved, folder: Path, kit) -> dict:
 	return {
 		"schema": SCHEMA_VERSION,
 		"engine": {"name": "remix-engine", "version": __version__},

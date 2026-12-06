@@ -21,10 +21,12 @@ from . import canonical
 from .errors import EngineError
 from .hashing import sha256_file
 from .inf import InfFile
+from .trim import resolve as trimresolve
 from .work import ensure
 
 SCHEMA = 1
 INSTALLED = "C:/ReactOS"
+INSTALLED_DRIVE = "C:"
 UNDECLARED_GROUP = "Your files (licence not declared)"
 TREE_FILES = ("kit.json", "disc-tree.json", "cab-tree.json", "base.json", "sources.json")
 FORK_FILES = {
@@ -409,7 +411,24 @@ def with_remix(base_inventory: dict, resolved) -> dict:
 		)
 	inventory["files"].sort(key=lambda entry: entry["path"].encode())
 	inventory["undeclared"] = sorted(undeclared, key=lambda entry: entry["path"].encode())
+	_mark_trimmed(inventory, resolved)
 	return inventory
+
+
+def _mark_trimmed(inventory: dict, resolved) -> None:
+	"""A component whose every installed path the trim leaves off gets `"installed": false`: its files are still on the disc, in
+	`reactos.cab`, so the notices keep it and say it is not installed. A remix that trims nothing changes nothing."""
+	if resolved.kit is None or resolved.kit.cab_tree is None:
+		return
+	selection = trimresolve.selection_of(resolved)
+	if not selection:
+		return
+	keys = selection.keys()
+	trimmed = {installed_path(row) for row in resolved.kit.cab_tree["files"] if (row["name"].casefold(), row["dir_id"]) in keys}
+	for component in inventory["components"]:
+		installed = [path for path in component["paths"] if path.startswith(f"{INSTALLED_DRIVE}/")]
+		if installed and all(path in trimmed for path in installed):
+			component["installed"] = False
 
 
 def warnings(inventory: dict) -> list[dict]:

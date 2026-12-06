@@ -483,10 +483,7 @@
       "required": false,
       "summary": "Whether the Porchlight tour starts by itself",
       "test_only": false,
-      "type": "enum",
-      "unavailable": {
-        "off": "removing the tour from the disc needs trimming, which is not available on the fork disc yet (WP-RMX-14)"
-      }
+      "type": "enum"
     },
     {
       "bases": [
@@ -641,6 +638,99 @@
       "summary": "Time zone for the test install CD",
       "test_only": true,
       "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "full",
+        "compact"
+      ],
+      "default": "full",
+      "key": "trim.profile",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "required": false,
+      "summary": "What to leave off the installed system: nothing (full) or a named set",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "accessories",
+        "charmap",
+        "directx-helpers",
+        "droid",
+        "fonts-extra",
+        "fs-extra",
+        "games",
+        "gecko",
+        "net-tools",
+        "styles-other",
+        "wallpapers-stepped",
+        "winevdm"
+      ],
+      "default": [],
+      "key": "trim.remove",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "of": "enum",
+      "required": false,
+      "summary": "Groups to leave off, on top of the profile",
+      "test_only": false,
+      "type": "list"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "accessories",
+        "charmap",
+        "directx-helpers",
+        "droid",
+        "fonts-extra",
+        "fs-extra",
+        "games",
+        "gecko",
+        "net-tools",
+        "styles-other",
+        "wallpapers-stepped",
+        "winevdm"
+      ],
+      "default": [],
+      "key": "trim.keep",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "of": "enum",
+      "required": false,
+      "summary": "Groups the profile leaves off that this remix keeps",
+      "test_only": false,
+      "type": "list"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": [],
+      "key": "trim.files",
+      "kind": "value",
+      "lock": "keys",
+      "max": 260,
+      "needs": [],
+      "of": "string",
+      "pattern": "[Cc]:\\\\(?:[Rr][Ee][Aa][Cc][Tt][Oo][Ss]|[Pp]rogram [Ff]iles)\\\\[^<>:\\\"|?*]+",
+      "required": false,
+      "summary": "Expert: installed files to leave off, each one Setup installs from reactos.inf",
+      "test_only": false,
+      "type": "list"
     },
     {
       "bases": [
@@ -993,5 +1083,145 @@
       "test_only": false
     }
   ],
-  "schema": 1
+  "schema": 1,
+  "trim": {
+    "groups": [
+      {
+        "addon": false,
+        "id": "accessories",
+        "installed_bytes": 3841982,
+        "needs": [],
+        "parts_bytes": 820000,
+        "summary": "Paint, WordPad, Write, Calculator, Magnify, On-Screen Keyboard, Remote Desktop, ReactX Diagnostic, SnapShot and the console tools mmc, progman and rapps.com",
+        "title": "Accessories"
+      },
+      {
+        "addon": false,
+        "id": "charmap",
+        "installed_bytes": 14484171,
+        "needs": [],
+        "parts_bytes": 830000,
+        "summary": "Character Map and its Unicode name table",
+        "title": "Character Map"
+      },
+      {
+        "addon": false,
+        "id": "directx-helpers",
+        "installed_bytes": 16814472,
+        "needs": [],
+        "parts_bytes": 5100000,
+        "summary": "The d3dx9_24 to d3dx9_43 libraries older games load; nothing on the disc registers them",
+        "title": "DirectX helper libraries"
+      },
+      {
+        "addon": false,
+        "id": "droid",
+        "installed_bytes": 3094046,
+        "needs": [
+          "optional-droid"
+        ],
+        "parts_bytes": 1200000,
+        "summary": "The fallback font for Chinese, Japanese and Korean text; without it those characters show as boxes",
+        "title": "Droid Sans Fallback font"
+      },
+      {
+        "addon": false,
+        "id": "fonts-extra",
+        "installed_bytes": 6956908,
+        "needs": [],
+        "parts_bytes": 2800000,
+        "summary": "Comic Sans, Franklin Gothic, Georgia, Lucida Console, Palatino, Trebuchet, Verdana, Arial Black and FreeSans; the interface, Arial, Times New Roman, Courier New and Tahoma fonts stay",
+        "title": "Extra fonts"
+      },
+      {
+        "addon": false,
+        "id": "fs-extra",
+        "installed_bytes": 4013660,
+        "needs": [],
+        "parts_bytes": 1160000,
+        "summary": "ext2, NFS and Btrfs support (the Btrfs boot driver stays, because Setup copies it)",
+        "title": "Extra file systems"
+      },
+      {
+        "addon": false,
+        "id": "games",
+        "installed_bytes": 3332829,
+        "needs": [],
+        "parts_bytes": 1050000,
+        "summary": "Solitaire, Spider Solitaire and WineMine",
+        "title": "Games"
+      },
+      {
+        "addon": true,
+        "id": "gecko",
+        "installed_bytes": 85600000,
+        "needs": [
+          "optional-gecko"
+        ],
+        "parts_bytes": 49900000,
+        "summary": "Wine Gecko, the engine the Internet Browser draws pages with; without it that window stays blank",
+        "title": "Browser engine (Wine Gecko)"
+      },
+      {
+        "addon": false,
+        "id": "net-tools",
+        "installed_bytes": 3669786,
+        "needs": [],
+        "parts_bytes": 900000,
+        "summary": "ftp, telnet, the telnet service, tftpd, roshttpd, ncftp and netreg",
+        "title": "Network tools"
+      },
+      {
+        "addon": false,
+        "id": "styles-other",
+        "installed_bytes": 6018884,
+        "needs": [],
+        "parts_bytes": 190000,
+        "summary": "Lautus, Lunar, Mizu and Modern; Afterglow's own style stays",
+        "title": "Other visual styles"
+      },
+      {
+        "addon": false,
+        "id": "wallpapers-stepped",
+        "installed_bytes": 23593500,
+        "needs": [],
+        "parts_bytes": 360000,
+        "summary": "The ten \"Stepped\" wallpaper variants; no theme refers to them",
+        "title": "Stepped wallpapers"
+      },
+      {
+        "addon": true,
+        "id": "winevdm",
+        "installed_bytes": 29000000,
+        "needs": [
+          "optional-winevdm"
+        ],
+        "parts_bytes": 3800000,
+        "summary": "WineVDM, which runs 16-bit Windows programs; a remix with a Windows 3.x shortcut needs it",
+        "title": "Windows 3.x support (WineVDM)"
+      }
+    ],
+    "profiles": [
+      {
+        "groups": [],
+        "id": "full",
+        "summary": "Nothing is left off",
+        "title": "Full"
+      },
+      {
+        "groups": [
+          "gecko",
+          "droid",
+          "games",
+          "directx-helpers",
+          "fonts-extra",
+          "wallpapers-stepped",
+          "styles-other"
+        ],
+        "id": "compact",
+        "summary": "No browser engine, games, extra fonts, DirectX helpers or unused styles",
+        "title": "Compact"
+      }
+    ]
+  }
 }

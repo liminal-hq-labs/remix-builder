@@ -92,6 +92,26 @@ def _checks(disk: Path, payload: dict) -> tuple[dict | None, str | None]:
 		return None, f"the installed disk cannot be read: {error}"
 
 
+def _trim_problem(trim: dict | None) -> str | None:
+	"""The first thing the trim promised that the installed disk does not keep, in words; `None` when it kept all of it."""
+	if not trim:
+		return None
+	if trim["removed_present"]:
+		return f"{len(trim['removed_present'])} file(s) the trim leaves off were installed, the first is {trim['removed_present'][0]}"
+	if trim["absent_present"]:
+		return f"the install made {trim['absent_present'][0]}, which the trim leaves off"
+	if trim["registry_present"]:
+		first = trim["registry_present"][0]
+		count = len(trim["registry_present"])
+		return f"{count} registry value(s) the trim leaves off were written, the first is {first['key']} {first['name']}"
+	if trim["dangling_links"]:
+		first = trim["dangling_links"][0]
+		return f"{len(trim['dangling_links'])} shortcut(s) point at a missing file, the first is {first['link']} to {first['target']}"
+	if trim["empty_folders"]:
+		return f"{len(trim['empty_folders'])} Start menu folder(s) are empty, the first is {trim['empty_folders'][0]}"
+	return None
+
+
 def _problems(result: InstallResult, checks: dict | None, unreadable: str | None, nonce: str) -> str | None:
 	"""The first thing that makes the run a failure, in words; `None` when the boot verified. A stage error comes first."""
 	if result.error is not None:
@@ -114,7 +134,7 @@ def _problems(result: InstallResult, checks: dict | None, unreadable: str | None
 	if registry["different"]:
 		first = registry["different"][0]
 		return f"{len(registry['different'])} registry value(s) differ, the first is {first['hive']} {first['key']} {first['name']}"
-	return None
+	return _trim_problem(checks.get("trim"))
 
 
 def _screenshots(result: InstallResult, out: Path) -> list[dict]:
@@ -146,6 +166,8 @@ def build_report(payload: dict, result: InstallResult, checks: dict | None, out:
 		"screenshots": _screenshots(result, out),
 		"qemu": result.qemu,
 	}
+	if checks is not None and "trim" in checks:
+		report["trim"] = checks["trim"]
 	if error:
 		report["error"] = error.code
 		report["message"] = error.message
