@@ -24,7 +24,7 @@ THEME = (
 )
 
 
-def disc_tree(tmp_path: Path, name: str = "delta") -> Path:
+def disc_tree(tmp_path: Path, name: str = "delta", edits: dict | None = None) -> Path:
 	"""The synthetic fork's tree with a debug line in `txtsetup.sif`, `Web\\Wallpaper` in `reactos.inf`, two wallpapers and two links."""
 	tree = fakedisc.build_tree(tmp_path / f"tree-{name}", tmp_path / f"cab-{name}")
 	txtsetup = tree / "i386" / "txtsetup.sif"
@@ -38,15 +38,17 @@ def disc_tree(tmp_path: Path, name: str = "delta") -> Path:
 	desktop.mkdir(parents=True)
 	(desktop / "Command Prompt.lnk").write_bytes(b"cmd link")
 	(desktop / "Afterglow Read Me.lnk").write_bytes(b"readme link")
+	for path, data in (edits or {}).items():
+		(tree / path).write_bytes(data)
 	return tree
 
 
 class Base:
 	"""A built base: the disc, the kit (every feature) and a work folder."""
 
-	def __init__(self, folder: Path):
+	def __init__(self, folder: Path, edits: dict | None = None):
 		self.folder = folder
-		tree = disc_tree(folder)
+		tree = disc_tree(folder, edits=edits)
 		(folder / "work").mkdir()
 		self.iso = fakedisc.write_iso(tree, folder / "delta.iso")
 		plain = folder / "plain-kit.tar"
