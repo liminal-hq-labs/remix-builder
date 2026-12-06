@@ -1,5 +1,7 @@
 # WP-RMX-6 — wanted decision rows
 
+Integrated into docs/decisions.md as RMX-133 to RMX-137.
+
 For the lead to reserve ids for and append to `docs/decisions.md` (WP-RMX-6 may not edit it).
 
 - **Identity pattern.** The `afterglow` pattern sets nothing beyond `[recipe]` and `[base]`; the CI byte-identity gate builds from it.
