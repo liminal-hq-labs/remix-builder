@@ -16,7 +16,7 @@ mod journal;
 mod lock;
 mod patterns;
 
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use remix_model::{Change, Pattern, patterns as model_patterns};
 use serde_json::{Value, json};
@@ -105,9 +105,21 @@ pub fn argv(words: &[&str]) -> Vec<String> {
 	words.iter().map(|word| word.to_string()).collect()
 }
 
-/// A path made absolute without resolving links, as the journal stores it.
+/// A path made absolute and tidied (`.` and `..` folded away) without resolving links, as the
+/// journal stores it.
 pub fn absolute(path: &Path) -> PathBuf {
-	std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf())
+	let full = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+	let mut tidy = PathBuf::new();
+	for part in full.components() {
+		match part {
+			Component::ParentDir => {
+				tidy.pop();
+			}
+			Component::CurDir => {}
+			other => tidy.push(other.as_os_str()),
+		}
+	}
+	tidy
 }
 
 /// The reply of an edit: the journal line, what changed and the files written.
@@ -131,7 +143,10 @@ pub fn edit_reply(argv: &[String], change: &Change) -> Reply {
 			(before, Some(after)) => human.push_str(&format!(
 				"Set {}: {} → {after}\n",
 				c.key,
-				before.as_deref().unwrap_or("(not set)")
+				before
+					.as_deref()
+					.filter(|text| !text.is_empty())
+					.unwrap_or("(not set)")
 			)),
 			(None, None) => {}
 		}
@@ -143,4 +158,16 @@ pub fn edit_reply(argv: &[String], change: &Change) -> Reply {
 		json!({"journal": line, "changes": changes, "files": files}),
 		human,
 	)
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn absolute_folds_dots_without_resolving_links() {
+		let path = absolute(Path::new("/a/b/../c/./d"));
+		assert_eq!(path, Path::new("/a/c/d"));
+		assert!(absolute(Path::new("relative/../x")).is_absolute());
+	}
 }

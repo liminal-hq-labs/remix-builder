@@ -212,10 +212,14 @@ pub fn entries<'a>(doc: &'a DocumentMut, key: &str) -> Vec<&'a Table> {
 /// Adds an entry to the array of tables at the dotted `key`, in its place in the order.
 pub fn push_entry(doc: &mut DocumentMut, order: &[String], key: &str, mut entry: Table) {
 	let path: Vec<String> = key.split('.').map(str::to_string).collect();
-	let position = place(doc, order, &path);
-	entry.set_position(Some(position));
 	let (last, parents) = path.split_last().expect("a key has a segment");
 	let parent_path: Vec<&str> = parents.iter().map(String::as_str).collect();
+	// The parent tables first, so the entry sorts after them.
+	if !parent_path.is_empty() {
+		ensure_table(doc, order, &parent_path);
+	}
+	let position = place(doc, order, &path);
+	entry.set_position(Some(position));
 	let parent = if parent_path.is_empty() {
 		doc.as_table_mut()
 	} else {
@@ -394,6 +398,26 @@ mod tests {
 		let b = text.find("destination = \"b\"").unwrap();
 		let s = text.find("[[shortcuts]]").unwrap();
 		assert!(a < b && b < s, "{text}");
+	}
+
+	#[test]
+	fn a_nested_array_goes_after_its_parent_table_even_when_the_parent_is_made_later() {
+		let order: Vec<String> = ["recipe", "wallpapers", "files"]
+			.iter()
+			.map(|s| s.to_string())
+			.collect();
+		let mut doc: DocumentMut = "[recipe]\nx = 1\n\n[[files]]\ndestination = \"a\"\n"
+			.parse()
+			.unwrap();
+		let mut entry = Table::new();
+		entry.insert("name", Item::Value(Value::from("Lake")));
+		push_entry(&mut doc, &order, "wallpapers.extra", entry);
+		set(&mut doc, &order, "wallpapers.default", Value::from("Lake"));
+		let text = doc.to_string();
+		let table = text.find("[wallpapers]").unwrap();
+		let array = text.find("[[wallpapers.extra]]").unwrap();
+		let files = text.find("[[files]]").unwrap();
+		assert!(table < array && array < files, "{text}");
 	}
 
 	#[test]
