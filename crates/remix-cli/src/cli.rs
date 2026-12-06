@@ -4,12 +4,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! The argument parser (RMX-55's hand parser replaced by `clap`). Global flags may come before or
-//! after the command. The summaries are the help text; every command is here, and those no
-//! package has built yet take any arguments and answer "not built yet".
+//! after the command. The summaries are the help text; every command is here.
 
 use std::path::PathBuf;
 
-use clap::{Args, Parser, Subcommand, ValueEnum};
+use clap::{Parser, Subcommand, ValueEnum};
 
 use crate::cmd::LicencesCmd;
 
@@ -38,14 +37,6 @@ pub struct Cli {
 	pub offline: bool,
 	#[command(subcommand)]
 	pub command: Command,
-}
-
-/// Arguments of a command no package has built yet.
-#[derive(Debug, Args)]
-pub struct Anything {
-	/// The command's own arguments
-	#[arg(trailing_var_arg = true, allow_hyphen_values = true, num_args = 0.., hide = true)]
-	pub args: Vec<String>,
 }
 
 /// The kinds of thing `remove` takes.
@@ -120,8 +111,11 @@ pub enum Command {
 		against: Option<String>,
 	},
 	/// Draw the desktop mock, each wallpaper and each shortcut icon as PNG files
-	#[command(after_help = "Not built yet: WP-RMX-8 (Preview and wallpaper conversion) builds it.")]
-	Preview(Anything),
+	Preview {
+		/// Where to write the pictures (default: out-preview/ in the remix folder)
+		#[arg(long, value_name = "DIR")]
+		out: Option<PathBuf>,
+	},
 	/// The licence manager: components, declarations, packaged sources and checks
 	#[command(subcommand)]
 	Licences(LicencesCmd),

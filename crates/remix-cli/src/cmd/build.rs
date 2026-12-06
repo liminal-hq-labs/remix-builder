@@ -196,7 +196,7 @@ impl Build<'_> {
 		self.rep.stage("package", "Finish the licence package");
 		let recipe_facts = facts::from_recipe(self.folder.recipe_text(), self.folder.root());
 		let catalogue = sources::catalogue(&kit);
-		let included: Vec<&sources::Source> = recipe_facts
+		let included: Vec<&remix_sources::SourceEntry> = recipe_facts
 			.sources_include
 			.iter()
 			.filter_map(|id| catalogue.iter().find(|source| &source.id == id))

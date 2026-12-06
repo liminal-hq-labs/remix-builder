@@ -19,10 +19,11 @@ use serde_json::Value;
 
 use super::facts;
 use super::receipt::kvm_present;
-use super::sources::{self, Source};
+use super::sources;
 use crate::context::Ctx;
 use crate::engine::Engine;
 use crate::error::CliError;
+use remix_sources::SourceEntry;
 
 /// The free space a build needs on the work folder's file system (RMX-32): 18 GiB. `doctor` holds
 /// the same number; `REMIX_DISK_FLOOR` (bytes) replaces it for development and tests.
@@ -650,7 +651,7 @@ fn sources_item(
 	)
 }
 
-fn download_of(source: &Source) -> Download {
+fn download_of(source: &SourceEntry) -> Download {
 	Download {
 		id: source.id.clone(),
 		what: source.name.clone(),

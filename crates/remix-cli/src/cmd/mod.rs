@@ -3,8 +3,7 @@
 // (c) Copyright 2026 Liminal HQ, Scott Morris
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-//! The commands. [`dispatch`] holds one arm per command; a package that builds one of the
-//! commands that still answer "not built yet" changes its arm from `not_built` to its handler.
+//! The commands. [`dispatch`] holds one arm per command.
 
 mod add;
 mod build;
@@ -18,6 +17,7 @@ mod journal;
 mod licences;
 mod lock;
 mod patterns;
+mod preview;
 mod verify;
 
 use std::path::{Component, Path, PathBuf};
@@ -28,7 +28,6 @@ use serde_json::{Value, json};
 pub use licences::LicencesCmd;
 
 use crate::cli::Command;
-use crate::commands;
 use crate::context::Ctx;
 use crate::error::CliError;
 use crate::output::Reply;
@@ -45,7 +44,7 @@ pub fn name(command: &Command) -> &'static str {
 		Command::Remove { .. } => "remove",
 		Command::Explain => "explain",
 		Command::Diff { .. } => "diff",
-		Command::Preview(_) => "preview",
+		Command::Preview { .. } => "preview",
 		Command::Licences(_) => "licences",
 		Command::Check { .. } => "check",
 		Command::Lock => "lock",
@@ -75,27 +74,12 @@ pub fn dispatch(ctx: &Ctx, command: Command) -> Result<Reply, CliError> {
 		Command::Diff { against } => diff::run(ctx, against.as_deref()),
 		Command::Lock => lock::run(ctx),
 		Command::Journal => journal::run(ctx),
-		Command::Preview(_) => not_built("preview"),
+		Command::Preview { out } => preview::run(ctx, out.as_deref()),
 		Command::Licences(command) => licences::run(ctx, command),
 		Command::Check { test_boot } => check::run(ctx, test_boot),
 		Command::Build { test_boot, events } => build::run(ctx, test_boot, events),
 		Command::Verify { events } => verify::run(ctx, events),
 	}
-}
-
-/// The answer of a command no package has built yet.
-fn not_built(name: &str) -> Result<Reply, CliError> {
-	let row = commands::find(name).expect("every unbuilt command has a row");
-	let mut error = CliError::new("not-built", format!("remix {name} is not built yet"));
-	error.human = Some(format!(
-		"remix {name}: not built yet. {} ({}) builds it; see docs/work-packages.md.",
-		row.package, row.package_name
-	));
-	error.extra.insert("command".to_string(), Value::from(name));
-	error
-		.extra
-		.insert("package".to_string(), Value::from(row.package));
-	Err(error)
 }
 
 /// The patterns: `$REMIX_PATTERNS` (a folder, for development and tests) or the embedded ones.

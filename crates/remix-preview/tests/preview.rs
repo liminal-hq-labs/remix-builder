@@ -13,7 +13,7 @@ use image::codecs::png::PngEncoder;
 use image::{ExtendedColorType, ImageEncoder, ImageFormat, Rgb, RgbImage};
 use remix_preview::{
 	DesktopIcon, DesktopSpec, Fit, convert_wallpaper, convert_wallpaper_on, crop_rect, encode_png,
-	ico_frames, render_desktop, scheme_colours, scheme_ids,
+	ico_frames, image_to_png, render_desktop, scheme_colours, scheme_ids,
 };
 
 const RED: [u8; 3] = [200, 30, 30];
@@ -215,6 +215,22 @@ fn jpeg_and_bmp_sources_are_read() {
 	);
 	let bmp = convert_wallpaper(&png_of(&img), (32, 24), Fit::Stretch).unwrap();
 	assert_eq!(convert_wallpaper(&bmp, (32, 24), Fit::Fill).unwrap(), bmp);
+}
+
+#[test]
+fn a_stored_wallpaper_is_shown_as_a_png_of_the_same_pixels() {
+	let img = quarters(32, 24);
+	let bmp = convert_wallpaper(&png_of(&img), (32, 24), Fit::Stretch).unwrap();
+	let png = image_to_png(&bmp).unwrap();
+	assert_eq!(png, image_to_png(&bmp).unwrap(), "deterministic");
+	let back = image::load_from_memory_with_format(&png, ImageFormat::Png)
+		.unwrap()
+		.into_rgb8();
+	assert_eq!(back, bmp_pixels(&bmp));
+	assert_eq!(
+		image_to_png(b"not a picture").unwrap_err().code(),
+		"image.unreadable"
+	);
 }
 
 #[test]

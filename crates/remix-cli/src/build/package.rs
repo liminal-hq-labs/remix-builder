@@ -15,10 +15,11 @@ use remix_licence::{Finding, Inventory, NOT_LEGAL_ADVICE, PackageInput, RecipeFa
 use remix_model::ModelError;
 use remix_model::kit::KitFiles;
 
-use super::sources::{self, Source};
+use super::sources;
 use super::sums;
 use crate::context::Ctx;
 use crate::error::CliError;
+use remix_sources::SourceEntry;
 
 /// What the engine writes into the stage for the package.
 const ENGINE_FILES: [&str; 5] = [
@@ -117,7 +118,7 @@ pub fn assemble(
 	kit: &KitFiles,
 	stage: &Path,
 	facts: &RecipeFacts,
-	included: &[&Source],
+	included: &[&SourceEntry],
 ) -> Result<Packaged, CliError> {
 	let package = stage.join("licences");
 	std::fs::create_dir_all(&package).map_err(|error| io(&package, error))?;

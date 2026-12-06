@@ -397,7 +397,8 @@ fn an_included_source_that_is_not_fetched_stops_the_build() {
 #[test]
 fn a_fetched_source_is_packaged_with_a_manifest() {
 	let fixture = Fixture::new();
-	let sha = "ef".repeat(32);
+	// A cached file is named by its SHA-256: this is the digest of "source".
+	let sha = "41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d";
 	fixture.set_sources(&json!({"schema": 1, "sources": [{
 		"id": "reactos", "name": "ReactOS source", "url": "https://example.invalid/r.tar",
 		"sha256": sha, "size": 6, "licence": "GPL-2.0-or-later", "covers": [], "fetchable": true
@@ -405,7 +406,7 @@ fn a_fetched_source_is_packaged_with_a_manifest() {
 	fixture.set("sources.include", "reactos");
 	let cache = fixture.world.root.join("work/sources");
 	std::fs::create_dir_all(&cache).unwrap();
-	std::fs::write(cache.join(&sha), "source").unwrap();
+	std::fs::write(cache.join(sha), "source").unwrap();
 	let (code, events, _) = build(&fixture, &[]);
 	assert_eq!(code, Some(0), "{events:#?}");
 	let manifest: Value = serde_json::from_slice(
