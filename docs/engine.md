@@ -25,7 +25,9 @@ Standard output carries results only. Logs go to standard error as `[tag HH:MM:S
 - `lock --dir REMIX [--kit KIT] [--check]` writes `remix.lock.json`, or with `--check` exits 1 with `lock.drift` naming the first thing that drifted (RMX-95, RMX-100).
 - `inventory --kit KIT [--dir REMIX] --out FILE [--fork DIR] [--iso ISO]` writes the licence inventory of the base kit, and of a remix on it (RMX-104 to RMX-114).
 - `kit --iso ISO --out KIT.tar [--fork DIR] [--fork-commit SHA] [--measure-sources] [--yes]` makes the base kit of a fork disc: `kit.json`, `disc-tree.json`, `cab-tree.json`, `base.json`, `inventory.json`, `sources.json`, the disc's `notices/` and `SHA256SUMS` (RMX-115 to RMX-122). `--measure-sources` is the engine's only network path, and asks first (RMX-121).
-- `remix-iso` (WP-RMX-3), `remix-verify` (WP-RMX-9) and `remix-image` (WP-RMX-15) are stubs until their packages land.
+- `remix-iso --dir REMIX --kit KIT --out STAGE [--install-cd]` builds the remix disc ([iso.md](iso.md)).
+- `remix-verify --dir REMIX --kit KIT --build STAGE --out DIR [--keep-disk] [--allow-tcg] [--timeout SECONDS]` test-boots the remix's install CD under QEMU with KVM and writes `report.json`, `screenshots/`, `remix.log`, `serial.txt` and `qemu.log` into DIR (what it proves is in [remix-model.md](remix-model.md)). It holds `locks/qemu.lock`, so one QEMU runs at a time, and it keeps the disk in `vm/` only with `--keep-disk`. A boot takes about two to nine minutes with KVM, the longest being the first text-mode copy with a cold disc cache.
+- `remix-image` (WP-RMX-15) is a stub until its package lands.
 - `--memory-max BYTES`, which `remix` passes before every command (RMX-77, RMX-86), is not accepted yet; it lands as a small engine change after WP-RMX-3.
 
 ## The work folder
