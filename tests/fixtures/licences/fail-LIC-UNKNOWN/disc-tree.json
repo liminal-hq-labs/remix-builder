@@ -1,0 +1,80 @@
+{
+	"schema": 1,
+	"files": [
+		{
+			"path": "AFTERGLOW-CHANGES.txt",
+			"size": 43,
+			"sha256": "ed2023f886d18c00e91b19f9798b54e9cb300123e8bcfe0f3ee59edc448a6261"
+		},
+		{
+			"path": "LICENSES/COPYING",
+			"size": 56,
+			"sha256": "48c914519cdcd7d150cc877a375c47e6334880a019cafc4142740fb0ee17155b"
+		},
+		{
+			"path": "LICENSES/LICENSE-APACHE",
+			"size": 46,
+			"sha256": "bee641f4dd62e9a3b8002dabda0f38ea2b2f0ad12dc4a2a58643bb7bdf7362c8"
+		},
+		{
+			"path": "LICENSES/LICENSE-MIT",
+			"size": 30,
+			"sha256": "d212afdca79bcd20330a32e0af330e5e9d4356c7b0d2bbf95c97970bde580342"
+		},
+		{
+			"path": "README-AFTERGLOW.txt",
+			"size": 47,
+			"sha256": "ce347670e2ad0b156708cdb79feeaec1d8a3b7e420138110bb45f79d792a5483"
+		},
+		{
+			"path": "autorun.inf",
+			"size": 28,
+			"sha256": "f7963204f314e16db7c803b260c976cc8b2b29e83eeca0e4dc968211ef3cefc5"
+		},
+		{
+			"path": "i386/reactos.cab",
+			"size": 33,
+			"sha256": "524d8548505abf5f70da0c4f34ae7c819d0d6f357e78ad42c054583ee574d343"
+		},
+		{
+			"path": "i386/txtsetup.sif",
+			"size": 34,
+			"sha256": "9eb19023c64e296d3ff424b2e4e0c4ce1dac0d359a61cb41412720c05eb9089e"
+		},
+		{
+			"path": "loader/setupldr.sys",
+			"size": 36,
+			"sha256": "0ba677e50853c4ac40773af40221b75fdb6de74c45f7a775195f20b9b6553bc2"
+		},
+		{
+			"path": "reactos/Resources/Themes/Afterglow/dusk.theme",
+			"size": 62,
+			"sha256": "e638fb1a41d105269275d24ac3551e3c2776bc4e818aafc10cfd5a8cccb50baf"
+		},
+		{
+			"path": "reactos/Web/Wallpaper/Dusk.bmp",
+			"size": 47,
+			"sha256": "fd8a5d03ca9f2af850b10bd7b8652d2a336eef4ec96ca194fc1ded4a5a074c06"
+		},
+		{
+			"path": "reactos/Web/Wallpaper/Ember.bmp",
+			"size": 48,
+			"sha256": "4bfa2efdbf4b23f2474b36896ca3ea0528a5f519dcc8ed434f5ee414d33cb158"
+		},
+		{
+			"path": "reactos/system32/AGLOGON.SCR",
+			"size": 45,
+			"sha256": "c81e9d5b1e4623bc849a01a774b9595e288495c2d02bde2797f4243ca7269f18"
+		},
+		{
+			"path": "reactos/system32/ntoskrnl.exe",
+			"size": 46,
+			"sha256": "f153be32cfd9b2f98850dfbbba3992c0d13002227804ed545f5fbe8422ee4039"
+		},
+		{
+			"path": "mystery/odd.bin",
+			"size": 1,
+			"sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+		}
+	]
+}

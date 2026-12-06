@@ -1,0 +1,21 @@
+{
+	"distribution": "public",
+	"contact": "sunset@example.invalid",
+	"sources_include": [
+		"reactos"
+	],
+	"user_components": [
+		{
+			"id": "sunset-tools",
+			"licence": "LicenseRef-Sunset",
+			"source_note": "included in the remix folder",
+			"licence_files": []
+		}
+	],
+	"user_files": [
+		{
+			"path": "files/Sunset/NOTES.TXT",
+			"component": "sunset-tools"
+		}
+	]
+}

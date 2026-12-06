@@ -1,0 +1,2 @@
+Source pointers: ReactOS is in source/reactos-synthetic.tar.
+The Labs' written offer follows.

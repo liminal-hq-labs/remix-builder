@@ -1,0 +1,16 @@
+{
+	"schema": 1,
+	"sources": [
+		{
+			"id": "reactos",
+			"file": "reactos-synthetic.tar",
+			"url": "https://example.invalid/reactos-synthetic.tar",
+			"sha256": "67c205b7ed1c13552cec463c44d2c2fd56ad1659abf12afd53e4f949ef3f0944",
+			"size": 43,
+			"licence": "GPL-2.0-or-later",
+			"covers": [
+				"reactos"
+			]
+		}
+	]
+}

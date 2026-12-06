@@ -1,0 +1,117 @@
+{
+	"schema": 1,
+	"from": "table",
+	"components": [
+		{
+			"id": "reactos",
+			"name": "ReactOS (synthetic)",
+			"origin": "reactos",
+			"version": "synthetic",
+			"licence": "GPL-2.0-or-later",
+			"licence_texts": [
+				"COPYING"
+			],
+			"copyright": "Synthetic authors",
+			"source": "included:source/reactos-synthetic.tar",
+			"paths": [
+				"i386/**",
+				"loader/**",
+				"reactos/**",
+				"C:/ReactOS/**"
+			],
+			"credits": [],
+			"declared": true
+		},
+		{
+			"id": "afterglow-fork",
+			"name": "Afterglow fork (synthetic)",
+			"origin": "afterglow-fork",
+			"version": "synthetic",
+			"licence": "MIT",
+			"licence_texts": [
+				"LICENSE-MIT"
+			],
+			"copyright": "Synthetic authors",
+			"source": "https://example.invalid/afterglow-for-reactos",
+			"paths": [
+				"README-AFTERGLOW.txt",
+				"AFTERGLOW-CHANGES.txt",
+				"autorun.inf",
+				"LICENSES/**"
+			],
+			"credits": [],
+			"declared": true
+		},
+		{
+			"id": "afterglow-themes",
+			"name": "Afterglow themes (synthetic)",
+			"origin": "afterglow-themes",
+			"version": "synthetic",
+			"licence": "Apache-2.0",
+			"licence_texts": [
+				"LICENSE-APACHE"
+			],
+			"copyright": "Synthetic authors",
+			"source": "https://example.invalid/afterglow-themes",
+			"paths": [
+				"reactos/Resources/Themes/**",
+				"reactos/Web/Wallpaper/**"
+			],
+			"credits": [],
+			"declared": true
+		},
+		{
+			"id": "afterglow-savers",
+			"name": "Afterglow savers (synthetic)",
+			"origin": "afterglow-savers",
+			"version": "synthetic",
+			"licence": "MIT",
+			"licence_texts": [
+				"LICENSE-MIT"
+			],
+			"copyright": "Synthetic authors",
+			"source": "https://example.invalid/afterglow-savers",
+			"paths": [
+				"reactos/system32/*.scr"
+			],
+			"credits": [],
+			"declared": true
+		},
+		{
+			"id": "sunset-tools",
+			"name": "Sunset tools",
+			"origin": "remix",
+			"version": "synthetic",
+			"licence": "MIT",
+			"licence_texts": [
+				"LICENSE-MIT"
+			],
+			"copyright": "Synthetic authors",
+			"source": "included in the remix folder",
+			"paths": [
+				"files/Sunset/**"
+			],
+			"credits": [],
+			"declared": true
+		}
+	],
+	"files": [
+		{
+			"path": "reactos/Web/Wallpaper/Dusk.bmp",
+			"component": "afterglow-themes"
+		},
+		{
+			"path": "reactos/Web/Wallpaper/Ember.bmp",
+			"component": "afterglow-themes"
+		},
+		{
+			"path": "reactos/Resources/Themes/Afterglow/dusk.theme",
+			"component": "afterglow-themes"
+		},
+		{
+			"path": "reactos/system32/AGLOGON.SCR",
+			"component": "afterglow-savers"
+		}
+	],
+	"undeclared": []
+}
