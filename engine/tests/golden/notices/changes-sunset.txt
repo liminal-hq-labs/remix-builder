@@ -1,0 +1,61 @@
+Sunset: what this remix changes
+===============================
+
+These are the changes this remix makes to the Afterglow disc it is built on.
+The changes of the base disc itself are in AFTERGLOW-CHANGES.txt.
+
+  - The remix is titled "Sunset" in its notices.
+    Where: licence package
+  - The notices credit Scott Morris as the author.
+    Where: licence package
+  - The notices give scott@example.invalid as the contact for source requests.
+    Where: licence package
+  - The notices give the remix's version as 1.0.
+    Where: licence package
+  - Recorded as started from the "dark" pattern; nothing on the disc changes.
+    Where: remix.toml
+  - Setup and the live disc start in the Ember palette, dark mode, with its
+    wallpaper.
+    Where: i386/unattend.inf [Shell]
+  - The desktop starts with the "Lake" wallpaper.
+    Where: remix.cab
+  - The wallpaper will fit inside the screen with the whole picture showing.
+    Where: remix.cab
+  - Desktop icons are hidden for every new user.
+    Where: i386/remixreg.inf
+  - Desktop icons are 24 pixels across.
+    Where: i386/remixreg.inf
+  - The first logon deletes 1 stock desktop link: Command Prompt.
+    Where: first logon
+  - Pointer acceleration is off: the pointer moves in proportion to the mouse.
+    Where: i386/remixreg.inf
+  - Text uses ClearType (coloured sub-pixel) smoothing.
+    Where: i386/remixreg.inf
+  - ClearType assumes blue-green-red sub-pixels (it only matters with
+    ClearType smoothing).
+    Where: i386/remixreg.inf
+  - Glyph hinting is full.
+    Where: i386/remixreg.inf
+  - Stem darkening is off: thin strokes stay as the font draws them.
+    Where: i386/remixreg.inf
+  - Light text on dark backgrounds uses a contrast of 1600 (the default is
+    1400).
+    Where: i386/remixreg.inf
+  - 1 registry file applied at install: reg/quill-errors.reg.
+    Where: i386/remixreg.inf
+  - The disc's boot menu is titled "ReactOS (Sunset) Boot Media".
+    Where: freeldr.ini
+  - The disc's volume label is "Sunset".
+    Where: disc volume label
+  - Test boot only: the test install names the computer SUNSET.
+    Where: test install CD
+  - 1 wallpaper added to the Wallpaper folder: Lake.
+    Where: remix.cab
+  - 1 shortcut made at the first logon: Quill.
+    Where: first logon
+  - 1 file added to the installed system (the first logon copies 1).
+    Where: first logon
+  - Every new user's logon starts 1 program: Quill.
+    Where: i386/remixreg.inf
+  - 1 component declared in the licence notices: quill.
+    Where: licence package

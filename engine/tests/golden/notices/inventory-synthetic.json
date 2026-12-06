@@ -1,0 +1,230 @@
+{
+  "components": [
+    {
+      "copyright": "ReactOS Team and contributors",
+      "credits": [
+        "ReactOS is the work of the ReactOS Team and its contributors, named in LICENSES/CREDITS. Most modules are GPL-2.0-or-later; others are LGPL, MIT, BSD and more, module by module (COPYING, COPYING.LIB, COPYING3, COPYING3.LIB, COPYING.ARM and each file's header).",
+        "The Wine-derived DLLs inside ReactOS are part of this tree and stay under their own licence, LGPL-2.1-or-later (COPYING.LIB). They are not listed apart.",
+        "Third-party code in the tree is listed in LICENSES/THIRD-PARTY.txt."
+      ],
+      "declared": true,
+      "id": "reactos",
+      "licence": "GPL-2.0-or-later",
+      "licence_texts": [
+        "COPYING",
+        "COPYING.LIB",
+        "COPYING3",
+        "COPYING3.LIB",
+        "COPYING.ARM"
+      ],
+      "name": "ReactOS 0.4.16",
+      "origin": "reactos",
+      "paths": [
+        "C:/ReactOS/**",
+        "LICENSES/COPYING*",
+        "LICENSES/CREDITS",
+        "LICENSES/THIRD-PARTY.txt",
+        "autorun.inf",
+        "efi/**",
+        "i386/**",
+        "icon.ico",
+        "loader/**",
+        "reactos/**",
+        "readme.txt",
+        "setup.exe"
+      ],
+      "source": "https://github.com/reactos/reactos/tree/822e8647792a2c43f033e3e00ed273d59f163c7b",
+      "version": "0.4.16-release 822e8647"
+    },
+    {
+      "copyright": "2026 Liminal HQ, Scott Morris",
+      "credits": [
+        "A change to a ReactOS file is under that file's licence, usually GPL-2.0-or-later. A file Liminal HQ added that is not ReactOS code (the notices, the shortcuts) is Apache-2.0 OR MIT, at your option."
+      ],
+      "declared": true,
+      "id": "afterglow-fork",
+      "licence": "GPL-2.0-or-later AND (Apache-2.0 OR MIT)",
+      "licence_texts": [
+        "COPYING",
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "name": "Afterglow for ReactOS: the fork's own changes",
+      "origin": "afterglow-fork",
+      "paths": [
+        "AFTERGLOW-CHANGES.txt",
+        "LICENSES/LICENSE-APACHE",
+        "LICENSES/LICENSE-MIT",
+        "Profiles/**",
+        "README-AFTERGLOW.txt",
+        "freeldr.ini",
+        "i386/reactos.inf",
+        "i386/registry.inf",
+        "i386/txtsetup.sif",
+        "i386/unattend.inf",
+        "reactos/unattend.inf"
+      ],
+      "source": "https://github.com/liminal-hq-labs/afterglow-for-reactos/tree/65534646eb6cc9f537c4d5b64d4a4278086bc17d",
+      "version": "65534646eb6cc9f537c4d5b64d4a4278086bc17d"
+    },
+    {
+      "copyright": "2026 Liminal HQ, Scott Morris",
+      "credits": [
+        "Separate programs on the same disc; they contain no ReactOS code."
+      ],
+      "declared": true,
+      "id": "afterglow-savers",
+      "licence": "Apache-2.0 OR MIT",
+      "licence_texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "name": "Afterglow screen savers",
+      "origin": "afterglow-savers",
+      "paths": [
+        "C:/ReactOS/system32/AG*.SCR",
+        "reactos/system32/AG*.SCR"
+      ],
+      "source": "https://github.com/liminal-hq-labs/afterglow-savers/tree/c4d8a1fe0b6c0a82b0a80e385cab996c0e248fe0",
+      "version": "c4d8a1fe0b6c0a82b0a80e385cab996c0e248fe0"
+    },
+    {
+      "copyright": "2015 Microsoft Corporation, modified 2026 Liminal HQ",
+      "credits": [
+        "Made from Microsoft's Selawik 1.01. Selawik has a Reserved Font Name, so this font is named Afterglow UI."
+      ],
+      "declared": true,
+      "id": "afterglow-ui-font",
+      "licence": "OFL-1.1",
+      "licence_texts": [
+        "OFL.txt"
+      ],
+      "name": "Afterglow UI font",
+      "origin": "afterglow-ui-font",
+      "paths": [
+        "C:/ReactOS/Fonts/aglui*.ttf",
+        "LICENSES/OFL.txt",
+        "reactos/Fonts/aglui*.ttf"
+      ],
+      "source": "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip",
+      "version": "Selawik 1.01, scaled and renamed"
+    },
+    {
+      "copyright": "The Wine Project and Mozilla contributors",
+      "credits": [
+        "The Mozilla code is MPL-2.0 with the licences of its bundled libraries; Wine's glue is LGPL-2.1-or-later. The package's own license.html names the rest."
+      ],
+      "declared": true,
+      "id": "wine-gecko",
+      "licence": "MPL-2.0 AND LGPL-2.1-or-later",
+      "licence_texts": [
+        "COPYING.LIB"
+      ],
+      "name": "Wine Gecko 2.40",
+      "origin": "wine-gecko",
+      "paths": [
+        "C:/ReactOS/wine_gecko-2.40-x86.msi"
+      ],
+      "source": "https://dl.winehq.org/wine/wine-gecko/2.40/wine-mozilla-2.40-src.tar.bz2",
+      "version": "2.40"
+    },
+    {
+      "copyright": "otya and the winevdm contributors",
+      "credits": [
+        "The installer does not name its commit; reactos-liminal pinned bc73d62b for the same file.",
+        "The MinGW runtime DLLs the installer adds are not available to package (RMX-43)."
+      ],
+      "declared": true,
+      "id": "winevdm",
+      "licence": "GPL-2.0",
+      "licence_texts": [
+        "COPYING"
+      ],
+      "name": "WineVDM (otvdm)",
+      "origin": "winevdm",
+      "paths": [
+        "C:/ReactOS/winevdm_setup.exe"
+      ],
+      "source": "https://github.com/otya128/winevdm",
+      "version": "bc73d62b3da399efc76796f659eff85e2e7e9a45"
+    },
+    {
+      "copyright": "The Android Open Source Project",
+      "credits": [
+        "NOTICE_for_Droid_Font.txt, the notice the Apache licence asks to travel with the font, is installed beside it."
+      ],
+      "declared": true,
+      "id": "droid",
+      "licence": "Apache-2.0",
+      "licence_texts": [
+        "LICENSE-APACHE"
+      ],
+      "name": "Droid Sans Fallback",
+      "origin": "droid",
+      "paths": [
+        "C:/ReactOS/Fonts/DroidSansFallback.ttf",
+        "C:/ReactOS/NOTICE_for_Droid_Font.txt",
+        "reactos/Fonts/DroidSansFallback.ttf"
+      ],
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/master/data/fonts",
+      "version": ""
+    }
+  ],
+  "files": [
+    {
+      "component": "droid",
+      "path": "C:/ReactOS/Fonts/DroidSansFallback.ttf"
+    },
+    {
+      "component": "droid",
+      "path": "C:/ReactOS/NOTICE_for_Droid_Font.txt"
+    },
+    {
+      "component": "afterglow-savers",
+      "path": "C:/ReactOS/system32/AGLOGON.SCR"
+    },
+    {
+      "component": "wine-gecko",
+      "path": "C:/ReactOS/wine_gecko-2.40-x86.msi"
+    },
+    {
+      "component": "winevdm",
+      "path": "C:/ReactOS/winevdm_setup.exe"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "i386/reactos.inf"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "i386/registry.inf"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "i386/txtsetup.sif"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "i386/unattend.inf"
+    },
+    {
+      "component": "droid",
+      "path": "reactos/Fonts/DroidSansFallback.ttf"
+    },
+    {
+      "component": "afterglow-ui-font",
+      "path": "reactos/Fonts/aglui.ttf"
+    },
+    {
+      "component": "afterglow-savers",
+      "path": "reactos/system32/AGLOGON.SCR"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "reactos/unattend.inf"
+    }
+  ],
+  "from": "table",
+  "schema": 1,
+  "undeclared": []
+}

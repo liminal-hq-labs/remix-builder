@@ -1,0 +1,69 @@
+Corresponding source
+====================
+
+The corresponding source of the programs on this disc. The base is Afterglow
+for ReactOS, built from the fork's commit
+65534646eb6cc9f537c4d5b64d4a4278086bc17d; the remix adds its own components.
+
+Components
+----------
+
+  * ReactOS 0.4.16
+    Version: 0.4.16-release 822e8647
+    Licence: GPL-2.0-or-later
+    Source:
+    https://github.com/reactos/reactos/tree/822e8647792a2c43f033e3e00ed273d59f163c7b
+  * Afterglow for ReactOS: the fork's own changes
+    Version: 65534646eb6cc9f537c4d5b64d4a4278086bc17d
+    Licence: GPL-2.0-or-later AND (Apache-2.0 OR MIT)
+    Source:
+    https://github.com/liminal-hq-labs/afterglow-for-reactos/tree/65534646eb6cc9f537c4d5b64d4a4278086bc17d
+  * Afterglow screen savers
+    Version: c4d8a1fe0b6c0a82b0a80e385cab996c0e248fe0
+    Licence: Apache-2.0 OR MIT
+    Source:
+    https://github.com/liminal-hq-labs/afterglow-savers/tree/c4d8a1fe0b6c0a82b0a80e385cab996c0e248fe0
+  * Afterglow UI font
+    Version: Selawik 1.01, scaled and renamed
+    Licence: OFL-1.1
+    Source:
+    https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip
+  * Wine Gecko 2.40
+    Version: 2.40
+    Licence: MPL-2.0 AND LGPL-2.1-or-later
+    Source:
+    https://dl.winehq.org/wine/wine-gecko/2.40/wine-mozilla-2.40-src.tar.bz2
+  * WineVDM (otvdm)
+    Version: bc73d62b3da399efc76796f659eff85e2e7e9a45
+    Licence: GPL-2.0
+    Source: https://github.com/otya128/winevdm
+  * Droid Sans Fallback
+    Version: not stated
+    Licence: Apache-2.0
+    Source:
+    https://android.googlesource.com/platform/frameworks/base/+/master/data/fonts
+  * Quill
+    Version: not stated
+    Licence: MIT
+    Source: no source note was given
+
+Source packaged with this remix
+-------------------------------
+
+No source archives are packaged with this remix. Use the addresses above, or
+the written offer below.
+
+Written offer
+-------------
+
+The complete source of the base disc is the repository
+https://github.com/liminal-hq-labs/afterglow-for-reactos: the ReactOS 0.4.16
+release plus Liminal HQ's patches. If you received this disc and cannot get
+the source from the repository, Liminal HQ Labs will give you a copy of the
+corresponding source for the programs on this disc that are under the GNU
+General Public License or the GNU Lesser General Public License. Ask in the
+repository's issue tracker and name the disc or ISO you have. This offer is
+valid for at least three years from the date you received the disc, and any
+charge will be no more than the cost of physically providing the copy.
+
+For the remixer's own changes and files, contact: scott@example.invalid

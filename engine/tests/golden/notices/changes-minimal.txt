@@ -1,0 +1,8 @@
+Plain: what this remix changes
+==============================
+
+These are the changes this remix makes to the Afterglow disc it is built on.
+The changes of the base disc itself are in AFTERGLOW-CHANGES.txt.
+
+  - The remix is titled "Plain" in its notices.
+    Where: licence package

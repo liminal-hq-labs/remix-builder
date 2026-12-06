@@ -1,0 +1,387 @@
+# The fork disc's licence components as a table, for a kit made without the fork's checkout: valid for the proxy disc (fork commit
+# 65534646eb6cc9f537c4d5b64d4a4278086bc17d). With a checkout, `inventory.py` reads the pins, licences and file lists from the fork
+# instead and says `"from": "checkout"`; this table says `"from": "table"`.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# A component has `paths`: globs over disc paths and installed paths (`C:/ReactOS/...`). `*` stays inside a folder, `**` crosses
+# folders, and case is ignored. Where two components match one file the more specific glob wins (no wildcard, then `*` only, then
+# `**`, then the longer literal text), and the file is listed under `files`. `match_names` and `match_sha256` add the exact paths of
+# the files with those names or hashes, which is how the art committed over ReactOS files, the savers and the apps are found. A
+# component that matches no file is left out unless it is `always`. Wine's DLLs are part of the ReactOS tree and are folded into
+# `reactos` with a credit line rather than listed apart.
+
+[fork]
+repository = "liminal-hq-labs/afterglow-for-reactos"
+commit = "65534646eb6cc9f537c4d5b64d4a4278086bc17d"
+
+[reactos]
+tag = "0.4.16-release"
+commit = "822e8647792a2c43f033e3e00ed273d59f163c7b"
+
+[[component]]
+id = "reactos"
+name = "ReactOS 0.4.16"
+origin = "reactos"
+always = true
+licence = "GPL-2.0-or-later"
+licence_texts = ["COPYING", "COPYING.LIB", "COPYING3", "COPYING3.LIB", "COPYING.ARM"]
+copyright = "ReactOS Team and contributors"
+source = "https://github.com/reactos/reactos/tree/822e8647792a2c43f033e3e00ed273d59f163c7b"
+version = "0.4.16-release 822e8647"
+paths = ["i386/**", "reactos/**", "loader/**", "efi/**", "autorun.inf", "icon.ico", "readme.txt", "setup.exe", "LICENSES/COPYING*", "LICENSES/CREDITS", "LICENSES/THIRD-PARTY.txt", "C:/ReactOS/**"]
+credits = [
+	"ReactOS is the work of the ReactOS Team and its contributors, named in LICENSES/CREDITS. Most modules are GPL-2.0-or-later; others are LGPL, MIT, BSD and more, module by module (COPYING, COPYING.LIB, COPYING3, COPYING3.LIB, COPYING.ARM and each file's header).",
+	"The Wine-derived DLLs inside ReactOS are part of this tree and stay under their own licence, LGPL-2.1-or-later (COPYING.LIB). They are not listed apart.",
+	"Third-party code in the tree is listed in LICENSES/THIRD-PARTY.txt.",
+]
+
+[[component]]
+id = "afterglow-fork"
+name = "Afterglow for ReactOS: the fork's own changes"
+origin = "afterglow-fork"
+always = true
+licence = "GPL-2.0-or-later AND (Apache-2.0 OR MIT)"
+licence_texts = ["COPYING", "LICENSE-APACHE", "LICENSE-MIT"]
+copyright = "2026 Liminal HQ, Scott Morris"
+source = "https://github.com/liminal-hq-labs/afterglow-for-reactos/tree/65534646eb6cc9f537c4d5b64d4a4278086bc17d"
+paths = [
+	"README-AFTERGLOW.txt",
+	"AFTERGLOW-CHANGES.txt",
+	"freeldr.ini",
+	"i386/txtsetup.sif",
+	"i386/unattend.inf",
+	"i386/reactos.inf",
+	"i386/registry.inf",
+	"reactos/unattend.inf",
+	"Profiles/**",
+	"LICENSES/LICENSE-APACHE",
+	"LICENSES/LICENSE-MIT",
+]
+credits = [
+	"A change to a ReactOS file is under that file's licence, usually GPL-2.0-or-later. A file Liminal HQ added that is not ReactOS code (the notices, the shortcuts) is Apache-2.0 OR MIT, at your option.",
+]
+
+[[component]]
+id = "afterglow-themes"
+name = "Afterglow art in ReactOS files"
+origin = "afterglow-themes"
+licence = "Apache-2.0 OR MIT"
+licence_texts = ["LICENSE-APACHE", "LICENSE-MIT"]
+copyright = "2026 Liminal HQ, Scott Morris"
+repository = "liminal-hq/afterglow-themes"
+commit = "e87157bfa56d8283baca9d34903506257d372501"
+module_licences = ["Apache-2.0 OR MIT", "GPL-2.0", "GPL-2.0-or-later", "LGPL-2.0-or-later", "LGPL-2.1-or-later"]
+paths = []
+match_sha256 = [
+	"00f56201d90628df573acef5f1c43f474348f1dcede5f28e24b46f0a73b80836",
+	"030cbe16cf30a9090a7180f188b6732bf8ff8092bf174555b892811e883100df",
+	"03b6aa7f3e2d70b0bcb1f9ccd986c8d2db80ea3111949e004d35f73a6a5790b5",
+	"03e63f8f3583e43990a08d418c1fd0328181a93eb066582f499e0c7ca7f9d02b",
+	"0632fa209068e1b8abdf75798c667e71c46f4e9d4d488c2407a84468196ddd18",
+	"07b0304bface09a4522ce353ae8fb3b61ca49e148c824d376f42eca9b3799d89",
+	"08e0ccb361142c672ff4cdc877b20f2ff84a97d7657a0349ffa42778fc3ab43b",
+	"0ae1863d85f28125112b8e215efb268b48afa5449e7c4cd40abca51cbd3ec80c",
+	"0c9a7b43fafe5bde0f6995b8a7a431844d8ca1836ebe7ac38bdc4b652f0badb6",
+	"0cfc0efc6e8d5e9c13c84fb6dd1ccd9d89249f013832cc3be89af65154f58071",
+	"0d0e4ea5c2adffa6abc8946c28e5c507b2d2e1109788e4f31f5ad582ad74ac51",
+	"0d559f89a82b3ecb85421079dc03f26d9dacf5d77e0e428fb2bf43530736d8c6",
+	"0d5cea2bee7849a7eb9f3e184d41bbeec5234211a8e5316cdd6e58ec87462709",
+	"0e15d9c40a0f3cda67a44855252edfd9a385c309aa0c530ef55de15229e77614",
+	"0eb7e1bddc45bfc89e6d279bbf2975f227df00a64d08c76e008d118120704ca4",
+	"0f7a7611f58b88a90f21b48009ac84c5876b795a20646be54b35cca83bbdd3fd",
+	"1180132b2d01cf984f5d18f8672fa3dcf34aa3c64dae8e1773b0f61c1254c43a",
+	"1228dff721c691c8664a19410619fa4071c54c9b9a724c07bc760559a749f0e6",
+	"129b3c70dd67c692fad610d4f3e41d21c40fc58b4ea663685dc43175fe2080b7",
+	"12f5a8c6ac2783e1918314d7f9528103fec05619697608788e5817950caa6ecf",
+	"14a351ff9f978086ccd91e815d8cd860da184b38b3c723c0f7328556ad645984",
+	"156fd18b43244d9e9fabb6bb472b51c25e3cf690f6c1d41f8d751ed354236a5f",
+	"15ba22604feab7ef45a4536b2f7b3f7096aeada8b4cd335f804946c6b44e489a",
+	"19b67108baf916c1f6b311722ee711e22fa2c8e4bac88245034634ad8b03b213",
+	"19e1d764fdce40b34e3ddff33905b15d3243cd1bc97935f0cc9f72e4d23c1b79",
+	"1aaaaa6928c17f0ac2523ed645345bb07721708f7f9e8e5c106016a4ffd18873",
+	"1bb33a6760613b666a121c3064335430c27394b47fe77169e3ff89829be8ba70",
+	"1c8577e64f08c5d0912b87761c49ecb6c2e5b7fde17a2b3feb134bf947e3c771",
+	"1caa04c04163334eaba91278a9f820069c284dc80c50c68e2d7155c28bc29fb8",
+	"1d86b4686009dc9551ad5161035672b2f73662c7817de7796d7184819296accb",
+	"1ee57615357aa1f313efb6971daf75ff8c179404a2ae7a9a8c9a1c886d91fc57",
+	"1f213b5e2552a33870e0fd59a4826c57113e200f24d1c5da06b69af4fe5c1bdb",
+	"1f6206ae7a4aa04ebef79a10fd48c353e7fe5078b5d3b319ba4ba52837e87482",
+	"21c9ab4a43e1dda7d1283df70b738f888cc8eda0c008fc3154e36323c03ed26a",
+	"2278ad86afa64e61e271e1cd5352ec9b87496909a3ed63aeacb01a94e90b4167",
+	"22e3a5b9ad94637e5ec8902abdb6ed97901c894565c7d9702e07d4d18327aa17",
+	"2426db2faafeeeb56299f1da694dcf4393e5257170123277f08a1b1b99d7fa73",
+	"249329b61ecf3a5ce2113072ff3fef74ee4084588cefda5c517bbcf4002088bb",
+	"24c54be07adb4c415d46147504cf7da224a187380112fe1f7d31ea459ef53562",
+	"2682645570ac453ac1e7c1e500317625c8bc6c4f94e1893ebb1141167aa55546",
+	"26ac25b80d64929c9860d1472a0cac8a6f59bf1f9eab3a4fa07aa3557c7862d3",
+	"26f274fd4138563f09818a27e7085072ad5791ed3bb43d441f80291df6ec9000",
+	"2889c4c556e2ca17889cbfc59fe5001cf3fb85227b3c1555285d90ece329b5fa",
+	"29b19cbe980d35593add3b3ac317a5adc4d8cce99ad1421cf63561f8c655fccf",
+	"29b8d2ff17a38954fabc6a620ff6149682b4076c20359846ec7107dfc9262ca3",
+	"2fbad19a0a75daacff6b08fbc95e6d115feacf96893734a569eaf8df2ad4c6cf",
+	"32af326c476c897d8acc9d00b909645f1e64359dbf73e59396d457f255be4510",
+	"34791cf24c99471c0dde115c1ae366158fab13e9bb3d4aad4e501430d318ec74",
+	"34ce701b74a9997c03de0ca6762314f8288f7d6452120ea02c39c9d4ec32b4a3",
+	"34ebb0a701b9ea60692cd1f3ca29b08808b74e2dbf96fb5c25d16d73011c2753",
+	"353a95293c0053b49f8d995f39fa6ff055e5b4befa67287960f929f007ff1fa6",
+	"3627d58c51200815c491e8b2cf3432e914711989830dba2423d8f1205e4a6355",
+	"36a6812150adf4daaafc319d15145d18ab9b6cc795c4f104f7bd895810a63b6f",
+	"3789d75245b047711764f65717f1b52e9393327d72759a4fb2f20478614e7c64",
+	"38a4652bc43977b4a9dbb8966275b796c4a2e6d743c0dbfec04e40b74bbcdeda",
+	"38d043055b50e29ac17a1991f586157bdefaa218dab291ad1a2874aae66241be",
+	"3ceeca24f86e4ac92c7e20418355d6eb5b717c516bab2329607e82786b28cc3d",
+	"3e49847ed62d18e229470d5b2a3e9fbb6ae04952f17a98f777a1fe2d83ef52c0",
+	"403406c61f771ab9aab0a8c502c481bcf5b8323dd06c9c8cd9d77ff8795f61c1",
+	"405660030fe6218e638c3d05c0bb2e464e669f764571b8a8d2ec4900062b74e5",
+	"41efcd05a52c9a527fd8f49449824a16a63457a00fb8207465422177cca30948",
+	"44278d187785e01dec4742e264e2db1078f2aa82094972ae8584a1079531a72c",
+	"44c9c00c121d2bf6c3c0705b8bd478eb4f67814220dc6b4fea0c3d0cbfec21d2",
+	"4578b27445edf3e3114aa2b012dd5feec80cfe3dc69d236c0cf1a189105e3969",
+	"45a1c7d83285c8a13ded871491b3fbd265b2daad29caba443f36f35badf0f3ab",
+	"481f21e79a7183bd10261f087727dceb160392aafc9532e4c8a7f8ef3f7dd7ba",
+	"48f928da85720ed10c014cb645818b3d76f6dd26c7db7d8f401d5643087fcd65",
+	"49179401b16ebe9309482b398fa4be5494d16664c81445707b12628649b09cde",
+	"4b47a6cc0113cb4d46e3e177462fc6da131380e7acb61551216210df237451ad",
+	"4ba750a3c8eca6c4c8054859258dbfe2d22478ffc40527987551f80ce4a6547f",
+	"4c03716fdc11f9a6fe6ce904c09d91fbd112a00c2b4b02dc928301b0ce3c52db",
+	"4d26e268b05ecd6e7dae8d666246c85d205fa12da7cacc2758d9f0fa91098597",
+	"4e4456091292820d0702df5e51951960160ef4f1e8943eb24382b7bcf547e2a8",
+	"4f99989d9b4e62a018af16de00048135babbb729520fc2a74862b5cd674edd4b",
+	"5165e375a2890d53cecccf486731f58245f88a2d800a0019287a8e07aa732c61",
+	"52234b2fafc959c26fe9b0ebb4b8a2732053ca4599ba9da10251c0bdd9baa588",
+	"52467d5d6a82b21e5ca3b44a500addf0e2d5680af4368ad59396e95eca187a7d",
+	"524e5d142bdff3e03a9d8c96a9926e85203372131f0f4e8f5be5b3b74724db72",
+	"5306f7b3f951c5f9c497b054d464d7625fda50c26a4b671d7b0b28622e896957",
+	"5421457900b4447f17b9e28476b3a81136c611cfa034b320ebc59e09cc5cd768",
+	"55ebf98685846ff496d3c27399c0c7a63dfca73149ca6723dee42895ee73eb18",
+	"57406d0dec9e1e7d6d7425fd96540419fba304312affd2ba3b13eadebf694e72",
+	"57f3d9fc5813c30ad676cbcb3a81da63d0463ddcdba450ee02c7e8d4a115ccab",
+	"593d0e41725c0567021c4b84bf4d0183efb4e6c853c5867d170bb8f025e8313b",
+	"5a697a8f96811faa564d124bc07738f0a2d0ff1f76e605fa762d605a0f9dc6c8",
+	"5a9b035081c944ebde7888dddf2f2cf709a93c0bf43f81940190b5c597d4f059",
+	"5b9cc8dac6c08cd44c478f359b86b0348977ac137b36de3094cb2d1eda07661c",
+	"5cc23afc9f5f14cbbdb28c349eb0850692c74adde7007664db18862b865d2902",
+	"5db650e6649cc8e8ef043e8746ebf2aa5e6cfe26185eedda70ff707196b65a27",
+	"5e50f82a552a2f6cb93a70a17fa5c547519acce0d349a1a2c32197c70ef825f4",
+	"5ec512c6d07e70253cf4b2dfbc6d761ea2f2765f73bcd27664df881a801bdf9c",
+	"5f418983bcf8a47d83dd57e6f36726b99c8bd2742708f3fbffcc84db6620a7de",
+	"600a97321695095a3156f4720e6952d920b99c326556e6d8f51100574ea08521",
+	"610bfddba18de732430c5338891aedbc5d3f8a38837c9960d1d71fdc0c47d752",
+	"6493f8932f20d7cfa7d671948e66eeba4dc456a31ffeac06cf38cf94e69144e9",
+	"65e2d8b571fc25640a73efe9f78f97cee6fcc71b2c0ab41bf5d505d7a9661a5c",
+	"69078a41f6f40976dc383042a8cd9c81ba1552d65fe37c63de28c133a22342be",
+	"6b664c31e64ed3b6a837ae81921ed13fe8f1b77b802a76a44e2d6aa8fe70139a",
+	"6e15e29dc9a998925eff0a3c7c11ec58ebc77a32fac2839b341a983bfcd87b18",
+	"6eb16a79e7f29b8c6a9c8fab7f73c8204366149ba216e3a833b0ea2a5eedcab5",
+	"6f14db704d836e71b1960f09d56126f618d29363ca56398ca15cad057c1458c9",
+	"6fba4a971eaef2f2c3e733519ab0a5f87b639d357852f3155eac2cbd3326f89c",
+	"71cdfd787f10cc1e1dbf361920857073914769899ba6b6c1a569909a063c825d",
+	"729f8a106a7b521fd1a3db1396166b033028581cc0a60c1b5945c17078e39bd2",
+	"7357b7dbb79c16dcb0c6f848760dd1f9667f9b364a85f7628e6b676de2462108",
+	"7584c82e6cdddd703800950b7db2362a32f16ec79b3b643409a2d7f4ac5c1d38",
+	"762ba1e4cf82259d22589320c62789161c82d925aef821691d2ab4cff7bfd4e0",
+	"768d2b79d6b74732d64c95fdbccff175d8400dab47a22f596e337afab8eca514",
+	"769b2daae20aef42b878bd64a2fdcb4d3289625f62b76d1ed0c6e1f63e6885e5",
+	"78b7b89506a7ffb017e8bd1c5ba3b04b783de218bbc9ffb052fc9b32d1fdbc13",
+	"7e72ea700d9c986119ff4fe912470b89c555c56a60be6c023c5c53b681b96d92",
+	"7e8d441c897d0597fd7acb2c681a6eedb6b438fabef3d0f9ccdd5e5ce8296710",
+	"819ee2e7b40433b2b0d9e0525e9af44a4b9700d995071613ec2679d55b3ee76b",
+	"82fd8600f0f131d743f3fcb764b1549a26aa90d948d50ac178011fad86a96482",
+	"83c841346fc2993a3ec0d6268ec01a91da2ec9ad3dc604ecd2fefa11e9179689",
+	"85451af60c1bedf0d09020f32d7d5274d5f82c50ac15df529d4e7bd64d6ee311",
+	"857579dcd8af55d02ed34ff50bbd313cdd2ad0820bb27bfe9a5f28f674898055",
+	"867e86e7f14853742aae7046ca2e176884082c0f61eb7e91196f686f93a5976e",
+	"86abe49e6b56057f80836e4a5314c0152ca0c6dea28e1235f2ee3d9644c21769",
+	"86e1ed6644009834132c2a6f8220ae9a2dd997f9bb2f7ab73db0ab8d756f6a32",
+	"86e893abb20e6b5c293c5b3c867f7f963347f8025bdd785e5beb401cb47637d4",
+	"885027792758680690b7e504371bc4c4e62c2ecd1c9a08b56fa4817828cecd35",
+	"8a515aa2fa45f123df5a93db1b7e5a6d7b5c9010ce1fbbded58aa32ac53fb9e7",
+	"8aa1fd63f5f441c06c433de26b02920ffa2a6925e1801318d686807b779c95ea",
+	"8acf01cbd89a89dffcff9dbb65dcccc2b73e19b750404d454e60b1a067cc68c7",
+	"8add04074bc39405b46d18f57dbefe990225164310f85bbfd59a9d7f58428eac",
+	"8b18f3aedfcdf4014bd7b12cfc56fd07899607151397f4d561ec5008acf99f59",
+	"8ba151365ae64c75143478b97a69a82dd59c39c2d071f7316278e6b915cb2769",
+	"8d1f563aa2edb82db32161f217da6fa8d3d960c7767d4c69e5ab0bf481221aa7",
+	"901260cc2b7a20117a6c8f431d6c2242aba354e0e68cf8c5658032158b5fc05b",
+	"918cfc565213631687e93ce287935493ff648bc3a7a9156bb3169f9376a8ea29",
+	"922ac184c011fe4d5ba33fecb74969b3c54e7bef713d4d9136a77dbb9358c2b8",
+	"94742e22cc5c45728c7e189ac9b04292bb41b509acfe097fcb769eca7360b082",
+	"94d6a39c0473433c214456483b9d358951d38ce9b739ccdac45f22b7b721704e",
+	"9903a9bd15aa3a6ceb8cd60c22a8b51c3e9753e98a2d68f9c90ebed15294207c",
+	"990a6b2c46be68c29613819fd028c8227b2e0472b7970fe41fc1c6966f6abc93",
+	"9af00aeda32c17b0af712c424f487188b46ccc15b9a1134634e73bfb7db267af",
+	"9d7dfbaca2c0d30880a04d83562ba0c6aeac202b7228cd8a8fee57e4921b551d",
+	"9f4f91c6febc48e8e6e7aac23302f821283ed37c5e33ea4dcfb105af35542207",
+	"a009666caf70251a510271dd1c9ee9132e0623eddc0aecff7ac811e811d3155b",
+	"a04a0b5f6d90bb41b36b74776a95d9f0837a1b0d0a41ec2e59e989fff6a37c21",
+	"a0ae1c61930d8a6c74355896877d9df11843fc33bfd68a1ee559b5dc70b788f9",
+	"a21353adf0b5a4ef0abc1b67ea10810e0fabce05b6d036d609d6165234e24cd6",
+	"a42096f06ac167a6e40f6688fb793c83e4b6876e578007e1fd00abd343c8f3bf",
+	"a45d2a4d50bda020fcffa384e5216ff44878cd7b76c1cc9f572acbfde89301f0",
+	"a6e1c8a4bf20150e94ff00a82f2b77be8cb1b1f5d9a924d7962893c322316f84",
+	"a7cfa2b0671945f6a182f0376d93711355f3a9d78b011cec987e4c4fa5239f00",
+	"a918d09e24911d3f77b98bdd7bc3d21441277478bdefc1a27641bce327ff776d",
+	"a9b3879ad4c510fa12123d9a92973b393ee871792e8d693942d7d06b06522a3e",
+	"a9c1cdcbaf1993b1a99e8eb2b4c836de8754333c7c073d4929e1fcde40d3f36a",
+	"a9db3466342a62d04904add6486d7f378936868df39f2c07cefc85b118255a7a",
+	"aadbae17d61fd5cb373a8f3d9f3bee71157bbfa561b00f1e85af5637a9e843ba",
+	"ab70390fc585a44e51edad2adbfd813c8db9932c8152b5264092a8c9bbb3e377",
+	"acf2598a60f0283cc0e7ac8dac5743cc454bcdc5328118a9bb032d4f7026153a",
+	"ad27d983766b6dabaacfacfb5a9614329123c9ba4f16eb17465955d2da635ded",
+	"ad3a09652fb9240de03b2e49fd57ab343bb04a26f4df3ae9bd0af752bf0601a3",
+	"ad3d991a6eca58ec0ee1d47aa3d8ad5128b6d7b26ccbd5256e4fe33bb7af1b56",
+	"ae663226edc9b0e952307deefc3ae766d1f8465985900107e9b4e86a82dec086",
+	"aeecca7ae871b62edebeb412fd7a72699dcbfb132e7ffc48ad049a83d38a0cff",
+	"b059b4d1524d95e0af7abafec3bc40679a9662c096cd1834d34b89dee442a7ab",
+	"b07d1c92b5be33246944c4a8c6c79fcbe122e9e1693003c0a46574a0253f58d4",
+	"b260b43b6828a7935546b3a69a61e8b6f33102bb9702573052cd601195413362",
+	"b2c98fb3607ff51fdb631be0758f69f8e0b3978440c0163104b3cc4e58d7b79a",
+	"b36e3699ae8b4181a3f7cca407efcbab31e923b49ea37567511564fbf33caa69",
+	"b3a83a837c9d01bbb3184aac123792da885a858fb4465300e7e2cda115f44dbf",
+	"b47e367a65dec42a31408e7c4eb494a7357376331cd50ab432ced13646898a2f",
+	"b7a7272048c2b13dc324acdb2827c75d03e6f5bcb9135540483e210bb8d07ffa",
+	"b7a85b671cf91d5bfb7004801a03e97b44afa264d971e2650a2223dc55831288",
+	"b7bb79664611efa99054a8898170f83cfc9b380add68468f7d723a56e39fad0b",
+	"b83653b028ef3e6d0fc3af7b2da040ef38c0e9f17df9a78dd3bed020233e2a48",
+	"b94fe5d82463a4a88ea85167bab66700c7970402c14242886d94bd5b4406f57d",
+	"b97a2def8f5d00bde4caf9987b78c0e5ec63128611df3e76c4aa830c891fff31",
+	"bcaa909275e09e6313d05af81a5785941a0f90c82e1af06e65a93576cc2213ac",
+	"bcab4966a914bf152483ca3ac28cb674c7a9cccdffea733617138f9f84d9077d",
+	"bcac03d53e4e2d9ce3d47bbfb90c4383e7d616cabfb5c8f82f78c5b1ebb7dee8",
+	"c2951ebe243c67d286aceab367cdf3055b433cdc0135ec72b4aac4757d60387c",
+	"c599964772f2aeecd90b9c542066dce849fb02f3f0a4729142779c2400cec4e3",
+	"c6adbad7555376ca87963bdcfbbdfa2f013d8d963b814df392e0644d3d5e8d0a",
+	"c778512026825a80a0aa4860b429479ef68a6b47185402bd6917c89cdc9f7262",
+	"c898e235eb67ffe81993a08f94b3e2c09f14431e3b018caffe8cc36281da355f",
+	"c97c25a3ce1296cff8f4f1b0a11484462c93097f10abf8b0ef7156b2e5e9adbb",
+	"c9f92153f33c0d19ec53cf7dac4e1836c41c871a16e922554e57c22e9e7216d1",
+	"ca5fc70464ef8be72f58759d1f689b9711d815e8a17c75e785d96c24892c7577",
+	"cc1f61ff5d41bc316d2a758211ad7c803b65bba0a26908cb990607a9a08fba11",
+	"ccbb344299cc4724ec3aa69be149a92ce2f3ff25763710df8a7d33fc3596fd7a",
+	"cd037b52c12a1bbe5a77a5195cf4626fc2adaad68e707afdae4cafb600229d02",
+	"d12fff621228f35b6d6ad015778b8b381efe852d21e832f53556da661937d9f4",
+	"d152892d67f1e3f40d06fa2675cda896c613cebc6a42b229fdfe48ca723d96b7",
+	"d52d8e8d2eb9ba3f1f330196128d4f2d8a9b14ebfbcd8b998c68150824a767e7",
+	"d539cdb5829126f518abbafa6622e8c0be699a29f203e91e21d52840e75c2545",
+	"d70c1e237de826777d3fad23a15256b34f398810938c6e06ee70665dffda94bd",
+	"d8074d7485445f910c3e4a3378d14ab5c42bc84084aadefcd97f7e30acc59911",
+	"d81eb85d1a3c3961af9918256925fab4276ac6aae1eda0f813128a3fd3a6e215",
+	"d8d43313fffe6899a5dc5ff369ef81d84aa9191efe22a8ae4e046e0e7a9f52bc",
+	"d8fcb7db3ca6aa3aef9bfc97dde5e7931ca754b46324ee5ba659ef537a8db483",
+	"d96db73e6f7ce125fbaa54ccd801b220a321c7ebe428817184c0e70556cd8564",
+	"dadd66c11ff3529fa300453a4d08df1173e8e6b052792e93f17b7922db882b00",
+	"dcd0c3fb250eb51d261d110d360eda09c362436ef7734984162f7c5431bfe4ac",
+	"dcd81949992f5ce45cab1bf94ce9859f5dc35a14588a6381dddd3dd854344e56",
+	"dffa14689d6954aaa15532bb49497903a93282e57f4fd2e5df5dcb041ff6b31e",
+	"e047acfc5a2ed6c1d0c4365cc47609db6a589a1f1134d1e2fc4ca0fe3133ee89",
+	"e16591bdfb26cff3d09775806f87616fa3e384ec0dd916f6d4d2edecd163f0dd",
+	"e24d331b5c508273c833bbd7f89f28dbf66df33cf5a1613ada610eaebde632cb",
+	"e3e377218cbf46da675067d6f427b76b2ded99da02727676bb43f93339c00755",
+	"e3ffefcd4e73f52c6aaa3426152fd91b6d3ba6a566345a13344c7356f8bcda51",
+	"e644f15938cea41de357ab4e7b7e90d96870234aa4aeb489d42774d02f4c7594",
+	"e6c7a729430e7c29e8aa2a05f80b44a252b783927b265817ce3c14d80a869442",
+	"ea9c5e59bd15b1059f689fb897f568598cac56a18b985361792e2e01a5f459da",
+	"eb5969a4dd8dd2a49e96083a31d95da8b378d7529558b881061a91acee84e4fe",
+	"ef622dc49ad952f4a2b7fba411268470cf062549b56c15948869ef0289f2e06b",
+	"f514b73d65d73ad4c23427949dc2f7923289452f4d4b85a01af4e23f42f7bba7",
+	"f53cf184faa9ae1388109f52abaf29e701b49f717f1d7e5f7c4f5f8c7c0bb38b",
+	"f6819a0a12f2b5b09b35bdfbf4f93addcf37ade6c9cdd16b1406935b3689d2b8",
+	"f9e10abe2f0020de082eb138a16dd020d1206f54e353ecdf11ffe8fb35c4dbad",
+	"f9e66c8b4cb829d8a656fefe96d1fa6e4275889c65b6f2c5aa664e8a57cad5db",
+	"fa23853fc675a967b92a3e3161893bdc9d392a64cc87ab9f0fa9bb5ef5230a77",
+	"fe736e22d8aabbdfb0b07b430904af5acca33ca2b14517db1166dbeb3f0ed7a3",
+	"fee236f6e199e38ecbc00c5d6cc28e8b9ec8f3d4cfb73292e5be231b2918719f",
+]
+
+[[component]]
+id = "afterglow-savers"
+name = "Afterglow screen savers"
+origin = "afterglow-savers"
+licence = "Apache-2.0 OR MIT"
+licence_texts = ["LICENSE-APACHE", "LICENSE-MIT"]
+copyright = "2026 Liminal HQ, Scott Morris"
+repository = "liminal-hq-labs/afterglow-savers"
+commit = "c4d8a1fe0b6c0a82b0a80e385cab996c0e248fe0"
+paths = ["reactos/system32/AG*.SCR", "C:/ReactOS/system32/AG*.SCR"]
+credits = ["Separate programs on the same disc; they contain no ReactOS code."]
+
+[[component]]
+id = "afterglow-porchlight"
+name = "Afterglow Porchlight welcome tour"
+origin = "afterglow-porchlight"
+licence = "Apache-2.0 OR MIT"
+licence_texts = ["LICENSE-APACHE", "LICENSE-MIT"]
+copyright = "2026 Liminal HQ, Scott Morris"
+repository = "liminal-hq-labs/afterglow-porchlight"
+commit = "75bb0765497700413e46c20589881c8ae9e91c74"
+paths = []
+match_names = ["AGPORCH.EXE", "afterglow-pointer-default.bmp", "afterglow-pointer-large.bmp", "afterglow-pointer-outline.bmp"]
+credits = ["A separate program on the same disc; it contains no ReactOS code."]
+
+[[component]]
+id = "afterfetch"
+name = "Afterfetch"
+origin = "afterfetch"
+licence = "Apache-2.0 OR MIT"
+licence_texts = ["LICENSE-APACHE", "LICENSE-MIT"]
+copyright = "2026 Liminal HQ, Scott Morris"
+repository = "liminal-hq-labs/afterfetch"
+commit = ""
+paths = []
+match_names = ["afterfetch.exe", "neofetch.cmd", "fastfetch.cmd", "screenfetch.cmd", "winfetch.cmd"]
+credits = ["A separate program on the same disc; it contains no ReactOS code."]
+
+[[component]]
+id = "afterglow-ui-font"
+name = "Afterglow UI font"
+origin = "afterglow-ui-font"
+licence = "OFL-1.1"
+licence_texts = ["OFL.txt"]
+copyright = "2015 Microsoft Corporation, modified 2026 Liminal HQ"
+version = "Selawik 1.01, scaled and renamed"
+source = "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip"
+paths = ["reactos/Fonts/aglui*.ttf", "C:/ReactOS/Fonts/aglui*.ttf", "LICENSES/OFL.txt"]
+credits = ["Made from Microsoft's Selawik 1.01. Selawik has a Reserved Font Name, so this font is named Afterglow UI."]
+
+[[component]]
+id = "wine-gecko"
+name = "Wine Gecko 2.40"
+origin = "wine-gecko"
+licence = "MPL-2.0 AND LGPL-2.1-or-later"
+licence_texts = ["COPYING.LIB"]
+copyright = "The Wine Project and Mozilla contributors"
+version = "2.40"
+source = "https://dl.winehq.org/wine/wine-gecko/2.40/wine-mozilla-2.40-src.tar.bz2"
+paths = ["C:/ReactOS/wine_gecko-2.40-x86.msi"]
+match_names = ["wine_gecko-2.40-x86.msi"]
+credits = ["The Mozilla code is MPL-2.0 with the licences of its bundled libraries; Wine's glue is LGPL-2.1-or-later. The package's own license.html names the rest."]
+
+[[component]]
+id = "winevdm"
+name = "WineVDM (otvdm)"
+origin = "winevdm"
+licence = "GPL-2.0"
+licence_texts = ["COPYING"]
+copyright = "otya and the winevdm contributors"
+version = "bc73d62b3da399efc76796f659eff85e2e7e9a45"
+source = "https://github.com/otya128/winevdm"
+paths = ["C:/ReactOS/winevdm_setup.exe"]
+match_names = ["winevdm_setup.exe"]
+credits = [
+	"The installer does not name its commit; reactos-liminal pinned bc73d62b for the same file.",
+	"The MinGW runtime DLLs the installer adds are not available to package (RMX-43).",
+]
+
+[[component]]
+id = "droid"
+name = "Droid Sans Fallback"
+origin = "droid"
+licence = "Apache-2.0"
+licence_texts = ["LICENSE-APACHE"]
+copyright = "The Android Open Source Project"
+source = "https://android.googlesource.com/platform/frameworks/base/+/master/data/fonts"
+paths = ["reactos/Fonts/DroidSansFallback.ttf", "C:/ReactOS/Fonts/DroidSansFallback.ttf", "C:/ReactOS/NOTICE_for_Droid_Font.txt"]
+match_names = ["DroidSansFallback.ttf", "NOTICE_for_Droid_Font.txt"]
+credits = ["NOTICE_for_Droid_Font.txt, the notice the Apache licence asks to travel with the font, is installed beside it."]
