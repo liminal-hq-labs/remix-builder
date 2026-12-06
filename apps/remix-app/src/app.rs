@@ -391,6 +391,12 @@ impl RemixBuilder {
 		self
 	}
 
+	/// Uses `theme` for the dialogs this run opens, without changing the saved setting.
+	pub fn with_theme(mut self, theme: ThemeId) -> RemixBuilder {
+		self.theme = theme;
+		self
+	}
+
 	/// Starts on `screen`.
 	pub fn on_screen(mut self, screen: Screen) -> RemixBuilder {
 		self.screen = screen;

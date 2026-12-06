@@ -910,6 +910,21 @@ The error catalogue (`errors/catalogue.toml`), one title and one "what to do" pe
 | `F10`, lone `Alt` | Menu bar |
 | `Esc` | Close a dialog |
 
+### Where the build differs from the wireframes
+
+What `apps/remix-app` draws today, where it is not the wireframe above. S7 to S9 and D4 to D6 are WP-RMX-11's; their modules and message files are placeholders.
+
+- **The frame.** The sidebar's rows are "1 Start" and so on, with the remix's name and folder above them. Badges (`nav.badge_warnings`) have no data until S7 exists. The menu bar is off until View, Show menu bar turns it on (`F10` or a lone `Alt` also opens it); the app menu button is always there. Undo and redo labels name the command (`set appearance.scheme ember`). The status bar's last build is "none" until WP-RMX-11 reads a receipt. `F6` between regions is not built.
+- **S1.** The cards come from `remix-model`'s patterns and each is a drawn thumbnail in the pattern's scheme colours, a title, a sentence and a button ("Use Dark", "✓ Dark, selected"); a pattern the base cannot meet is off with the reason. Making a remix needs a base disc file, chosen with Change… and kept in Preferences' settings; hashing it is the only slow part and runs off the UI thread. Downloading a disc is asked for on the build screen. There is no engine probe, so the disc's kind is checked at build.
+- **S2.** The schemes are the schema's ten, in two columns (dark, then light). The display size is shown, not edited: the recipe has no key for it. Open full size is not built. Icon size, hide icons and linear mouse appear when the schema has the key (`desktop.*`, or the older `settings.*`).
+- **S3.** The disc's own wallpapers cannot be listed without a kit, so the screen says so and the default is chosen by name; select all and none, replace stock and the live-environment switch are keys the recipe no longer has. Your wallpapers are listed with a thumbnail. Only a 24-bit BMP can be added, as with `remix add wallpaper`. Shortcut icons are listed, not changed: `remix-model` has no edit for an icon.
+- **S4.** Files go below the system drive (`Sunset\TOOL.EXE`), as `remix add file` takes them, so D1's "Put them in" is the folder after `C:\`. Add folder… adds every file under a folder, keeping its layout. Programs at logon are two fields and a button on the tab, not a dialog. Add component… is D1 with no files.
+- **S5.** There is no trim key, so nothing here edits the recipe; the screen shows the profile and Add list off, with the reason.
+- **S6.** The boot menu is one name inside `ReactOS (…)` (`boot.media_title`); regional formats are a note, because the recipe has no key. Time zone is a text field.
+- **D1 to D3.** D3 has no Description or Window: the recipe's shortcut has no place for them yet. D2 is drawn and answers yes or no; WP-RMX-11 gives it its list.
+- **Edits.** A control change is one `remix-model` transaction. A text field commits on Enter and when the person leaves the screen or opens a dialog, so one keystroke is not one journal entry. A refusal shows in the notice bar in the error catalogue's words and the draft stays.
+- **Widgets.** The image view paints a picture as runs of rectangles on a coarse grid, because Lintel's paint context cannot draw a picture; the table is Lintel's rows and columns with a header and the `Table` role.
+
 ### What the screens need from the toolkit
 
 Listed so the sibling toolkit plan (Lintel, `~/Documents/Liminal HQ/Rust UI toolkit/PLAN.md`) can check its widget set against it. "Must" blocks a screen; "should" has a workaround. Not in Lintel's first widget set as its plan states it: the tree view with sizes, tables with columns, the image view, and find in the log view (§7a, [packaging.md](packaging.md) and [lintel.md](lintel.md)).

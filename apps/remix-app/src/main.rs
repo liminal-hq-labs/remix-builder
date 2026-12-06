@@ -83,6 +83,7 @@ fn parse(args: impl Iterator<Item = String>) -> Result<Option<Options>, String> 
 }
 
 fn main() -> ExitCode {
+	let started = std::time::Instant::now();
 	let options = match parse(std::env::args().skip(1)) {
 		Ok(Some(options)) => options,
 		Ok(None) => return ExitCode::SUCCESS,
@@ -91,22 +92,21 @@ fn main() -> ExitCode {
 			return ExitCode::from(2);
 		}
 	};
-	let mut settings = Settings::load();
-	if let Some(theme) = options.theme {
-		settings.theme = theme;
-	}
+	let settings = Settings::load();
+	// `--theme` is for this run only: it is not written to the settings file.
+	let choice = options.theme.unwrap_or(settings.theme);
 	if let Some(tag) = &options.locale {
 		i18n::set_locale(tag);
 		let _ = lintel_i18n::set_locale(tag);
 	}
-	let theme = match Theme::load(theme_id(settings.theme)) {
+	let theme = match Theme::load(theme_id(choice)) {
 		Ok(theme) => theme,
 		Err(error) => {
 			eprintln!("{NAME}: {error}");
 			return ExitCode::FAILURE;
 		}
 	};
-	let mut app = RemixBuilder::new(settings, true);
+	let mut app = RemixBuilder::new(settings, true).with_theme(theme_id(choice));
 	if let Some(folder) = &options.folder {
 		app = app.with_folder(folder);
 	}
@@ -124,6 +124,10 @@ fn main() -> ExitCode {
 		theme,
 		on_ready: Some(Box::new(move |proxy| {
 			let _ = slot.set(proxy);
+			// `REMIX_BUILDER_TIMING=1` prints how long the window took to be ready, for the cold-start budget.
+			if std::env::var_os("REMIX_BUILDER_TIMING").is_some() {
+				eprintln!("{NAME}: window ready after {:?}", started.elapsed());
+			}
 		})),
 	};
 	match lintel_shell::run(app, ShellText::new(), shell_options) {
