@@ -37,6 +37,9 @@ pub struct Reply {
 	pub warnings: Vec<Warning>,
 	/// The exit code: 0, or 3 for a host that is not ready.
 	pub exit: u8,
+	/// The command already wrote its own output (a streaming command's event lines); only the
+	/// exit code is left to give.
+	pub streamed: bool,
 }
 
 impl Reply {
@@ -47,12 +50,27 @@ impl Reply {
 			human: human.into(),
 			warnings: Vec::new(),
 			exit: 0,
+			streamed: false,
+		}
+	}
+
+	/// The end of a streaming command, which has printed everything itself.
+	pub fn streamed(exit: u8) -> Self {
+		Reply {
+			data: Value::Null,
+			human: String::new(),
+			warnings: Vec::new(),
+			exit,
+			streamed: true,
 		}
 	}
 }
 
 /// Prints a success and gives its exit code.
 pub fn success(command: &str, json: bool, reply: Reply) -> ExitCode {
+	if reply.streamed {
+		return ExitCode::from(reply.exit);
+	}
 	if json {
 		for warning in &reply.warnings {
 			let event = Event::Warning {

@@ -14,13 +14,7 @@ const COMMANDS: [&str; 16] = [
 ];
 
 /// The commands no package has built yet, with the package that builds each.
-const NOT_BUILT: [(&str, &str); 5] = [
-	("preview", "WP-RMX-8"),
-	("licences", "WP-RMX-17"),
-	("check", "WP-RMX-7"),
-	("build", "WP-RMX-7"),
-	("verify", "WP-RMX-7"),
-];
+const NOT_BUILT: [(&str, &str); 2] = [("preview", "WP-RMX-8"), ("licences", "WP-RMX-17")];
 
 fn remix(args: &[&str]) -> Output {
 	Command::new(env!("CARGO_BIN_EXE_remix"))
@@ -74,7 +68,7 @@ fn the_commands_no_package_has_built_are_not_built_yet_and_name_their_package() 
 
 #[test]
 fn not_built_commands_take_any_arguments() {
-	let output = remix(&["--json", "build", "--test-boot", "--events"]);
+	let output = remix(&["--json", "preview", "--out", "x", "--scale", "2"]);
 	assert_eq!(output.status.code(), Some(1));
 	assert!(stdout(&output).contains("\"code\":\"not-built\""));
 	let output = remix(&["licences", "list", "--files"]);
@@ -103,12 +97,12 @@ fn the_version_is_zero_point_one() {
 
 #[test]
 fn json_errors_follow_the_event_protocol() {
-	let output = remix(&["--json", "build"]);
+	let output = remix(&["--json", "preview"]);
 	assert_eq!(output.status.code(), Some(1));
 	let line: serde_json::Value = serde_json::from_str(stdout(&output).trim()).unwrap();
 	assert_eq!(
 		line,
-		serde_json::json!({"v":1,"kind":"error","code":"not-built","command":"build","package":"WP-RMX-7","message":"remix build is not built yet"})
+		serde_json::json!({"v":1,"kind":"error","code":"not-built","command":"preview","package":"WP-RMX-8","message":"remix preview is not built yet"})
 	);
 	assert!(stdout(&output).starts_with(r#"{"v":1,"kind":"error","code":"not-built""#));
 }

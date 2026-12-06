@@ -29,10 +29,10 @@ remix-events = { path = "../remix-events" }
 remix-licence = { path = "../remix-licence" }
 remix-model = { path = "../remix-model" }
 remix-preview = { path = "../remix-preview" }
+serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 shell-words.workspace = true
-toml.workspace = true
-
-[dev-dependencies]
+signal-hook.workspace = true
 tempfile.workspace = true
+toml.workspace = true

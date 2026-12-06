@@ -7,6 +7,8 @@
 //! commands that still answer "not built yet" changes its arm from `not_built` to its handler.
 
 mod add;
+mod build;
+mod check;
 mod diff;
 mod doctor;
 mod edit;
@@ -15,6 +17,7 @@ mod init;
 mod journal;
 mod lock;
 mod patterns;
+mod verify;
 
 use std::path::{Component, Path, PathBuf};
 
@@ -41,10 +44,10 @@ pub fn name(command: &Command) -> &'static str {
 		Command::Diff { .. } => "diff",
 		Command::Preview(_) => "preview",
 		Command::Licences(_) => "licences",
-		Command::Check(_) => "check",
+		Command::Check { .. } => "check",
 		Command::Lock => "lock",
-		Command::Build(_) => "build",
-		Command::Verify(_) => "verify",
+		Command::Build { .. } => "build",
+		Command::Verify { .. } => "verify",
 		Command::Journal => "journal",
 	}
 }
@@ -71,9 +74,9 @@ pub fn dispatch(ctx: &Ctx, command: Command) -> Result<Reply, CliError> {
 		Command::Journal => journal::run(ctx),
 		Command::Preview(_) => not_built("preview"),
 		Command::Licences(_) => not_built("licences"),
-		Command::Check(_) => not_built("check"),
-		Command::Build(_) => not_built("build"),
-		Command::Verify(_) => not_built("verify"),
+		Command::Check { test_boot } => check::run(ctx, test_boot),
+		Command::Build { test_boot, events } => build::run(ctx, test_boot, events),
+		Command::Verify { events } => verify::run(ctx, events),
 	}
 }
 

@@ -126,16 +126,28 @@ pub enum Command {
 	)]
 	Licences(Anything),
 	/// Check everything that can fail before a build, then show the warnings
-	#[command(after_help = "Not built yet: WP-RMX-7 (Build driver) builds it.")]
-	Check(Anything),
+	Check {
+		/// The run will include a test boot, so check for KVM too
+		#[arg(long)]
+		test_boot: bool,
+	},
 	/// Write remix.lock.json
 	Lock,
 	/// Check, build the disc and the licence package, and optionally test-boot it
-	#[command(after_help = "Not built yet: WP-RMX-7 (Build driver) builds it.")]
-	Build(Anything),
+	Build {
+		/// Test-boot the new disc in QEMU before it replaces out/
+		#[arg(long)]
+		test_boot: bool,
+		/// Write the event lines (JSON, one per line) to standard output
+		#[arg(long)]
+		events: bool,
+	},
 	/// Test-boot the last build in QEMU: install, first logon, pictures, payload check
-	#[command(after_help = "Not built yet: WP-RMX-7 (Build driver) builds it.")]
-	Verify(Anything),
+	Verify {
+		/// Write the event lines (JSON, one per line) to standard output
+		#[arg(long)]
+		events: bool,
+	},
 	/// Print the commands that recreate this folder from its pattern
 	Journal,
 }

@@ -18,7 +18,7 @@ pub struct NotBuilt {
 }
 
 /// Every command that is not built yet.
-pub const NOT_BUILT: [NotBuilt; 5] = [
+pub const NOT_BUILT: [NotBuilt; 2] = [
 	NotBuilt {
 		name: "preview",
 		package: "WP-RMX-8",
@@ -28,21 +28,6 @@ pub const NOT_BUILT: [NotBuilt; 5] = [
 		name: "licences",
 		package: "WP-RMX-17",
 		package_name: "Licence manager and packaged sources",
-	},
-	NotBuilt {
-		name: "check",
-		package: "WP-RMX-7",
-		package_name: "Build driver",
-	},
-	NotBuilt {
-		name: "build",
-		package: "WP-RMX-7",
-		package_name: "Build driver",
-	},
-	NotBuilt {
-		name: "verify",
-		package: "WP-RMX-7",
-		package_name: "Build driver",
 	},
 ];
 
