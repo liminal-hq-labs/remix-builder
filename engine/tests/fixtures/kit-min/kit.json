@@ -1,0 +1,38 @@
+{
+  "engine": {
+    "name": "remix-engine",
+    "version": "0.1.0"
+  },
+  "features": [
+    "optional-droid",
+    "optional-gecko",
+    "optional-winevdm",
+    "savers",
+    "themes-10",
+    "typography",
+    "ui-font"
+  ],
+  "fork": {
+    "checked": "readme",
+    "commit": "65534646eb6cc9f537c4d5b64d4a4278086bc17d",
+    "repository": "liminal-hq-labs/afterglow-for-reactos"
+  },
+  "iso": {
+    "file_name": "afterglow-65534646.iso",
+    "publisher": "Liminal HQ Labs (unofficial ReactOS remaster)",
+    "sha256": "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde",
+    "size": 432013312,
+    "volume": "Afterglow"
+  },
+  "kind": "afterglow-fork",
+  "reactos": {
+    "commit": "822e8647792a2c43f033e3e00ed273d59f163c7b",
+    "tag": "0.4.16-release"
+  },
+  "schema": 1,
+  "tools": {
+    "cabextract": "1.11",
+    "gcab": "1.6",
+    "xorriso": "1.5.8"
+  }
+}

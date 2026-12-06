@@ -1,0 +1,50 @@
+{
+  "boot": {
+    "entries": {
+      "LiveImg": "ReactOS (Afterglow) Live Environment (Graphics Mode)",
+      "LiveImg_RamDisk": "ReactOS (Afterglow) Live Environment - RamDisk",
+      "Setup": "ReactOS (Afterglow) Setup (Text Mode)"
+    },
+    "installed_entry": "ReactOS (Afterglow)",
+    "title": "ReactOS (Afterglow) Boot Media"
+  },
+  "default_theme": "%WINDIR%\\Resources\\Themes\\Afterglow\\afterglow.msstyles",
+  "dir_ids": {
+    "1": ""
+  },
+  "live_links": [],
+  "registry": [
+    {
+      "data": "1400",
+      "key": "Control Panel\\Desktop",
+      "name": "FontSmoothingGamma",
+      "root": "HKCU",
+      "type": "REG_DWORD"
+    }
+  ],
+  "schema": 1,
+  "themes": [
+    {
+      "color_style": "Dusk",
+      "file": "reactos/Resources/Themes/Afterglow/dusk.theme",
+      "id": "dusk",
+      "install_path": "%WINDIR%\\Resources\\Themes\\Afterglow\\dusk.theme",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "wallpaper": "Dusk.bmp"
+    }
+  ],
+  "wallpapers": [
+    {
+      "file": "Dusk.bmp",
+      "live_path": "reactos/Web/Wallpaper/Dusk.bmp",
+      "name": "Dusk",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "file": "Ember.bmp",
+      "live_path": "reactos/Web/Wallpaper/Ember.bmp",
+      "name": "Ember",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

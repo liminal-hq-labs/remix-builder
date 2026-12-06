@@ -1,0 +1,997 @@
+{
+  "base_kinds": [
+    "afterglow-fork"
+  ],
+  "engine": {
+    "name": "remix-engine",
+    "version": "0.1.0"
+  },
+  "keys": [
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "base:afterglow"
+      ],
+      "default": null,
+      "key": "recipe.extends",
+      "kind": "value",
+      "lock": "none",
+      "needs": [],
+      "required": true,
+      "summary": "The recipe this one extends",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "base.kind",
+      "kind": "value",
+      "lock": "base",
+      "needs": [],
+      "required": true,
+      "summary": "The kind of disc the remix is made from",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "base.iso_path",
+      "kind": "value",
+      "lock": "base",
+      "needs": [],
+      "required": false,
+      "summary": "The input disc",
+      "test_only": false,
+      "type": "path"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "base.iso_sha256",
+      "kind": "value",
+      "lock": "base",
+      "needs": [],
+      "required": true,
+      "summary": "The input disc's SHA-256",
+      "test_only": false,
+      "type": "sha256"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "base.kit_path",
+      "kind": "value",
+      "lock": "base",
+      "needs": [],
+      "required": false,
+      "summary": "The base kit",
+      "test_only": false,
+      "type": "path"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "base.kit_sha256",
+      "kind": "value",
+      "lock": "base",
+      "needs": [],
+      "required": false,
+      "summary": "The base kit's SHA-256",
+      "test_only": false,
+      "type": "sha256"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "remix.title",
+      "kind": "value",
+      "lock": "remix",
+      "max": 64,
+      "needs": [],
+      "required": true,
+      "summary": "The remix's title",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": "",
+      "key": "remix.author",
+      "kind": "value",
+      "lock": "remix",
+      "max": 64,
+      "needs": [],
+      "required": false,
+      "summary": "Who made the remix",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": "",
+      "key": "remix.contact",
+      "kind": "value",
+      "lock": "remix",
+      "max": 128,
+      "needs": [],
+      "required": false,
+      "summary": "Where to reach the maker, for the source offer",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": "",
+      "key": "remix.version",
+      "kind": "value",
+      "lock": "remix",
+      "max": 32,
+      "needs": [],
+      "required": false,
+      "summary": "The remix's own version",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "remix.pattern",
+      "kind": "value",
+      "lock": "remix",
+      "max": 64,
+      "needs": [],
+      "required": false,
+      "summary": "The pattern `remix init` started from",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "private",
+        "public",
+        "commercial"
+      ],
+      "default": "private",
+      "key": "remix.distribution",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "needs_by_value": {
+        "commercial": [
+          "fork-commit"
+        ],
+        "public": [
+          "fork-commit"
+        ]
+      },
+      "required": false,
+      "summary": "Who the remix is for; only warnings change",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "iso",
+        "v86"
+      ],
+      "default": "iso",
+      "key": "remix.target",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "required": false,
+      "summary": "What the build makes",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "dusk",
+        "dusk-light",
+        "ember",
+        "ember-light",
+        "aurora",
+        "aurora-light",
+        "graphite",
+        "graphite-light",
+        "indigo",
+        "indigo-light"
+      ],
+      "default": "dusk",
+      "key": "appearance.scheme",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [
+        "themes-10"
+      ],
+      "required": false,
+      "summary": "Colour palette and mode",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "wallpapers.default",
+      "kind": "value",
+      "lock": "keys",
+      "max": 64,
+      "needs": [
+        "themes-10"
+      ],
+      "pattern": "[^\\\\/:*?\"<>|]+",
+      "required": false,
+      "summary": "The default wallpaper: a base wallpaper's name or an extra's name; the theme's own when unset",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "fill",
+        "fit",
+        "stretch",
+        "centre",
+        "tile"
+      ],
+      "default": "fill",
+      "key": "wallpapers.fit",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "required": false,
+      "summary": "How the wallpaper fills the screen",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": false,
+      "key": "desktop.hide_icons",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "required": false,
+      "summary": "Hide the desktop's icons",
+      "test_only": false,
+      "type": "bool"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": 32,
+      "key": "desktop.icon_size",
+      "kind": "value",
+      "lock": "keys",
+      "max": 48,
+      "min": 16,
+      "needs": [],
+      "required": false,
+      "summary": "Desktop icon size in pixels",
+      "test_only": false,
+      "type": "int"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": [],
+      "key": "desktop.remove_links",
+      "kind": "value",
+      "lock": "keys",
+      "max": 64,
+      "needs": [],
+      "of": "string",
+      "pattern": "[^\\\\/:*?\"<>|]+",
+      "required": false,
+      "summary": "Stock desktop links to delete at the first logon",
+      "test_only": false,
+      "type": "list"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": false,
+      "key": "mouse.linear",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "required": false,
+      "summary": "Turn pointer acceleration off",
+      "test_only": false,
+      "type": "bool"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "afterglow-ui",
+        "adwaita-sans"
+      ],
+      "default": "afterglow-ui",
+      "key": "typography.ui_face",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [
+        "ui-font"
+      ],
+      "required": false,
+      "summary": "The interface typeface",
+      "test_only": false,
+      "type": "enum",
+      "unavailable": {
+        "adwaita-sans": "the fork disc does not carry Adwaita Sans yet"
+      }
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "standard",
+        "cleartype",
+        "off"
+      ],
+      "default": "standard",
+      "key": "typography.smoothing",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [
+        "typography"
+      ],
+      "required": false,
+      "summary": "How text edges are smoothed",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "rgb",
+        "bgr"
+      ],
+      "default": "rgb",
+      "key": "typography.orientation",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [
+        "typography"
+      ],
+      "required": false,
+      "summary": "The order of a display's sub-pixels",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "light",
+        "full",
+        "none"
+      ],
+      "default": "light",
+      "key": "typography.hinting",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [
+        "typography"
+      ],
+      "required": false,
+      "summary": "How strongly glyph outlines are fitted to the pixel grid",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": true,
+      "key": "typography.stem_darkening",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [
+        "typography"
+      ],
+      "required": false,
+      "summary": "Darken thin glyph stems",
+      "test_only": false,
+      "type": "bool"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": 1400,
+      "key": "typography.contrast",
+      "kind": "value",
+      "lock": "keys",
+      "max": 2200,
+      "min": 1000,
+      "needs": [
+        "typography"
+      ],
+      "required": false,
+      "summary": "Contrast of light-on-dark ClearType text",
+      "test_only": false,
+      "type": "int"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "autostart",
+        "menu",
+        "off"
+      ],
+      "default": "autostart",
+      "key": "welcome.tour",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [
+        "porchlight"
+      ],
+      "required": false,
+      "summary": "Whether the Porchlight tour starts by itself",
+      "test_only": false,
+      "type": "enum",
+      "unavailable": {
+        "off": "removing the tour from the disc needs trimming, which is not available on the fork disc yet (WP-RMX-14)"
+      }
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": [],
+      "key": "registry.files",
+      "kind": "value",
+      "lock": "reg_files",
+      "needs": [],
+      "of": "path",
+      "required": false,
+      "summary": "Your own .reg files, applied at install",
+      "test_only": false,
+      "type": "list",
+      "under": "reg"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": [],
+      "key": "sources.include",
+      "kind": "value",
+      "lock": "sources",
+      "max": 64,
+      "needs": [],
+      "of": "string",
+      "required": false,
+      "summary": "Source archives to package with the licences",
+      "test_only": false,
+      "type": "list"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "boot.media_title",
+      "kind": "value",
+      "lock": "keys",
+      "max": 64,
+      "needs": [],
+      "required": false,
+      "summary": "The boot menu's title on the disc",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "boot.setup_name",
+      "kind": "value",
+      "lock": "keys",
+      "max": 64,
+      "needs": [],
+      "required": false,
+      "summary": "The disc's Setup boot entry",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": null,
+      "key": "boot.live_name",
+      "kind": "value",
+      "lock": "keys",
+      "max": 64,
+      "needs": [],
+      "required": false,
+      "summary": "The disc's live environment boot entry",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": "Afterglow",
+      "key": "iso.volume",
+      "kind": "value",
+      "lock": "keys",
+      "max": 32,
+      "needs": [],
+      "pattern": "[A-Za-z0-9 _]+",
+      "required": false,
+      "summary": "The disc's volume label",
+      "test_only": false,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": "",
+      "key": "install.computer_name",
+      "kind": "value",
+      "lock": "none",
+      "max": 15,
+      "needs": [],
+      "pattern": "[A-Za-z0-9-]+",
+      "required": false,
+      "summary": "Computer name for the test install CD",
+      "test_only": true,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": "",
+      "key": "install.owner_name",
+      "kind": "value",
+      "lock": "none",
+      "max": 64,
+      "needs": [],
+      "required": false,
+      "summary": "Owner name for the test install CD",
+      "test_only": true,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": "",
+      "key": "install.locale",
+      "kind": "value",
+      "lock": "none",
+      "max": 32,
+      "needs": [],
+      "required": false,
+      "summary": "Locale for the test install CD",
+      "test_only": true,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": "",
+      "key": "install.time_zone",
+      "kind": "value",
+      "lock": "none",
+      "max": 64,
+      "needs": [],
+      "required": false,
+      "summary": "Time zone for the test install CD",
+      "test_only": true,
+      "type": "string"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": 4096,
+      "key": "image.size_mib",
+      "kind": "value",
+      "lock": "keys",
+      "max": 16384,
+      "min": 256,
+      "needs": [],
+      "required": false,
+      "summary": "Size of the v86 disk image in MiB",
+      "test_only": false,
+      "type": "int",
+      "when": {
+        "remix.target": "v86"
+      }
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": 8388608,
+      "key": "image.chunk",
+      "kind": "value",
+      "lock": "keys",
+      "max": 67108864,
+      "min": 65536,
+      "needs": [],
+      "required": false,
+      "summary": "Size of one v86 image part in bytes",
+      "test_only": false,
+      "type": "int",
+      "when": {
+        "remix.target": "v86"
+      }
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": 19,
+      "key": "image.level",
+      "kind": "value",
+      "lock": "keys",
+      "max": 22,
+      "min": 1,
+      "needs": [],
+      "required": false,
+      "summary": "Zstandard level for the v86 image parts",
+      "test_only": false,
+      "type": "int",
+      "when": {
+        "remix.target": "v86"
+      }
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "choices": [
+        "ac97",
+        "none"
+      ],
+      "default": "ac97",
+      "key": "image.audio",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "required": false,
+      "summary": "The sound card the v86 image installs for",
+      "test_only": false,
+      "type": "enum",
+      "when": {
+        "remix.target": "v86"
+      }
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": 256,
+      "key": "image.memory_mb",
+      "kind": "value",
+      "lock": "keys",
+      "max": 2048,
+      "min": 64,
+      "needs": [],
+      "required": false,
+      "summary": "Memory the v86 image installs with, in MiB",
+      "test_only": false,
+      "type": "int",
+      "when": {
+        "remix.target": "v86"
+      }
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "fields": [
+        {
+          "key": "source",
+          "required": true,
+          "type": "path",
+          "under": "wallpapers"
+        },
+        {
+          "default": null,
+          "key": "name",
+          "max": 64,
+          "pattern": "[^\\\\/:*?\"<>|]+",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "component",
+          "max": 64,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "key": "original",
+          "required": false,
+          "type": "path",
+          "under": "wallpapers"
+        }
+      ],
+      "key": "wallpapers.extra",
+      "kind": "array-table",
+      "lock": "wallpapers",
+      "merge": "replace",
+      "needs": [],
+      "summary": "Your own wallpapers, as 24-bit BMP files",
+      "test_only": false
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "max": 64,
+          "pattern": "[^\\\\/:*?\"<>|]+",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "key": "target",
+          "max": 260,
+          "required": true,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "arguments",
+          "max": 1024,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "working_dir",
+          "max": 260,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "description",
+          "max": 256,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "icon",
+          "max": 260,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 0,
+          "key": "icon_index",
+          "max": 65535,
+          "min": 0,
+          "required": false,
+          "type": "int"
+        },
+        {
+          "choices": [
+            "desktop",
+            "programs"
+          ],
+          "default": "desktop",
+          "key": "place",
+          "required": false,
+          "type": "enum"
+        },
+        {
+          "default": "",
+          "key": "folder",
+          "max": 64,
+          "pattern": "[^\\\\/:*?\"<>|]+",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "key": "shortcuts",
+      "kind": "array-table",
+      "lock": "shortcuts",
+      "merge": "replace",
+      "needs": [],
+      "summary": "Shortcuts made at the first logon",
+      "test_only": false
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "fields": [
+        {
+          "key": "source",
+          "required": true,
+          "type": "path",
+          "under": "files"
+        },
+        {
+          "key": "destination",
+          "max": 260,
+          "required": true,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "component",
+          "max": 64,
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "key": "files",
+      "kind": "array-table",
+      "lock": "files",
+      "merge": "replace",
+      "needs": [],
+      "summary": "Files added to the installed system",
+      "test_only": false
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "max": 64,
+          "required": true,
+          "type": "string"
+        },
+        {
+          "key": "command",
+          "max": 260,
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "key": "startup",
+      "kind": "array-table",
+      "lock": "remix",
+      "merge": "replace",
+      "needs": [],
+      "summary": "Programs that start at every new user's logon",
+      "test_only": false
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "max": 64,
+          "pattern": "[a-z0-9][a-z0-9-]*",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "key": "name",
+          "max": 128,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "licence",
+          "max": 256,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "copyright",
+          "max": 256,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": [],
+          "key": "licence_files",
+          "of": "path",
+          "required": false,
+          "type": "list",
+          "under": "licences"
+        },
+        {
+          "default": "",
+          "key": "source",
+          "max": 512,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "source_note",
+          "max": 512,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "",
+          "key": "homepage",
+          "max": 512,
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "key": "components",
+      "kind": "array-table",
+      "lock": "components",
+      "merge": "replace",
+      "needs": [],
+      "summary": "The components your remix adds, for the licence notices",
+      "test_only": false
+    }
+  ],
+  "schema": 1
+}

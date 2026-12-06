@@ -1,0 +1,79 @@
+# A remix that sets one key of every kind the fork disc can apply.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[recipe]
+extends = "base:afterglow"
+
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde"
+
+[remix]
+title = "Sunset"
+author = "Scott Morris"
+contact = "scott@example.invalid"
+version = "1.0"
+pattern = "dark"
+
+[appearance]
+scheme = "ember"
+
+[wallpapers]
+default = "Lake"
+fit = "fit"
+
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "Lake"
+original = "wallpapers/lake.jpg"
+
+[desktop]
+hide_icons = true
+icon_size = 24
+remove_links = ["Command Prompt"]
+
+[mouse]
+linear = true
+
+[typography]
+smoothing = "cleartype"
+orientation = "bgr"
+hinting = "full"
+stem_darkening = false
+contrast = 1600
+
+[[shortcuts]]
+name = "Quill"
+target = "C:\\Quill\\QUILL32.EXE"
+place = "programs"
+folder = "Quill"
+
+[[files]]
+source = "files/Quill/QUILL32.EXE"
+destination = "C:\\Quill\\QUILL32.EXE"
+component = "quill"
+
+[[startup]]
+name = "Quill"
+command = "C:\\Quill\\QUILL32.EXE /quiet"
+
+[registry]
+files = ["reg/quill-errors.reg"]
+
+[[components]]
+id = "quill"
+name = "Quill"
+licence = "MIT"
+copyright = "Liminal HQ"
+licence_files = ["licences/quill/LICENSE-MIT"]
+
+[boot]
+media_title = "ReactOS (Sunset) Boot Media"
+
+[iso]
+volume = "Sunset"
+
+[install]
+computer_name = "SUNSET"
