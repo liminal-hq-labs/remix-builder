@@ -1,0 +1,117 @@
+# Quill try-me: the Afterglow Remaster with Quill, its host link and demo letter, as the v86 image Quill's Try ReactOS page runs.
+#
+# Quill's own script fills files/, wallpapers/ and reg/ with its build before each build; the placeholders here only make the pattern resolve.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+# The arrays come first because a top-level key must precede the first table.
+files = [
+	{ source = "files/Quill/QUILL32.EXE", destination = "C:\\Quill\\QUILL32.EXE", component = "quill" },
+	{ source = "files/Quill/QUILLPIC.DLL", destination = "C:\\Quill\\QUILLPIC.DLL", component = "quill" },
+	{ source = "files/Quill/QUILLPDF.DLL", destination = "C:\\Quill\\QUILLPDF.DLL", component = "quill" },
+	{ source = "files/Quill/QUILL.EXE", destination = "C:\\Quill\\QUILL.EXE", component = "quill" },
+	{ source = "files/Quill/QUILLDESK.ICO", destination = "C:\\Quill\\QUILLDESK.ICO", component = "quill" },
+	{ source = "files/Quill/QUILL31DESK.ICO", destination = "C:\\Quill\\QUILL31DESK.ICO", component = "quill" },
+	{ source = "files/Quill/DEMO.QLD", destination = "C:\\Quill\\DEMO.QLD", component = "quill" },
+	{ source = "files/Quill/DEMO.RTF", destination = "C:\\Quill\\DEMO.RTF", component = "quill" },
+	{ source = "files/Quill/DEMO16.QLD", destination = "C:\\Quill\\DEMO16.QLD", component = "quill" },
+	{ source = "files/Quill/DEMO16.RTF", destination = "C:\\Quill\\DEMO16.RTF", component = "quill" },
+	{ source = "files/Quill/QUILL.HLP", destination = "C:\\Quill\\QUILL.HLP", component = "quill" },
+	{ source = "files/Quill/HOSTLINK.EXE", destination = "C:\\Quill\\HOSTLINK.EXE", component = "v86-host-link" },
+	{ source = "files/Quill/HLAUDIO.DLL", destination = "C:\\Quill\\HLAUDIO.DLL", component = "v86-host-link" },
+	{ source = "files/Quill/HLSYS.DLL", destination = "C:\\Quill\\HLSYS.DLL", component = "v86-host-link" },
+	{ source = "files/Quill/HLPOWER.DLL", destination = "C:\\Quill\\HLPOWER.DLL", component = "v86-host-link" },
+	{ source = "files/Quill/HLLOG.DLL", destination = "C:\\Quill\\HLLOG.DLL", component = "v86-host-link" },
+	{ source = "files/Quill/HLTIME.DLL", destination = "C:\\Quill\\HLTIME.DLL", component = "v86-host-link" },
+	{ source = "files/Quill/HLTRAY.EXE", destination = "C:\\Quill\\HLTRAY.EXE", component = "v86-host-link" },
+	{ source = "files/system32/AGQUILL.SCR", destination = "C:\\ReactOS\\system32\\AGQUILL.SCR", component = "ghostwriter" },
+]
+startup = [
+	{ name = "Quill", command = "\"C:\\Quill\\QUILL32.EXE\" \"C:\\Quill\\DEMO.QLD\"" },
+	{ name = "HostLink", command = "C:\\Quill\\HOSTLINK.EXE" },
+	{ name = "HostLinkTray", command = "C:\\Quill\\HLTRAY.EXE" },
+]
+
+[pattern]
+id = "quill-tryme"
+title = "Quill try-me"
+summary = "Quill and its host link on the Afterglow desktop, as a v86 image for a web page"
+needs = ["themes-10"]
+
+[recipe]
+extends = "base:afterglow"
+
+[base]
+kind = "afterglow-fork"
+
+[remix]
+title = "Quill try-me"
+distribution = "public"
+target = "v86"
+
+# [install] computer_name = "QUILLDEMO" and owner_name = "Quill demo" wait until the engine lets a public remix set them on the v86 target.
+
+[image]
+size_mib = 4096
+chunk = 8388608
+level = 19
+audio = "ac97"
+memory_mb = 256
+
+[desktop]
+icon_size = 32
+hide_icons = true
+remove_links = ["Afterglow Read Me", "Command Prompt", "Install ReactOS"]
+
+[mouse]
+linear = true
+
+[welcome]
+tour = "menu"
+
+[registry]
+files = ["reg/quill-errors.reg"]
+
+[wallpapers]
+default = "Quill Afterglow"
+
+[[wallpapers.extra]]
+source = "wallpapers/quill-afterglow.bmp"
+name = "Quill Afterglow"
+component = "quill"
+
+# The Windows 3.x shortcut (otvdmw.exe, optional-winevdm) waits until the installed path of otvdmw.exe is confirmed.
+[[shortcuts]]
+name = "Quill"
+target = "C:\\Quill\\QUILL32.EXE"
+arguments = "C:\\Quill\\DEMO.QLD"
+working_dir = "C:\\Quill"
+description = "Quill, opening the demo letter"
+icon = "C:\\Quill\\QUILLDESK.ICO"
+place = "desktop"
+
+[[components]]
+id = "quill"
+name = "Quill"
+licence = "Apache-2.0 OR MIT"
+copyright = "Liminal HQ"
+licence_files = ["licences/quill/LICENSE-APACHE", "licences/quill/LICENSE-MIT"]
+source = "https://github.com/liminal-hq-labs/quill"
+
+[[components]]
+id = "v86-host-link"
+name = "v86 Host Link"
+licence = "Apache-2.0 OR MIT"
+copyright = "Liminal HQ"
+licence_files = ["licences/v86-host-link/LICENSE-APACHE", "licences/v86-host-link/LICENSE-MIT"]
+source = "https://github.com/liminal-hq-labs/v86-host-link"
+
+[[components]]
+id = "ghostwriter"
+name = "Quill Ghostwriter screen saver"
+licence = "Apache-2.0 OR MIT"
+copyright = "Liminal HQ"
+licence_files = ["licences/ghostwriter/LICENSE-APACHE", "licences/ghostwriter/LICENSE-MIT"]
+source = "https://github.com/liminal-hq-labs/afterglow-savers"
+source_note = "AGQUILL.SCR built from the afterglow-savers commit Quill's build pins"
