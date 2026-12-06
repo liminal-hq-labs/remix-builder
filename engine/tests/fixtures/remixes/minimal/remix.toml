@@ -1,0 +1,14 @@
+# The smallest recipe the schema accepts: everything else is the base's default.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[recipe]
+extends = "base:afterglow"
+
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde"
+
+[remix]
+title = "Plain"
