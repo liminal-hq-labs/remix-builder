@@ -1,0 +1,102 @@
+# Remix Builder AppImage: packages an app tarball into an AppImage in Liminal HQ's pinned Arch container. Dispatch only.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# This workflow cannot build the app. The app depends on Lintel by a local path and Lintel has no remote yet (RMX-1.2), so CI has
+# nothing to compile. It packages a tarball made elsewhere: `packaging/app/build.sh VERSION OUTDIR` on a machine that has Lintel
+# writes `remix-builder-VERSION-x86_64-linux.tar.gz`, and this run takes that file from a release asset URL or from an artifact of an
+# earlier run, then runs `packaging/app/build-appimage.sh`, the same script a person runs locally, which pulls the same pinned image
+# as liminal-hq/.github's `package-arch-appimage.yml`. The AppImage is a seven-day artifact, never a release.
+#
+# It is not part of `ci.yml`, no job here is listed in `CI result`'s `needs`, and nothing triggers it but a person.
+
+name: AppImage
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version in the file names, for example 0.1.0 (the tarball must have been built with the same one)
+        required: true
+        type: string
+      tarball-url:
+        description: URL of remix-builder-VERSION-x86_64-linux.tar.gz, for example a release asset (leave empty to use a run's artifact)
+        required: false
+        type: string
+        default: ''
+      tarball-run-id:
+        description: Id of a run of this repository that uploaded an artifact named app-tarball holding the tarball (used when no URL is given)
+        required: false
+        type: string
+        default: ''
+      tarball-sha256:
+        description: SHA-256 the tarball must have (optional, checked when given)
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appimage-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  appimage:
+    name: AppImage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Fetch the app tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          TARBALL_URL: ${{ inputs.tarball-url }}
+          TARBALL_RUN_ID: ${{ inputs.tarball-run-id }}
+          TARBALL_SHA256: ${{ inputs.tarball-sha256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          name="remix-builder-${VERSION}-x86_64-linux.tar.gz"
+          if [ -n "$TARBALL_URL" ]; then
+            curl --fail --location --silent --show-error --retry 3 --output "dist/$name" -- "$TARBALL_URL"
+          elif [ -n "$TARBALL_RUN_ID" ]; then
+            gh run download "$TARBALL_RUN_ID" --name app-tarball --dir dist
+          else
+            echo "::error::Give tarball-url or tarball-run-id; this workflow cannot build the app (Lintel has no remote)."
+            exit 1
+          fi
+          [ -f "dist/$name" ] || { echo "::error::dist/$name was not found after the download"; exit 1; }
+          if [ -n "$TARBALL_SHA256" ]; then
+            echo "$TARBALL_SHA256  dist/$name" | sha256sum --check
+          fi
+
+      - name: Build the AppImage
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bash packaging/app/build-appimage.sh "$VERSION" dist
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: appimage-${{ inputs.version }}
+          path: |
+            dist/Remix_Builder-${{ inputs.version }}-x86_64.AppImage
+            dist/Remix_Builder-${{ inputs.version }}-x86_64.AppImage.sha256
+          if-no-files-found: error
+          retention-days: 7
