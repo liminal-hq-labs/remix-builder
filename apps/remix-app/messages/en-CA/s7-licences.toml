@@ -61,12 +61,3 @@
 "warnings.heading" = "Warnings (yours to read; they never stop a build)"
 "warnings.none" = "No warnings."
 "warnings.word" = "Warning"
-
-"fetch.title" = "Fetch sources"
-"fetch.lede" = "These will be downloaded and kept for future builds."
-"fetch.item" = "{name} · {size} · {host}"
-"fetch.total" = "Total {total} to download."
-"fetch.checked" = "Each file is checked against its SHA-256; a file that does not match is deleted. Saved in {path}, so later builds work offline. Remix checks there is room before it starts."
-"fetch.progress" = "{name} · {done} of {size}"
-"fetch.starting" = "Starting the download"
-"fetch.go" = "Fetch"

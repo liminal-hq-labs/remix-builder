@@ -59,18 +59,3 @@
 "stage.package" = "Licence package"
 "stage.boot_install" = "Test boot: install"
 "stage.boot_logon" = "Test boot: first logon and pictures"
-
-"cancel.title" = "Cancel the build?"
-"cancel.body" = "The test machine will be shut down. Your last finished build in out/ is kept; this one's files are kept for checking."
-"cancel.keep" = "Keep building"
-"cancel.confirm" = "Cancel the build"
-"cancel.stopping" = "Stopping the build…"
-"cancel.forced" = "The build did not stop in 30 seconds, so Remix Builder ended it."
-
-"error.title" = "The build stopped"
-"error.details" = "Details"
-"error.hide_details" = "Hide details"
-"error.copy" = "Copy"
-"error.close" = "Close"
-"error.open_preferences" = "Open Preferences"
-"error.unknown" = "Something went wrong that Remix Builder does not have words for yet. The details below are from the engine."
