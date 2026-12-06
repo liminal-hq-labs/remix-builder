@@ -1,0 +1,6 @@
+{"v":1,"kind":"stage","id":"fetch","n":1,"of":2,"title":"Download ReactOS 0.4.16 source"}
+{"v":1,"kind":"progress","id":"fetch","done":10000000,"total":40000000,"unit":"bytes"}
+{"v":1,"kind":"progress","id":"fetch","done":30000000,"total":40000000,"unit":"bytes"}
+{"v":1,"kind":"stage","id":"fetch","n":2,"of":2,"title":"Download ReactOS Liminal v0.2.0"}
+{"v":1,"kind":"progress","id":"fetch","done":1000000,"total":4000000,"unit":"bytes"}
+{"v":1,"kind":"done","outcome":"built","receipt":null}

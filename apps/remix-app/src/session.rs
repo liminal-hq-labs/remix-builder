@@ -457,6 +457,50 @@ impl Session {
 		self.edit(words, |tx| tx.upsert_component(spec)).map(|_| ())
 	}
 
+	/// `remix licences declare PATH --component ID`: the file or wallpaper `key` belongs to a component.
+	pub fn declare(&mut self, key: &str, component: &str) -> Result<(), ModelError> {
+		let words = argv(&["licences", "declare", key, "--component", component]);
+		self.edit(words, |tx| tx.set_component_of(key, Some(component)))
+			.map(|_| ())
+	}
+
+	/// `remix licences include ID` or `remix licences exclude ID`: whether the source is packaged. `order` is the catalogue's
+	/// order, which the list in the recipe keeps.
+	pub fn package_source(
+		&mut self,
+		order: &[String],
+		id: &str,
+		on: bool,
+	) -> Result<(), ModelError> {
+		let current = self.list("sources.include");
+		let list: Vec<String> = if on {
+			order
+				.iter()
+				.filter(|known| current.contains(known) || known.as_str() == id)
+				.cloned()
+				.collect()
+		} else {
+			current
+				.iter()
+				.filter(|known| known.as_str() != id)
+				.cloned()
+				.collect()
+		};
+		if list == current {
+			return Ok(());
+		}
+		let words = argv(&["licences", if on { "include" } else { "exclude" }, id]);
+		let array = format!(
+			"[{}]",
+			list.iter()
+				.map(|id| format!("\"{id}\""))
+				.collect::<Vec<_>>()
+				.join(", ")
+		);
+		self.edit(words, |tx| tx.set("sources.include", &array))
+			.map(|_| ())
+	}
+
 	/// `remix remove KIND NAME`.
 	pub fn remove(&mut self, kind: ItemKind, name: &str) -> Result<(), ModelError> {
 		let word = match kind {

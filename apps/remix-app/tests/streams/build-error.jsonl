@@ -1,0 +1,5 @@
+{"v":1,"kind":"stage","id":"preflight","n":1,"of":9,"title":"Check the folder and host"}
+{"v":1,"kind":"log","level":"info","text":"folder ok","source":"remix"}
+{"v":1,"kind":"stage","id":"folder","n":2,"of":9,"title":"Read the remix folder"}
+{"v":1,"kind":"error","code":"disk.space","message":"not enough free space","detail":"needed 18 GB on /home, 9 GB free\nwork folder: /home/scott/.cache/remix-builder","subject":"/home","args":{"needed":"18 GB","mount":"/home","free":"9 GB"}}
+{"v":1,"kind":"done","outcome":"failed","receipt":null}

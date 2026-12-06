@@ -279,6 +279,71 @@ pub enum Msg {
 	// Preview.
 	/// A preview came back for this request.
 	Preview(u64, Result<crate::widgets::image::Picture, String>),
+	// S7, licences and sources.
+	/// Show a tab of S7.
+	LicTab(usize),
+	/// Read S7's data again.
+	LicRefresh,
+	/// Open the licence package folder.
+	OpenPackage,
+	/// Package (or stop packaging) the source with this id.
+	PackageSource(String, bool),
+	/// Package every source that can be.
+	IncludeAll,
+	/// Ask before fetching the chosen sources (D6).
+	AskFetch,
+	/// D6 was answered.
+	FetchAnswered(bool),
+	/// Cancel the fetch.
+	CancelFetch,
+	/// Declare this file's component (D1).
+	Declare(String),
+	// S8, check and build.
+	/// Run `remix check`.
+	Check,
+	/// `remix check` answered.
+	Checked(u64, Result<crate::report::CheckReport, String>),
+	/// Start a build, with the test boot or without.
+	StartBuild(bool),
+	/// D2 was answered.
+	DownloadAnswered(bool),
+	/// The child started.
+	RunStarted(u64, crate::child::ChildHandle),
+	/// A batch of events from run number n, with the time since it started.
+	RunBatch(u64, Vec<remix_events::Event>, std::time::Duration),
+	/// A clock tick of run number n.
+	RunTick(u64, std::time::Duration),
+	/// The child ended.
+	RunEnded(u64, Option<i32>, std::time::Duration),
+	/// A test-boot picture was loaded for run number n.
+	Shot(u64, Option<crate::widgets::image::Picture>),
+	/// Ask before cancelling (D4).
+	AskCancel,
+	/// D4 was answered.
+	CancelAnswered(bool),
+	/// The grace period after Cancel is over for run number n.
+	CancelGrace(u64),
+	/// Choose what the log shows (0 all, 1 warnings, 2 errors).
+	LogFilter(usize),
+	/// The log started or stopped following its tail.
+	LogFollow(bool),
+	/// Copy the log.
+	CopyLog,
+	/// Open the build log file.
+	OpenLogFile,
+	/// D5 was answered.
+	ErrorAnswered(crate::dialogs::error::Answer),
+	// S9, result.
+	/// Show or hide the list of changes.
+	ShowChanges(bool),
+	/// Copy this text.
+	CopyText(String),
+	/// Open the `out/` folder.
+	OpenOut,
+	/// Open the folder of test-boot pictures.
+	OpenPictures,
+	/// Check again and build again.
+	BuildAgain,
 }
 
 /// The app.
@@ -304,6 +369,23 @@ pub struct RemixBuilder {
 	pub(crate) preview: PreviewState,
 	inline_preview: bool,
 	persist: bool,
+	pub(crate) lic_tab: usize,
+	pub(crate) lic: Option<crate::licdata::LicData>,
+	pub(crate) fetch: Option<crate::run::BuildRun>,
+	pub(crate) check: Option<crate::report::CheckReport>,
+	pub(crate) checking: bool,
+	pub(crate) check_error: Option<String>,
+	pub(crate) check_gen: u64,
+	pub(crate) run: Option<crate::run::BuildRun>,
+	pub(crate) next_run: u64,
+	pub(crate) shot: Option<crate::widgets::image::Picture>,
+	pub(crate) receipt: Option<crate::report::Receipt>,
+	pub(crate) shots: Vec<crate::widgets::image::Picture>,
+	pub(crate) show_changes: bool,
+	pub(crate) result_stale: bool,
+	pub(crate) pending_boot: Option<bool>,
+	pub(crate) declaring: Option<String>,
+	pub(crate) error_shown: bool,
 }
 
 /// The draft key of the start-at-logon name field (not a recipe key).
@@ -373,6 +455,23 @@ impl RemixBuilder {
 			preview: PreviewState::default(),
 			inline_preview: false,
 			persist,
+			lic_tab: 0,
+			lic: None,
+			fetch: None,
+			check: None,
+			checking: false,
+			check_error: None,
+			check_gen: 0,
+			run: None,
+			next_run: 0,
+			shot: None,
+			receipt: None,
+			shots: Vec::new(),
+			show_changes: false,
+			result_stale: false,
+			pending_boot: None,
+			declaring: None,
+			error_shown: false,
 		}
 	}
 
@@ -486,6 +585,7 @@ impl RemixBuilder {
 					.remember(&name, &session.root().to_string_lossy());
 				self.save_settings();
 				self.session = Some(session);
+				self.reset_build();
 				self.drafts.clear();
 				if self.inline_preview {
 					let spec = preview::spec_for(self.session.as_ref().expect("just set"));
@@ -509,7 +609,7 @@ impl RemixBuilder {
 	}
 
 	/// Commits every text draft that differs from the recipe.
-	fn flush_drafts(&mut self) {
+	pub(crate) fn flush_drafts(&mut self) {
 		let drafts: Vec<(&'static str, String)> = self
 			.drafts
 			.iter()
@@ -556,6 +656,14 @@ impl RemixBuilder {
 					self.drafts.remove(key);
 				}
 				self.notice = None;
+				if let Some(run) = self.run.as_mut()
+					&& run.running()
+				{
+					run.stale = true;
+				}
+				if self.receipt.is_some() {
+					self.result_stale = true;
+				}
 				true
 			}
 			Err(error) => {
@@ -639,16 +747,20 @@ impl RemixBuilder {
 		self.flush_drafts();
 		self.open_dropdown = None;
 		self.screen = screen;
+		let entered = self.entered(screen);
 		if matches!(screen, Screen::Appearance | Screen::Wallpapers)
 			&& self.preview.picture.is_none()
 		{
-			return self.request_preview();
+			return self.request_preview().and(entered);
 		}
-		Task::none()
+		entered
 	}
 
 	/// Runs an edit of the open remix and refreshes what depends on it.
-	fn edit(&mut self, change: impl FnOnce(&mut Session) -> Result<(), ModelError>) -> Task<Msg> {
+	pub(crate) fn edit(
+		&mut self,
+		change: impl FnOnce(&mut Session) -> Result<(), ModelError>,
+	) -> Task<Msg> {
 		self.flush_drafts();
 		let Some(session) = self.session.as_mut() else {
 			return Task::none();
@@ -922,6 +1034,9 @@ impl App for RemixBuilder {
 				}
 			}
 			Msg::FilesAnswered(request) => {
+				if let Some(key) = self.declaring.take() {
+					return self.declare_answered(key, request);
+				}
 				if let Some(request) = request {
 					return self.add_files_to(request);
 				}
@@ -969,6 +1084,37 @@ impl App for RemixBuilder {
 			Msg::ShowCommands => return self.open_commands(),
 			Msg::ShowShortcuts => return self.open_shortcuts(),
 			Msg::ShowAbout => return self.open_about(),
+			Msg::LicTab(_)
+			| Msg::LicRefresh
+			| Msg::OpenPackage
+			| Msg::PackageSource(..)
+			| Msg::IncludeAll
+			| Msg::AskFetch
+			| Msg::FetchAnswered(_)
+			| Msg::CancelFetch
+			| Msg::Declare(_)
+			| Msg::Check
+			| Msg::Checked(..)
+			| Msg::StartBuild(_)
+			| Msg::DownloadAnswered(_)
+			| Msg::RunStarted(..)
+			| Msg::RunBatch(..)
+			| Msg::RunTick(..)
+			| Msg::RunEnded(..)
+			| Msg::Shot(..)
+			| Msg::AskCancel
+			| Msg::CancelAnswered(_)
+			| Msg::CancelGrace(_)
+			| Msg::LogFilter(_)
+			| Msg::LogFollow(_)
+			| Msg::CopyLog
+			| Msg::OpenLogFile
+			| Msg::ErrorAnswered(_)
+			| Msg::ShowChanges(_)
+			| Msg::CopyText(_)
+			| Msg::OpenOut
+			| Msg::OpenPictures
+			| Msg::BuildAgain => return self.flow(message),
 			Msg::Preview(generation, result) => {
 				if generation == self.preview.generation {
 					self.preview.pending = false;
@@ -1069,7 +1215,7 @@ impl RemixBuilder {
 		self.edit(move |session| session.add_wallpaper(&path, &bmp, &name, None, default))
 	}
 
-	fn open_add_files(&mut self) -> Task<Msg> {
+	pub(crate) fn open_add_files(&mut self) -> Task<Msg> {
 		self.flush_drafts();
 		let components: Vec<(String, String)> = self
 			.session
