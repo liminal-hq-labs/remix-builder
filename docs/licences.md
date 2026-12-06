@@ -82,3 +82,16 @@ How it behaves:
 - **Offline.** Once fetched, a source is used from the cache; `--offline` and the app's "Never download" never touch the network, and a build that includes a source not in the cache stops with "fetch it first" (that is `LIC-PACKAGED`, because the user asked the tool to ship it).
 - **Writing.** The build copies (or hard-links, within one file system) each included archive into `out/licences/source/` and writes `source/manifest.json`: for each source its id, file name, URL, SHA-256, size, licence and the component ids it covers. `SOURCE.txt` and the disc's `NOTICE.txt` then say the source is included in `source/` beside the disc, name each file and its SHA-256, and keep the written offer as the fallback for anyone who receives the disc alone. When only some sources are included, the text says which are included and gives the pointer for the rest.
 - **Where.** `source/` lives in the licence package beside the ISO, not on the disc (RMX-39): the archives are large and the disc's size is the user's to keep.
+
+## What the checker reads
+
+`remix-licence` reads only what it is given: the package folder (`out/licences/`), the kit's `disc-tree.json` and `cab-tree.json`, a folder of the disc's notices, and the recipe's facts. It shares no code with the engine (RMX-35). The rules below are exactly what the code does.
+
+- **`LIC-TEXT`.** Each text a tool component names is a plain file name present in `LICENSES/` and, when `disc-tree.json` records `LICENSES/<name>`, has that SHA-256. A tool component that has no declared licence, or an SPDX licence and no text, fails too.
+- **`LIC-UNKNOWN`.** Every file of `disc-tree.json` (as listed) and `cab-tree.json` (as `C:/ReactOS/<dir>/<name>`) is covered by exactly one component. Globs are matched without regard to case; `*` stays inside a folder and `**` does not. A `files` entry of the inventory names the winner where globs overlap.
+- **`LIC-CREDIT`.** Every `.bmp`, `.jpg`, `.jpeg` or `.png` under a `Web/Wallpaper/` folder of either listing has a line in `CREDITS.txt` holding its file name or stem as a whole word.
+- **`LIC-SOURCE`.** `SOURCE.txt` exists and is not empty, and every tool component has a `source`.
+- **`LIC-PACKAGED`.** Each id in `sources.include` is in `source/manifest.json` with its file present, and the sizes and SHA-256 sums in the manifest hold; nothing in `source/` is missing from the manifest.
+- **`LIC-MATCH`.** The disc's `README-AFTERGLOW.txt`, `AFTERGLOW-CHANGES.txt`, `REMIX-README.txt`, `REMIX-CHANGES.txt` and `LICENSES/` equal the package's byte for byte, and `SHA256SUMS` lists every other file of the package with the right hash.
+- **`LIC-UNOFFICIAL`.** `REMIX-README.txt` holds "not made, endorsed or supported by the ReactOS Project" (line breaks do not matter) and "not legal advice" (case does not matter).
+- **Warnings** are computed from the recipe's facts and the inventory alone, so they work before a build. `WARN-MICROSOFT` looks at a user file's name against `crates/remix-licence/microsoft-names.txt` and, when it has the file's bytes, at the version resource's `CompanyName`. `WARN-LICENCE-UNKNOWN` reads the licence with the `spdx` crate in lax mode against `crates/remix-licence/known-licences.toml`; free text and an unknown identifier warn, and so does a `LicenseRef-` with no text supplied.
