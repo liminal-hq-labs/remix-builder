@@ -55,6 +55,8 @@ Standard output carries results only. Logs go to standard error as `[tag HH:MM:S
 | `qemu-system-i386`, `qemu-img`, `/dev/kvm` | the test boot and the `v86` image |
 | `zstd` | the `v86` parts |
 
+Two builds on one machine are byte for byte the same. The two ISO writers are different programs (cdrtools `mkisofs` 3.02a09 and cdrkit `genisoimage` 1.1.11) and are not promised to lay a disc out identically, so the same recipe built with each writer may give discs with different bytes and hashes; both are read back and checked the same way. Goldens and pinned hashes are made with `mkisofs` 3.02a09; the build's log and result name the writer used. The tests that write fixture discs use whichever writer is installed (cdrtools and cdrkit spell the El Torito options differently).
+
 ## Developing
 
 ```sh
