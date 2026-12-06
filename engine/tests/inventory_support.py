@@ -7,6 +7,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -59,12 +60,14 @@ CATALOGUE = [
 
 
 def golden(name: str, data: bytes) -> bytes:
-	"""The committed golden `name`; with `REMIX_UPDATE_GOLDEN=1` the file is rewritten from `data` first."""
+	"""The committed golden `name`; with `REMIX_UPDATE_GOLDEN=1` the file is rewritten from `data` first. A text golden is returned with
+	CRLF line ends whatever git's `text=auto` made of the file, because the notices are CRLF."""
 	path = GOLDEN / name
 	if os.environ.get("REMIX_UPDATE_GOLDEN") == "1":
 		path.parent.mkdir(parents=True, exist_ok=True)
 		path.write_bytes(data)
-	return path.read_bytes()
+	text = path.read_bytes()
+	return re.sub(rb"\r?\n", b"\r\n", text) if path.suffix == ".txt" else text
 
 
 def _entry(path: str, data: bytes) -> dict:
