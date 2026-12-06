@@ -1,0 +1,1056 @@
+{
+  "components": [
+    {
+      "copyright": "ReactOS Team and contributors",
+      "credits": [
+        "ReactOS is the work of the ReactOS Team and its contributors, named in LICENSES/CREDITS. Most modules are GPL-2.0-or-later; others are LGPL, MIT, BSD and more, module by module (COPYING, COPYING.LIB, COPYING3, COPYING3.LIB, COPYING.ARM and each file's header).",
+        "The Wine-derived DLLs inside ReactOS are part of this tree and stay under their own licence, LGPL-2.1-or-later (COPYING.LIB). They are not listed apart.",
+        "Third-party code in the tree is listed in LICENSES/THIRD-PARTY.txt."
+      ],
+      "declared": true,
+      "id": "reactos",
+      "licence": "GPL-2.0-or-later",
+      "licence_texts": [
+        "COPYING",
+        "COPYING.LIB",
+        "COPYING3",
+        "COPYING3.LIB",
+        "COPYING.ARM"
+      ],
+      "name": "ReactOS 0.4.16",
+      "origin": "reactos",
+      "paths": [
+        "C:/ReactOS/**",
+        "LICENSES/COPYING*",
+        "LICENSES/CREDITS",
+        "LICENSES/THIRD-PARTY.txt",
+        "autorun.inf",
+        "efi/**",
+        "i386/**",
+        "icon.ico",
+        "loader/**",
+        "reactos/**",
+        "readme.txt",
+        "setup.exe"
+      ],
+      "source": "https://github.com/reactos/reactos/tree/822e8647792a2c43f033e3e00ed273d59f163c7b",
+      "version": "0.4.16-release 822e8647"
+    },
+    {
+      "copyright": "2026 Liminal HQ, Scott Morris",
+      "credits": [
+        "A change to a ReactOS file is under that file's licence, usually GPL-2.0-or-later. A file Liminal HQ added that is not ReactOS code (the notices, the shortcuts) is Apache-2.0 OR MIT, at your option."
+      ],
+      "declared": true,
+      "id": "afterglow-fork",
+      "licence": "GPL-2.0-or-later AND (Apache-2.0 OR MIT)",
+      "licence_texts": [
+        "COPYING",
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "name": "Afterglow for ReactOS: the fork's own changes",
+      "origin": "afterglow-fork",
+      "paths": [
+        "AFTERGLOW-CHANGES.txt",
+        "LICENSES/LICENSE-APACHE",
+        "LICENSES/LICENSE-MIT",
+        "Profiles/**",
+        "README-AFTERGLOW.txt",
+        "freeldr.ini",
+        "i386/reactos.inf",
+        "i386/registry.inf",
+        "i386/txtsetup.sif",
+        "i386/unattend.inf",
+        "reactos/unattend.inf"
+      ],
+      "source": "https://github.com/liminal-hq-labs/afterglow-for-reactos/tree/65534646eb6cc9f537c4d5b64d4a4278086bc17d",
+      "version": "65534646eb6cc9f537c4d5b64d4a4278086bc17d"
+    },
+    {
+      "copyright": "2026 Liminal HQ, Scott Morris",
+      "credits": [
+        "Each file is also part of a ReactOS module and stays under that module's licence: Apache-2.0 OR MIT, GPL-2.0, GPL-2.0-or-later, LGPL-2.0-or-later, LGPL-2.1-or-later."
+      ],
+      "declared": true,
+      "id": "afterglow-themes",
+      "licence": "Apache-2.0 OR MIT",
+      "licence_texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "name": "Afterglow art in ReactOS files",
+      "origin": "afterglow-themes",
+      "paths": [
+        "C:/ReactOS/Cursors/afterglow-large-arrow.cur",
+        "C:/ReactOS/Cursors/afterglow-large-busy.ani",
+        "C:/ReactOS/Cursors/afterglow-large-cross.cur",
+        "C:/ReactOS/Cursors/afterglow-large-hand.cur",
+        "C:/ReactOS/Cursors/afterglow-large-help.cur",
+        "C:/ReactOS/Cursors/afterglow-large-ibeam.cur",
+        "C:/ReactOS/Cursors/afterglow-large-move.cur",
+        "C:/ReactOS/Cursors/afterglow-large-no.cur",
+        "C:/ReactOS/Cursors/afterglow-large-size-nesw.cur",
+        "C:/ReactOS/Cursors/afterglow-large-size-ns.cur",
+        "C:/ReactOS/Cursors/afterglow-large-size-nwse.cur",
+        "C:/ReactOS/Cursors/afterglow-large-size-we.cur",
+        "C:/ReactOS/Cursors/afterglow-large-up.cur",
+        "C:/ReactOS/Cursors/afterglow-large-working.ani",
+        "C:/ReactOS/Cursors/afterglow-outline-arrow.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-busy.ani",
+        "C:/ReactOS/Cursors/afterglow-outline-cross.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-hand.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-help.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-ibeam.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-move.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-no.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-size-nesw.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-size-ns.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-size-nwse.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-size-we.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-up.cur",
+        "C:/ReactOS/Cursors/afterglow-outline-working.ani",
+        "C:/ReactOS/Resources/Themes/Afterglow/afterglow.msstyles",
+        "C:/ReactOS/Resources/Themes/Afterglow/aurora-light.theme",
+        "C:/ReactOS/Resources/Themes/Afterglow/aurora.theme",
+        "C:/ReactOS/Resources/Themes/Afterglow/dusk-light.theme",
+        "C:/ReactOS/Resources/Themes/Afterglow/dusk.theme",
+        "C:/ReactOS/Resources/Themes/Afterglow/ember-light.theme",
+        "C:/ReactOS/Resources/Themes/Afterglow/ember.theme",
+        "C:/ReactOS/Resources/Themes/Afterglow/graphite-light.theme",
+        "C:/ReactOS/Resources/Themes/Afterglow/graphite.theme",
+        "C:/ReactOS/Resources/Themes/Afterglow/indigo-light.theme",
+        "C:/ReactOS/Resources/Themes/Afterglow/indigo.theme",
+        "C:/ReactOS/Web/Wallpaper/Aurora Light Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Aurora Light.bmp",
+        "C:/ReactOS/Web/Wallpaper/Aurora Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Aurora.bmp",
+        "C:/ReactOS/Web/Wallpaper/Dusk Light Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Dusk Light.bmp",
+        "C:/ReactOS/Web/Wallpaper/Dusk Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Dusk.bmp",
+        "C:/ReactOS/Web/Wallpaper/Ember Light Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Ember Light.bmp",
+        "C:/ReactOS/Web/Wallpaper/Ember Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Ember.bmp",
+        "C:/ReactOS/Web/Wallpaper/Graphite Light Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Graphite Light.bmp",
+        "C:/ReactOS/Web/Wallpaper/Graphite Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Graphite.bmp",
+        "C:/ReactOS/Web/Wallpaper/Indigo Light Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Indigo Light.bmp",
+        "C:/ReactOS/Web/Wallpaper/Indigo Stepped.bmp",
+        "C:/ReactOS/Web/Wallpaper/Indigo.bmp",
+        "C:/ReactOS/media/Afterglow_Asterisk.wav",
+        "C:/ReactOS/media/Afterglow_Close.wav",
+        "C:/ReactOS/media/Afterglow_Critical_Stop.wav",
+        "C:/ReactOS/media/Afterglow_Default.wav",
+        "C:/ReactOS/media/Afterglow_Exclamation.wav",
+        "C:/ReactOS/media/Afterglow_Logoff.wav",
+        "C:/ReactOS/media/Afterglow_Logon.wav",
+        "C:/ReactOS/media/Afterglow_Maximize.wav",
+        "C:/ReactOS/media/Afterglow_Menu_Command.wav",
+        "C:/ReactOS/media/Afterglow_Minimize.wav",
+        "C:/ReactOS/media/Afterglow_Open.wav",
+        "C:/ReactOS/media/Afterglow_Question.wav",
+        "C:/ReactOS/media/Afterglow_Recycle.wav",
+        "C:/ReactOS/media/Afterglow_Shutdown.wav",
+        "C:/ReactOS/media/Afterglow_Start.wav",
+        "C:/ReactOS/media/Afterglow_Startup.wav",
+        "icon.ico",
+        "reactos/Cursors/afterglow-large-arrow.cur",
+        "reactos/Cursors/afterglow-large-busy.ani",
+        "reactos/Cursors/afterglow-large-cross.cur",
+        "reactos/Cursors/afterglow-large-hand.cur",
+        "reactos/Cursors/afterglow-large-help.cur",
+        "reactos/Cursors/afterglow-large-ibeam.cur",
+        "reactos/Cursors/afterglow-large-move.cur",
+        "reactos/Cursors/afterglow-large-no.cur",
+        "reactos/Cursors/afterglow-large-size-nesw.cur",
+        "reactos/Cursors/afterglow-large-size-ns.cur",
+        "reactos/Cursors/afterglow-large-size-nwse.cur",
+        "reactos/Cursors/afterglow-large-size-we.cur",
+        "reactos/Cursors/afterglow-large-up.cur",
+        "reactos/Cursors/afterglow-large-working.ani",
+        "reactos/Cursors/afterglow-outline-arrow.cur",
+        "reactos/Cursors/afterglow-outline-busy.ani",
+        "reactos/Cursors/afterglow-outline-cross.cur",
+        "reactos/Cursors/afterglow-outline-hand.cur",
+        "reactos/Cursors/afterglow-outline-help.cur",
+        "reactos/Cursors/afterglow-outline-ibeam.cur",
+        "reactos/Cursors/afterglow-outline-move.cur",
+        "reactos/Cursors/afterglow-outline-no.cur",
+        "reactos/Cursors/afterglow-outline-size-nesw.cur",
+        "reactos/Cursors/afterglow-outline-size-ns.cur",
+        "reactos/Cursors/afterglow-outline-size-nwse.cur",
+        "reactos/Cursors/afterglow-outline-size-we.cur",
+        "reactos/Cursors/afterglow-outline-up.cur",
+        "reactos/Cursors/afterglow-outline-working.ani",
+        "reactos/Resources/Themes/Afterglow/afterglow.msstyles",
+        "reactos/Resources/Themes/Afterglow/aurora-light.theme",
+        "reactos/Resources/Themes/Afterglow/aurora.theme",
+        "reactos/Resources/Themes/Afterglow/dusk-light.theme",
+        "reactos/Resources/Themes/Afterglow/dusk.theme",
+        "reactos/Resources/Themes/Afterglow/ember-light.theme",
+        "reactos/Resources/Themes/Afterglow/ember.theme",
+        "reactos/Resources/Themes/Afterglow/graphite-light.theme",
+        "reactos/Resources/Themes/Afterglow/graphite.theme",
+        "reactos/Resources/Themes/Afterglow/indigo-light.theme",
+        "reactos/Resources/Themes/Afterglow/indigo.theme",
+        "reactos/Web/Wallpaper/Aurora Light Stepped.bmp",
+        "reactos/Web/Wallpaper/Aurora Light.bmp",
+        "reactos/Web/Wallpaper/Aurora Stepped.bmp",
+        "reactos/Web/Wallpaper/Aurora.bmp",
+        "reactos/Web/Wallpaper/Dusk Light Stepped.bmp",
+        "reactos/Web/Wallpaper/Dusk Light.bmp",
+        "reactos/Web/Wallpaper/Dusk Stepped.bmp",
+        "reactos/Web/Wallpaper/Dusk.bmp",
+        "reactos/Web/Wallpaper/Ember Light Stepped.bmp",
+        "reactos/Web/Wallpaper/Ember Light.bmp",
+        "reactos/Web/Wallpaper/Ember Stepped.bmp",
+        "reactos/Web/Wallpaper/Ember.bmp",
+        "reactos/Web/Wallpaper/Graphite Light Stepped.bmp",
+        "reactos/Web/Wallpaper/Graphite Light.bmp",
+        "reactos/Web/Wallpaper/Graphite Stepped.bmp",
+        "reactos/Web/Wallpaper/Graphite.bmp",
+        "reactos/Web/Wallpaper/Indigo Light Stepped.bmp",
+        "reactos/Web/Wallpaper/Indigo Light.bmp",
+        "reactos/Web/Wallpaper/Indigo Stepped.bmp",
+        "reactos/Web/Wallpaper/Indigo.bmp",
+        "reactos/media/Afterglow_Asterisk.wav",
+        "reactos/media/Afterglow_Close.wav",
+        "reactos/media/Afterglow_Critical_Stop.wav",
+        "reactos/media/Afterglow_Default.wav",
+        "reactos/media/Afterglow_Exclamation.wav",
+        "reactos/media/Afterglow_Logoff.wav",
+        "reactos/media/Afterglow_Logon.wav",
+        "reactos/media/Afterglow_Maximize.wav",
+        "reactos/media/Afterglow_Menu_Command.wav",
+        "reactos/media/Afterglow_Minimize.wav",
+        "reactos/media/Afterglow_Open.wav",
+        "reactos/media/Afterglow_Question.wav",
+        "reactos/media/Afterglow_Recycle.wav",
+        "reactos/media/Afterglow_Shutdown.wav",
+        "reactos/media/Afterglow_Start.wav",
+        "reactos/media/Afterglow_Startup.wav"
+      ],
+      "source": "https://github.com/liminal-hq/afterglow-themes/tree/e87157bfa56d8283baca9d34903506257d372501",
+      "version": "e87157bfa56d8283baca9d34903506257d372501"
+    },
+    {
+      "copyright": "2026 Liminal HQ, Scott Morris",
+      "credits": [
+        "Separate programs on the same disc; they contain no ReactOS code."
+      ],
+      "declared": true,
+      "id": "afterglow-savers",
+      "licence": "Apache-2.0 OR MIT",
+      "licence_texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "name": "Afterglow screen savers",
+      "origin": "afterglow-savers",
+      "paths": [
+        "C:/ReactOS/system32/AG*.SCR",
+        "reactos/system32/AG*.SCR"
+      ],
+      "source": "https://github.com/liminal-hq-labs/afterglow-savers/tree/c4d8a1fe0b6c0a82b0a80e385cab996c0e248fe0",
+      "version": "c4d8a1fe0b6c0a82b0a80e385cab996c0e248fe0"
+    },
+    {
+      "copyright": "2015 Microsoft Corporation, modified 2026 Liminal HQ",
+      "credits": [
+        "Made from Microsoft's Selawik 1.01. Selawik has a Reserved Font Name, so this font is named Afterglow UI."
+      ],
+      "declared": true,
+      "id": "afterglow-ui-font",
+      "licence": "OFL-1.1",
+      "licence_texts": [
+        "OFL.txt"
+      ],
+      "name": "Afterglow UI font",
+      "origin": "afterglow-ui-font",
+      "paths": [
+        "C:/ReactOS/Fonts/aglui*.ttf",
+        "LICENSES/OFL.txt",
+        "reactos/Fonts/aglui*.ttf"
+      ],
+      "source": "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip",
+      "version": "Selawik 1.01, scaled and renamed"
+    },
+    {
+      "copyright": "The Wine Project and Mozilla contributors",
+      "credits": [
+        "The Mozilla code is MPL-2.0 with the licences of its bundled libraries; Wine's glue is LGPL-2.1-or-later. The package's own license.html names the rest."
+      ],
+      "declared": true,
+      "id": "wine-gecko",
+      "licence": "MPL-2.0 AND LGPL-2.1-or-later",
+      "licence_texts": [
+        "COPYING.LIB"
+      ],
+      "name": "Wine Gecko 2.40",
+      "origin": "wine-gecko",
+      "paths": [
+        "C:/ReactOS/wine_gecko-2.40-x86.msi"
+      ],
+      "source": "https://dl.winehq.org/wine/wine-gecko/2.40/wine-mozilla-2.40-src.tar.bz2",
+      "version": "2.40"
+    },
+    {
+      "copyright": "otya and the winevdm contributors",
+      "credits": [
+        "The installer does not name its commit; reactos-liminal pinned bc73d62b for the same file.",
+        "The MinGW runtime DLLs the installer adds are not available to package (RMX-43)."
+      ],
+      "declared": true,
+      "id": "winevdm",
+      "licence": "GPL-2.0",
+      "licence_texts": [
+        "COPYING"
+      ],
+      "name": "WineVDM (otvdm)",
+      "origin": "winevdm",
+      "paths": [
+        "C:/ReactOS/winevdm_setup.exe"
+      ],
+      "source": "https://github.com/otya128/winevdm",
+      "version": "bc73d62b3da399efc76796f659eff85e2e7e9a45"
+    },
+    {
+      "copyright": "The Android Open Source Project",
+      "credits": [
+        "NOTICE_for_Droid_Font.txt, the notice the Apache licence asks to travel with the font, is installed beside it."
+      ],
+      "declared": true,
+      "id": "droid",
+      "licence": "Apache-2.0",
+      "licence_texts": [
+        "LICENSE-APACHE"
+      ],
+      "name": "Droid Sans Fallback",
+      "origin": "droid",
+      "paths": [
+        "C:/ReactOS/Fonts/DroidSansFallback.ttf",
+        "C:/ReactOS/NOTICE_for_Droid_Font.txt",
+        "reactos/Fonts/DroidSansFallback.ttf"
+      ],
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/master/data/fonts",
+      "version": ""
+    },
+    {
+      "copyright": "Liminal HQ",
+      "credits": [],
+      "declared": true,
+      "id": "quill",
+      "licence": "MIT",
+      "licence_texts": [
+        "quill-LICENSE-MIT"
+      ],
+      "name": "Quill",
+      "origin": "remix",
+      "paths": [
+        "C:/Quill/QUILL32.EXE"
+      ],
+      "source": "",
+      "version": ""
+    }
+  ],
+  "files": [
+    {
+      "component": "quill",
+      "path": "C:/Quill/QUILL32.EXE"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-arrow.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-busy.ani"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-cross.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-hand.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-help.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-ibeam.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-move.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-no.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-size-nesw.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-size-ns.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-size-nwse.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-size-we.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-up.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-large-working.ani"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-arrow.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-busy.ani"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-cross.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-hand.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-help.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-ibeam.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-move.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-no.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-size-nesw.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-size-ns.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-size-nwse.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-size-we.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-up.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Cursors/afterglow-outline-working.ani"
+    },
+    {
+      "component": "droid",
+      "path": "C:/ReactOS/Fonts/DroidSansFallback.ttf"
+    },
+    {
+      "component": "afterglow-ui-font",
+      "path": "C:/ReactOS/Fonts/aglui.ttf"
+    },
+    {
+      "component": "afterglow-ui-font",
+      "path": "C:/ReactOS/Fonts/agluib.ttf"
+    },
+    {
+      "component": "afterglow-ui-font",
+      "path": "C:/ReactOS/Fonts/agluisb.ttf"
+    },
+    {
+      "component": "droid",
+      "path": "C:/ReactOS/NOTICE_for_Droid_Font.txt"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/afterglow.msstyles"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/aurora-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/aurora.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/dusk-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/dusk.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/ember-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/ember.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/graphite-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/graphite.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/indigo-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Resources/Themes/Afterglow/indigo.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Aurora Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Aurora Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Aurora Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Aurora.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Dusk Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Dusk Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Dusk Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Dusk.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Ember Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Ember Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Ember Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Ember.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Graphite Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Graphite Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Graphite Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Graphite.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Indigo Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Indigo Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Indigo Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/Web/Wallpaper/Indigo.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Asterisk.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Close.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Critical_Stop.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Default.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Exclamation.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Logoff.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Logon.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Maximize.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Menu_Command.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Minimize.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Open.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Question.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Recycle.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Shutdown.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Start.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "C:/ReactOS/media/Afterglow_Startup.wav"
+    },
+    {
+      "component": "afterglow-savers",
+      "path": "C:/ReactOS/system32/AGLOGON.SCR"
+    },
+    {
+      "component": "wine-gecko",
+      "path": "C:/ReactOS/wine_gecko-2.40-x86.msi"
+    },
+    {
+      "component": "winevdm",
+      "path": "C:/ReactOS/winevdm_setup.exe"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "i386/reactos.inf"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "i386/registry.inf"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "i386/txtsetup.sif"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "i386/unattend.inf"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "icon.ico"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-arrow.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-busy.ani"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-cross.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-hand.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-help.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-ibeam.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-move.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-no.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-size-nesw.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-size-ns.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-size-nwse.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-size-we.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-up.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-large-working.ani"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-arrow.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-busy.ani"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-cross.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-hand.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-help.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-ibeam.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-move.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-no.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-size-nesw.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-size-ns.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-size-nwse.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-size-we.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-up.cur"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Cursors/afterglow-outline-working.ani"
+    },
+    {
+      "component": "droid",
+      "path": "reactos/Fonts/DroidSansFallback.ttf"
+    },
+    {
+      "component": "afterglow-ui-font",
+      "path": "reactos/Fonts/aglui.ttf"
+    },
+    {
+      "component": "afterglow-ui-font",
+      "path": "reactos/Fonts/agluib.ttf"
+    },
+    {
+      "component": "afterglow-ui-font",
+      "path": "reactos/Fonts/agluisb.ttf"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/afterglow.msstyles"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/aurora-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/aurora.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/dusk-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/dusk.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/ember-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/ember.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/graphite-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/graphite.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/indigo-light.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Resources/Themes/Afterglow/indigo.theme"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Aurora Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Aurora Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Aurora Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Aurora.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Dusk Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Dusk Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Dusk Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Dusk.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Ember Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Ember Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Ember Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Ember.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Graphite Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Graphite Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Graphite Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Graphite.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Indigo Light Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Indigo Light.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Indigo Stepped.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/Web/Wallpaper/Indigo.bmp"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Asterisk.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Close.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Critical_Stop.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Default.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Exclamation.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Logoff.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Logon.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Maximize.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Menu_Command.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Minimize.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Open.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Question.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Recycle.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Shutdown.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Start.wav"
+    },
+    {
+      "component": "afterglow-themes",
+      "path": "reactos/media/Afterglow_Startup.wav"
+    },
+    {
+      "component": "afterglow-savers",
+      "path": "reactos/system32/AGLOGON.SCR"
+    },
+    {
+      "component": "afterglow-fork",
+      "path": "reactos/unattend.inf"
+    }
+  ],
+  "from": "table",
+  "schema": 1,
+  "undeclared": [
+    {
+      "group": "Your files (licence not declared)",
+      "path": "C:/ReactOS/Web/Wallpaper/Lake.bmp",
+      "source": "wallpapers/lake.bmp"
+    },
+    {
+      "group": "Your files (licence not declared)",
+      "path": "reactos/Web/Wallpaper/Lake.bmp",
+      "source": "wallpapers/lake.bmp"
+    }
+  ]
+}

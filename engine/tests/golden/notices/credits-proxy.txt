@@ -1,0 +1,99 @@
+Credits
+=======
+
+Components
+----------
+
+  * ReactOS 0.4.16
+    Licence: GPL-2.0-or-later. Copyright: ReactOS Team and contributors
+    ReactOS is the work of the ReactOS Team and its contributors, named in
+    LICENSES/CREDITS. Most modules are GPL-2.0-or-later; others are LGPL, MIT,
+    BSD and more, module by module (COPYING, COPYING.LIB, COPYING3,
+    COPYING3.LIB, COPYING.ARM and each file's header).
+    The Wine-derived DLLs inside ReactOS are part of this tree and stay under
+    their own licence, LGPL-2.1-or-later (COPYING.LIB). They are not listed
+    apart.
+    Third-party code in the tree is listed in LICENSES/THIRD-PARTY.txt.
+  * Afterglow for ReactOS: the fork's own changes
+    Licence: GPL-2.0-or-later AND (Apache-2.0 OR MIT). Copyright: 2026 Liminal
+    HQ, Scott Morris
+    A change to a ReactOS file is under that file's licence, usually
+    GPL-2.0-or-later. A file Liminal HQ added that is not ReactOS code (the
+    notices, the shortcuts) is Apache-2.0 OR MIT, at your option.
+  * Afterglow art in ReactOS files
+    Licence: Apache-2.0 OR MIT. Copyright: 2026 Liminal HQ, Scott Morris
+    Each file is also part of a ReactOS module and stays under that module's
+    licence: Apache-2.0 OR MIT, GPL-2.0, GPL-2.0-or-later, LGPL-2.0-or-later,
+    LGPL-2.1-or-later.
+  * Afterglow screen savers
+    Licence: Apache-2.0 OR MIT. Copyright: 2026 Liminal HQ, Scott Morris
+    Separate programs on the same disc; they contain no ReactOS code.
+  * Afterglow UI font
+    Licence: OFL-1.1. Copyright: 2015 Microsoft Corporation, modified 2026
+    Liminal HQ
+    Made from Microsoft's Selawik 1.01. Selawik has a Reserved Font Name, so
+    this font is named Afterglow UI.
+  * Wine Gecko 2.40
+    Licence: MPL-2.0 AND LGPL-2.1-or-later. Copyright: The Wine Project and
+    Mozilla contributors
+    The Mozilla code is MPL-2.0 with the licences of its bundled libraries;
+    Wine's glue is LGPL-2.1-or-later. The package's own license.html names the
+    rest.
+  * WineVDM (otvdm)
+    Licence: GPL-2.0. Copyright: otya and the winevdm contributors
+    The installer does not name its commit; reactos-liminal pinned bc73d62b
+    for the same file.
+    The MinGW runtime DLLs the installer adds are not available to package
+    (RMX-43).
+  * Droid Sans Fallback
+    Licence: Apache-2.0. Copyright: The Android Open Source Project
+    NOTICE_for_Droid_Font.txt, the notice the Apache licence asks to travel
+    with the font, is installed beside it.
+  * Quill
+    Licence: MIT. Copyright: Liminal HQ
+
+Wallpapers
+----------
+
+  * Aurora: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026 Liminal HQ,
+    Scott Morris
+  * Aurora Light: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Aurora Light Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright
+    2026 Liminal HQ, Scott Morris
+  * Aurora Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Dusk: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026 Liminal HQ,
+    Scott Morris
+  * Dusk Light: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026 Liminal
+    HQ, Scott Morris
+  * Dusk Light Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Dusk Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Ember: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026 Liminal HQ,
+    Scott Morris
+  * Ember Light: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Ember Light Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright
+    2026 Liminal HQ, Scott Morris
+  * Ember Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Graphite: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026 Liminal
+    HQ, Scott Morris
+  * Graphite Light: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Graphite Light Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright
+    2026 Liminal HQ, Scott Morris
+  * Graphite Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Indigo: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026 Liminal HQ,
+    Scott Morris
+  * Indigo Light: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Indigo Light Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright
+    2026 Liminal HQ, Scott Morris
+  * Indigo Stepped: Afterglow wallpaper, Apache-2.0 OR MIT, copyright 2026
+    Liminal HQ, Scott Morris
+  * Lake: added by Scott Morris, licence not declared, from
+    wallpapers/lake.jpg
