@@ -1,0 +1,13 @@
+# Minimal: needs a trim on the disc, which this base cannot apply. A test pattern.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[pattern]
+id = "trim"
+title = "Trim"
+summary = "Needs a trim on the disc"
+needs = ["trim-on-disc"]
+
+[recipe]
+extends = "base:afterglow"

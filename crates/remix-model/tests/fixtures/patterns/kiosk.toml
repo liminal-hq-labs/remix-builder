@@ -1,0 +1,17 @@
+# Kiosk: one program started at logon, and a placeholder file. A test pattern.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[pattern]
+id = "kiosk"
+title = "Kiosk"
+summary = "One app started at logon"
+needs = []
+
+[recipe]
+extends = "base:afterglow"
+
+[[startup]]
+name = "Kiosk"
+command = "C:\\Kiosk\\KIOSK.EXE"

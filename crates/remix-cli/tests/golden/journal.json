@@ -1,0 +1,27 @@
+{
+  "entries": [
+    {
+      "argv": [
+        "init",
+        ".",
+        "--pattern",
+        "dark",
+        "--base-iso",
+        "<ROOT>/discs/afterglow-test.iso",
+        "--title",
+        "Sunset"
+      ],
+      "line": "remix init . --pattern dark --base-iso <ROOT>/discs/afterglow-test.iso --title Sunset",
+      "n": 1
+    },
+    {
+      "argv": [
+        "set",
+        "remix.title",
+        "My Sunset"
+      ],
+      "line": "remix set remix.title 'My Sunset'",
+      "n": 2
+    }
+  ]
+}

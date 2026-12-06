@@ -42,6 +42,8 @@ Every row is a recipe key. "Needs" names the kit `features` the key requires whe
 
 Lock: a remix writes `remix.lock.json` beside `remix.toml` ([INTERFACES.md](briefs/engine/INTERFACES.md) has its shape): a `base` block (the disc and kit sums and the fork commit), `remix.sha256` (the canonical JSON of the resolved recipe minus `[base]`), the `keys`, the hashed `files`, `wallpapers`, `reg_files` and `components`, the `shortcuts` rows and the pinned `sources`. `remix-engine lock --check` and `remix check` fail on drift.
 
+The colour schemes are not a type in the Rust code: the schema's `choices` for `appearance.scheme` are the list the app and `remix set` offer, and the fork has ten (Indigo and Indigo light besides the eight above, RMX-65). `remix-model` no longer has a `Scheme` enum (WP-RMX-5).
+
 ## Configuration patterns
 
 A pattern is a small TOML file in `patterns/` that is a valid recipe extending the base, plus a `[pattern]` table the tool reads and strips:

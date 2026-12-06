@@ -1,0 +1,10 @@
+{
+  "base": {
+    "iso_path": "<ROOT>/discs/afterglow-test.iso",
+    "iso_sha256": "619060dc85df46c44de9ec1587d8c4ae8291df9b2715e88e0ad119f83f2e85f3",
+    "kind": "afterglow-fork"
+  },
+  "folder": "<ROOT>/sunset",
+  "pattern": "dark",
+  "schema_sha256": "deaf72550dbb4c304ed2bf59781c3c15db96fa83e48e82331e42a0160a514da2"
+}

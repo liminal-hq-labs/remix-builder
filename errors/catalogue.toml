@@ -1,0 +1,253 @@
+# Every error code Remix Builder can show: a title, a "what to do" with {placeholders}, and the exit code.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# The strings for the first sixteen of the app's list are those of docs/app-screens.md, dialog D5. Embedded by
+# remix-events::catalogue. After WP-RMX-5 only WP-RMX-7 edits this file.
+
+[[error]]
+code = "usage"
+title = "The command line was wrong"
+what_to_do = "{reason} Run `remix --help` for the commands."
+exit = 2
+
+[[error]]
+code = "not-built"
+title = "This command is not built yet"
+what_to_do = "remix {command} is not built yet. {package} builds it; see docs/work-packages.md."
+exit = 1
+
+[[error]]
+code = "folder.unsafe"
+title = "Remix Builder will not write there"
+what_to_do = "{path}: {reason}."
+exit = 1
+
+[[error]]
+code = "folder.not-remix"
+title = "This is not a remix folder"
+what_to_do = "{path} has no .remix/owned marker. Open the folder you made with remix init, or run remix init to make one."
+exit = 1
+
+[[error]]
+code = "folder.not-empty"
+title = "The folder is not empty"
+what_to_do = "{path} has files in it and was not made by Remix Builder. Choose an empty folder."
+exit = 1
+
+[[error]]
+code = "pattern.unknown"
+title = "There is no such pattern"
+what_to_do = "{pattern} is not a pattern. Run remix patterns to list them."
+exit = 1
+
+[[error]]
+code = "pattern.needs"
+title = "This pattern needs something the base lacks"
+what_to_do = "{pattern} needs {needs}, which this base does not have. Choose another pattern or another base."
+exit = 1
+
+[[error]]
+code = "key.unknown"
+title = "There is no such setting"
+what_to_do = "{key} is not a recipe key. Run remix explain to see the keys this remix uses."
+exit = 1
+
+[[error]]
+code = "key.invalid"
+title = "That value is not allowed"
+what_to_do = "{key}: {reason}."
+exit = 1
+
+[[error]]
+code = "key.unsupported"
+title = "This base cannot apply that setting"
+what_to_do = "{key}: {reason}."
+exit = 1
+
+[[error]]
+code = "item.exists"
+title = "That name is already in the remix"
+what_to_do = "{name} is already there. Remove it first, or choose another name."
+exit = 1
+
+[[error]]
+code = "item.missing"
+title = "There is no such item in the remix"
+what_to_do = "{name} is not in the remix. Check the name and try again."
+exit = 1
+
+[[error]]
+code = "schema.drift"
+title = "The folder was written against another schema"
+what_to_do = "This remix was made for another version of the recipe keys. Run remix lock, or let the app upgrade it."
+exit = 1
+
+[[error]]
+code = "lock.drift"
+title = "The lock does not match the recipe"
+what_to_do = "remix.lock.json does not match the recipe and its files ({detail}). Run remix lock to write it again."
+exit = 1
+
+[[error]]
+code = "file.missing"
+title = "A file is missing"
+what_to_do = "{path} is in the recipe but not in the folder. Add it again or remove the entry."
+exit = 1
+
+[[error]]
+code = "engine.missing"
+title = "The engine was not found"
+what_to_do = "Remix Builder looked in {tried} and found no remix-engine. Install it beside remix, or set REMIX_ENGINE to its folder or .pyz file."
+exit = 1
+
+[[error]]
+code = "engine.protocol"
+title = "The engine did not answer as expected"
+what_to_do = "{detail} The engine and remix may be different versions; reinstall both."
+exit = 1
+
+[[error]]
+code = "engine.failed"
+title = "The engine stopped without an answer"
+what_to_do = "{detail} The engine's own messages are above."
+exit = 1
+
+[[error]]
+code = "tool.missing"
+title = "A tool is missing"
+what_to_do = "{tool} is not installed. Install it ({package} on Ubuntu) and check again."
+exit = 3
+
+[[error]]
+code = "tool.version"
+title = "A tool is a different version"
+what_to_do = "{tool} is {found}; the disc is pinned to {pinned}. The disc will boot the same but its bytes will differ."
+exit = 3
+
+[[error]]
+code = "kvm.absent"
+title = "The test boot would be very slow"
+what_to_do = "This computer has no KVM, so installing in the test machine could take hours. Build without the test boot, or test on another computer."
+exit = 3
+
+[[error]]
+code = "disk.space"
+title = "Not enough disk space"
+what_to_do = "The build needs {needed} free on {mount} and there are {free}. Free some space, or choose another work folder in Preferences."
+exit = 3
+
+[[error]]
+code = "memory.cap"
+title = "The build ran out of its memory allowance"
+what_to_do = "The build is limited to {cap}. Close other programs, or raise the limit in Preferences."
+exit = 1
+
+[[error]]
+code = "base.missing"
+title = "The base disc is not here"
+what_to_do = "Download it, or point to your copy in Base disc settings."
+exit = 1
+
+[[error]]
+code = "base.mismatch"
+title = "The base disc is not the expected one"
+what_to_do = "{file} does not match its SHA-256. Download it again, or pick the right file."
+exit = 1
+
+[[error]]
+code = "guard.mismatch"
+title = "The disc has a file the build does not expect"
+what_to_do = "{file} is not the published one, so the build stopped instead of guessing. Use the published disc."
+exit = 1
+
+[[error]]
+code = "base.kind"
+title = "This is not an Afterglow Remaster disc"
+what_to_do = "{file} is not a disc this tool can remix. Use a disc built from the Afterglow Remaster."
+exit = 1
+
+[[error]]
+code = "kit.mismatch"
+title = "The base kit does not match"
+what_to_do = "The kit's own sums fail, or it was made for another disc. Make the kit again from the disc."
+exit = 1
+
+[[error]]
+code = "kit.missing"
+title = "The base kit is not here"
+what_to_do = "The folder names a kit at {path} but there is no file there. Point to your kit again, or remove it from the recipe."
+exit = 1
+
+[[error]]
+code = "image.failed"
+title = "The web image could not be made"
+what_to_do = "The v86 image stopped at {stage}. The log is in the build folder."
+exit = 1
+
+[[error]]
+code = "licence.failed"
+title = "The licence package the tool made is incomplete"
+what_to_do = "{check}: {detail}. This is the tool's own part, not your files; please report it. Details are in the log."
+exit = 1
+
+[[error]]
+code = "licence.package"
+title = "That is not a licence package"
+what_to_do = "{path} is not a folder remix wrote. Point to out/licences."
+exit = 1
+
+[[error]]
+code = "sources.unfetched"
+title = "A packaged source is not fetched"
+what_to_do = "{name} is ticked in Sources but not downloaded, and downloads are off. Fetch it first, or untick it."
+exit = 1
+
+[[error]]
+code = "download.refused"
+title = "Downloads are off"
+what_to_do = "Nothing was downloaded because --offline is set or downloads were not allowed. Allow the download and try again."
+exit = 1
+
+[[error]]
+code = "download.mismatch"
+title = "A download did not match its checksum"
+what_to_do = "{name} does not match its SHA-256 and was deleted. Try again."
+exit = 1
+
+[[error]]
+code = "download.failed"
+title = "A download failed"
+what_to_do = "{name} could not be downloaded: {detail}. Check the connection and try again."
+exit = 1
+
+[[error]]
+code = "image.unreadable"
+title = "That picture could not be read"
+what_to_do = "{path} could not be read as a picture. Use a PNG, JPEG or 24-bit BMP file."
+exit = 1
+
+[[error]]
+code = "build.locked"
+title = "This remix is already building"
+what_to_do = "Another build (process {pid}) is using this folder. Wait for it or cancel it."
+exit = 1
+
+[[error]]
+code = "build.none"
+title = "There is no build to verify"
+what_to_do = "{path} has no build in out/. Run remix build first."
+exit = 1
+
+[[error]]
+code = "boot.timeout"
+title = "The test machine did not reach the desktop"
+what_to_do = "It stopped at {stage} after {time}. The last picture and the log are in out/test-boot."
+exit = 1
+
+[[error]]
+code = "logon.failed"
+title = "The first-logon setup reported a problem"
+what_to_do = "Action {action} ended with code {code}. See agsetup.log in out/test-boot."
+exit = 1

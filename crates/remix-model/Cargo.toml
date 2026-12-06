@@ -15,3 +15,17 @@ repository.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+hex.workspace = true
+regex-lite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+shell-words.workspace = true
+tar.workspace = true
+thiserror.workspace = true
+toml_edit.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

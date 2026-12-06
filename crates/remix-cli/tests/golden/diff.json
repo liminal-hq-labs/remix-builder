@@ -1,0 +1,43 @@
+{
+  "files": {
+    "added": [
+      {
+        "path": "i386/remix.cab",
+        "size": 10
+      }
+    ],
+    "changed": [
+      {
+        "path": "i386/txtsetup.sif",
+        "size": 20
+      }
+    ],
+    "removed": []
+  },
+  "recipe": [
+    {
+      "base": "",
+      "key": "remix.title",
+      "op": "set",
+      "remix": "Sunset"
+    },
+    {
+      "base": "",
+      "key": "remix.pattern",
+      "op": "set",
+      "remix": "dark"
+    },
+    {
+      "base": "dusk",
+      "key": "appearance.scheme",
+      "op": "set",
+      "remix": "graphite"
+    },
+    {
+      "base": false,
+      "key": "settings.hide_desktop_icons",
+      "op": "set",
+      "remix": true
+    }
+  ]
+}

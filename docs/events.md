@@ -30,28 +30,33 @@ The engine's `remix-iso` stages in order: `folder`, `base`, `extract`, `cabinet`
 
 ## Error codes
 
-The catalogue (`errors/catalogue.toml`, WP-RMX-7) gives each code a title and "what to do"; the strings are in [app-screens.md](app-screens.md), dialog D5.
+The catalogue (`errors/catalogue.toml`, created by WP-RMX-5, edited afterwards by WP-RMX-7) gives each code a title, a "what to do" with `{placeholders}` and the exit code; the strings of the first sixteen are in [app-screens.md](app-screens.md), dialog D5. `remix-events::catalogue` embeds it. `remix`'s own errors carry the placeholders in `args`.
 
 | Code | From | Meaning |
 |---|---|---|
-| `disk.space` | `remix` | Less than the floor free on the work or remix folder's file system (RMX-32) |
-| `tool.missing`, `tool.version` | `remix doctor`, engine | A tool is not installed, or is not the pinned version |
-| `kvm.absent` | `remix` | No KVM; the test boot would take hours |
-| `base.mismatch`, `base.missing` | engine | The base disc is not the one the kit names, or is not here |
-| `base.kind` | engine | The disc is not a fork disc, or the kit names another kind |
-| `kit.mismatch` | engine | The kit's own sums fail, or it names another disc |
-| `key.unsupported` | engine, `remix-model` | A key the base kind or the kit's features cannot apply, or a retired `rl` key |
-| `engine.missing` | `remix` | No engine found where `remix` looks (RMX-68) |
-| `image.failed` | engine | The `v86` image could not be made |
-| `file.missing` | `remix` | A file in the recipe is not in the folder |
-| `licence.failed` | `remix-licence` | One of the `LIC-*` checks failed ([licences.md](licences.md)) |
-| `sources.unfetched` | `remix` | A packaged source is ticked but not fetched, and downloads are off |
-| `guard.mismatch` | engine | A file on the disc is not the published one, so the build stopped instead of guessing |
-| `boot.timeout`, `logon.failed` | engine | The test boot did not reach the desktop, or the first-logon script reported a failure |
-| `build.locked` | `remix` | Another build holds this folder |
+| `usage` | `remix` | The command line was wrong (exit 2; only as JSON, with `--json`) |
+| `not-built` | `remix` | The command is not built yet; the object also names `command` and `package` (RMX-55) |
 | `folder.unsafe` | `remix-model` | The folder is one `remix` refuses to write ([remix-model.md](remix-model.md), "Safety") |
+| `folder.not-remix`, `folder.not-empty` | `remix-model` | No `.remix/owned` here; `init` into a folder with files and no marker |
+| `pattern.unknown`, `pattern.needs` | `remix-model` | No such pattern; it needs something this base lacks |
+| `key.unknown`, `key.invalid`, `key.unsupported` | `remix-model`, engine | Not in the schema; value refused; the base kind or the kit's features cannot apply it, or a retired `rl` key |
+| `item.exists`, `item.missing` | `remix-model` | `add` of a name already there; `remove` of one that is not |
+| `schema.drift`, `lock.drift` | `remix-model`, `remix` | The folder was written against another schema; `remix.lock.json` does not match |
+| `file.missing` | `remix` | A file in the recipe is not in the folder |
+| `engine.missing`, `engine.protocol`, `engine.failed` | `remix` | No engine found (RMX-68); `--version` does not name `remix-engine` or a line has a larger `v`; it exited without an answer |
+| `tool.missing`, `tool.version` | `remix doctor`, engine | A tool is not installed, or is not the pinned version |
+| `kvm.absent`, `disk.space` | `remix` | No KVM; less than the floor free (RMX-32) |
 | `memory.cap` | `remix` | The build ran out of its memory allowance (RMX-33) |
-| `not-built` | `remix` | The scaffold's answer: the command is not built yet; the object also names `command` and `package` (RMX-55) |
+| `base.mismatch`, `base.missing`, `base.kind` | engine | The base disc is not the one the kit names, is not here, or is not a fork disc |
+| `kit.mismatch`, `kit.missing` | engine, `remix-model`, `remix` | The kit's sums fail or it names another disc; a named kit is not there |
+| `guard.mismatch` | engine | A file on the disc is not the published one, so the build stopped instead of guessing |
+| `image.failed` | engine | The `v86` image could not be made |
+| `licence.failed`, `licence.package` | `remix-licence` | One of the `LIC-*` checks failed ([licences.md](licences.md)); a folder that is not a package |
+| `sources.unfetched` | `remix` | A packaged source is ticked but not fetched, and downloads are off |
+| `download.refused`, `download.mismatch`, `download.failed` | `remix-sources` | Offline; SHA-256 wrong; network failure |
+| `image.unreadable` | `remix-preview`, `remix` | A wallpaper or icon could not be decoded |
+| `build.locked`, `build.none` | `remix-model`, `remix` | Another build holds this folder; `verify` with no build in `out/` |
+| `boot.timeout`, `logon.failed` | engine | The test boot did not reach the desktop; the first-logon setup failed |
 
 ## Cancelling
 
