@@ -5,7 +5,7 @@
 
 //! The `remix` binary (SPEC "Command line", `docs/cli.md`).
 //!
-//! Exit codes: 0 success; 1 the command failed (including "not built yet"); 2 the command line
+//! Exit codes: 0 success; 1 the command failed; 2 the command line
 //! was wrong; 3 `doctor` or `check` found a host problem a person must fix; 130 cancelled. With
 //! `--json` a one-shot command prints zero or more `warning` lines and then one `result` or one
 //! `error` object on standard output.
@@ -13,9 +13,9 @@
 // A command fails once and exits, so the size of its error does not matter.
 #![allow(clippy::result_large_err)]
 
+mod build;
 mod cli;
 mod cmd;
-mod commands;
 mod context;
 mod engine;
 mod error;

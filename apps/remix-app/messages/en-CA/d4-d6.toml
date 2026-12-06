@@ -1,0 +1,28 @@
+# Dialogs D4 (cancel), D5 (error) and D6 (fetch sources).
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+"cancel.title" = "Cancel the build?"
+"cancel.body" = "The test machine will be shut down. Your last finished build in out/ is kept; this one's files are kept for checking."
+"cancel.keep" = "Keep building"
+"cancel.confirm" = "Cancel the build"
+"cancel.stopping" = "Stopping the build…"
+"cancel.forced" = "The build did not stop in 30 seconds, so Remix Builder ended it."
+
+"error.title" = "The build stopped"
+"error.details" = "Details"
+"error.hide_details" = "Hide details"
+"error.copy" = "Copy"
+"error.close" = "Close"
+"error.open_preferences" = "Open Preferences"
+"error.unknown" = "Something went wrong that Remix Builder does not have words for yet. The details below are from the engine."
+
+"fetch.title" = "Fetch sources"
+"fetch.lede" = "These will be downloaded and kept for future builds."
+"fetch.item" = "{name} · {size} · {host}"
+"fetch.total" = "Total {total} to download."
+"fetch.checked" = "Each file is checked against its SHA-256; a file that does not match is deleted. Saved in {path}, so later builds work offline. Remix checks there is room before it starts."
+"fetch.progress" = "{name} · {done} of {size}"
+"fetch.starting" = "Starting the download"
+"fetch.go" = "Fetch"

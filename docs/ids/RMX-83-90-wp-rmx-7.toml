@@ -1,0 +1,11 @@
+# Decision-id block RMX-83 to RMX-90. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+prefix = "RMX"
+first = 83
+last = 90
+owner = "WP-RMX-7"
+status = "in use"
+source = "docs/decisions.md"

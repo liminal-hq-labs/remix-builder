@@ -1,0 +1,37 @@
+{
+	"schema": 1,
+	"sources": [
+		{
+			"id": "reactos",
+			"file": "reactos-fc70246f.tar",
+			"url": "https://example.invalid/archive/822e.tar",
+			"sha256": "fc70246f72f480db95eddbb820dcc404b494ef85bff5305d1ace1b280ae86a2b",
+			"size": 3000,
+			"licence": "GPL-2.0-or-later",
+			"covers": [
+				"reactos"
+			]
+		},
+		{
+			"id": "remix-folder",
+			"file": "remix-folder.tar",
+			"sha256": "d356a58af8e2637475389b5f4abae86c9deee0f96dba29204c6db96261d25fac",
+			"size": 3072,
+			"licence": "as declared in the remix",
+			"covers": [
+				"sunset-tools"
+			]
+		},
+		{
+			"id": "wine-gecko",
+			"file": "wine-gecko-5c38424b.tar.bz2",
+			"url": "https://example.invalid/wine-mozilla-2.40-src.tar.bz2",
+			"sha256": "5c38424b71d0796fb819a4787812aee50434a6ab97bb3ef8351b5c785a829b37",
+			"size": 12,
+			"licence": "MPL-1.1",
+			"covers": [
+				"wine-gecko"
+			]
+		}
+	]
+}

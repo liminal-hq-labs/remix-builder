@@ -1,0 +1,30 @@
+# Screen S6, Boot and branding.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+"branding.heading" = "Boot and branding"
+"branding.title" = "Remix title"
+"branding.author" = "Author"
+"branding.contact" = "Contact"
+"branding.contact_hint" = "Optional; recommended if you share publicly"
+"branding.version" = "Version"
+"branding.sharing" = "Sharing"
+"branding.private" = "Just me and people I know"
+"branding.public" = "Public"
+"branding.commercial" = "Sold"
+"branding.label" = "Disc label"
+"branding.label_hint" = "32 letters, digits, spaces or _"
+"branding.boot" = "Boot menu"
+"branding.boot_name" = "Boot menu name"
+"branding.boot_shown" = "Shown as: \"{entry}\" · the stock entry stays as the fallback"
+"branding.boot_rules" = "Printable letters only, up to 30 characters inside the brackets."
+"branding.regional" = "Regional formats"
+"branding.regional_note" = "Set when Setup runs; the recipe has no key for them."
+"branding.test_only" = "Test boot only"
+"branding.test_only_note" = "These answer Setup on the test disc only. The disc you share asks the person installing."
+"branding.computer_name" = "Computer name"
+"branding.owner" = "Owner"
+"branding.time_zone" = "Time zone"
+"branding.fixed" = "Always on the disc (cannot change)"
+"branding.unofficial_quote" = "\"This is an unofficial remaster of ReactOS 0.4.16 … not made, endorsed or supported by the ReactOS Project.\""

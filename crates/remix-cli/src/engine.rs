@@ -12,8 +12,11 @@
 //! checks that what was found is `remix-engine`.
 
 use std::ffi::OsString;
+use std::io::{BufRead, BufReader};
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Child, Command, Output, Stdio};
+use std::sync::mpsc::{Receiver, Sender};
 use std::time::{Duration, Instant};
 
 use remix_events::catalogue;
@@ -275,6 +278,108 @@ pub fn cap_method() -> &'static str {
 		"prlimit"
 	} else {
 		"none"
+	}
+}
+
+/// A line from a running engine's standard output or standard error.
+#[derive(Debug)]
+pub enum Line {
+	/// A line of standard output.
+	Out(String),
+	/// A line of standard error.
+	Err(String),
+}
+
+/// An engine child whose output arrives line by line on a channel. The child leads its own
+/// process group, so the group can be ended as a whole.
+#[derive(Debug)]
+pub struct Streaming {
+	/// The child.
+	pub child: Child,
+	/// Its output, as it is written.
+	pub lines: Receiver<Line>,
+}
+
+fn pump<R: std::io::Read + Send + 'static>(
+	reader: R,
+	sender: Sender<Line>,
+	wrap: fn(String) -> Line,
+) {
+	std::thread::spawn(move || {
+		let mut reader = BufReader::new(reader);
+		let mut bytes = Vec::new();
+		loop {
+			bytes.clear();
+			match reader.read_until(b'\n', &mut bytes) {
+				Ok(0) | Err(_) => break,
+				Ok(_) => {
+					let text = String::from_utf8_lossy(&bytes);
+					let line = text.trim_end_matches(['\n', '\r']).to_string();
+					if sender.send(wrap(line)).is_err() {
+						break;
+					}
+				}
+			}
+		}
+	});
+}
+
+impl Engine {
+	/// Starts an engine command and returns its output as it is written. `cap` is the memory
+	/// allowance in bytes: always passed as `--memory-max`, and enforced by a
+	/// `systemd-run --user --scope` in front of the engine when `scope` is true (RMX-77).
+	pub fn spawn_streaming(
+		&self,
+		ctx: &Ctx,
+		args: &[OsString],
+		cap: u64,
+		scope: bool,
+	) -> Result<Streaming, CliError> {
+		let mut command = if scope {
+			let mut command = Command::new("systemd-run");
+			command
+				.args(["--user", "--scope", "--quiet", "-p"])
+				.arg(format!("MemoryMax={cap}"))
+				.arg("--")
+				.args(ARGV);
+			command
+		} else {
+			let mut command = Command::new(ARGV[0]);
+			command.args(&ARGV[1..]);
+			command
+		};
+		command
+			.arg("--work")
+			.arg(&ctx.work)
+			.arg("--memory-max")
+			.arg(cap.to_string())
+			.args(args)
+			.env("PYTHONPATH", &self.root)
+			.env("PYTHONNOUSERSITE", "1")
+			.env("PYTHONDONTWRITEBYTECODE", "1")
+			.env("PYTHONUTF8", "1")
+			.env_remove("PYTHONHOME")
+			.env_remove("PYTHONSTARTUP")
+			.stdin(Stdio::null())
+			.stdout(Stdio::piped())
+			.stderr(Stdio::piped())
+			.process_group(0);
+		let mut child = command.spawn().map_err(|error| {
+			CliError::new(
+				"engine.failed",
+				format!("the engine could not be started: {error}"),
+			)
+			.arg("detail", "The engine could not be started.")
+			.detail(error.to_string())
+		})?;
+		let (sender, lines) = std::sync::mpsc::channel();
+		if let Some(stdout) = child.stdout.take() {
+			pump(stdout, sender.clone(), Line::Out);
+		}
+		if let Some(stderr) = child.stderr.take() {
+			pump(stderr, sender, Line::Err);
+		}
+		Ok(Streaming { child, lines })
 	}
 }
 

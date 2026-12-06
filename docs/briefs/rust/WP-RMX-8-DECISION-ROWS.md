@@ -1,5 +1,7 @@
 # WP-RMX-8 decision rows
 
+Integrated into docs/decisions.md as RMX-131 to RMX-132; the third row (bars in the desktop colour) is part of RMX-145.
+
 Rows for the lead to append to `docs/decisions.md` once ids are reserved (`scripts/next-id.sh RMX 3 WP-RMX-8`). The ids are left as `RMX-?`.
 
 | Id | Decision | Default taken | Why |

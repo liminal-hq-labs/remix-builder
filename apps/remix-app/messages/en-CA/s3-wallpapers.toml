@@ -1,0 +1,30 @@
+# Screen S3, Wallpapers and icons.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+"wallpapers.heading" = "Wallpapers and icons"
+"wallpapers.afterglow" = "Afterglow wallpapers on the disc"
+"wallpapers.afterglow_note" = "The disc's own wallpapers are listed by the kit. Pick the default below; choose a base wallpaper by its name."
+"wallpapers.yours" = "Your wallpapers"
+"wallpapers.none" = "No wallpapers of your own yet."
+"wallpapers.add" = "Add wallpaper…"
+"wallpapers.item" = "{source} → {target} · {size} · {component}"
+"wallpapers.item_plain" = "{source} → {target} · {size}"
+"wallpapers.remove" = "Remove"
+"wallpapers.default" = "Desktop wallpaper"
+"wallpapers.default_theme" = "The scheme's own"
+"wallpapers.fit" = "Fit"
+"fit.fill" = "Fill"
+"fit.fit" = "Fit"
+"fit.stretch" = "Stretch"
+"fit.centre" = "Centre"
+"fit.tile" = "Tile"
+"wallpapers.icons" = "Shortcut icons"
+"wallpapers.icons_none" = "Shortcuts with their own icons appear here."
+"wallpapers.icon_stock" = "stock"
+"wallpapers.name" = "Name"
+"wallpapers.col_picture" = "Picture"
+"wallpapers.pick_title" = "Choose a wallpaper"
+"wallpapers.unreadable" = "That picture could not be read. Choose a PNG, JPEG or BMP."
+"wallpapers.thumb_alt" = "Wallpaper {name}"

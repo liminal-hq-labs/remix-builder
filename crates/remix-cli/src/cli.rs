@@ -4,12 +4,13 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! The argument parser (RMX-55's hand parser replaced by `clap`). Global flags may come before or
-//! after the command. The summaries are the help text; every command is here, and those no
-//! package has built yet take any arguments and answer "not built yet".
+//! after the command. The summaries are the help text; every command is here.
 
 use std::path::PathBuf;
 
-use clap::{Args, Parser, Subcommand, ValueEnum};
+use clap::{Parser, Subcommand, ValueEnum};
+
+use crate::cmd::LicencesCmd;
 
 /// `remix`.
 #[derive(Debug, Parser)]
@@ -36,14 +37,6 @@ pub struct Cli {
 	pub offline: bool,
 	#[command(subcommand)]
 	pub command: Command,
-}
-
-/// Arguments of a command no package has built yet.
-#[derive(Debug, Args)]
-pub struct Anything {
-	/// The command's own arguments
-	#[arg(trailing_var_arg = true, allow_hyphen_values = true, num_args = 0.., hide = true)]
-	pub args: Vec<String>,
 }
 
 /// The kinds of thing `remove` takes.
@@ -118,24 +111,37 @@ pub enum Command {
 		against: Option<String>,
 	},
 	/// Draw the desktop mock, each wallpaper and each shortcut icon as PNG files
-	#[command(after_help = "Not built yet: WP-RMX-8 (Preview and wallpaper conversion) builds it.")]
-	Preview(Anything),
+	Preview {
+		/// Where to write the pictures (default: out-preview/ in the remix folder)
+		#[arg(long, value_name = "DIR")]
+		out: Option<PathBuf>,
+	},
 	/// The licence manager: components, declarations, packaged sources and checks
-	#[command(
-		after_help = "Not built yet: WP-RMX-17 (Licence manager and packaged sources) builds it."
-	)]
-	Licences(Anything),
+	#[command(subcommand)]
+	Licences(LicencesCmd),
 	/// Check everything that can fail before a build, then show the warnings
-	#[command(after_help = "Not built yet: WP-RMX-7 (Build driver) builds it.")]
-	Check(Anything),
+	Check {
+		/// The run will include a test boot, so check for KVM too
+		#[arg(long)]
+		test_boot: bool,
+	},
 	/// Write remix.lock.json
 	Lock,
 	/// Check, build the disc and the licence package, and optionally test-boot it
-	#[command(after_help = "Not built yet: WP-RMX-7 (Build driver) builds it.")]
-	Build(Anything),
+	Build {
+		/// Test-boot the new disc in QEMU before it replaces out/
+		#[arg(long)]
+		test_boot: bool,
+		/// Write the event lines (JSON, one per line) to standard output
+		#[arg(long)]
+		events: bool,
+	},
 	/// Test-boot the last build in QEMU: install, first logon, pictures, payload check
-	#[command(after_help = "Not built yet: WP-RMX-7 (Build driver) builds it.")]
-	Verify(Anything),
+	Verify {
+		/// Write the event lines (JSON, one per line) to standard output
+		#[arg(long)]
+		events: bool,
+	},
 	/// Print the commands that recreate this folder from its pattern
 	Journal,
 }

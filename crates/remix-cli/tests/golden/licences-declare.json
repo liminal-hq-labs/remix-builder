@@ -1,0 +1,27 @@
+{
+  "changes": [
+    {
+      "after": "sunset",
+      "before": null,
+      "key": "components"
+    },
+    {
+      "after": "sunset",
+      "before": null,
+      "key": "files.component"
+    },
+    {
+      "after": "sunset",
+      "before": null,
+      "key": "files.component"
+    }
+  ],
+  "files": [
+    {
+      "path": "licences/sunset/LICENSE-MIT",
+      "sha256": "402fc4189637526fed4dc7f787aad76d29d94dada2c007d0a429c1c9faab9897",
+      "size": 16
+    }
+  ],
+  "journal": "remix licences declare Sunset --component sunset --licence MIT --copyright '2026 Sunset' --licence-file <ROOT>/src/LICENSE-MIT --source included --source-note 'in the remix folder'"
+}

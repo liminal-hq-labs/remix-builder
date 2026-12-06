@@ -98,7 +98,7 @@ Use `#` comments for shell, YAML, TOML and Dockerfiles, and an XML comment for S
 - **SPEC first.** A change to behaviour, interfaces, settings or defaults updates `SPEC.md` in the same change.
 - **`remix-engine` is the engine.** Rust never re-implements recipe resolution, locks, kits, cabinets, the first-logon script, ISO writing, the test boot or the `v86` image. It embeds the schema `remix-engine schema --json` prints (`engine/schema/recipe-schema.json`), calls `explain`, `lock`, `kit`, `remix-iso`, `remix-verify` and `remix-image`, and reads their JSON and event lines as [docs/briefs/engine/INTERFACES.md](docs/briefs/engine/INTERFACES.md) says (RMX-2, RMX-61, RMX-71).
 - **The folder is the interface.** The app edits a remix folder through `remix-model`, the same library the CLI uses, and journals each edit as a `remix` command; the app never builds in-process and never runs QEMU or the engine itself, only `remix build`, `remix verify`, `remix check`, `remix doctor` and `remix licences fetch` as child processes (RMX-8, RMX-73, PLAN §4.4).
-- **No UI in the crates.** `remix-model`, `remix-cli`, `remix-licence` and `remix-preview` have no toolkit dependency, so they build on every host and survive a toolkit change (RMX-27).
+- **No UI in the crates.** `remix-model`, `remix-cli`, `remix-licence`, `remix-preview`, `remix-events` and `remix-sources` have no toolkit dependency, so they build on every host and survive a toolkit change (RMX-27).
 - **The checker is independent.** `remix-licence` checks the package the engine writes without sharing its code, so the generator cannot mark its own homework (RMX-35, RMX-74).
 - **No network surprises.** Nothing connects at start; every download is shown with its size and asked for first; `--offline` never opens a socket; the engine never opens one at all (RMX-23).
 - **Owned folders only.** `remix` writes only inside a folder that holds `.remix/owned` or an empty folder it then marks (SPEC "Safety").
@@ -138,6 +138,8 @@ crates/
   remix-cli/       the `remix` binary
   remix-licence/   the independent licence-package checker
   remix-preview/   the desktop mock, wallpaper conversion and icon frames
+  remix-events/    the event protocol and the error catalogue
+  remix-sources/   the source catalogue, fetcher and packager
 apps/remix-app/    the Lintel app, its own workspace (not built by CI)
 patterns/          the configuration patterns remix init copies
 assets/            hero banner

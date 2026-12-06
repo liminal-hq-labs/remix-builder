@@ -29,10 +29,15 @@ remix-events = { path = "../remix-events" }
 remix-licence = { path = "../remix-licence" }
 remix-model = { path = "../remix-model" }
 remix-preview = { path = "../remix-preview" }
+remix-sources = { path = "../remix-sources" }
+serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 shell-words.workspace = true
+signal-hook.workspace = true
+tempfile.workspace = true
 toml.workspace = true
 
 [dev-dependencies]
-tempfile.workspace = true
+# Makes the pictures the wallpaper and preview tests convert; the same features as remix-preview.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp"] }

@@ -1,5 +1,7 @@
 # WP-RMX-4b decision rows
 
+Integrated into docs/decisions.md as RMX-123 to RMX-130.
+
 Rows for the lead to append to `docs/decisions.md` once ids are reserved (`scripts/next-id.sh RMX 8 WP-RMX-4b`). The ids are left as `RMX-?`. The same package also leaves two edits to `SPEC.md` "The licence package", listed at the end, because this builder may not touch `SPEC.md`.
 
 | Id | Decision | Default taken | Why |

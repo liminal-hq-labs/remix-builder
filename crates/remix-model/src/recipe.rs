@@ -31,7 +31,7 @@ pub enum Target {
 	V86,
 }
 
-/// `settings.wallpaper_style`: how the wallpaper fits the screen (RL-58).
+/// `wallpapers.fit`: how the wallpaper fits the screen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WallpaperFit {
 	/// Fill: scale to cover and crop the centre. The default.

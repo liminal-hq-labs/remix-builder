@@ -21,14 +21,16 @@ So the plan's gates for the app — WP-RMX-10 after Lintel's wave 5, WP-RMX-11 a
 
 What the screens need ([app-screens.md](app-screens.md), "What the screens need from the toolkit") against what Lintel has. The first three were found while building the window skeleton and are new; the rest restate RMX-37 against Lintel's code.
 
-| Gap | Effect on the app | Workaround until Lintel has it |
+| Gap | Effect on the app | What the app does (WP-RMX-10) |
 |---|---|---|
-| **No app catalogue.** Lintel's message catalogue is generated at build time from Lintel's own `messages/*.toml`; an app cannot add its keys | The app's ~400 strings (`app.title` and onward) cannot be `t(msg::…)` | Strings are `UiText::data` in the skeleton. WP-RMX-10 needs either an app-catalogue hook in `lintel-i18n` (a build-script entry point an app can call) or its own catalogue crate with the same rules. To raise with Lintel's lead |
-| **No exported text adapter.** The `TextMeasure` over `lintel-text` that a window needs lives in the gallery (`apps/gallery/src/text.rs`) and the test harness, not in a crate an app uses | Each app copies about 100 lines | `apps/remix-app/src/text.rs` is a marked copy; it goes when `lintel-text` exports one |
+| **No app catalogue.** Lintel's message catalogue is generated at build time from Lintel's own `messages/*.toml`; an app cannot add its keys | The app's strings cannot be `t(msg::…)` | The app compiles `apps/remix-app/messages/en-CA/*.toml` itself (`build.rs`) with a marked copy of Lintel's `shared/catalogue.rs`, generating `en-XA` and `ar-XB`; strings reach widgets as `UiText::data`, resolved when the view is built. Goes when `lintel-i18n` has an app hook |
+| **No exported text adapter.** The `TextMeasure` over `lintel-text` lives in the gallery and the test harness | Each app copies about 100 lines | `apps/remix-app/src/text.rs` is a marked copy; it goes when `lintel-text` exports one |
 | **The winit patch is per workspace** | Every app on Lintel must repeat `[patch.crates-io]` | Repeated in `apps/remix-app/Cargo.toml` |
-| Tables with columns | S4 and S7 lists | Fixed-column rows in a List |
-| An image view with scaling and alt text | Thumbnails, the preview, test-boot pictures | A drawn placeholder; Lintel's scene has images, there is no widget |
-| Find in the log view | S8's Find | Filter only |
+| **No way to draw a picture from a widget.** `PaintCx` has fills, strokes, clips and text; `DisplayList::image` is not reachable | Thumbnails and the desktop preview | `widgets/image.rs` paints runs of equal-coloured rectangles on a coarse grid (at most 9,000 cells, 36,000 for the preview). Wanted: `PaintCx::image(Image, Rect)` |
+| Tables with columns | S4's tables | `widgets/table.rs`: Lintel's rows and columns, a header, separators and a root widget with the `Table` role. Wanted: a table widget with sortable columns and row selection |
+| Find in the log view | S8's Find | WP-RMX-11: filter only |
+
+Smaller things found while building the screens, for Lintel's lead: a text field has `on_submit` but no message when it loses focus, so the app commits drafts on Enter and when a screen is left; `TextField::description` is read by assistive technology but not drawn, so the app draws its own hints; a sidebar row has no badge; a dialog whose content is wider than its window widens the whole window layout and pushes its buttons off the edge, so every dialog gives its text a width.
 
 The tree view the plan listed as a gap exists now (`Tree`, `TreeItem` in Lintel's `docs/lists.md`), so S9's "Show changes" can use it; whether it shows sizes in a second column is not checked.
 

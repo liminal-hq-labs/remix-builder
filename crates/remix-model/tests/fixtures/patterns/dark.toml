@@ -16,5 +16,5 @@ extends = "base:afterglow"
 [appearance]
 scheme = "graphite" # dark
 
-[settings]
-hide_desktop_icons = true
+[desktop]
+hide_icons = true

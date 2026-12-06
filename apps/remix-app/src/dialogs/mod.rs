@@ -1,0 +1,267 @@
+// The dialogs, as modal child windows: D1 to D3, Preferences and the small message windows.
+//
+// (c) Copyright 2026 Liminal HQ, Scott Morris
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+//! The dialogs (`docs/app-screens.md`, "Dialogs"). Each is an ordinary Lintel [`App`](lintel_core::app::App) that
+//! answers through an [`AnswerSlot`], opened by the main window with [`open_child`] in a modal child window
+//! (`lintel_shell::dialog_window`), so the tests drive each one headless without a window.
+
+pub mod add_files;
+pub mod add_shortcut;
+pub mod cancel;
+pub mod consent;
+pub mod error;
+pub mod fetch;
+pub mod preferences;
+
+use std::sync::Arc;
+
+use lintel_core::app::App;
+use lintel_core::task::Task;
+use lintel_shell::dialog_window::{AnswerSlot, DialogWindow, open};
+use lintel_tokens::Theme;
+use lintel_widgets::dialog::{DialogAnswer, DialogSpec, MessageDialog};
+use lintel_widgets::window_buttons::ControlsStyle;
+
+use crate::app::{Msg, RemixBuilder};
+use crate::i18n::{msg, s, t, ui};
+use crate::text::ShellText;
+
+/// The controls style the dialogs draw their title bar in.
+pub const STYLE: ControlsStyle = if cfg!(windows) {
+	ControlsStyle::Win11
+} else {
+	ControlsStyle::Gnome
+};
+
+/// Opens `make`'s app in a modal child window of `size` over the main window. Its answer, or `dismissed` when the
+/// window closes without one, comes back as `to_message(answer)`. With no shell (a test) nothing opens.
+pub fn open_child<T, A>(
+	app: &RemixBuilder,
+	size: (f64, f64),
+	focus: Option<String>,
+	dismissed: T,
+	to_message: fn(T) -> Msg,
+	make: impl FnOnce(AnswerSlot<T>) -> A + Send + 'static,
+) -> Task<Msg>
+where
+	T: Send + 'static,
+	A: App,
+{
+	let Some(shell) = app.shell.get().cloned() else {
+		return Task::none();
+	};
+	let theme = Theme::load(app.theme).expect("a shipped theme loads");
+	Task::spawn(move |proxy| {
+		let slot = AnswerSlot::new(move |answer| {
+			proxy.send(to_message(answer));
+		});
+		let window = DialogWindow::new(size).focus_on(focus);
+		open(
+			&shell,
+			window,
+			theme,
+			ShellText::new,
+			slot.clone(),
+			dismissed,
+			make,
+		);
+	})
+}
+
+/// Opens D1.
+pub fn open_add_files(app: &RemixBuilder, components: Vec<(String, String)>) -> Task<Msg> {
+	open_child(
+		app,
+		add_files::SIZE,
+		Some(s(msg::COMMON_ADD)),
+		None,
+		Msg::FilesAnswered,
+		move |slot| {
+			add_files::AddFiles::new(
+				components,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
+}
+
+/// Opens D3.
+pub fn open_add_shortcut(app: &RemixBuilder) -> Task<Msg> {
+	open_child(
+		app,
+		add_shortcut::SIZE,
+		Some(s(msg::COMMON_ADD)),
+		None,
+		Msg::ShortcutAnswered,
+		move |slot| {
+			add_shortcut::AddShortcut::new(Arc::new(move |answer| {
+				slot.send(answer);
+			}))
+		},
+	)
+}
+
+/// Opens Preferences.
+pub fn open_preferences(app: &RemixBuilder) -> Task<Msg> {
+	let settings = app.settings.clone();
+	open_child(
+		app,
+		preferences::SIZE,
+		None,
+		None,
+		Msg::PreferencesAnswered,
+		move |slot| {
+			preferences::Preferences::new(
+				settings,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
+}
+
+fn message_window(app: &RemixBuilder, spec: DialogSpec) -> Task<Msg> {
+	let focus = spec.default_label();
+	let size = spec.window_size();
+	open_child(
+		app,
+		size,
+		focus,
+		DialogAnswer::Dismissed,
+		|_| Msg::Noop,
+		move |slot| {
+			MessageDialog::new(
+				spec,
+				STYLE,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
+}
+
+/// Opens the window that lists the journal as commands.
+pub fn open_commands(app: &RemixBuilder, commands: Vec<String>) -> Task<Msg> {
+	let detail = if commands.is_empty() {
+		s(msg::COMMANDS_NONE)
+	} else {
+		commands.join("\n")
+	};
+	message_window(
+		app,
+		DialogSpec::info(ui(msg::COMMANDS_TITLE), ui(msg::COMMANDS_NOTE))
+			.detail(lintel_i18n::UiText::data(detail))
+			.size((720.0, 420.0)),
+	)
+}
+
+/// Opens the keyboard shortcuts window.
+pub fn open_shortcuts(app: &RemixBuilder) -> Task<Msg> {
+	message_window(
+		app,
+		DialogSpec::info(ui(msg::MENU_SHORTCUTS), ui(msg::COMMON_SHORTCUTS_NOTE))
+			.size((560.0, 260.0)),
+	)
+}
+
+/// Opens the About window.
+pub fn open_about(app: &RemixBuilder) -> Task<Msg> {
+	message_window(
+		app,
+		DialogSpec::about(
+			ui(msg::MENU_ABOUT),
+			ui(msg::ABOUT_MESSAGE),
+			t(msg::ABOUT_DETAIL)
+				.arg("version", env!("CARGO_PKG_VERSION"))
+				.ui(),
+		),
+	)
+}
+
+/// Opens D2, the download consent, listing `items`.
+pub fn open_consent(app: &RemixBuilder, items: Vec<consent::Item>) -> Task<Msg> {
+	let saved_in = app.work_folder().to_string_lossy().to_string();
+	open_child(
+		app,
+		consent::SIZE,
+		Some(s(msg::COMMON_CANCEL)),
+		false,
+		Msg::DownloadAnswered,
+		move |slot| {
+			consent::Consent::new(
+				items,
+				saved_in,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
+}
+
+/// Opens D4, asking whether to cancel the build.
+pub fn open_cancel(app: &RemixBuilder) -> Task<Msg> {
+	open_child(
+		app,
+		cancel::SIZE,
+		Some(s(msg::CANCEL_KEEP)),
+		false,
+		Msg::CancelAnswered,
+		move |slot| {
+			cancel::CancelBuild::new(Arc::new(move |answer| {
+				slot.send(answer);
+			}))
+		},
+	)
+}
+
+/// Opens D5 for an `error` event.
+pub fn open_error(app: &RemixBuilder, error: remix_events::ErrorEvent) -> Task<Msg> {
+	open_child(
+		app,
+		error::SIZE,
+		Some(s(msg::ERROR_CLOSE)),
+		error::Answer::Close,
+		Msg::ErrorAnswered,
+		move |slot| {
+			error::ErrorDialog::new(
+				&error,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
+}
+
+/// Opens D6, the consent to fetch sources.
+pub fn open_fetch(app: &RemixBuilder, items: Vec<consent::Item>, total: String) -> Task<Msg> {
+	let saved_in = app
+		.work_folder()
+		.join("sources")
+		.to_string_lossy()
+		.to_string();
+	open_child(
+		app,
+		fetch::SIZE,
+		Some(s(msg::COMMON_CANCEL)),
+		false,
+		Msg::FetchAnswered,
+		move |slot| {
+			fetch::FetchSources::new(
+				items,
+				total,
+				saved_in,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
+}

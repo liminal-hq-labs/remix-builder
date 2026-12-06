@@ -11,18 +11,18 @@ Packaging (WP-RMX-13), ready for Quill: Quill's Try ReactOS page runs a remix of
 | Package | Plain name | Side | Brief | Estimate | Status | Starts after |
 |---|---|---|---|---|---|---|
 | WP-RMX-0 | Remix specification | docs | — | — | **done** (`SPEC.md`, `docs/`) | — |
-| WP-RMX-18 | Engine package and fork base probe | engine | [WP-RMX-18](briefs/engine/WP-RMX-18.md) | 2 days | **done** (merged to `main` first; its wanted decision rows are in `briefs/engine/WP-RMX-18-DECISION-ROWS.md`) | — |
-| WP-RMX-5 | Rust workspace and the remix folder | Rust | [WP-RMX-5](briefs/rust/WP-RMX-5.md) | 3.5 days | scaffolded | now |
-| WP-RMX-8 | Preview and wallpaper conversion | Rust | [WP-RMX-8](briefs/rust/WP-RMX-8.md) | 2 days | in progress (crate) | now (phase 2 after WP-RMX-5) |
-| WP-RMX-1 | Recipe keys, schema, explain and lock | engine | [WP-RMX-1](briefs/engine/WP-RMX-1.md) | 2 days | in progress | WP-RMX-18 |
-| WP-RMX-4a | Licence inventory for the fork disc | engine | [WP-RMX-4a](briefs/engine/WP-RMX-4a.md) | 1.5 days | not started | WP-RMX-18 |
-| WP-RMX-4b | Licence package checker | Rust | [WP-RMX-4b](briefs/rust/WP-RMX-4b.md) | 2 days | crate stub (codes only) | now |
-| WP-RMX-2 | Base kit | engine | [WP-RMX-2](briefs/engine/WP-RMX-2.md) | 1.5 days | not started | WP-RMX-1 and WP-RMX-4a |
-| WP-RMX-7 | Build driver | Rust | [WP-RMX-7](briefs/rust/WP-RMX-7.md) | 3.5 days | not started | WP-RMX-5 (a fake engine until WP-RMX-3) |
-| WP-RMX-17 | Licence manager and packaged sources | Rust | [WP-RMX-17](briefs/rust/WP-RMX-17.md) | 3 days | not started | WP-RMX-5; WP-RMX-4b for `licences check` |
-| WP-RMX-3 | Delta assembler `remix-iso` | engine | [WP-RMX-3](briefs/engine/WP-RMX-3.md) | 3.5 days | not started | WP-RMX-2 |
-| WP-RMX-6 | Patterns | Rust (TOML) | [WP-RMX-6](briefs/rust/WP-RMX-6.md) | 0.5 day | not started | WP-RMX-5 and WP-RMX-1 |
-| WP-RMX-10 | App shell and editing screens | Rust (app) | [WP-RMX-10](briefs/rust/WP-RMX-10.md) | 5 days | window skeleton | WP-RMX-5 and WP-RMX-8 |
+| WP-RMX-18 | Engine package and fork base probe | engine | [WP-RMX-18](briefs/engine/WP-RMX-18.md) | 2 days | **done** (RMX-91 to RMX-94) | — |
+| WP-RMX-5 | Rust workspace and the remix folder | Rust | [WP-RMX-5](briefs/rust/WP-RMX-5.md) | 3.5 days | **done** (rows RMX-79 to RMX-82) | now |
+| WP-RMX-8 | Preview and wallpaper conversion | Rust | [WP-RMX-8](briefs/rust/WP-RMX-8.md) | 2 days | **done** (phase 1 the crate, phase 2 `remix preview` and the conversion in `add wallpaper`; RMX-131, RMX-132, RMX-144, RMX-145) | now (phase 2 after WP-RMX-5) |
+| WP-RMX-1 | Recipe keys, schema, explain and lock | engine | [WP-RMX-1](briefs/engine/WP-RMX-1.md) | 2 days | **done** (RMX-95 to RMX-103) | WP-RMX-18 |
+| WP-RMX-4a | Licence inventory for the fork disc | engine | [WP-RMX-4a](briefs/engine/WP-RMX-4a.md) | 1.5 days | **done** (RMX-104 to RMX-114) | WP-RMX-18 |
+| WP-RMX-4b | Licence package checker | Rust | [WP-RMX-4b](briefs/rust/WP-RMX-4b.md) | 2 days | **done** (RMX-123 to RMX-130) | now |
+| WP-RMX-2 | Base kit | engine | [WP-RMX-2](briefs/engine/WP-RMX-2.md) | 1.5 days | **done** (RMX-115 to RMX-122) | WP-RMX-1 and WP-RMX-4a |
+| WP-RMX-7 | Build driver | Rust | [WP-RMX-7](briefs/rust/WP-RMX-7.md) | 3.5 days | **done** against a fake engine (RMX-83 to RMX-90, RMX-146) | WP-RMX-5 (a fake engine until WP-RMX-3) |
+| WP-RMX-17 | Licence manager and packaged sources | Rust | [WP-RMX-17](briefs/rust/WP-RMX-17.md) | 3 days | **done** (RMX-138 to RMX-143) | WP-RMX-5; WP-RMX-4b for `licences check` |
+| WP-RMX-3 | Delta assembler `remix-iso` | engine | [WP-RMX-3](briefs/engine/WP-RMX-3.md) | 3.5 days | in progress | WP-RMX-2 |
+| WP-RMX-6 | Patterns | Rust (TOML) | [WP-RMX-6](briefs/rust/WP-RMX-6.md) | 0.5 day | **done** (RMX-133 to RMX-137) | WP-RMX-5 and WP-RMX-1 |
+| WP-RMX-10 | App shell and editing screens | Rust (app) | [WP-RMX-10](briefs/rust/WP-RMX-10.md) | 5 days | in progress (window skeleton before it) | WP-RMX-5 and WP-RMX-8 |
 | WP-RMX-9 | Test boot `remix-verify` | engine | [WP-RMX-9](briefs/engine/WP-RMX-9.md) | 2.5 days | not started | WP-RMX-3 |
 | WP-RMX-11 | Licence manager, build and result screens | Rust (app) | [WP-RMX-11](briefs/rust/WP-RMX-11.md) | 4 days | not started | WP-RMX-10, WP-RMX-7, WP-RMX-17 |
 | WP-RMX-19 | Quill try-me remix and its contract | engine | [WP-RMX-19](briefs/engine/WP-RMX-19.md) | 2 days | not started | part A (pattern, `docs/quill.md`): WP-RMX-1; part B (end to end with Quill): WP-RMX-15 |
@@ -42,10 +42,10 @@ At most three builders at once; packages that write the same file never run toge
 | Wave | Builders (max 3) | Why they do not collide |
 |---|---|---|
 | 1 | WP-RMX-18 | **done**: `engine/`, the engine CI jobs |
-| 2 | WP-RMX-1, WP-RMX-8 (phase 1, the crate), WP-RMX-5 | `recipe.py`, `schema.py`, `lockfile.py` and their command files (WP-RMX-18 stubbed every command, so nobody edits `cli.py`); `crates/remix-preview`; the root workspace, `remix-model`, `remix-cli`, `remix-events` |
-| 3 | WP-RMX-4a, WP-RMX-4b, WP-RMX-7 | `inventory.py`; `crates/remix-licence`; `crates/remix-cli/src/build/`, `remix-events`, `errors/catalogue.toml` |
-| 4 | WP-RMX-2, WP-RMX-17, WP-RMX-6 then WP-RMX-8 (phase 2) in one slot | `kit.py`; `crates/remix-sources`, `src/cmd/licences*`; `patterns/`, then `src/cmd/preview.rs` and `src/cmd/add/wallpaper.rs` (each changes only its own row of `src/cmd/mod.rs`) |
-| 5 | WP-RMX-3, WP-RMX-10, WP-RMX-19 (part A) | `engine/src/remix_engine/delta/`; `apps/remix-app/`; `patterns/quill-tryme.toml`, `docs/quill.md` |
+| 2 | **done**: WP-RMX-1, WP-RMX-8 (phase 1, the crate), WP-RMX-5 | `recipe.py`, `schema.py`, `lockfile.py` and their command files (WP-RMX-18 stubbed every command, so nobody edits `cli.py`); `crates/remix-preview`; the root workspace, `remix-model`, `remix-cli`, `remix-events` |
+| 3 | **done**: WP-RMX-4a, WP-RMX-4b, WP-RMX-7 | `inventory.py`; `crates/remix-licence`; `crates/remix-cli/src/build/`, `remix-events`, `errors/catalogue.toml` |
+| 4 | **done**: WP-RMX-2, WP-RMX-17, WP-RMX-6 then WP-RMX-8 (phase 2) in one slot | `kit.py`; `crates/remix-sources`, `src/cmd/licences*`; `patterns/`, then `src/cmd/preview.rs` and `src/cmd/add/wallpaper.rs` (each changes only its own row of `src/cmd/mod.rs`) |
+| 5 | running: WP-RMX-3, WP-RMX-10; WP-RMX-19 (part A) not started | `engine/src/remix_engine/delta/`; `apps/remix-app/`; `patterns/quill-tryme.toml`, `docs/quill.md` |
 | 6 | WP-RMX-9, WP-RMX-11 | `vm/`; the app's S7 to S9 modules (WP-RMX-10 merged) |
 | 7 | WP-RMX-15, WP-RMX-12 | `image/`; the app's focus, shortcut and catalogue checks |
 | 8 | WP-RMX-20, WP-RMX-19 (part B) | `scripts/build-engine.sh`, `engine.toml`, the `Engine package` job; `scripts/build-v86.sh` and the end-to-end evidence with Quill |

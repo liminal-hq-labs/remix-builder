@@ -7,15 +7,15 @@
     },
     {
       "after": "Lake",
-      "before": "",
+      "before": null,
       "key": "wallpapers.default"
     }
   ],
   "files": [
     {
       "path": "wallpapers/lake.bmp",
-      "sha256": "1c3bb45428ed564d5ee29dcf61269cbbedb38f8531c18b24b4764565b445a661",
-      "size": 246
+      "sha256": "bb7e214b0a847fa767c4496e3687d0bb4cc51342bb7ccabf8c7e52cddb9bac52",
+      "size": 2359350
     }
   ],
   "journal": "remix add wallpaper <ROOT>/lake.bmp --name Lake --default"

@@ -1,0 +1,101 @@
+{
+  "artefacts": [
+    {
+      "kind_of": "iso",
+      "path": "sunset.iso",
+      "sha256": "8919607fef533740e761803880296ec98460c18eb9850538bece1ed3a360ad62",
+      "size": 26
+    },
+    {
+      "kind_of": "payload",
+      "path": "sunset.payload.json",
+      "sha256": "33865147e6db0b02cb610f088f9cb3d97014610abf75c6ee526f464d7a7cad67",
+      "size": 34
+    },
+    {
+      "kind_of": "package",
+      "path": "licences",
+      "sha256": "ff71203fccaa93c6849af1f132f32da132ce74d22b8de20742416aeb3e8d12a6",
+      "size": 5077
+    }
+  ],
+  "base": {
+    "fork_commit": "65534646eb6cc9f537c4d5b64d4a4278086bc17d",
+    "iso_sha256": "619060dc85df46c44de9ec1587d8c4ae8291df9b2715e88e0ad119f83f2e85f3",
+    "kind": "afterglow-fork",
+    "kit_sha256": "d41d03e7666d9aa1450c84e9843e9191556d24265023923b88ca5eb66b121889"
+  },
+  "finished": "<TIME>",
+  "host": "<HOST>",
+  "licences": {
+    "failures": [],
+    "sources_packaged": [],
+    "warnings": []
+  },
+  "lock_sha256": "<SHA256>",
+  "outcome": "built",
+  "recipe_sha256": "<SHA256>",
+  "remix": {
+    "folder": "<ROOT>/sunset",
+    "title": "Sunset",
+    "version": ""
+  },
+  "stages": [
+    {
+      "id": "preflight",
+      "seconds": "<SECONDS>",
+      "title": "Check the folder and host"
+    },
+    {
+      "id": "folder",
+      "seconds": "<SECONDS>",
+      "title": "Read the remix folder"
+    },
+    {
+      "id": "base",
+      "seconds": "<SECONDS>",
+      "title": "Check the base disc"
+    },
+    {
+      "id": "extract",
+      "seconds": "<SECONDS>",
+      "title": "Read the disc"
+    },
+    {
+      "id": "cabinet",
+      "seconds": "<SECONDS>",
+      "title": "Write the remix cabinet"
+    },
+    {
+      "id": "live",
+      "seconds": "<SECONDS>",
+      "title": "Prepare the live files"
+    },
+    {
+      "id": "iso",
+      "seconds": "<SECONDS>",
+      "title": "Write the disc"
+    },
+    {
+      "id": "licences",
+      "seconds": "<SECONDS>",
+      "title": "Write the licence texts"
+    },
+    {
+      "id": "package",
+      "seconds": "<SECONDS>",
+      "title": "Finish the licence package"
+    }
+  ],
+  "started": "<TIME>",
+  "target": "iso",
+  "tools": {
+    "engine": {
+      "commit": "fa4e000",
+      "name": "remix-engine",
+      "version": "0.1.0"
+    },
+    "remix": "0.1.0"
+  },
+  "v": 1
+}
