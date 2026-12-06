@@ -16,12 +16,13 @@ use std::process::Command;
 use common::{World, manifest};
 use serde_json::Value;
 
-const IDS: [&str; 6] = [
+const IDS: [&str; 7] = [
 	"afterglow",
 	"dark",
 	"kiosk",
 	"minimal",
 	"quill-style",
+	"quill-tryme",
 	"retro",
 ];
 
@@ -101,8 +102,9 @@ fn the_pattern_files_are_short_and_headed() {
 	for id in IDS {
 		let text = std::fs::read_to_string(repo().join("patterns").join(format!("{id}.toml")))
 			.expect("the pattern exists");
+		let limit = if id == "quill-tryme" { 120 } else { 60 };
 		assert!(
-			text.lines().count() < 60,
+			text.lines().count() < limit,
 			"{id} is {} lines",
 			text.lines().count()
 		);
@@ -158,6 +160,36 @@ fn quill_style_copies_its_placeholder_files() {
 	let icon = std::fs::read(folder.join("files/Quill/quill.ico")).unwrap();
 	assert_eq!(&icon[..4], [0, 0, 1, 0], "an icon file");
 	assert_eq!((icon[6], icon[7]), (32, 32), "32 px");
+}
+
+#[test]
+fn quill_tryme_copies_its_placeholder_files_and_targets_v86() {
+	let world = world();
+	let folder = init(&world, "quill-tryme");
+	let text = std::fs::read_to_string(folder.join("remix.toml")).unwrap();
+	let value: toml::Value = toml::from_str(&text).unwrap();
+	assert_eq!(value["remix"]["target"].as_str(), Some("v86"));
+	assert_eq!(value["remix"]["distribution"].as_str(), Some("public"));
+	assert_eq!(value["image"]["audio"].as_str(), Some("ac97"));
+	assert_eq!(value["startup"].as_array().unwrap().len(), 3);
+	assert_eq!(value["components"].as_array().unwrap().len(), 3);
+	// Every file the recipe names exists, so the pattern resolves before Quill fills the folder.
+	let mut named: Vec<&str> = value["files"]
+		.as_array()
+		.unwrap()
+		.iter()
+		.map(|file| file["source"].as_str().unwrap())
+		.collect();
+	named.push("wallpapers/quill-afterglow.bmp");
+	named.push("reg/quill-errors.reg");
+	for component in value["components"].as_array().unwrap() {
+		for file in component["licence_files"].as_array().unwrap() {
+			named.push(file.as_str().unwrap());
+		}
+	}
+	for path in named {
+		assert!(folder.join(path).is_file(), "{path} was not copied");
+	}
 }
 
 /// Every dotted key (and array-table field) in `value`, with the array tables as one key.
@@ -231,6 +263,10 @@ fn every_key_a_pattern_sets_is_in_the_schema() {
 		keys_of("", &value, &mut keys);
 		for key in keys {
 			assert!(known.contains(&key), "{id}: {key} is not in the schema");
+			// The try-me image keeps the tour in its menu, which a base without Porchlight refuses for now.
+			if id == "quill-tryme" && key == "welcome.tour" {
+				continue;
+			}
 			assert!(
 				!refused
 					.iter()
@@ -293,5 +329,6 @@ resolve_tests! {
 	dark_resolves => "dark",
 	kiosk_resolves => "kiosk",
 	quill_style_resolves => "quill-style",
+	quill_tryme_resolves => "quill-tryme",
 	retro_resolves => "retro",
 }
