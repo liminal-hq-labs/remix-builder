@@ -6,7 +6,7 @@
 
 **Phase 1 (the crate, from now):**
 
-- `remix-preview` converts a PNG, JPEG or BMP into the 24-bit bottom-up BMP the build puts on the disc, at a given size, with the five fits (RMX-34): `Fill` (scale to cover, crop the centre — the default and the rule the Remaster's own wallpapers use: the centre 4:3 crop, scaled to 1024 × 768), `Fit` (scale inside, bars in the scheme's desktop colour), `Stretch`, `Centre` (own size, centred, cropped if larger), `Tile` (from the top left).
+- `remix-preview` converts a PNG, JPEG or BMP into the 24-bit bottom-up BMP the build puts on the disc, at a given size, with the five fits (RMX-34). `remix add wallpaper` calls it at 1024 × 768 with `Fill` and stores the BMP in the folder (RMX-72); the engine never converts. The fits: `Fill` (scale to cover, crop the centre — the default and the rule the Remaster's own wallpapers use: the centre 4:3 crop, scaled to 1024 × 768), `Fit` (scale inside, bars in the scheme's desktop colour), `Stretch`, `Centre` (own size, centred, cropped if larger), `Tile` (from the top left).
 - It renders the desktop mock at 1024 × 768 and at 2× (2048 × 1536): the wallpaper as the guest will place it, a taskbar, a Start button, one window frame with a title bar and a button, desktop icons with labels, all in the chosen scheme's colours, and the label "Preview, not a screenshot" (`LABEL`, RMX-18) in a corner on a contrasting plate.
 - It reads `.ico` files and returns the 32 and 16 px frames (PNG-compressed and BMP frames both), choosing the best colour depth.
 - It encodes PNG deterministically (fixed compression, no time chunks), so goldens compare bytes.
@@ -15,12 +15,12 @@
 
 **Phase 2 (after WP-RMX-5 merges, rebase first):**
 
-- `crates/remix-cli/src/cmd/preview.rs` and its row in `src/cmd/mod.rs`: `remix preview [--out DIR]` reads the folder through `remix-model`, writes `desktop@1x.png`, `desktop@2x.png`, `wallpaper-<name>.png` for each `[[wallpapers.extra]]` (the converted BMP shown as PNG), and `icon-<name>-32.png`, `icon-<name>-16.png` for each shortcut icon, into `DIR` (default `out-preview/` inside the folder — not `out/`, which only `remix build` writes). `--json` prints the `result` in README.
+- `crates/remix-cli/src/cmd/add/wallpaper.rs`'s conversion call (WP-RMX-5 leaves it accepting BMP only), then `crates/remix-cli/src/cmd/preview.rs` and its row in `src/cmd/mod.rs`: `remix preview [--out DIR]` reads the folder through `remix-model`, writes `desktop@1x.png`, `desktop@2x.png`, `wallpaper-<name>.png` for each `[[wallpapers.extra]]` (its `source` BMP shown as PNG), and `icon-<name>-32.png`, `icon-<name>-16.png` for each shortcut icon, into `DIR` (default `out-preview/` inside the folder — not `out/`, which only `remix build` writes). `--json` prints the `result` in README.
 - `SPEC.md` and `docs/remix-model.md` "Preview without a full build" updated; a decision row for the font and the ten schemes.
 
 ## Owns
 
-`crates/remix-preview/**`; in phase 2, `crates/remix-cli/src/cmd/preview.rs`, its one dispatch row, and `crates/remix-cli/tests/preview.rs`.
+`crates/remix-preview/**`; in phase 2, `crates/remix-cli/src/cmd/preview.rs`, its one dispatch row, the conversion call in `crates/remix-cli/src/cmd/add/wallpaper.rs`, and `crates/remix-cli/tests/preview.rs`.
 
 ## Must not touch
 
@@ -38,7 +38,7 @@ pub struct IconFrame { pub size: u32, pub rgba: RgbaImage }
 pub struct SchemeColours { pub desktop: [u8; 3], pub window: [u8; 3], pub window_text: [u8; 3], pub active_title: [u8; 3], pub active_title_text: [u8; 3], pub button_face: [u8; 3], pub button_text: [u8; 3], pub highlight: [u8; 3], pub highlight_text: [u8; 3], pub taskbar: [u8; 3] }
 ```
 
-The crate has no dependency on `remix-model` (the CLI maps `settings.wallpaper_style` to `Fit`). Dependencies: `image` with only the `png`, `jpeg`, `bmp` and `ico` features; `tiny-skia` for shapes; `ab_glyph` or `fontdue` for the label. Nothing that pulls a GPU or a toolkit.
+The crate has no dependency on `remix-model` (the CLI maps `wallpapers.fit` to `Fit` for the mock). Dependencies: `image` with only the `png`, `jpeg`, `bmp` and `ico` features; `tiny-skia` for shapes; `ab_glyph` or `fontdue` for the label. Nothing that pulls a GPU or a toolkit.
 
 ## Tests
 

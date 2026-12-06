@@ -5,7 +5,8 @@ The contracts between the engine (`remix-engine`, Python, `engine/`), the Rust `
 ## Command line
 
 ```text
-remix-engine [--work DIR] COMMAND [ARGS...]
+remix-engine [--work DIR] [--memory-max BYTES] COMMAND [ARGS...]
+remix-engine --version                                             # remix-engine 0.1.0 (COMMIT)
 
 remix-engine probe ISO [--json]                                    # what disc this is (WP-RMX-18)
 remix-engine schema --json                                         # the recipe schema (WP-RMX-1)
@@ -19,10 +20,13 @@ remix-engine remix-image --dir REMIX --kit KIT --build STAGE --out DIR [--extra 
 remix-engine doctor [--json]                                       # tools, versions, KVM, disk (WP-RMX-18)
 ```
 
-- **Runs as** `python3 -I -m remix_engine` from `engine/src`, or the zipapp `remix-engine.pyz` (WP-RMX-20). Standard library only; Python 3.12 or later.
-- **Exit codes:** 0 success, 1 the command failed (an `error` event or a one-line message on standard error), 2 a usage error. A command whose package has not landed exits 1 with `remix-engine NAME: not built yet (WP-RMX-n)`.
-- **Standard output** carries only results (`--json` documents); logs go to standard error as `[tag HH:MM:SS] text`; events go only to `--events FD`.
-- **Work folder:** `--work`, else `$REMIX_WORK`, else `~/.cache/remix-builder`. Refused when inside a git checkout or a remix folder. Subfolders: `dl/`, `kits/`, `extract/<iso sha256>/`, `stage/`, `vm/`, `locks/`, `sources/`.
+- **Runs as** `python3 -P -m remix_engine` with `PYTHONPATH` set to the engine root: `engine/src` in a checkout, or the zipapp `remix-engine.pyz` itself (WP-RMX-20), so one form serves both. The caller also sets `PYTHONNOUSERSITE=1`, `PYTHONDONTWRITEBYTECODE=1` and `PYTHONUTF8=1`. Not `-I`: isolated mode ignores `PYTHONPATH` and the current folder, so `-I -m remix_engine` cannot find the package. Standard library only; Python 3.12 or later.
+- **Finding it** (WP-RMX-20 documents it, WP-RMX-5 implements it in `remix`), first match wins: `$REMIX_ENGINE` (a path to a `.pyz` or to a folder holding `remix_engine/`; tests point it at a fake), `remix-engine.pyz` beside the `remix` binary, `../share/remix-builder/remix-engine.pyz` relative to it, `engine/src` found by walking up from the binary in a checkout. None found is `engine.missing`, naming the paths tried. `remix` checks what it found once per process with `--version` (the first word must be `remix-engine`).
+- **Exit codes:** 0 success, 1 the command failed (an `error` event or a one-line message on standard error), 2 a usage error, 130 after SIGINT or SIGTERM (QEMU stopped by confirmed identity, `done` `cancelled` the last event). A command whose package has not landed exits 1 with `remix-engine NAME: not built yet (WP-RMX-n)`.
+- **Standard output** carries only results (`--json` documents); logs go to standard error as `[tag HH:MM:SS] text`; events go only to `--events FD`. `--events -` means standard output: the event lines are then the only thing written there, which is how `remix` reads them (it cannot hand a child a second descriptor without `unsafe`). A command given both `--json` and `--events -` is a usage error.
+- **Memory cap:** `--memory-max BYTES` sets the engine's soft `RLIMIT_AS` on itself and its tool children (RMX-33); QEMU is started with the soft limit lifted, because its guest memory is bounded by `-m`. `remix` passes it always and also wraps the engine in a `systemd-run --user --scope` when a user manager answers.
+- **Network:** the engine never opens a socket. Downloads (packaged sources) are `remix`'s, behind its consent and `--offline`.
+- **Work folder:** `--work`, else `$REMIX_WORK`, else `~/.cache/remix-builder`. Refused when inside a git checkout or a remix folder. Subfolders: `dl/`, `kits/` (a kit `remix` makes is kept as `kits/<iso sha256>.tar`), `extract/<iso sha256>/`, `stage/`, `vm/`, `images/`, `locks/`, `sources/<sha256>` (written by `remix`, WP-RMX-17).
 
 ## Events (`--events FD`)
 
@@ -38,7 +42,7 @@ Unchanged from `docs/events.md` version 1: JSON lines, `"v": 1`, kinds `stage`, 
 {"v":1,"kind":"done","outcome":"built","receipt":null}
 ```
 
-`artefact` carries its file kind in `kind_of` (`iso`, `payload`, `package`, `log`, `screenshot`, `parts`, `image`), because `kind` is the event kind; `docs/events.md`'s table names that field `kind` twice and is corrected by this page.
+`artefact` carries its file kind in `kind_of` (`iso`, `payload`, `package`, `log`, `screenshot`, `parts`, `image`), because `kind` is the event kind; `docs/events.md`'s table names that field `kind` twice and is corrected by this page. `remix` relays the engine's lines unchanged and adds, on its own output only: `kind_of` `receipt` for `out/receipt.json`; extra fields on its own `error` objects (`command` and `package` on `not-built`, `args` holding a catalogue entry's placeholders), which readers ignore when they do not know them; and a `result` kind (`{"v":1,"kind":"result","command":…,"data":…}`) that ends a one-shot `remix --json` command. The engine writes none of these.
 
 **Stage ids, in order.** `remix-iso`: `folder`, `base`, `extract`, `cabinet`, `live`, `iso`, `licences` (`of` 7). `remix-verify`: `boot_install`, `boot_logon` (numbered 8 and 9 of 9 when `remix build --test-boot` relays both runs). `remix-image`: `image_install`, `image_logon`, `image_normal`, `image_parts` (`of` 4). The `cabinet` stage now covers `remix.cab`, `remix.inf`, `remixreg.inf` and the `txtsetup.sif` and `unattend.inf` edits.
 
@@ -70,7 +74,7 @@ Unchanged from `docs/events.md` version 1: JSON lines, `"v": 1`, kinds `stage`, 
   "keys": [
     {"key": "appearance.scheme", "kind": "value", "type": "enum", "choices": ["dusk", "dusk-light", "ember", "ember-light", "aurora", "aurora-light", "graphite", "graphite-light", "indigo", "indigo-light"], "default": "dusk", "bases": ["afterglow-fork"], "needs": [], "test_only": false, "lock": "keys", "summary": "Colour palette and mode"},
     {"key": "typography.contrast", "kind": "value", "type": "int", "min": 1000, "max": 2200, "default": 1400, "bases": ["afterglow-fork"], "needs": ["typography"], "test_only": false, "lock": "keys", "summary": "Contrast of light-on-dark ClearType text"},
-    {"key": "shortcuts", "kind": "array-table", "merge": "replace", "fields": [
+    {"key": "shortcuts", "kind": "array-table", "merge": "replace", "identity": "name", "fields": [
       {"key": "name", "type": "string", "required": true, "max": 64},
       {"key": "target", "type": "string", "required": true},
       {"key": "arguments", "type": "string", "required": false, "default": ""},
@@ -80,7 +84,7 @@ Unchanged from `docs/events.md` version 1: JSON lines, `"v": 1`, kinds `stage`, 
 }
 ```
 
-`type` is one of `string`, `bool`, `int` (`min`, `max`), `enum` (`choices`), `path` (relative to the remix folder, must exist), `list` (`of`: an element type), `sha256`. `needs` names `features` from the kit; a key whose need is missing is refused with `key.unsupported`. `test_only` keys (`[install]`) apply to the test install CD and the `v86` image only. The full key list is WP-RMX-1's.
+`type` is one of `string` (`max`, optional `pattern`, a regular expression the whole value must match), `bool`, `int` (`min`, `max`), `enum` (`choices`), `path` (relative to the remix folder, must exist), `list` (`of`: an element type), `sha256`. `needs` names `features` from the kit; a key whose need is missing, or whose `bases` lack the folder's base kind, is refused with `key.unsupported`. `test_only` keys (`[install]`) apply to the test install CD and the `v86` image only. An `array-table` key also names its `identity`, the field that names one entry (`name` for `shortcuts`, `startup` and `wallpapers.extra`, `destination` for `files`, `id` for `components`), which `remix remove` uses. The order of `keys` is the canonical table order `remix` writes `remix.toml` in. The full key list is WP-RMX-1's; the committed copy is `engine/schema/recipe-schema.json`, which `remix-model` embeds (RMX-71).
 
 ## The kit (`KIT.tar`, WP-RMX-2)
 
@@ -207,6 +211,10 @@ The shape in `docs/licences.md`, made exact:
 ```
 
 `install.files[].how` is `cabinet` (copied by text-mode Setup) or `first-logon` (copied by `REMIX.CMD`). `hive` is `default-user` (`HKCU` lines, which reach every new user), `machine` (`HKLM`) or `classes` (`HKCR`). `first_logon` is `null` when the remix needs none; `testcd_only` lists cabinet files only the test install CD carries (the reporting `REMIX.CMD` of a remix that needs no script). Installed paths are relative to the system drive's root (`ReactOS/...`, `Quill/...`).
+
+## The licence package (`out/licences/`)
+
+Who writes which file (RMX-74). The engine's `remix-iso` writes into `STAGE` (WP-RMX-3): `inventory.json`, `REMIX-README.txt`, `REMIX-CHANGES.txt`, `SOURCE.txt`, `CREDITS.txt` and `LICENSES/`. `remix` (WP-RMX-7, with WP-RMX-17 for sources) moves them into `out/licences/` and adds `README-AFTERGLOW.txt` and `AFTERGLOW-CHANGES.txt` copied from the kit's `notices/`, `INVENTORY.txt` (a plain rendering of `inventory.json`), `WARNINGS.txt`, `source/` with `source/manifest.json` when sources are included, and `SHA256SUMS` last. There is no `NOTICE.txt`, `CHANGES.txt` or `README.txt`: `REMIX-README.txt` carries the unofficial sentence and "not legal advice" that `LIC-UNOFFICIAL` looks for. `remix-licence` checks the result without sharing the engine's code (RMX-35).
 
 ## The first-logon log (`C:\ReactOS\Remix\remix.log`)
 

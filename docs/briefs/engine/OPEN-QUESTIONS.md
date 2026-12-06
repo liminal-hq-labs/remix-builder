@@ -27,7 +27,7 @@ Contradictions between the docs, the owner's directives of 2026-12-05 and the fa
 - OWNER DECISION: the v86 guest's memory | 256 MB as Quill's page sets today; raise to 384 MB only if a full fork install does not reach the desktop at 256 | Quill's `index.html` and `[image] memory_mb`
 - OWNER DECISION: trim on the fork disc | still later (WP-RMX-14), though the fork's sibling `reactos.inf` makes it possible without changing `reactos.cab`; the try-me parts will be larger than QAGRR's for now | WP-RMX-14
 - OWNER DECISION: engine CI | two jobs (`Engine lint`, `Engine tests`) on `ubuntu-24.04` with apt-installed tools, plus `Engine package` later; no project image | `.github/workflows/ci.yml` (WP-RMX-18, WP-RMX-20)
-- OWNER DECISION: how `remix` finds the engine | `$REMIX_ENGINE`, then `remix-engine.pyz` beside the binary, then `../share/remix-builder/`, then `engine/src` in a checkout | WP-RMX-20's lookup, implemented by WP-RMX-7
+- OWNER DECISION: how `remix` finds the engine | `$REMIX_ENGINE`, then `remix-engine.pyz` beside the binary, then `../share/remix-builder/`, then `engine/src` in a checkout | WP-RMX-20's lookup, implemented by WP-RMX-5
 - OWNER DECISION: the typography table and `welcome.tour` (RMX-45 to RMX-50, RMX-59) | adopted as WP-RMX-1's keys, since the fork is now the base and the hive INF can write them | WP-RMX-1's schema; drop a key by removing its row
 - OWNER DECISION: the Rust crates that depended on `rl` | WP-RMX-5 and WP-RMX-7 keep their scope and swap `rl` for `remix-engine`; WP-RMX-6's patterns are re-cut for the fork keys | `docs/work-packages.md`
 

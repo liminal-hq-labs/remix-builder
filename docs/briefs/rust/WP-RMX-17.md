@@ -22,26 +22,21 @@
 
 ## Interfaces
 
-README "Crate APIs → `remix-sources`". The catalogue it reads (the kit's `sources.json`, written by the engine — a proposal for the engine planner):
+README "Crate APIs → `remix-sources`". The catalogue it reads is the kit's `sources.json`, written by the engine (WP-RMX-2), exactly as INTERFACES.md says (copied here):
 
 ```json
-{
-	"v": 1,
-	"sources": [
-		{"id": "reactos", "name": "ReactOS 0.4.16 (commit 822e8647)", "url": "https://codeload.github.com/reactos/reactos/tar/822e8647792a2c43f033e3e00ed273d59f163c7b", "sha256": "<hex>", "size": 0, "licence": "GPL-2.0-or-later", "covers": ["reactos"], "note": null},
-		{"id": "afterglow-remaster", "name": "Afterglow Remaster (commit …)", "url": "…", "sha256": "<hex>", "size": 0, "licence": "GPL-2.0-or-later", "covers": ["afterglow"], "note": null},
-		{"id": "mingw-runtime", "name": "MinGW runtime DLLs", "url": null, "sha256": null, "size": null, "licence": "…", "covers": ["winevdm"], "note": "Not available to package yet (RMX-43)"}
-	]
-}
+{"schema": 1, "sources": [{"id": "reactos", "name": "ReactOS 0.4.16", "url": "https://github.com/reactos/reactos/archive/822e8647792a2c43f033e3e00ed273d59f163c7b.tar", "sha256": null, "size": null, "licence": "GPL-2.0-or-later AND …", "covers": ["reactos"], "fetchable": true}]}
 ```
+
+`sha256` and `size` are `null` until measured, and a source with a `null` `sha256` or `fetchable` `false` is listed (state `not-available`) but never fetched. `covers` names inventory component ids.
 
 The `remix-folder` source is not in the catalogue; this crate adds it. `source/manifest.json`:
 
 ```json
-{"v": 1, "sources": [{"id": "reactos", "file": "reactos-822e8647.tar", "url": "…", "sha256": "<hex>", "size": 0, "licence": "GPL-2.0-or-later", "covers": ["reactos"]}]}
+{"schema": 1, "sources": [{"id": "reactos", "file": "reactos-822e8647.tar", "url": "…", "sha256": "<hex>", "size": 0, "licence": "GPL-2.0-or-later", "covers": ["reactos"]}]}
 ```
 
-The HTTP client is `ureq` with `rustls` and no default features beyond TLS, held to a 64 KiB buffer; `HttpTransport` is the only code that may create a socket. Until a kit exists, read the catalogue from `tests/fixtures/sources/sources.json` in tests and from `WORK/kits/<sha>/sources.json` at run time (absent: `kit.missing`, with the advice to build once).
+The HTTP client is `ureq` with `rustls` and no default features beyond TLS, held to a 64 KiB buffer; `HttpTransport` is the only code that may create a socket. Until a kit exists, read the catalogue from `tests/fixtures/sources/sources.json` in tests; at run time read it from the kit through `remix_model::kit` (`[base] kit_path`, else `WORK/kits/<iso sha256>.tar`; absent: `kit.missing`, with the advice to build once).
 
 ## Tests
 
@@ -57,4 +52,4 @@ No network in any test. A 1 GB fetch held in under 64 MB resident (a test behind
 
 ## Evidence
 
-`~/Documents/Liminal HQ/Remix builder/WP-RMX-17/`: transcripts of `licences sources`, a `fetch` with its consent question and progress, `licences warnings`, `licences check` on WP-RMX-4b's good fixture; the 1 GB memory figure. Not verified: real upstream URLs and sizes (the kit's catalogue does not exist yet).
+`~/Documents/Liminal HQ/Remix builder/WP-RMX-17/`: transcripts of `licences sources`, a `fetch` with its consent question and progress, `licences warnings`, `licences check` on WP-RMX-4b's good fixture; the 1 GB memory figure. Not verified: real upstream URLs and sizes (until WP-RMX-2's catalogue measures them).
