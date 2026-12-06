@@ -11,6 +11,7 @@
 //! `remix` as a child process (`child.rs`): it never writes `out/` and never starts the engine itself.
 
 pub mod app;
+pub mod art;
 pub mod child;
 pub mod config;
 pub mod dialogs;

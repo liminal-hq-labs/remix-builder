@@ -281,6 +281,8 @@ pub enum Msg {
 	// Preview.
 	/// A preview came back for this request.
 	Preview(u64, Result<crate::widgets::image::Picture, String>),
+	/// The pattern cards' desktop pictures were drawn, by pattern id.
+	PatternArt(Vec<(String, crate::widgets::image::Picture)>),
 	// S7, licences and sources.
 	/// Show a tab of S7.
 	LicTab(usize),
@@ -362,6 +364,8 @@ pub struct RemixBuilder {
 	pub(crate) drafts: BTreeMap<&'static str, String>,
 	pub(crate) open_dropdown: Option<&'static str>,
 	pub(crate) patterns: Vec<Pattern>,
+	/// The desktop picture of each pattern's card, by pattern id; a card without one shows a neutral placeholder.
+	pub(crate) pattern_art: std::collections::HashMap<String, crate::widgets::image::Picture>,
 	pub(crate) pattern: usize,
 	pub(crate) new_name: String,
 	pub(crate) new_folder: String,
@@ -370,6 +374,8 @@ pub struct RemixBuilder {
 	pub(crate) apps_tab: usize,
 	pub(crate) preview: PreviewState,
 	inline_preview: bool,
+	/// The cards' pictures were asked for.
+	pattern_art_asked: bool,
 	persist: bool,
 	pub(crate) lic_tab: usize,
 	pub(crate) lic: Option<crate::licdata::LicData>,
@@ -448,6 +454,7 @@ impl RemixBuilder {
 			drafts: BTreeMap::new(),
 			open_dropdown: None,
 			patterns: remix_model::patterns::all(),
+			pattern_art: std::collections::HashMap::new(),
 			pattern: 0,
 			new_name: String::new(),
 			new_folder: String::new(),
@@ -456,6 +463,7 @@ impl RemixBuilder {
 			apps_tab: 0,
 			preview: PreviewState::default(),
 			inline_preview: false,
+			pattern_art_asked: false,
 			persist,
 			lic_tab: 0,
 			lic: None,
@@ -480,6 +488,9 @@ impl RemixBuilder {
 	/// Draws previews on the calling thread, so a test sees them without waiting.
 	pub fn with_inline_preview(mut self) -> RemixBuilder {
 		self.inline_preview = true;
+		self.pattern_art = crate::art::previews::pattern_pictures(&self.patterns)
+			.into_iter()
+			.collect();
 		self
 	}
 
@@ -1131,6 +1142,7 @@ impl App for RemixBuilder {
 			| Msg::OpenOut
 			| Msg::OpenPictures
 			| Msg::BuildAgain => return self.flow(message),
+			Msg::PatternArt(pictures) => self.pattern_art.extend(pictures),
 			Msg::Preview(generation, result) => {
 				if generation == self.preview.generation {
 					self.preview.pending = false;
@@ -1160,6 +1172,20 @@ impl App for RemixBuilder {
 
 	fn appearance_changed(&mut self, appearance: &Appearance) -> Task<Msg> {
 		self.appearance = appearance.clone();
+		// The same moment draws the pattern cards' pictures, off the UI thread, once.
+		if self.pattern_art.is_empty() && !self.pattern_art_asked {
+			self.pattern_art_asked = true;
+			let patterns = self.patterns.clone();
+			let draw = Task::spawn(move |proxy| {
+				proxy.send(Msg::PatternArt(crate::art::previews::pattern_pictures(
+					&patterns,
+				)));
+			});
+			if self.session.is_some() && self.preview.picture.is_none() && !self.preview.pending {
+				return self.request_preview().and(draw);
+			}
+			return draw;
+		}
 		// The shell reports the appearance once the window exists: the moment to draw the first preview, off the UI thread.
 		if self.session.is_some() && self.preview.picture.is_none() && !self.preview.pending {
 			return self.request_preview();
