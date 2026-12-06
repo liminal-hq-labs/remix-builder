@@ -13,9 +13,6 @@ const COMMANDS: [&str; 16] = [
 	"licences", "check", "lock", "build", "verify", "journal",
 ];
 
-/// The commands no package has built yet, with the package that builds each.
-const NOT_BUILT: [(&str, &str); 1] = [("preview", "WP-RMX-8")];
-
 fn remix(args: &[&str]) -> Output {
 	Command::new(env!("CARGO_BIN_EXE_remix"))
 		.args(args)
@@ -56,26 +53,6 @@ fn help_lists_every_command_and_says_it_is_unofficial() {
 }
 
 #[test]
-fn the_commands_no_package_has_built_are_not_built_yet_and_name_their_package() {
-	for (name, package) in NOT_BUILT {
-		let output = remix(&[name]);
-		assert_eq!(output.status.code(), Some(1), "{name}");
-		let message = stderr(&output);
-		assert!(message.contains("not built yet"), "{name}: {message}");
-		assert!(message.contains(package), "{name}: {message}");
-	}
-}
-
-#[test]
-fn not_built_commands_take_any_arguments() {
-	let output = remix(&["--json", "preview", "--out", "x", "--scale", "2"]);
-	assert_eq!(output.status.code(), Some(1));
-	assert!(stdout(&output).contains("\"code\":\"not-built\""));
-	let output = remix(&["preview", "--out", "x", "--size"]);
-	assert!(stderr(&output).contains("WP-RMX-8"));
-}
-
-#[test]
 fn global_flags_come_before_or_after_the_command() {
 	for args in [
 		["--json", "--dir", "x", "verify"],
@@ -96,22 +73,19 @@ fn the_version_is_zero_point_one() {
 }
 
 #[test]
-fn json_errors_follow_the_event_protocol() {
-	let output = remix(&["--json", "preview"]);
-	assert_eq!(output.status.code(), Some(1));
-	let line: serde_json::Value = serde_json::from_str(stdout(&output).trim()).unwrap();
-	assert_eq!(
-		line,
-		serde_json::json!({"v":1,"kind":"error","code":"not-built","command":"preview","package":"WP-RMX-8","message":"remix preview is not built yet"})
-	);
-	assert!(stdout(&output).starts_with(r#"{"v":1,"kind":"error","code":"not-built""#));
+fn every_command_in_the_list_has_a_working_help() {
+	for name in COMMANDS {
+		let output = remix(&["help", name]);
+		assert!(output.status.success(), "{name}");
+		assert!(!stdout(&output).contains("Not built yet"), "{name}");
+	}
 }
 
 #[test]
-fn a_command_s_help_names_its_package() {
+fn preview_takes_out_and_nothing_else() {
 	let output = remix(&["help", "preview"]);
-	assert!(output.status.success());
-	assert!(stdout(&output).contains("WP-RMX-8"));
+	assert!(stdout(&output).contains("--out <DIR>"));
+	assert_eq!(remix(&["preview", "--scale", "2"]).status.code(), Some(2));
 }
 
 #[test]
