@@ -383,6 +383,39 @@ impl Engine {
 	}
 }
 
+/// A bundled engine file whose bytes do not match the `.sha256` file beside it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BundleMismatch {
+	/// The zipapp that was checked.
+	pub file: PathBuf,
+	/// The hash its `.sha256` file names.
+	pub expected: String,
+	/// The hash of the file as found.
+	pub found: String,
+}
+
+/// Checks a zipapp engine against the `<name>.sha256` file beside it (the layout a bundle ships). Returns `None` when `root` is
+/// not a file, has no readable `.sha256` beside it (a development checkout or a hand-placed engine), or the hashes agree.
+pub fn check_bundle(root: &Path) -> Option<BundleMismatch> {
+	use sha2::{Digest, Sha256};
+	if !root.is_file() {
+		return None;
+	}
+	let mut sidecar = root.as_os_str().to_os_string();
+	sidecar.push(".sha256");
+	let text = std::fs::read_to_string(PathBuf::from(sidecar)).ok()?;
+	let expected = text.split_whitespace().next()?.to_ascii_lowercase();
+	let found = match std::fs::read(root) {
+		Ok(bytes) => hex::encode(Sha256::digest(bytes)),
+		Err(error) => format!("unreadable: {error}"),
+	};
+	(found != expected).then(|| BundleMismatch {
+		file: root.to_path_buf(),
+		expected,
+		found,
+	})
+}
+
 #[cfg(test)]
 mod tests {
 	use super::*;
@@ -420,5 +453,27 @@ mod tests {
 			stderr: b"boom [no.such.code]\n".to_vec(),
 		};
 		assert_eq!(failure("lock", &unknown).code, "engine.failed");
+	}
+
+	#[test]
+	fn a_bundled_engine_is_checked_against_its_sha256_file() {
+		use sha2::{Digest, Sha256};
+		let dir = tempfile::tempdir().unwrap();
+		let pyz = dir.path().join("remix-engine.pyz");
+		std::fs::write(&pyz, "engine bytes").unwrap();
+		assert_eq!(check_bundle(&pyz), None, "no sidecar, nothing to check");
+		assert_eq!(check_bundle(dir.path()), None, "a folder is not a bundle");
+		let good = hex::encode(Sha256::digest(b"engine bytes"));
+		std::fs::write(
+			dir.path().join("remix-engine.pyz.sha256"),
+			format!("{good}  remix-engine.pyz\n"),
+		)
+		.unwrap();
+		assert_eq!(check_bundle(&pyz), None);
+		std::fs::write(&pyz, "changed").unwrap();
+		let mismatch = check_bundle(&pyz).unwrap();
+		assert_eq!(mismatch.file, pyz);
+		assert_eq!(mismatch.expected, good);
+		assert_ne!(mismatch.found, good);
 	}
 }

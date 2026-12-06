@@ -1,0 +1,15 @@
+#!/bin/sh
+# The AppImage's entry point: finds the app, `remix` and the engine inside the mounted image.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# `REMIX_ENGINE` and `REMIX_BIN` are set to the bundled files unless the caller already set them.
+
+here="$(cd "$(dirname "$0")" && pwd)" || exit 1
+: "${REMIX_ENGINE:=$here/usr/share/remix-builder/remix-engine.pyz}"
+: "${REMIX_BIN:=$here/usr/bin/remix}"
+export REMIX_ENGINE REMIX_BIN
+PATH="$here/usr/bin:$PATH"
+export PATH
+exec "$here/usr/libexec/remix-builder/remix-builder" "$@"

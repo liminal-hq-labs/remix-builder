@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AppStream metadata for Remix Builder.
+
+  (c) Copyright 2026 Liminal HQ, Scott Morris
+  SPDX-License-Identifier: Apache-2.0 OR MIT
+-->
+<component type="desktop-application">
+	<id>hq.liminal.RemixBuilder</id>
+	<name>Remix Builder</name>
+	<summary>Make your own remix of Afterglow for ReactOS</summary>
+	<metadata_license>MIT</metadata_license>
+	<project_license>Apache-2.0 OR MIT</project_license>
+	<developer id="hq.liminal">
+		<name>Liminal HQ</name>
+	</developer>
+	<description>
+		<p>Pick a pattern, change the colours, wallpapers, shortcuts and programs, and get your own installable disc with a licence package beside it. Experimental and unofficial: not made, endorsed or supported by the ReactOS Project.</p>
+	</description>
+	<launchable type="desktop-id">hq.liminal.RemixBuilder.desktop</launchable>
+	<url type="homepage">https://github.com/liminal-hq-labs/remix-builder</url>
+	<provides>
+		<binary>remix-builder</binary>
+		<binary>remix</binary>
+	</provides>
+	<content_rating type="oars-1.1"/>
+	<releases>
+		<release version="@VERSION@" date="@DATE@"/>
+	</releases>
+</component>

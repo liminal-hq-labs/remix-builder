@@ -1,0 +1,16 @@
+# The Remix Builder launcher entry.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[Desktop Entry]
+Type=Application
+Name=Remix Builder
+GenericName=Remix maker for Afterglow for ReactOS
+Comment=Make your own remix of Afterglow for ReactOS
+Exec=remix-builder
+Icon=remix-builder
+Terminal=false
+Categories=Utility;
+Keywords=ReactOS;Afterglow;remix;
+StartupWMClass=remix-builder
