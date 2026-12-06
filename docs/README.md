@@ -6,8 +6,9 @@
 |---|---|
 | [remix-model.md](remix-model.md) | What a remix is, the base kit, how the delta is applied, what a remix can never change, the remix folder, the preview, safety |
 | [recipe-keys.md](recipe-keys.md) | Every recipe key a remix can set, the configuration patterns, Quill as a recipe |
-| [registry-values.md](registry-values.md) | How a remix reaches the registry, and the proposed typography and Porchlight keys for the Afterglow fork's settings |
+| [registry-values.md](registry-values.md) | How a remix reaches the registry, and the typography and Porchlight keys for the Afterglow fork's settings (adopted behind kit features, RMX-66) |
 | [cli.md](cli.md) | The `remix` command line: the seam with the engine, every command, the contract |
+| [engine.md](engine.md) | `remix-engine`: how to run it, its commands today, the work folder, the tools, developing it |
 | [events.md](events.md) | The JSON-lines event protocol between the engine, `remix` and the app, and the error codes |
 | [briefs/engine/INTERFACES.md](briefs/engine/INTERFACES.md) | The contract between the engine, `remix`, the app and Quill: commands, events, the kit, the inventory, the lock, the payload manifest, the licence package, the `v86` output |
 | [licences.md](licences.md) | The licence package, the checks that fail a build, the warnings that never do, the licence manager |

@@ -14,7 +14,7 @@ Pick a pattern, change the colours, wallpapers, shortcuts and programs, and get 
 
 Remix Builder is unofficial: it is not made, endorsed or supported by the ReactOS Project, and the licence package it writes is not legal advice.
 
-> **Status:** experimental, and nothing works yet. The repository holds the specification, the decisions, a Rust workspace whose commands all answer "not built yet" with the work package that builds them, and an engine that can so far only identify a disc and check the host. There are no releases.
+> **Status:** experimental, and no remix disc can be made yet. Every `remix` command works — the folder, its edits and journal, the preview, the licence manager, and `check`, `build` and `verify` against a test engine — and the engine reads the base disc, resolves and locks recipes and builds the base kit. Writing the remix disc, the test boot, the `v86` image and the app's screens are still being built. There are no releases.
 
 ## What it's for
 
