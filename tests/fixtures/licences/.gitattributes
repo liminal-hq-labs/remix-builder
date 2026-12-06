@@ -1,0 +1,6 @@
+# The fixtures' bytes are what their SHA256SUMS name, so git must not touch their line endings.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+* -text

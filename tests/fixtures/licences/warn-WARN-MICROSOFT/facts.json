@@ -1,0 +1,27 @@
+{
+	"distribution": "public",
+	"contact": "sunset@example.invalid",
+	"sources_include": [
+		"reactos"
+	],
+	"user_components": [
+		{
+			"id": "sunset-tools",
+			"licence": "MIT",
+			"source_note": "included in the remix folder",
+			"licence_files": [
+				"LICENSE-MIT"
+			]
+		}
+	],
+	"user_files": [
+		{
+			"path": "files/Sunset/NOTES.TXT",
+			"component": "sunset-tools"
+		},
+		{
+			"path": "files/Sunset/MSVCR120.DLL",
+			"component": "sunset-tools"
+		}
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"schema": 1,
+	"cabinet": "i386/reactos.cab",
+	"sha256": "a6e42a44e79e131a63d2de54e7ecc391d7cd489abd78ddb7023a2a318450a550",
+	"files": [
+		{
+			"name": "explorer.exe",
+			"dir_id": 1,
+			"dir": "",
+			"size": 10,
+			"sha256": "1c467339c960a107ab9ee5ff63b38009797416c964f988b224710773cc38796a"
+		},
+		{
+			"name": "kernel32.dll",
+			"dir_id": 2,
+			"dir": "system32",
+			"size": 10,
+			"sha256": "1c329924865741e0222d3ead23072cfbed14f96e2b0432573068eb0640513101"
+		}
+	]
+}

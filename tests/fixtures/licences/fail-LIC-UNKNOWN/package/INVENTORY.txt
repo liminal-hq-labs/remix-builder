@@ -1,0 +1,1 @@
+A plain rendering of inventory.json.
