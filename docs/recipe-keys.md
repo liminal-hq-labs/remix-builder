@@ -34,7 +34,7 @@ Every row is a recipe key. "Needs" names the kit `features` the key requires whe
 | Boot menu names | `boot.media_title`, `boot.setup_name`, `boot.live_name`: start `ReactOS (`, close the bracket, printable ASCII, no double quote, at most 64 characters (RMX-9) | | the disc's `freeldr.ini` only; the installed entry stays `ReactOS (Afterglow)` | `keys` |
 | Volume label | `iso.volume`, up to 32 of letters, digits, spaces and underscores (`Afterglow`) | | the disc writer | `keys` |
 | Test install | `[install]` `computer_name`, `owner_name`, `locale`, `time_zone` | | **test boot only**: the test install CD and the `v86` image, never the published disc | none; they never reach the lock's `keys`, and a `public` or `commercial` remix cannot set them |
-| The `v86` image | `[image]` `size_mib` (4096), `chunk` (8388608), `level` (19), `audio` (`ac97`, `none`), `memory_mb` (256), only with `remix.target = "v86"` | | WP-RMX-15 | `keys` |
+| The `v86` image | `[image]` `size_mib` (4096), `chunk` (8388608), `level` (19), `audio` (`ac97`, `none`), `memory_mb` (256), only with `remix.target = "v86"` | | nothing on the disc; the `v86` image only: size, part size, zstd level, sound card and the memory the image's cold boot uses (RMX-175) | `keys` |
 
 **Gone.** Every `rl` key a pattern might still carry is refused with `key.unsupported` and a sentence that says why: `iso.setup_theme`, `wallpapers.scenes`, `wallpapers.replace_stock`, `settings.*` (with `settings.reg_switches`), `sounds.*`, `trim.*` (not available on the fork disc yet, WP-RMX-14), `iso.live_wallpapers`, `iso.exclude_reg`, `regional.formats` and `boot.entry_name`. A key that is not in the schema at all is refused with `key.invalid`.
 

@@ -76,7 +76,7 @@ The repository is the memory: `SPEC.md` (behaviour), `docs/decisions.md` (`RMX-n
 
 - **Toolchain:** Rust 1.98.0 (`rust-toolchain.toml`), edition 2024, the same pin as Lintel. CI runs the Rust jobs in the shared `ci-rust` image, pinned by digest. The engine needs Python 3.12 or later and nothing outside the standard library; `ruff` (tabs, line length 140) and `pytest` are its dev tools, and its CI jobs run on `ubuntu-24.04` with the disc tools from apt.
 - **Two workspaces.** The root workspace (`crates/*`) is what CI builds. The app, `apps/remix-app`, is its own workspace, excluded from the root, because it depends on Lintel by a local path (`../../../lintel`) that CI does not have, and Lintel's winit patch only applies at a workspace root (RMX-1.2). Build it with `cargo check --manifest-path apps/remix-app/Cargo.toml` on a machine with Lintel cloned beside this repository.
-- **One target folder.** Both workspaces build into `target/` at the repository root (`apps/remix-app/.cargo/config.toml` points there), so a local build of the app does not make a second copy of the shared dependencies. When several builders work at once, each sets `CARGO_TARGET_DIR=/mnt/games/scratch/remix-builder/target/wp-rmx-<n>` instead and deletes it on merge (RMX-67). Prefer `cargo check` to `cargo build`; disk is tight on the build machines.
+- **One target folder.** Both workspaces build into `target/` at the repository root (`apps/remix-app/.cargo/config.toml` points there), so a local build of the app does not make a second copy of the shared dependencies. When several builders work at once, each worktree gets its own `CARGO_TARGET_DIR` under `/mnt/games/scratch/remix-builder/`, never shared between worktree paths, deleted when the branch merges (RMX-67, RMX-235). App builds use `CARGO_PROFILE_DEV_DEBUG=0` and `CARGO_INCREMENTAL=0` and check `df` first: with debug info an app target folder grows to tens of gigabytes. `rustc` runs without `ulimit -v`; tests run under it. Prefer `cargo check` to `cargo build`; disk is tight on the build machines.
 - **Scratch.** The engine's work folder is `$REMIX_WORK` (default `~/.cache/remix-builder`); on this machine heavy scratch, the proxy base disc and kits go under `/mnt/games/scratch/remix-builder`, never `/tmp` or `/home` (RMX-67).
 - **The engine** is `remix-engine` in `engine/` (`engine/src/remix_engine/`), standard-library Python, run as `python3 -P -m remix_engine` with `PYTHONPATH` set to `engine/src` or the zipapp `remix-engine.pyz` (RMX-61, RMX-68). `engine.toml` names its version and the host tools it was tested with. `rl` (reactos-liminal) is retired: read-only reference code to copy from, with the source module and commit named in each copied file, never edited from here.
 
@@ -97,7 +97,7 @@ Use `#` comments for shell, YAML, TOML and Dockerfiles, and an XML comment for S
 
 - **SPEC first.** A change to behaviour, interfaces, settings or defaults updates `SPEC.md` in the same change.
 - **`remix-engine` is the engine.** Rust never re-implements recipe resolution, locks, kits, cabinets, the first-logon script, ISO writing, the test boot or the `v86` image. It embeds the schema `remix-engine schema --json` prints (`engine/schema/recipe-schema.json`), calls `explain`, `lock`, `kit`, `remix-iso`, `remix-verify` and `remix-image`, and reads their JSON and event lines as [docs/briefs/engine/INTERFACES.md](docs/briefs/engine/INTERFACES.md) says (RMX-2, RMX-61, RMX-71).
-- **The folder is the interface.** The app edits a remix folder through `remix-model`, the same library the CLI uses, and journals each edit as a `remix` command; the app never builds in-process and never runs QEMU or the engine itself, only `remix build`, `remix verify`, `remix check`, `remix doctor` and `remix licences fetch` as child processes (RMX-8, RMX-73, PLAN §4.4).
+- **The folder is the interface.** The app edits a remix folder through `remix-model`, the same library the CLI uses, and journals each edit as a `remix` command; the app never builds in-process and never runs QEMU or the engine itself, only `remix check`, `remix build`, `remix doctor` and `remix licences fetch` as child processes, plus the desktop's opener (RMX-8, RMX-213, PLAN §4.4).
 - **No UI in the crates.** `remix-model`, `remix-cli`, `remix-licence`, `remix-preview`, `remix-events` and `remix-sources` have no toolkit dependency, so they build on every host and survive a toolkit change (RMX-27).
 - **The checker is independent.** `remix-licence` checks the package the engine writes without sharing its code, so the generator cannot mark its own homework (RMX-35, RMX-74).
 - **No network surprises.** Nothing connects at start; every download is shown with its size and asked for first; `--offline` never opens a socket; the engine never opens one at all (RMX-23).
@@ -142,8 +142,9 @@ crates/
   remix-sources/   the source catalogue, fetcher and packager
 apps/remix-app/    the Lintel app, its own workspace (not built by CI)
 patterns/          the configuration patterns remix init copies
+packaging/         the CLI bundle, the Linux app packages, the Windows installer descriptor
 assets/            hero banner
 docs/              specification topics, decisions, ids, progress, work packages; briefs/ holds each package's brief
-scripts/           header, banner and id checks, the CI gate
+scripts/           header, banner and id checks, the CI gate, the engine zipapp, build-v86.sh and the Quill fill script
 .github/           CI workflow, issue and pull request templates, release notes configuration
 ```

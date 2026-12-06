@@ -1,5 +1,7 @@
 # WP-RMX-15 — patches for the lead
 
+Integrated: what is still open is listed as follow-ups in docs/progress.md; the link removal is fixed (RMX-200), the pattern's `hide_icons` now works (RMX-198), and the docs/engine.md and docs/recipe-keys.md text is applied.
+
 **None needed to `schema.py`, `cli.py`, `vm/` or `delta/`.** `remix-image` was already in `cli.py`'s `COMMANDS`; removing `STUB` from `commands/remix_image.py` is all it takes. The fork's installer leaves automatic logon on, so `install.auto_logon` and the `Winlogon` lines in `remixreg.inf` are not required (see the decision rows).
 
 Done outside the brief's Owns list, because the suite fails without it: `engine/tests/test_cli.py` no longer lists `remix-image` in `STUBS` (it is empty now) and its help check names `remix-verify` and `remix-image`. Revert and redo through the owner of that file if that is wrong.

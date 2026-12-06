@@ -2,6 +2,103 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-06 — The whole build: a remix disc, its test boot, the Quill image, the app and the packages
+
+### Done
+
+- **Every planned package but two is merged:** WP-RMX-0 to WP-RMX-13, WP-RMX-15 and WP-RMX-17 to WP-RMX-20 ([work-packages.md](work-packages.md)). WP-RMX-14 (trim on the disc) and WP-RMX-16 (WSL 2 and container engines) are later.
+- **Engine.** `remix-iso` writes the remix disc (a second cabinet, a hive INF, two `txtsetup.sif` lines; two runs byte-identical; about 4 s), `remix-verify` test-boots it in three QEMU runs, `remix-image` makes the `v86` parts, and `--memory-max` works, so `remix` drives the real engine end to end. The engine ships as a reproducible `remix-engine.pyz` (about 165 KB). 514 engine tests pass.
+- **First real boots.** The control, the identity remix, a full remix (Ember, a wallpaper, a shortcut) and a "kitchen" remix (typography, a `.reg`, files outside `C:\ReactOS`, a startup entry) each installed and verified with their nonce. Confirmed: the second cabinet, the hive INF, `remix.theme` and the `REG_EXPAND_SZ` `RunOnce` (RMX-154 to RMX-157).
+- **Hidden icons.** `desktop.hide_icons` writes the per-item `HideDesktopIcons` values and the first logon removes the stock links from all three desktops; a boot shows only the remix's own shortcuts (RMX-198 to RMX-200). The fork's shell needed no change.
+- **The Quill image.** `quill-tryme` builds on the `19688d0` disc in about 11 minutes; Quill's own `build-state.sh`, `check-state.sh` and `stage-web.py` pass on it; the saved state is 16.1 MB; the served page restores it with the demo letter and "PC connected"; the cold-boot frame matches the owner's QAGRR target (the dusk wallpaper with the Quill emblem, two shortcuts, Quill on `DEMO.QLD`, no Porchlight). The guest stays at 256 MB (RMX-175).
+- **The app.** All nine screens, D1 to D6, Preferences, one keyboard table, live regions, 200 per cent text and the `en-XA` and `ar-XB` goldens; the folder it writes equals the CLI's journal replay byte for byte; 37 MB resident, a 16.6 MB binary, first frame under 100 ms.
+- **Packages.** The CLI bundle (3.6 MB, two builds with one SHA-256; on its own, with no checkout on any path, it ran `init`, `lock` and `build` and wrote an ISO), the Linux app tarball (12 MB) and AppDir, and the Windows installer descriptor (`liminst check`: 0 errors, 2 warnings).
+- **Decisions.** Every rows file in `docs/briefs/` is numbered: RMX-153 to RMX-235, with the orchestrator's own calls (the newer base disc, the fork's `HideIcons` fix on later discs, the build-folder rules). `SPEC.md` and the topic pages describe what exists.
+
+### Evidence
+
+Under `~/Documents/Liminal HQ/Remix builder/`; each folder's `NOTES.md` says what each capture shows and does not verify.
+
+- `WP-RMX-3/`: the identity and `sunset` builds, the disc diffs against the base, the install CD's `freeldr.ini` and `unattend.inf`, the reproducibility check and timings.
+- `WP-RMX-9/`: `control/`, `identity/`, `full/`, `dark/`, `kitchen/` and `abs/` boots, each with its report, serial log and desktop frames.
+- `hide-icons/`: `exp1/` to `exp3/`, the registry experiments; `exp3/` is the frame with only the remix's shortcuts.
+- `post-boot/`: the Start screen with seven patterns, in `en-CA` and the right-to-left pseudo-locale.
+- `WP-RMX-10/`, `WP-RMX-11/`, `WP-RMX-12/`: Xvfb frames of the app, the dialogs, the goldens, the parity test's output, the keyboard walk, the accessibility text and the locale frames.
+- `WP-RMX-15/`: `quill-tryme/`, `identity/` and `identity-proxy-disc/` images, their cold-boot frames and manifests.
+- `WP-RMX-19/`: the part A folder, `explain` and `lock` against the kit; `partB/` the Quill run, its harness output and frames. `reference/quill-qagrr-target.png` is the target look.
+- `WP-RMX-20/`: the zipapp checks and a real `remix build` through the `.pyz` with the same ISO hash as through `engine/src`.
+- `WP-RMX-13/`: bundle and app listings, both `SHA256SUMS`, the bundle's own `doctor` and build log, the app tarball's and AppDir's S1 frames, `liminst check`, sizes.
+
+### Not verified
+
+- **Nothing has run on GitHub CI.** Every check ran on this machine only; the CI jobs for the zipapp and the CLI bundle have never run.
+- **No AppImage, MSI or macOS package.** `appimagetool` is not installed and downloading it is the owner's call (RMX-234); the MSI is a descriptor only; nothing exists for macOS.
+- **The app** was run on Xvfb with the CPU renderer only: not on Wayland, a GNOME or KDE session, a GPU, Windows, or with a screen reader (Orca, Narrator). The accessibility tree is checked as text, not as speech.
+- **No real hardware.** Every boot was QEMU with KVM, on one machine definition at 1024 × 768; not VirtualBox, UEFI or a second user.
+- **`v86` only through Quill's harness**, in headless Chromium on this machine; not in a browser a person drove, and not on Quill's deployed page.
+- **Host link and clipboard:** Quill's `check-host-link.ts` passed 13 of 15 and `check-clipboard.ts` 24 of 30. The eight failures need Quill's test-only `HLCLIP.EXE`, 1 MiB transfers, the copy button and a `blob:` request, assumptions of Quill's own test disk; they are not shown to be faults of the image, nor shown not to be (RMX-188).
+- **The published disc vs the test install CD.** Boots used the test install CD, which differs from the published disc only in its answers and the first-logon test marker; the published disc itself was never booted, nor its live environment. The WP-RMX-9 boots used the older `6553464` disc; the `v86` image used `19688d0`.
+- **Python 3.12 itself:** this machine has 3.14.
+- **Licences:** real upstream URLs and HTTPS for `licences fetch`; `SOURCE.txt` and `source/` still name packaged files differently (RMX-111).
+
+### Owner decisions waiting
+
+Each has a default taken and a one-place swap. Closed since the last entries: the base disc and a fresh fork disc (RMX-63, by RMX-181), the `rl` pin (RMX-53, retired by RMX-61), the `v86` guest's memory (RMX-75, by RMX-175), how Quill builds before WP-RMX-7 (moot), `welcome.tour` on the old disc, and a fork patch to the shell for hidden icons (not needed, RMX-198).
+
+- OWNER DECISION: the parts of the `v86` image are 109.8 MB against the 80 MB budget | accepted, reported | WP-RMX-14 (trim on the disc) and the recipe's `components` (RMX-176, RMX-75)
+- OWNER DECISION: the help text of `image.memory_mb` ("installs with") | the cold boot uses it, the install is 768 MB; reword | `schema.py` `image.memory_mb` (RMX-175)
+- OWNER DECISION: a public `v86` remix with the test-only install answers | `public` kept, no `[install]` in `quill-tryme` | `patterns/quill-tryme.toml`, or the `v86` exemption in RMX-97 (RMX-180)
+- OWNER DECISION: tie the stock link removal to `hide_icons` | tied | `delta/plan.py` `_removals` (RMX-199)
+- OWNER DECISION: add `files.missing`, `files.different` and `registry.different` | `logon.failed` kept | `commands/remix_verify.py`, `errors.py` (RMX-164)
+- OWNER DECISION: the app looks for `remix` beside its own executable | no, the package's launcher sets `REMIX_BIN` | `child::remix_bin` (RMX-233)
+- OWNER DECISION: may the AppImage step download a pinned `appimagetool` | no | `packaging/app/build.sh` (RMX-234)
+- OWNER DECISION: must 200 per cent text fit the default 1180 px window | no, goldens at 1920 px | `tests/locales.rs`, then the table layouts (RMX-226)
+- OWNER DECISION: wait for Lintel for `F6` region cycling | yes, left out | `keys::table` (RMX-224)
+- OWNER DECISION: a pattern card's button label | "Use {name}" | `messages/en-CA/s1-start.toml` (RMX-212)
+- OWNER DECISION: hide the menu bar until asked for | hidden | `RemixBuilder::new` in `app.rs` (RMX-212)
+- OWNER DECISION: S3's stock-wallpaper and live-environment switches | left out | `screens/wallpapers.rs` (RMX-212)
+- OWNER DECISION: open files and folders with the desktop's opener | `xdg-open`, `$REMIX_OPEN` overrides | `child::opener` (RMX-221)
+- OWNER DECISION: "Build and test-boot" as the default button | yes when KVM is there | `screens/build.rs` (RMX-221)
+- OWNER DECISION: a good build moves to S9 by itself | yes, when on S8 | `flow.rs` (RMX-221)
+- OWNER DECISION: the limits for `image.*` and `install.*` | the engine's own ranges | `schema.py` (RMX-97)
+- OWNER DECISION: split `afterglow-fork`'s two licences | one component | `data/fork-components.toml` (RMX-108)
+- OWNER DECISION: keep `kit --measure-sources` as the engine's one network path | keep it, opt-in | `commands/kit.py` (RMX-121)
+- OWNER DECISION: Microsoft files among the user's only warn | warn | `remix-licence` (RMX-123)
+- OWNER DECISION: the preview's font | Afterglow UI | `crates/remix-preview/src/mock.rs` (RMX-131)
+- OWNER DECISION: what the `retro` pattern sets | `dusk-light`, tiled, 16 px icons, linear mouse | `patterns/retro.toml` (RMX-134)
+- OWNER DECISION: what the `kiosk` pattern drops and shows | the stock links, `Graphite`, a placeholder startup program | `patterns/kiosk.toml` (RMX-135)
+- OWNER DECISION: may a script's `--json` imply download consent | no | `cmd/licences/fetch.rs` (RMX-138)
+- OWNER DECISION: draw shortcuts in the mock when `hide_icons` is set | yes | `mock.rs` (RMX-144)
+- OWNER DECISION: convert a wallpaper with the folder's fit | yes | `cmd/add/wallpaper.rs` (RMX-145)
+- OWNER DECISION: add `identity` to the engine's schema | keep the Rust fallback | `KeySpec::identity_field` (RMX-149)
+- OWNER DECISION: a second cabinet and a hive INF | yes, proven on boots | `delta/` (RMX-64)
+- OWNER DECISION: the typography and `welcome.tour` keys | adopted, behind kit features | `schema.py` (RMX-66)
+- OWNER DECISION: events on standard output | `--events -` | the spawn in `remix-cli` (RMX-69)
+- OWNER DECISION: embed the schema | yes | `remix_model::schema` (RMX-71)
+- OWNER DECISION: convert wallpapers at `remix add` in Rust | yes | `cmd/add/wallpaper.rs` (RMX-72)
+- OWNER DECISION: the app's extra children | `check`, `doctor`, `licences fetch` | `child.rs` (RMX-73, RMX-213)
+- OWNER DECISION: the notices on a remix disc | the fork's plus `REMIX-README.txt` and `REMIX-CHANGES.txt` | the renderers in `notices.py` (RMX-74)
+- OWNER DECISION: `[install]` answers on the `v86` image | allowed on a private remix | the `test_only` rule (RMX-76)
+- OWNER DECISION: the Windows MSI | a Liminal Installer descriptor only | `packaging/windows/installer/` (RMX-78)
+- OWNER DECISION: attach a kit to a fork release | yes, on the owner's go | [release-kit.md](release-kit.md) (RMX-6, RMX-63)
+- OWNER DECISION: the repository's name, the app's binary name, and making the repository public | `remix-builder`, `remix-builder`, private | `gh repo rename`, `[[bin]] name`, repository settings (RMX-1.1, RMX-54)
+
+### Next
+
+- **Follow-ups found while building** (each for its owner, none blocking Quill):
+  - `remix init` replaces the pattern's `remix.title` with the folder's name; Quill passes `--title` meanwhile (`crates/remix-cli/src/cmd/init.rs`).
+  - The first-logon stage took 393 s with Quill's real programs, against about 85 s with placeholders; not diagnosed (the Run-key programs start during that logon and `HOSTLINK.EXE` takes COM1 while `REMIX.CMD` echoes its nonce there). A kept disk (`--keep-image`) and its `remix.log` are the way in.
+  - `WARN-LIVE: the live desktop has no link called Applications Manager` on every `hide_icons` build; harmless, the text could say "nothing to remove" (`delta/plan.py`).
+  - `image.memory_mb`'s help text (RMX-175).
+  - `SOURCE.txt` names packaged sources by the URL's last part, `remix-sources` writes `<id>-<sha8>.<ext>` (RMX-111).
+  - The quick-launch area shows four stock icons after Start; no pattern key removes them.
+  - `quill-tryme`'s `remove_links` lacks "Applications Manager" (removed anyway by `hide_icons`).
+  - S7 lacks the free space after a fetch, the credits and source statement previews, and Hide or Add contact on a warning; sidebar badges are not drawn (RMX-217).
+  - The Lintel fixes in [lintel.md](lintel.md), "Fixes wanted from Lintel"; `F6` and log find follow them.
+- **Owner's go needed:** push and run CI; trim (WP-RMX-14) to bring the parts under 80 MB; the AppImage download; a fork release with a kit; publishing a CLI bundle for Quill to pin.
+- **Optional:** a kit from a newer CI disc of the fork, whose shell honours `HideIcons` and `NoDesktop` (RMX-201).
+- **Later:** WP-RMX-16 (WSL 2 and container engines) for Build on Windows.
+
 ## 2026-12-06 — Waves 1 to 4 merged: the folder, the engine's recipe and kit, licences, the build driver
 
 ### Done

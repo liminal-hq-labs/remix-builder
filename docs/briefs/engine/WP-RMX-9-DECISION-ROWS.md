@@ -1,5 +1,7 @@
 # WP-RMX-9 — decision rows for the lead
 
+Integrated into docs/decisions.md as RMX-162 to RMX-169. The confirmations of the `RunOnce` value, the absolute directory and `remix.theme` are folded into RMX-154, RMX-155 and RMX-157; the `HideIcons` row is RMX-167, amended by RMX-198.
+
 Rows to append to `docs/decisions.md` once the lead has reserved ids with `scripts/next-id.sh`. Each row's id is `RMX-?` until then.
 
 | Id | Decision | Choice and why |

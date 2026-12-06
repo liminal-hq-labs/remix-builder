@@ -14,7 +14,7 @@ PYTHONPATH=engine/src python3 -P -m remix_engine doctor
 
 This is how `remix` runs it (RMX-68): `-P` keeps the current folder off the module path, and `PYTHONPATH` names `engine/src` or `remix-engine.pyz`. Python's isolated mode (`-I`) ignores `PYTHONPATH`, so `python3 -I -m remix_engine` works only once the package is installed (`pip install ./engine`). After an install the `remix-engine` console script does the same.
 
-Standard output carries results only. Logs go to standard error as `[tag HH:MM:SS] text`, and events go to standard output with `--events -` (which then carries only event lines) or to `--events FD` (RMX-69). Exit codes: 0 success, 1 the command failed, 2 a usage error, 130 cancelled (RMX-70). A command whose package has not landed exits 1 with `remix-engine NAME: not built yet (WP-RMX-n)`.
+Standard output carries results only. Logs go to standard error as `[tag HH:MM:SS] text`, and events go to standard output with `--events -` (which then carries only event lines) or to `--events FD` (RMX-69). Exit codes: 0 success, 1 the command failed, 2 a usage error, 130 cancelled (RMX-70). Every command is built; the stub mechanism (`STUB = True`, exit 1 with `not built yet`) stays for future commands.
 
 ## Packaging
 
@@ -24,7 +24,7 @@ Standard output carries results only. Logs go to standard error as `[tag HH:MM:S
 - **Data files.** `remix_engine/data/*.toml` are packed with the code and read through `importlib.resources`, so `kit` and `inventory` work from the archive exactly as from a checkout; a test compares the two.
 - **Identity.** `remix-engine --version` prints `remix-engine 0.1.0 (COMMIT)`, answered before the commands are imported (about 10 ms). `doctor` says whether the engine runs from a `zipapp` or a `checkout` and warns, never fails, when a tool's version differs from the one in `engine.toml`'s `[tools]`; a zipapp carries the table inside, a checkout reads `engine.toml`.
 - **How `remix` finds it**, first match wins: `$REMIX_ENGINE` (a path to the `.pyz` or to `engine/src`; when it is set nothing else is tried), `remix-engine.pyz` beside the `remix` binary, `../share/remix-builder/remix-engine.pyz` relative to the binary, then `engine/src` found by walking up from the binary in a checkout. Then it runs `python3 -P -m remix_engine …` with `PYTHONPATH` set to what it found. When none exists the error is `engine.missing`, naming the paths tried. `remix` runs `--version` once per process and expects the first word to be `remix-engine`.
-- **Not done here.** Putting the file in the Linux tarball and the AppImage is WP-RMX-13's; nothing is published, tagged or attached to a release.
+- **Where it ships.** The CLI bundle and the Linux app packages carry it at `share/remix-builder/remix-engine.pyz` with its `.sha256` ([packaging.md](packaging.md)); nothing is published, tagged or attached to a release.
 
 ## Commands today
 
@@ -37,8 +37,8 @@ Standard output carries results only. Logs go to standard error as `[tag HH:MM:S
 - `kit --iso ISO --out KIT.tar [--fork DIR] [--fork-commit SHA] [--measure-sources] [--yes]` makes the base kit of a fork disc: `kit.json`, `disc-tree.json`, `cab-tree.json`, `base.json`, `inventory.json`, `sources.json`, the disc's `notices/` and `SHA256SUMS` (RMX-115 to RMX-122). `--measure-sources` is the engine's only network path, and asks first (RMX-121).
 - `remix-iso --dir REMIX --kit KIT --out STAGE [--install-cd]` builds the remix disc ([iso.md](iso.md)).
 - `remix-verify --dir REMIX --kit KIT --build STAGE --out DIR [--keep-disk] [--allow-tcg] [--timeout SECONDS]` test-boots the remix's install CD under QEMU with KVM and writes `report.json`, `screenshots/`, `remix.log`, `serial.txt` and `qemu.log` into DIR (what it proves is in [remix-model.md](remix-model.md)). It holds `locks/qemu.lock`, so one QEMU runs at a time, and it keeps the disk in `vm/` only with `--keep-disk`. A boot takes about two to nine minutes with KVM, the longest being the first text-mode copy with a cold disc cache.
-- `remix-image` (WP-RMX-15) is a stub until its package lands.
-- `--memory-max BYTES`, which `remix` passes before every command (RMX-77, RMX-86), is not accepted yet; it lands as a small engine change after WP-RMX-3.
+- `remix-image --dir REMIX --kit KIT --build STAGE --out DIR [--keep-image] [--allow-tcg] [--timeout SECONDS] [--shots DIR]` installs the remix in QEMU, cold-boots the result, applies the normal form and writes the `v86` parts into DIR ([v86.md](v86.md), RMX-170 to RMX-179). It needs `remix.target = "v86"`.
+- `--memory-max BYTES`, which `remix` passes before every command (RMX-77, RMX-86), sets the engine's own soft `RLIMIT_AS`; QEMU is started with the limit lifted (RMX-159).
 
 ## The work folder
 

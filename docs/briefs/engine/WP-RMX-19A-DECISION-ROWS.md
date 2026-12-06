@@ -1,5 +1,7 @@
 # WP-RMX-19 part A — decision rows for the lead
 
+Integrated into docs/decisions.md as RMX-180 and RMX-183 to RMX-185; the `welcome.tour` row is resolved by the newer base (RMX-181), the Windows 3.x shortcut row is superseded by RMX-182, and the `remove_links` row is folded into RMX-199.
+
 Rows to append to `docs/decisions.md` once the lead has reserved ids with `scripts/next-id.sh`. Each row's id is `RMX-?` until then.
 
 | Id | Decision | Choice and why |
