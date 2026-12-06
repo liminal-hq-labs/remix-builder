@@ -1,5 +1,7 @@
 # WP-RMX-19 part B — patches for the lead
 
+Integrated: the open items are follow-ups in docs/progress.md; the `--fork-commit` note is already in docs/quill.md, and the size in docs/v86.md is updated.
+
 **No change to `engine/src/`, `crates/` or `apps/` was needed to build the image and run Quill's harness.** What was seen, for their owners:
 
 - **`remix init` titles the remix with the folder's name** (`"title": "remix"` in `build-manifest.json`, where the contract's example shows "Quill try-me"). Quill's script runs `remix init --pattern quill-tryme DIR --base-iso ISO --title "Quill try-me"`. The pattern could also set `remix.title`, which it does; `init` overwrites it. Owner: the CLI (WP-RMX-3 or WP-RMX-5).

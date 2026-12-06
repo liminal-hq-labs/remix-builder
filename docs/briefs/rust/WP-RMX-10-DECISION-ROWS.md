@@ -1,5 +1,7 @@
 # WP-RMX-10 — decision rows and the SPEC text to land
 
+Integrated into docs/decisions.md as RMX-204 to RMX-211 (RMX-A to RMX-H in order, RMX-D folded with the app-fix's RMX-J) and the owner decisions as RMX-212; the SPEC text is in SPEC.md and the Lintel fixes in docs/lintel.md.
+
 WP-RMX-10 did not touch `SPEC.md` or `docs/decisions.md` (the lead owns them while WP-RMX-3 and WP-RMX-7 are open). These are the rows to append, with ids to reserve using `scripts/next-id.sh RMX 8 WP-RMX-10`; they are written as `RMX-A` to `RMX-H` until then.
 
 ## Rows for `docs/decisions.md`

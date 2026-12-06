@@ -1,5 +1,7 @@
 # WP-RMX-13 decision rows and SPEC text
 
+Integrated into docs/decisions.md as RMX-231 to RMX-234 (RMX-A to RMX-D in order); the SPEC text is in SPEC.md's "Hosts".
+
 For the lead to reserve ids (`scripts/next-id.sh RMX 4 WP-RMX-13`), append to `docs/decisions.md` and merge into `SPEC.md`; this builder was told not to touch either file. Columns follow the table in `docs/decisions.md`.
 
 ## Decision rows

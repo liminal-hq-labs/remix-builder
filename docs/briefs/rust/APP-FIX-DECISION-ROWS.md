@@ -1,5 +1,7 @@
 # APP-FIX — decision rows to land
 
+Integrated into docs/decisions.md as RMX-203 (RMX-I) and RMX-207 (RMX-J, folded with WP-RMX-10's RMX-D); the wording fix is RMX-229 and the Lintel wish is in docs/lintel.md.
+
 The app-fix change did not touch `docs/decisions.md`. Reserve ids with `scripts/next-id.sh RMX 2 APP-FIX`; they are written as `RMX-I` and `RMX-J` until then.
 
 ## Rows for `docs/decisions.md`

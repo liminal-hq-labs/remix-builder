@@ -1,5 +1,7 @@
 # Post-boot fixes — decision rows for the lead
 
+Integrated into docs/decisions.md as RMX-202 (the goldens) and RMX-198 (the key stays ungated; the shell fix proved unnecessary).
+
 Rows to append to `docs/decisions.md` once ids are reserved.
 
 | Id | Decision | Choice and why |

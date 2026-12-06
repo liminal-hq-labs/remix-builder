@@ -1,5 +1,7 @@
 # WP-RMX-15 — decision rows for the lead
 
+Integrated into docs/decisions.md as RMX-170 to RMX-179, in order (the size row with WP-RMX-19B's in RMX-176). The last row's text is applied to the `[image]` row of docs/recipe-keys.md.
+
 Rows to append to `docs/decisions.md` once the lead has reserved ids with `scripts/next-id.sh`. Each row's id is `RMX-?` until then.
 
 | Id | Decision | Choice and why |

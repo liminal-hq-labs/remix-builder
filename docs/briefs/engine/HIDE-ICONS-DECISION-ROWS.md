@@ -1,5 +1,7 @@
 # Hide icons: decision rows for the lead
 
+Integrated into docs/decisions.md as RMX-198 to RMX-200, in order; the fourth row is folded into RMX-199.
+
 | Id | Decision | Choice and why |
 |---|---|---|
 | RMX-? | `desktop.hide_icons = true` writes `HideDesktopIcons\NewStartPanel` and `\ClassicStartMenu` per item (five CLSIDs, `REG_DWORD` 1) as well as `Advanced\HideIcons` | The fork's `CDesktopFolderViewCB::ShouldShow` reads those; `HideIcons` and `NoDesktop` hid nothing. Both keys, because the shell setting that picks one is a user choice. Shown by a test boot. Supersedes the WP-RMX-9 row that left `hide_icons` unchanged. |
