@@ -71,11 +71,14 @@ hide_icons = true
 | Pattern | What it sets | Builds on the fork disc today |
 |---|---|---|
 | `afterglow` | nothing: the published disc as it is (the identity remix, used by the CI byte-identity gate) | yes |
-| `minimal` | a trim profile | **no**: trimming is not available on the fork disc yet (WP-RMX-14) |
-| `dark` | Graphite scheme, hidden desktop icons | yes |
-| `retro` | a stock-looking desktop with 16 px icons | the exact list is an owner call (RMX-24) |
-| `kiosk` | desktop icons hidden, stock desktop links removed, one app started at logon from `[[startup]]` | yes |
+| `minimal` | one wallpaper (`Dusk`) and the stock desktop links removed; `needs = ["trim-on-disc"]`, so `remix init` refuses it until trimming exists (WP-RMX-14) | **no** |
+| `dark` | the `graphite` scheme and hidden desktop icons | yes |
+| `retro` | the `dusk-light` scheme, a tiled wallpaper, 16 px desktop icons and a linear mouse; a planner's guess at a stock look, because the fork has no key for the stock style or the screen size (RMX-24) | yes |
+| `kiosk` | the `Graphite` wallpaper, desktop icons hidden, the three stock desktop links (`Afterglow Read Me`, `Command Prompt`, `Install ReactOS`) removed, one program started at logon from `[[startup]]` | yes |
+| `quill-style` | an app folder in `files/` (placeholder files and a 32 px icon), two shortcuts with icons, a wallpaper of its own, a program started at logon and the app declared as a component (Apache-2.0 OR MIT), on the `iso` target; the starting point for Quill | yes |
 | `quill-tryme` | the Quill try-me image: an app folder, its shortcuts with their icons, a program started at logon, `remix.target = "v86"` (WP-RMX-19) | yes, with the `v86` image |
+
+A pattern may carry a folder of the same name (`patterns/quill-style/`); `remix init` copies it into the new remix folder, so the pattern's `source` paths resolve.
 
 ## Quill as a recipe
 
