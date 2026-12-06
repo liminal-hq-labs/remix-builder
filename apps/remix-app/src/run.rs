@@ -96,6 +96,8 @@ pub struct Applied {
 	pub screenshot: Option<PathBuf>,
 	/// What the live region should say now (at most every ten seconds).
 	pub announce: Option<String>,
+	/// What the assertive live region should say: the first error of the run, once.
+	pub alert: Option<String>,
 	/// What the batch held.
 	pub summary: BatchSummary,
 }
@@ -142,6 +144,8 @@ pub struct BuildRun {
 	pub follow: bool,
 	/// When the live region last spoke.
 	pub announced: Option<Duration>,
+	/// An error has been announced; the assertive region speaks once per run.
+	pub alerted: bool,
 	/// The recipe changed after the run began.
 	pub stale: bool,
 	/// Lines the log view dropped off its start.
@@ -179,6 +183,7 @@ impl BuildRun {
 			forced: false,
 			follow: true,
 			announced: None,
+			alerted: false,
 			stale: false,
 			dropped: 0,
 			lines: 0,
@@ -280,6 +285,16 @@ impl BuildRun {
 				}
 				Event::Error(error) => {
 					self.errors += 1;
+					if !self.alerted {
+						self.alerted = true;
+						let (title, what, _) = crate::report::error_words(&error);
+						applied.alert = Some(
+							crate::i18n::t(msg::COMMON_ERROR_EDIT)
+								.arg("title", title)
+								.arg("what", what)
+								.resolve(),
+						);
+					}
 					self.push(
 						&mut lines,
 						Severity::Error,
@@ -343,7 +358,15 @@ impl BuildRun {
 			&& let Some(row) = self.stages.last()
 			&& (self.announced.is_some() || applied.summary.lines > 0)
 		{
-			applied.announce = Some(format!("{} {}", row.n, row.title));
+			let title = stage_key(&row.id)
+				.map(crate::i18n::s)
+				.unwrap_or_else(|| row.title.clone());
+			let words = if self.of > 0 {
+				crate::i18n::t(msg::ANNOUNCE_STAGE).arg("of", self.of)
+			} else {
+				crate::i18n::t(msg::ANNOUNCE_STAGE_OPEN)
+			};
+			applied.announce = Some(words.arg("n", row.n).arg("title", title).resolve());
 			self.announced = Some(at);
 		}
 		applied

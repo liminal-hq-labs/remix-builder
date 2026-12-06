@@ -35,6 +35,13 @@ pub const STYLE: ControlsStyle = if cfg!(windows) {
 	ControlsStyle::Gnome
 };
 
+/// A dialog's window size at the text scale the main window is at: as much larger as the text is, up to double, because
+/// the dialogs lay out at one size and a fixed window would cut off the text and the buttons under it.
+pub fn scaled(size: (f64, f64), app: &RemixBuilder) -> (f64, f64) {
+	let scale = f64::from(app.appearance.clamped_text_scale().clamp(1.0, 2.0));
+	(size.0 * scale, size.1 * scale)
+}
+
 /// Opens `make`'s app in a modal child window of `size` over the main window. Its answer, or `dismissed` when the
 /// window closes without one, comes back as `to_message(answer)`. With no shell (a test) nothing opens.
 pub fn open_child<T, A>(
@@ -52,6 +59,7 @@ where
 	let Some(shell) = app.shell.get().cloned() else {
 		return Task::none();
 	};
+	let size = scaled(size, app);
 	let theme = Theme::load(app.theme).expect("a shipped theme loads");
 	Task::spawn(move |proxy| {
 		let slot = AnswerSlot::new(move |answer| {
@@ -146,42 +154,67 @@ fn message_window(app: &RemixBuilder, spec: DialogSpec) -> Task<Msg> {
 	)
 }
 
-/// Opens the window that lists the journal as commands.
-pub fn open_commands(app: &RemixBuilder, commands: Vec<String>) -> Task<Msg> {
+/// `spec` made wide enough for its longest line. Lintel's message dialog does not wrap its message, so a longer
+/// translation would run past the window; this allows nine logical pixels a character, which holds the pseudo-locales.
+fn widened(spec: DialogSpec, lines: &[String]) -> DialogSpec {
+	let (width, height) = spec.window_size();
+	let longest = lines
+		.iter()
+		.map(|line| line.chars().count())
+		.max()
+		.unwrap_or(0);
+	let wanted = longest as f64 * 9.0 + 48.0;
+	if wanted > width {
+		spec.size((wanted, height))
+	} else {
+		spec
+	}
+}
+
+/// What the commands window says: the journal as commands.
+pub fn commands_spec(commands: &[String]) -> DialogSpec {
 	let detail = if commands.is_empty() {
 		s(msg::COMMANDS_NONE)
 	} else {
 		commands.join("\n")
 	};
-	message_window(
-		app,
+	widened(
 		DialogSpec::info(ui(msg::COMMANDS_TITLE), ui(msg::COMMANDS_NOTE))
 			.detail(lintel_i18n::UiText::data(detail))
 			.size((720.0, 420.0)),
+		&[s(msg::COMMANDS_NOTE)],
 	)
+}
+
+/// What the keyboard shortcuts window says: the keyboard map.
+pub fn shortcuts_spec() -> DialogSpec {
+	DialogSpec::info(ui(msg::MENU_SHORTCUTS), ui(msg::COMMON_SHORTCUTS_NOTE))
+		.detail(crate::keys::help_text())
+		.size((560.0, 420.0))
+}
+
+/// What the About window says.
+pub fn about_spec() -> DialogSpec {
+	let detail = t(msg::ABOUT_DETAIL).arg("version", env!("CARGO_PKG_VERSION"));
+	widened(
+		DialogSpec::about(ui(msg::MENU_ABOUT), ui(msg::ABOUT_MESSAGE), detail.ui()),
+		&[s(msg::ABOUT_MESSAGE), detail.resolve()],
+	)
+}
+
+/// Opens the window that lists the journal as commands.
+pub fn open_commands(app: &RemixBuilder, commands: Vec<String>) -> Task<Msg> {
+	message_window(app, commands_spec(&commands))
 }
 
 /// Opens the keyboard shortcuts window.
 pub fn open_shortcuts(app: &RemixBuilder) -> Task<Msg> {
-	message_window(
-		app,
-		DialogSpec::info(ui(msg::MENU_SHORTCUTS), ui(msg::COMMON_SHORTCUTS_NOTE))
-			.size((560.0, 260.0)),
-	)
+	message_window(app, shortcuts_spec())
 }
 
 /// Opens the About window.
 pub fn open_about(app: &RemixBuilder) -> Task<Msg> {
-	message_window(
-		app,
-		DialogSpec::about(
-			ui(msg::MENU_ABOUT),
-			ui(msg::ABOUT_MESSAGE),
-			t(msg::ABOUT_DETAIL)
-				.arg("version", env!("CARGO_PKG_VERSION"))
-				.ui(),
-		),
-	)
+	message_window(app, about_spec())
 }
 
 /// Opens D2, the download consent, listing `items`.

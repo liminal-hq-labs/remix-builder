@@ -1,0 +1,25 @@
+# The keyboard map's descriptions and the announcements a screen reader hears.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+"keys.goto" = "Go to a screen"
+"keys.new" = "Make a new remix"
+"keys.open" = "Open a remix folder"
+"keys.quit" = "Quit"
+"keys.undo" = "Undo an edit"
+"keys.redo" = "Redo an edit"
+"keys.build" = "Check and build"
+"keys.build_boot" = "Build and test-boot"
+"keys.cancel" = "Cancel the build (asks first)"
+"keys.log" = "Go to the log"
+"keys.find" = "Filter the log"
+"keys.next_region" = "Next region: sidebar, content, status bar"
+"keys.prev_region" = "Previous region"
+"keys.menu" = "Open the menu bar"
+"keys.alt" = "Alt"
+"keys.close_dialog" = "Close a dialog"
+"keys.range" = "{first} … {last}"
+"keys.row" = "{keys} — {does}"
+"announce.stage" = "Stage {n} of {of}, {title}"
+"announce.stage_open" = "Stage {n}, {title}"

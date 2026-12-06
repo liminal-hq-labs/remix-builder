@@ -39,6 +39,21 @@ impl Col {
 	}
 }
 
+thread_local! {
+	static TEXT_SCALE: std::cell::Cell<f32> = const { std::cell::Cell::new(1.0) };
+}
+
+/// Sets the text scale the next tables and status rows are laid out for; the window's view sets it each time it builds.
+pub fn set_text_scale(scale: f32) {
+	TEXT_SCALE.with(|cell| cell.set(scale.clamp(1.0, 2.0)));
+}
+
+/// A column width in logical pixels at the current text scale: a fixed width grows with large text, so a column's
+/// words do not run into the next.
+pub fn scaled(width: f32) -> f32 {
+	width * TEXT_SCALE.with(std::cell::Cell::get)
+}
+
 struct TableRoot {
 	label: UiText,
 	rows: usize,
@@ -59,7 +74,7 @@ impl<Msg: 'static> Widget<Msg> for TableRoot {
 
 fn sized<Msg: 'static>(cell: Element<Msg>, width: Option<f32>) -> Element<Msg> {
 	match width {
-		Some(width) => cell.width(Dim::Px(width)).shrink(0.0),
+		Some(width) => cell.width(Dim::Px(scaled(width))).shrink(0.0),
 		None => cell.grow(1.0).min_width(Dim::Px(0.0)),
 	}
 }

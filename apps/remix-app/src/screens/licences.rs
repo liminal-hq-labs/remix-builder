@@ -319,7 +319,9 @@ pub(crate) fn status_row(mark: &'static str, word: UiText, text: UiText) -> Elem
 	row([
 		Element::from(Label::new(UiText::data(mark))).width(lintel_core::layout::Dim::Px(20.0)),
 		Element::from(Label::new(word).tone(LabelTone::Secondary))
-			.width(lintel_core::layout::Dim::Px(90.0))
+			.width(lintel_core::layout::Dim::Px(crate::widgets::table::scaled(
+				90.0,
+			)))
 			.shrink(0.0),
 		Element::from(Label::new(text)).width(lintel_core::layout::Dim::Px(640.0)),
 	])
