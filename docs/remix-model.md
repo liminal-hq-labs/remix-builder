@@ -90,9 +90,9 @@ Large and regenerable files (the downloaded base ISO and kit, the extracted tree
 
 | What | How | Honest about |
 |---|---|---|
-| Desktop mock | `remix-preview` (Rust) draws a 1024 × 768 mock: the wallpaper as the guest will crop it (fill, fit, stretch, centre, tile as RL-58 defines), a taskbar, a Start button, one window frame and the desktop icons, in the colours of the chosen scheme read from Afterglow's `desktop/schemes/<scheme>.reg` (`Control Panel\Colors`) | Labelled "Preview, not a screenshot": it does not draw the visual style's bitmaps. Showing the real style bitmaps would mean reading them out of `afterglow.msstyles`, a later step (RMX-18) |
-| Wallpaper | the BMP the build will write, rendered by the same Rust code, so the preview is the real bytes | exact |
-| Shortcut icons | the `.ico` frames at 32 and 16 px | exact pixels; not ReactOS's drawing of them |
+| Desktop mock | `remix-preview` (Rust) draws a 1024 × 768 mock: the wallpaper as the guest will crop it (fill, fit, stretch, centre, tile as RL-58 defines), a taskbar, a Start button, one window frame and the desktop icons, in the colours of the chosen scheme (a table of the ten Remaster schemes generated from the fork's visual style). `remix preview [--out DIR]` writes it at 1× and 2×, with the default wallpaper and the desktop shortcuts' icons, to `out-preview/` | Labelled "Preview, not a screenshot": it does not draw the visual style's bitmaps. Showing the real style bitmaps would mean reading them out of `afterglow.msstyles`, a later step (RMX-18) |
+| Wallpaper | the BMP the build will write: `remix add wallpaper` converts the picture with the same Rust code (1024 × 768, placed as `wallpapers.fit` says, bars in the scheme's desktop colour), and `remix preview` shows each stored BMP as `wallpaper-<name>.png`, so the preview is the real bytes | exact |
+| Shortcut icons | the `.ico` frames at 32 and 16 px, written as `icon-<name>-32.png` and `icon-<name>-16.png` | exact pixels; not ReactOS's drawing of them |
 | File tree diff | from the base kit's `disc-tree.json` and payload manifest and the planned remix payload: added, changed, removed, with sizes and the total disc size | exact for the cabinet's file list; the ISO's byte size is an estimate until written |
 | Real screenshots | after `remix verify`: the QEMU frames of the installed desktop after the first-logon restart, the boot menu and the live desktop (as `iso-verify/screenshots`) | real, QEMU only; not VirtualBox, real hardware or UEFI (as the iso-verify README says) |
 
