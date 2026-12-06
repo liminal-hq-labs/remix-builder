@@ -322,12 +322,13 @@ def test_the_command_line_builds_and_refuses_a_bad_events_descriptor(base, capsy
 		"--out",
 		str(stage),
 	]
+	import resource
+
+	original_soft = resource.getrlimit(resource.RLIMIT_AS)[0]
 	try:
 		assert cli.main(argv) == 0
 	finally:
-		import resource
-
-		resource.setrlimit(resource.RLIMIT_AS, (resource.RLIM_INFINITY, resource.getrlimit(resource.RLIMIT_AS)[1]))
+		resource.setrlimit(resource.RLIMIT_AS, (original_soft, resource.getrlimit(resource.RLIMIT_AS)[1]))
 	assert (stage / "test.iso").is_file()
 	assert cli.main([*argv, "--events", "nonsense"]) == 1
 
