@@ -15,7 +15,6 @@ from remix_engine.errors import EngineError
 from remix_engine.work import DEFAULT_WORK, resolve_work
 
 STUBS = {
-	"kit": "WP-RMX-2",
 	"remix-iso": "WP-RMX-3",
 	"remix-verify": "WP-RMX-9",
 	"remix-image": "WP-RMX-15",
@@ -34,7 +33,7 @@ def test_help_lists_every_command(capsys):
 		cli.main(["--help"])
 	assert done.value.code == 0
 	out = capsys.readouterr().out
-	for name in ("probe", "doctor", "schema", "explain", "lock", "inventory", *STUBS):
+	for name in ("probe", "doctor", "schema", "explain", "lock", "inventory", "kit", *STUBS):
 		assert name in out
 
 
