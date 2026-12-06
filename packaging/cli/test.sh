@@ -102,7 +102,8 @@ import json
 import os
 import sys
 
-document = json.load(open(sys.argv[1]))
+lines = [json.loads(line) for line in open(sys.argv[1]) if line.strip()]
+document = next(line for line in lines if line.get("kind") == "result")
 engine = document["data"]["engine"]
 expected = os.path.realpath(os.path.join(sys.argv[2], "share/remix-builder/remix-engine.pyz"))
 if not engine["found"] or os.path.realpath(engine["root"]) != expected:

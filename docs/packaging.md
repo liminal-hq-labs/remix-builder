@@ -4,19 +4,56 @@ Which hosts build, run and test-boot a remix, and how the app ships. Lintel's ac
 
 | Host | App | Engine (`remix build`) | Test boot |
 |---|---|---|---|
-| Linux x86_64 | yes: a tarball and an AppImage (RMX-17) | **yes**: Python 3.12 or later and the tools in `engine.toml` (`xorriso 1.5.8`, `mkisofs 3.02a09` or `genisoimage 1.1.11`, `gcab 1.6`, `cabextract 1.11`, `mtools 4`, `qemu-system-i386 11`, `zstd 1.5`), all apt packages on Ubuntu 24.04: `apt install xorriso genisoimage gcab cabextract mtools qemu-system-x86 zstd` (docs/release.md) | yes with KVM; without KVM the install takes hours (Quill's QAGRR workflow note), so the app offers build without test boot |
-| Windows 10 and 11 | after the toolkit's Windows platform package (Lintel WP-UIK-15, its wave 7): MSI, made with Liminal Installer (RMX-17) | later, through WSL 2: the app runs `wsl.exe --exec remix build --events` in a pinned distribution. Not verified | only where WSL 2 exposes KVM (nested virtualisation on Windows 11); not verified |
+| Linux x86_64 | yes: a tarball (built), and an AppImage (the AppDir is built; `appimagetool` makes the image, [below](#the-linux-app-packages)) | **yes**: Python 3.12 or later and the tools in `engine.toml` (`xorriso 1.5.8`, `mkisofs 3.02a09` or `genisoimage 1.1.11`, `gcab 1.6`, `cabextract 1.11`, `mtools 4`, `qemu-system-i386 11`, `zstd 1.5`), all apt packages on Ubuntu 24.04: `apt install xorriso genisoimage gcab cabextract mtools qemu-system-x86 qemu-utils zstd` (bundled as `REQUIREMENTS.md`) | yes with KVM; without KVM the install takes hours (Quill's QAGRR workflow note), so the app offers build without test boot |
+| Windows 10 and 11 | after the toolkit's Windows platform package (Lintel WP-UIK-15, its wave 7): an MSI through Liminal Installer; the descriptor is checked, no MSI is built (RMX-78) | later, through WSL 2: the app runs `wsl.exe --exec remix build --events` in a pinned distribution. Not verified | only where WSL 2 exposes KVM (nested virtualisation on Windows 11); not verified |
 | macOS | later: the toolkit plan puts macOS out of scope for v0 (Lintel UIK-5), so an unsigned `.app` in a `.dmg` waits for it | later, through a pinned Linux container (RMX-16); a native run with Homebrew tools is untested (`genisoimage` 1.1.11 and `gcab` availability unknown; a different writer gives different bytes, which `rl doctor` reports) | QEMU without KVM: x86 is emulated on Apple silicon and slow; Intel Macs could use HVF; not verified |
 
 What works only on Linux first: everything that builds, and the app itself while the toolkit is Linux-only. Once the app runs on Windows (and later macOS) it opens, edits, checks the licence package and previews there, because those are Rust and need no engine; Build is disabled with the reason until the WSL or container engine package lands. The `remix` CLI's editing, licence and preview commands build for all three today, since they need no toolkit.
 
+## What exists
+
+Everything lives in `packaging/`. Nothing is published, tagged, released or uploaded; every package is a seven-day CI artefact or a local file (RMX-17, RMX-26).
+
+| Package | Made by | Where | Budget |
+|---|---|---|---|
+| CLI bundle `remix-cli-VERSION-x86_64-linux.tar.gz` with `SHA256SUMS` | `packaging/cli/build.sh VERSION OUTDIR` | CI job `CLI bundle`, and locally | tarball under 12 MB, `remix` under 8 MB |
+| Linux app tarball `remix-builder-VERSION-x86_64-linux.tar.gz` and the AppDir | `packaging/app/build.sh VERSION OUTDIR` | locally only: the app needs Lintel by path, which CI does not have (RMX-1.2) | tarball under 40 MB, `remix-builder` under 25 MB |
+| AppImage `Remix_Builder-VERSION-x86_64.AppImage` | `appimagetool` on the AppDir | locally, when `appimagetool` is installed | under 45 MB |
+| Windows MSI | Liminal Installer, on `packaging/windows/installer/` | not built; `liminst check` passes the descriptor | none |
+| macOS `.dmg` | nothing | not built (Lintel's UIK-5) | none |
+
+## The CLI bundle
+
+The Quill-facing artefact. Its layout is the one `remix` already searches:
+
+```text
+remix-cli-VERSION-x86_64-linux/
+  bin/remix
+  share/remix-builder/remix-engine.pyz        (+ .sha256)
+  share/remix-builder/engine.toml
+  share/remix-builder/errors/catalogue.toml
+  share/doc/remix-builder/                    README.md, REQUIREMENTS.md, QUILL.md, NOTICE, LICENSE-APACHE, LICENSE-MIT
+```
+
+- **The engine is the zipapp** `scripts/build-engine.sh` makes, never a copy of `engine/src` ([engine.md](engine.md#packaging)). It is its own source: unzip it to read the Python. The repository tag the commit in `remix-engine --version` names is the corresponding source, along with `engine.toml` and the script, which rebuild the same bytes.
+- **Reproducible.** Entries sorted, every date the commit time (`SOURCE_DATE_EPOCH` overrides), owner and group 0, modes 755 or 644, `gzip -n`. `remix` is built with `--locked` and with the checkout and cargo folders remapped out of its strings, so two builds of one commit give one SHA-256, from any checkout path. `packaging/cli/test.sh --twice VERSION` builds twice and compares; CI runs it.
+- **`NOTICE`** lists every crate compiled into `remix` with its declared licence, from `cargo metadata` (`packaging/cli/notice.py`); `cargo about` is not used.
+- **Checked on every build.** `packaging/cli/test.sh TARBALL` checks the tarball's form, unpacks it in a clean folder, checks the engine against its `.sha256`, runs `bin/remix --version` and `bin/remix --json doctor` (exit 0 or 3) with `REMIX_ENGINE` unset, and requires the JSON to name the bundle's own engine.
+- **Damage shows in `remix doctor`.** When the engine found is a `.pyz` with a `.sha256` beside it and the bytes do not match, `doctor` marks the engine a problem and warns `tool.version`, naming the file with both hashes. A checkout or a hand-placed engine with no `.sha256` is not checked.
+- **For Quill** the bundle's file name, its `SHA256SUMS` line and `REQUIREMENTS.md` are the interface ([quill.md](quill.md)); `packaging/cli/QUILL.md` is an example workflow, marked as one until the owner publishes a bundle. The bundle is pinned by SHA-256, never by name.
+- **Needs on the host:** Python 3.12 or later and the disc tools of `REQUIREMENTS.md`; the bundle carries no interpreter and no tool.
+
+## The Linux app packages
+
+`packaging/app/build.sh VERSION OUTDIR` (details in `packaging/app/README.md`). The app tarball is the CLI bundle's tree plus `libexec/remix-builder/remix-builder` (the app), `bin/remix-builder`, a desktop file, hicolor icons from `packaging/app/remix-builder.svg` and AppStream metadata (`hq.liminal.RemixBuilder`). The app runs `remix` from `$REMIX_BIN` or the path, so `bin/remix-builder` is a short launcher that points `REMIX_BIN` at the `remix` beside it; `remix` then finds the engine relative to itself. The AppDir is the same tree under `usr/` with an `AppRun` that sets `REMIX_ENGINE` and `REMIX_BIN` to its bundled files. `appimagetool` is not part of the build and is never downloaded by it: the README gives the exact command, with the tool kept under `~/.cache/remix-builder/tools/` and checked against its published SHA-256. The binary links only the C library; the window system libraries load at run time from the host.
+
+## Windows and macOS
+
+`packaging/windows/installer/` is a Liminal Installer project for a per-user MSI (app, `remix.exe` on the path, licence texts, a Start menu shortcut). `liminst check -C packaging/windows` passes with two warnings for the payload the Windows build has not produced. It installs no engine, so Build is disabled with the reason (RMX-78). `packaging/macos/README.md` says nothing is built.
+
 ## The engine package
 
-The engine ships as `remix-engine.pyz`, one reproducible zipapp made by `scripts/build-engine.sh` ([engine.md](engine.md#packaging)); its `.sha256` sits beside it. It needs Python 3.12 or later and nothing else of its own.
-
-- **In the Linux tarball and the AppImage** the file goes beside the `remix` binary (the tarball also accepts `share/remix-builder/remix-engine.pyz`), which is where `remix` looks first after `$REMIX_ENGINE`. WP-RMX-13 bundles it; WP-RMX-20 only makes it.
-- **Source offer.** The zipapp is its own source: it holds the engine's `.py` files unmodified, so anyone can unzip it and read or run them. The repository tag the commit in `remix-engine --version` names is the corresponding source, along with `engine.toml` and `scripts/build-engine.sh`, which rebuild the same bytes.
-- **Quill and the app's packages** pin the file by its SHA-256, the value in `remix-engine.pyz.sha256`.
+The engine ships as `remix-engine.pyz`, one reproducible zipapp made by `scripts/build-engine.sh` ([engine.md](engine.md#packaging)); its `.sha256` sits beside it. It needs Python 3.12 or later and nothing else of its own. The CLI bundle and the Linux app packages carry it at `share/remix-builder/remix-engine.pyz`, which is where `remix` looks after `$REMIX_ENGINE` and the file beside its own binary; Quill and the app's packages pin it by its SHA-256, the value in `remix-engine.pyz.sha256`.
 
 ## Against the toolkit plan
 
