@@ -21,7 +21,8 @@ The changes of the base disc itself are in AFTERGLOW-CHANGES.txt.
     Where: remix.cab
   - The wallpaper will fit inside the screen with the whole picture showing.
     Where: remix.cab
-  - Desktop icons are hidden for every new user.
+  - The desktop shows only its own shortcuts for every new user: the stock
+    icons are hidden and the stock links deleted.
     Where: i386/remixreg.inf
   - Desktop icons are 24 pixels across.
     Where: i386/remixreg.inf

@@ -17,10 +17,10 @@ Set by `remixreg.inf` for the default user. A key at its default writes nothing.
 
 | Key | Values (default first) | Registry value it writes |
 |---|---|---|
-| `desktop.hide_icons` | `false`, `true` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` `HideIcons` (`REG_DWORD`) 1. This is what `rl`'s `hide-desktop-icons` wrote; the WP-RMX-9 test boot observed the value in both hives and the fork's shell still showing every desktop icon (`NoDesktop` did not help either); a follow-up is investigating |
+| `desktop.hide_icons` | `false`, `true` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel` and `\ClassicStartMenu`, one `REG_DWORD` 1 per item: My Computer `{20D04FE0-3AEA-1069-A2D8-08002B30309D}`, My Documents `{450D8FBA-AD25-11D0-98A8-0800361B1103}`, My Network Places `{208D2C60-3AEA-1069-A2D7-08002B30309D}`, Recycle Bin `{645FF040-5081-101B-9F08-00AA002F954E}` and Internet Explorer `{871C5380-42A0-1069-A2EA-08002B30309D}`. These are what the fork's `CDesktopFolderViewCB::ShouldShow` reads; shown by a test boot. `Explorer\Advanced` `HideIcons` 1 is written too and does nothing on the fork. A true value also adds the four stock links to the first logon's removal ([HIDE-ICONS.md](briefs/engine/HIDE-ICONS.md)) |
 | `desktop.icon_size` | 32, any whole number from 16 to 48 | `HKCU\Control Panel\Desktop\WindowMetrics` `Shell Icon Size` (`REG_SZ`) |
 | `mouse.linear` | `false`, `true` | `HKCU\Control Panel\Mouse` `MouseSpeed`, `MouseThreshold1` and `MouseThreshold2` (`REG_SZ`), each `"0"` |
-| `desktop.remove_links` | a list of link names | no registry value: the first logon deletes the named links from `All Users\Desktop` |
+| `desktop.remove_links` | a list of link names | no registry value: the first logon deletes the named links from the All Users, the user's and the Default User desktops (setup makes the stock links in the Default User desktop) |
 
 The value types of `Shell Icon Size` and the mouse values follow Windows' own (strings); that ReactOS reads them the same way is not verified.
 

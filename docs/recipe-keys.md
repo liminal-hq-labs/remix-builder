@@ -19,9 +19,9 @@ Every row is a recipe key. "Needs" names the kit `features` the key requires whe
 | Default wallpaper | `wallpapers.default`: a base wallpaper's name or an extra's name; the theme's own when unset | `themes-10` | a generated `remix.theme` in the cabinet | `keys` |
 | Wallpaper fit | `wallpapers.fit`: `fill` (default), `fit`, `stretch`, `centre`, `tile` | | `WallpaperStyle` and `TileWallpaper` in `remix.theme` | `keys` |
 | The user's own wallpapers | `[[wallpapers.extra]]` `source` (a 24-bit BMP in `wallpapers/`; the Rust side converts, RMX-34), `name`, `component`, `original` (the picture it came from) | | copied to `Web\Wallpaper` in the cabinet and the live folder | `wallpapers`: both files' SHA-256 |
-| Hide the desktop's icons | `desktop.hide_icons` (`false`) | | `HideIcons` (see [registry-values.md](registry-values.md)); observed not to hide the icons on the fork's shell (WP-RMX-9 test boot), and a follow-up is investigating | `keys` |
+| Hide the desktop's icons | `desktop.hide_icons` (`false`) | | `HideDesktopIcons` values for the five desktop items, and the first logon deletes the four stock links (see [registry-values.md](registry-values.md)) | `keys` |
 | Desktop icon size | `desktop.icon_size`, 16 to 48 (32) | | `Shell Icon Size` | `keys` |
-| Remove stock desktop links | `desktop.remove_links`, a list of link names | | the first logon deletes them from `All Users\Desktop` | `keys` |
+| Remove stock desktop links | `desktop.remove_links`, a list of link names | | the first logon deletes them from the All Users, the user's and the Default User desktops | `keys` |
 | Linear mouse | `mouse.linear` (`false`) | | `MouseSpeed`, `MouseThreshold1` and `MouseThreshold2` set to `0` | `keys` |
 | Typography | `typography.ui_face` (`afterglow-ui`; `adwaita-sans` is refused until the disc carries it), `smoothing` (`standard`, `cleartype`, `off`), `orientation` (`rgb`, `bgr`), `hinting` (`light`, `full`, `none`), `stem_darkening` (`true`), `contrast` (1000 to 2200, 1400) | `ui-font` for the face, `typography` for the rest | the registry values in [registry-values.md](registry-values.md), through `i386/remixreg.inf` | `keys` |
 | Welcome tour | `welcome.tour`: `autostart` (default), `menu`; `off` is refused until trimming exists on the fork disc (WP-RMX-14) | `porchlight` | `Autostart` = 0 in the machine key | `keys` |

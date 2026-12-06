@@ -36,6 +36,15 @@ FIT_WORDS = {
 DESKTOP = "Control Panel\\Desktop"
 MOUSE = "Control Panel\\Mouse"
 ADVANCED = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced"
+EXPLORER = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer"
+# The regitems the desktop draws: My Computer, My Documents, My Network Places, Recycle Bin, Internet Explorer.
+DESKTOP_REGITEMS = (
+	"{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+	"{450D8FBA-AD25-11D0-98A8-0800361B1103}",
+	"{208D2C60-3AEA-1069-A2D7-08002B30309D}",
+	"{645FF040-5081-101B-9F08-00AA002F954E}",
+	"{871C5380-42A0-1069-A2EA-08002B30309D}",
+)
 RUN = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 PORCHLIGHT = "Software\\Liminal HQ\\Afterglow Porchlight"
 
@@ -247,8 +256,17 @@ SCALARS: tuple[Spec, ...] = (
 		False,
 		"Hide the desktop's icons",
 		where="i386/remixreg.inf",
-		words=lambda v: "Desktop icons are hidden for every new user",
-		regs=(_reg("HKCU", ADVANCED, "HideIcons", "REG_DWORD", _flag()),),
+		words=lambda v: (
+			"The desktop shows only its own shortcuts for every new user: the stock icons are hidden and the stock links deleted"
+		),
+		regs=(
+			_reg("HKCU", ADVANCED, "HideIcons", "REG_DWORD", _flag()),
+			*(
+				_reg("HKCU", f"{EXPLORER}\\HideDesktopIcons\\{panel}", clsid, "REG_DWORD", _flag())
+				for panel in ("NewStartPanel", "ClassicStartMenu")
+				for clsid in DESKTOP_REGITEMS
+			),
+		),
 	),
 	Spec(
 		"desktop.icon_size",

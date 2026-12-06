@@ -75,7 +75,7 @@ def test_registry_targets_and_writes():
 	targets = schema.registry_targets()
 	assert ("HKCU", "Control Panel\\Desktop", "FontSmoothingGamma") in targets
 	assert ("HKLM", "Software\\Liminal HQ\\Afterglow Porchlight", "Autostart") in targets
-	assert len(targets) == len(set(targets)) == 12
+	assert len(targets) == len(set(targets)) == 22
 	assert schema.registry_writes("typography.contrast", 1400) == []
 	assert schema.registry_writes("typography.contrast", 1600) == [
 		{

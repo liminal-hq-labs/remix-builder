@@ -107,6 +107,31 @@ def test_the_defaults_write_nothing(base):
 	assert disc_files(result.iso)["i386/remixreg.inf"][2:].decode("utf-16-le").endswith("[AddReg]\r\n")
 
 
+def test_hide_icons_writes_the_per_item_values_in_both_start_styles_and_removes_the_stock_links(base):
+	folder = base.remix(
+		{"desktop.hide_icons": True, "desktop.remove_links": ["Command Prompt"], "typography.smoothing": "standard", "mouse.linear": False}
+	)
+	result = remix_iso.build(folder, base.kit, base.stage(), work=base.work)
+	text = disc_files(result.iso)["i386/remixreg.inf"][2:].decode("utf-16-le")
+	for panel in ("NewStartPanel", "ClassicStartMenu"):
+		for clsid in (
+			"{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+			"{208D2C60-3AEA-1069-A2D7-08002B30309D}",
+			"{645FF040-5081-101B-9F08-00AA002F954E}",
+		):
+			assert (
+				f'HKCU,"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\{panel}","{clsid}",0x00010001,0x00000001'
+				in text
+			)
+	assert '"HideIcons",0x00010001,0x00000001' in text
+	document = json.loads(result.payload.read_text())
+	ids = [action["id"] for action in document["install"]["first_logon"]["actions"]]
+	assert ids == ["remove-link-01", "remove-link-02", "remove-link-03", "remove-link-04"]
+	assert [action["what"] for action in document["install"]["first_logon"]["actions"]][1:] == [
+		f"delete {name}.lnk from the desktops" for name in ("Afterglow Read Me", "Applications Manager", "Install ReactOS")
+	]
+
+
 def test_remix_theme_is_golden_and_the_answer_files_name_it(full):
 	_, files, out, _ = full
 	assert (out / "remix.theme").read_bytes() == (GOLDEN / "remix.theme.golden").read_bytes()
