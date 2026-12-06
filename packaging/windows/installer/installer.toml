@@ -1,0 +1,25 @@
+# Remix Builder's Windows installer: product, target and outputs, for Liminal Installer.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Described and checked only: `liminst check -C packaging/windows` passes, but no MSI is built because there is no Windows build of
+# the app (Lintel's Windows platform package) and no Windows build engine (WP-RMX-16) yet (RMX-78). The installed app opens, edits,
+# checks the licence package and previews; Build is disabled with the reason.
+
+[product]
+id        = "hq.liminal.remix-builder"
+name      = "Remix Builder"
+publisher = "Liminal HQ"
+version   = "0.1.0"
+licence   = "LICENCE.TXT"
+
+[defaults]
+scope = "user"
+theme = "neutral"
+
+[[target]]
+id       = "windows-x86_64"
+renderer = "canvas"
+theme    = "neutral"
+outputs  = ["msi"]

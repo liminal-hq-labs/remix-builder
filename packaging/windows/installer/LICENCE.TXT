@@ -1,0 +1,8 @@
+Remix Builder is licensed under either of
+
+  Apache License, Version 2.0 (LICENSE-APACHE or https://www.apache.org/licenses/LICENSE-2.0)
+  MIT licence (LICENSE-MIT or https://opensource.org/licenses/MIT)
+
+at your option. Both texts are installed in the docs folder.
+
+Remix Builder is unofficial: it is not made, endorsed or supported by the ReactOS Project.

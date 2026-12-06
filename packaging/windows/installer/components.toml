@@ -1,0 +1,29 @@
+# Remix Builder's Windows installer: what gets installed.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# The payload comes from `dist/windows-x86_64/`, which the Windows build fills (it does not exist yet). The engine is left out:
+# it runs through WSL 2 or a container later (RMX-16, RMX-78), so the installed app has Build disabled.
+
+[[component]]
+id       = "app"
+name     = "Remix Builder"
+required = true
+targets  = ["windows-x86_64"]
+files    = [{ from = "dist/{target}/remix-builder.exe", to = "{install}/" }]
+shortcut = [{ name = "Remix Builder", target = "{install}/remix-builder.exe", in = "start_menu" }]
+
+[[component]]
+id       = "cli"
+name     = "Command line (remix)"
+required = true
+targets  = ["windows-x86_64"]
+files    = [{ from = "dist/{target}/remix.exe", to = "{install}/bin/" }]
+path     = ["{install}/bin"]
+
+[[component]]
+id      = "docs"
+name    = "Licences and notices"
+targets = ["windows-x86_64"]
+files   = [{ from = "dist/docs/*", to = "{install}/docs/" }]
