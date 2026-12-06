@@ -39,8 +39,7 @@ pub fn fit_of(text: &str) -> Fit {
 /// What the mock desktop shows for the open remix: its scheme, its default wallpaper if it is one of the user's,
 /// the fit, and the shortcuts on the desktop with their icons.
 pub fn spec_for(session: &Session) -> DesktopSpec {
-	let fit_key = session.first_key(&["wallpapers.fit", "settings.wallpaper_style"]);
-	let fit = fit_key.map(|key| session.string(key)).unwrap_or_default();
+	let fit = session.string("wallpapers.fit");
 	let default = session.string("wallpapers.default");
 	let wallpaper = session
 		.entries("wallpapers.extra")
@@ -66,6 +65,17 @@ pub fn spec_for(session: &Session) -> DesktopSpec {
 		icons,
 		..DesktopSpec::default()
 	}
+}
+
+/// The picture at `path` as the 24-bit BMP the build puts on the disc: converted exactly as `remix add wallpaper`
+/// does, placed by `wallpapers.fit` on the scheme's desktop colour. `None` when it cannot be read as a picture.
+pub fn wallpaper_bmp(session: &Session, path: &std::path::Path) -> Option<Vec<u8>> {
+	let bytes = std::fs::read(path).ok()?;
+	let scheme = session.string("appearance.scheme");
+	let background =
+		remix_preview::scheme_colours(&scheme).map_or([0, 0, 0], |colours| colours.desktop);
+	let fit = fit_of(&session.string("wallpapers.fit"));
+	remix_preview::convert_wallpaper_on(&bytes, remix_preview::MOCK_SIZE, fit, background).ok()
 }
 
 /// Draws `spec` at 1x as a picture.
