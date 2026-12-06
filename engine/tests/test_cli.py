@@ -15,7 +15,6 @@ from remix_engine.errors import EngineError
 from remix_engine.work import DEFAULT_WORK, resolve_work
 
 STUBS = {
-	"remix-iso": "WP-RMX-3",
 	"remix-verify": "WP-RMX-9",
 	"remix-image": "WP-RMX-15",
 }
@@ -33,7 +32,7 @@ def test_help_lists_every_command(capsys):
 		cli.main(["--help"])
 	assert done.value.code == 0
 	out = capsys.readouterr().out
-	for name in ("probe", "doctor", "schema", "explain", "lock", "inventory", "kit", *STUBS):
+	for name in ("probe", "doctor", "schema", "explain", "lock", "inventory", "kit", "remix-iso", *STUBS):
 		assert name in out
 
 
@@ -85,3 +84,38 @@ def test_doctor_reports_tools_and_exits_by_what_a_build_needs(tmp_path, capsys, 
 	monkeypatch.setattr(doctor.shutil, "which", lambda name: None)
 	assert cli.main(["--work", str(tmp_path / "w"), "doctor"]) == 1
 	assert "missing xorriso, gcab, cabextract, mkisofs or genisoimage" in capsys.readouterr().err
+
+
+def test_memory_max_is_accepted_before_the_command_and_sets_the_soft_limit(tmp_path, capsys):
+	import resource
+
+	before = resource.getrlimit(resource.RLIMIT_AS)
+	try:
+		assert cli.main(["--work", str(tmp_path / "w"), "--memory-max", "3500000000", "schema", "--json"]) == 0
+		assert resource.getrlimit(resource.RLIMIT_AS)[0] == (
+			3500000000 if before[1] == resource.RLIM_INFINITY else min(3500000000, before[1])
+		)
+		assert resource.getrlimit(resource.RLIMIT_AS)[1] == before[1]
+	finally:
+		resource.setrlimit(resource.RLIMIT_AS, before)
+	capsys.readouterr()
+
+
+def test_memory_max_must_be_a_positive_number(capsys):
+	for bad in ("0", "-5", "lots"):
+		with pytest.raises(SystemExit) as done:
+			cli.main(["--memory-max", bad, "schema", "--json"])
+		assert done.value.code == 2
+
+
+def test_the_cap_reaches_a_child_and_a_lifted_child_does_not_carry_it(tmp_path):
+	probe = "import resource; print(resource.getrlimit(resource.RLIMIT_AS)[0])"
+	code = (
+		"import subprocess, sys; from remix_engine import memory; memory.apply_limit(3000000000); "
+		f"print(subprocess.run([sys.executable, '-c', {probe!r}], capture_output=True, text=True).stdout.strip()); "
+		f"print(subprocess.run([sys.executable, '-c', {probe!r}], capture_output=True, text=True, "
+		"preexec_fn=memory.lift_limit).stdout.strip())"
+	)
+	done = subprocess.run([sys.executable, "-c", code], cwd=SRC, capture_output=True, text=True, check=False)
+	capped, lifted = done.stdout.split()
+	assert int(capped) <= 3000000000 and int(lifted) != int(capped)
