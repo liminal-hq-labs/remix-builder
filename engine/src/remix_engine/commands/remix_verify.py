@@ -114,7 +114,7 @@ def _problems(result: InstallResult, checks: dict | None, unreadable: str | None
 	if registry["different"]:
 		first = registry["different"][0]
 		return f"{len(registry['different'])} registry value(s) differ, the first is {first['hive']} {first['key']} {first['name']}"
-	return None
+	return diskcheck.trim_problem(checks.get("trim"))
 
 
 def _screenshots(result: InstallResult, out: Path) -> list[dict]:
@@ -146,6 +146,8 @@ def build_report(payload: dict, result: InstallResult, checks: dict | None, out:
 		"screenshots": _screenshots(result, out),
 		"qemu": result.qemu,
 	}
+	if checks is not None and "trim" in checks:
+		report["trim"] = checks["trim"]
 	if error:
 		report["error"] = error.code
 		report["message"] = error.message

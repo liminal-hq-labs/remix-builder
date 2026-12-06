@@ -25,6 +25,10 @@ CODES = frozenset(
 		"not-built",
 		"tool.missing",
 		"tool.version",
+		"trim.dangling",
+		"trim.needed",
+		"trim.protected",
+		"trim.unknown",
 	}
 )
 

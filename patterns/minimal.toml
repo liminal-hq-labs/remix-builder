@@ -1,4 +1,4 @@
-# Minimal: one wallpaper and the stock desktop links removed; the trim comes with WP-RMX-14.
+# Minimal: one wallpaper, the stock desktop links removed and the compact trim: no games, extra fonts, DirectX helpers or unused styles on the installed system.
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
@@ -20,3 +20,7 @@ default = "Dusk"
 
 [desktop]
 remove_links = ["Afterglow Read Me", "Command Prompt", "Install ReactOS"]
+
+# The compact profile leaves Gecko and WineVDM on a disc made for the iso target (an attended Setup would ask to download them); a v86 remix leaves Gecko off.
+[trim]
+profile = "compact"

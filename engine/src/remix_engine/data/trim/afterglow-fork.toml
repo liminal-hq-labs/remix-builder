@@ -1,0 +1,491 @@
+# What the trim can leave off the disc's installed system, for the Afterglow fork disc, and the lines that go with each group.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# A group names `[SourceFiles]` entries of `i386/reactos.inf` (`name=directory id`) and the exact lines of the INFs that point at what it
+# removes: Start menu and desktop shortcuts (`shortcuts`, `shortcut_folders`), values of `i386/registry.inf` (`registry`) and registrations
+# in `syssetup.inf` (`syssetup`). Lines are written as the INF holds them once decoded. The tests prove every line exists exactly once on
+# the disc named in `measured_on`; a disc that moves a line fails with `trim.unknown` naming it. The sizes were measured on that disc.
+
+[data]
+base_kind = "afterglow-fork"
+measured_on = "9a914c74bd012ea1dd0d1b3308b8c99c0e66b2cdc511282ff3bfcaf70941c094"
+# Files the trim never removes, by name without case (`*` matches any run of characters), beside the licence texts the engine always keeps.
+protected = [
+	'iexplore.exe',
+	'explorer.exe',
+	'cmd.exe',
+	'notepad.exe',
+	'rapps.exe',
+	'regedit.exe',
+	'AGLOGON.SCR',
+	'aglui*.ttf',
+	'tahoma*.ttf',
+	'Marlett.ttf',
+	'micross.ttf',
+	'symbol.ttf',
+	'wingding.ttf',
+	'shortcuts.inf',
+	'rosapps_shortcuts.inf',
+	'syssetup.inf',
+]
+
+[[profile]]
+id = "compact"
+title = "Compact"
+summary = "No browser engine, games, extra fonts, DirectX helpers or unused styles"
+groups = ["gecko", "droid", "games", "directx-helpers", "fonts-extra", "wallpapers-stepped", "styles-other"]
+
+[[group]]
+id = "gecko"
+title = "Browser engine (Wine Gecko)"
+summary = "Wine Gecko, the engine the Internet Browser draws pages with; without it that window stays blank"
+user = true
+needs = ["optional-gecko"]
+addon = true
+component = "wine-gecko"
+files = [
+	'wine_gecko-2.40-x86.msi=1',
+]
+absent_after_install = ["ReactOS/system32/gecko", "ReactOS/Installer"]
+shortcuts = []
+shortcut_folders = []
+registry = []
+syssetup = []
+installed_bytes = 85600000
+parts_bytes = 49900000
+disc_bytes = 0
+
+[[group]]
+id = "winevdm"
+title = "Windows 3.x support (WineVDM)"
+summary = "WineVDM, which runs 16-bit Windows programs; a remix with a Windows 3.x shortcut needs it"
+user = true
+needs = ["optional-winevdm"]
+addon = true
+component = "winevdm"
+files = [
+	'winevdm_setup.exe=1',
+]
+absent_after_install = ["Program Files/otvdm"]
+shortcuts = []
+shortcut_folders = []
+registry = []
+syssetup = []
+installed_bytes = 29000000
+parts_bytes = 3800000
+disc_bytes = 0
+
+[[group]]
+id = "droid"
+title = "Droid Sans Fallback font"
+summary = "The fallback font for Chinese, Japanese and Korean text; without it those characters show as boxes"
+user = true
+needs = ["optional-droid"]
+addon = false
+component = "droid-font"
+files = [
+	'DroidSansFallback.ttf=4',
+	'NOTICE_for_Droid_Font.txt=1',
+]
+absent_after_install = []
+shortcuts = []
+shortcut_folders = []
+registry = [
+	'HKLM,"SYSTEM\CurrentControlSet\Control\FontAssoc\Associated DefaultFonts","AssocSystemFont",0x00000000,"DroidSansFallback.ttf"',
+	'HKLM,"SYSTEM\CurrentControlSet\Control\FontAssoc\Associated DefaultFonts","FontPackage",0x00000000,"Droid Sans Fallback"',
+]
+syssetup = []
+installed_bytes = 3094046
+parts_bytes = 1200000
+disc_bytes = 0
+
+[[group]]
+id = "games"
+title = "Games"
+summary = "Solitaire, Spider Solitaire and WineMine"
+user = true
+needs = []
+addon = false
+component = "reactos"
+files = [
+	'sol.exe=2',
+	'spider.exe=2',
+	'winmine.exe=2',
+	'cards.dll=2',
+]
+absent_after_install = []
+shortcuts = [
+	{ inf = "shortcuts.inf", section = "GamesShortcuts", line = '%SystemRoot%\system32\sol.exe, %SOL_TITLE%, %SOL_DESC%, 0' },
+	{ inf = "shortcuts.inf", section = "GamesShortcuts", line = '%SystemRoot%\system32\winmine.exe, %WINMINE_TITLE%, %WINMINE_DESC%, 0' },
+	{ inf = "shortcuts.inf", section = "GamesShortcuts", line = '%SystemRoot%\system32\spider.exe, %SPIDER_TITLE%, %SPIDER_DESC%, 0' },
+]
+shortcut_folders = [
+	{ inf = "shortcuts.inf", line = 'GamesShortcuts=2, %GAMES%' },
+	{ inf = "rosapps_shortcuts.inf", line = 'GamesShortcuts=2, %GAMES%' },
+]
+registry = []
+syssetup = []
+installed_bytes = 3332829
+parts_bytes = 1050000
+disc_bytes = 0
+
+[[group]]
+id = "directx-helpers"
+title = "DirectX helper libraries"
+summary = "The d3dx9_24 to d3dx9_43 libraries older games load; nothing on the disc registers them"
+user = true
+needs = []
+addon = false
+component = "reactos"
+files = [
+	'd3dx9_24.dll=2',
+	'd3dx9_25.dll=2',
+	'd3dx9_26.dll=2',
+	'd3dx9_27.dll=2',
+	'd3dx9_28.dll=2',
+	'd3dx9_29.dll=2',
+	'd3dx9_30.dll=2',
+	'd3dx9_31.dll=2',
+	'd3dx9_32.dll=2',
+	'd3dx9_33.dll=2',
+	'd3dx9_34.dll=2',
+	'd3dx9_35.dll=2',
+	'd3dx9_36.dll=2',
+	'd3dx9_37.dll=2',
+	'd3dx9_38.dll=2',
+	'd3dx9_39.dll=2',
+	'd3dx9_40.dll=2',
+	'd3dx9_41.dll=2',
+	'd3dx9_42.dll=2',
+	'd3dx9_43.dll=2',
+]
+absent_after_install = []
+shortcuts = []
+shortcut_folders = []
+registry = []
+syssetup = []
+installed_bytes = 16814472
+parts_bytes = 5100000
+disc_bytes = 0
+
+[[group]]
+id = "fonts-extra"
+title = "Extra fonts"
+summary = "Comic Sans, Franklin Gothic, Georgia, Lucida Console, Palatino, Trebuchet, Verdana, Arial Black and FreeSans; the interface, Arial, Times New Roman, Courier New and Tahoma fonts stay"
+user = true
+needs = []
+addon = false
+component = "reactos"
+files = [
+	'comicbd.ttf=4',
+	'comic.ttf=4',
+	'framdit.ttf=4',
+	'framd.ttf=4',
+	'georgiab.ttf=4',
+	'georgiai.ttf=4',
+	'georgia.ttf=4',
+	'georgiaz.ttf=4',
+	'lucon.ttf=4',
+	'palabi.ttf=4',
+	'palab.ttf=4',
+	'palai.ttf=4',
+	'pala.ttf=4',
+	'trebucbd.ttf=4',
+	'trebucbi.ttf=4',
+	'trebucit.ttf=4',
+	'trebuc.ttf=4',
+	'verdanab.ttf=4',
+	'verdanai.ttf=4',
+	'verdana.ttf=4',
+	'verdanaz.ttf=4',
+	'ariblk.ttf=4',
+	'FreeSansBoldOblique.ttf=4',
+	'FreeSansBold.ttf=4',
+	'FreeSansOblique.ttf=4',
+]
+absent_after_install = []
+shortcuts = []
+shortcut_folders = []
+registry = []
+syssetup = []
+installed_bytes = 6956908
+parts_bytes = 2800000
+disc_bytes = 0
+
+[[group]]
+id = "wallpapers-stepped"
+title = "Stepped wallpapers"
+summary = "The ten \"Stepped\" wallpaper variants; no theme refers to them"
+user = true
+needs = []
+addon = false
+component = "afterglow-themes"
+files = [
+	'Dusk Stepped.bmp=45',
+	'Dusk Light Stepped.bmp=45',
+	'Ember Stepped.bmp=45',
+	'Ember Light Stepped.bmp=45',
+	'Aurora Stepped.bmp=45',
+	'Aurora Light Stepped.bmp=45',
+	'Graphite Stepped.bmp=45',
+	'Graphite Light Stepped.bmp=45',
+	'Indigo Stepped.bmp=45',
+	'Indigo Light Stepped.bmp=45',
+]
+absent_after_install = []
+shortcuts = []
+shortcut_folders = []
+registry = []
+syssetup = []
+installed_bytes = 23593500
+parts_bytes = 360000
+disc_bytes = 0
+
+[[group]]
+id = "styles-other"
+title = "Other visual styles"
+summary = "Lautus, Lunar, Mizu and Modern; Afterglow's own style stays"
+user = true
+needs = []
+addon = false
+component = "reactos"
+files = [
+	'lautus.msstyles=18',
+	'lunar.msstyles=64',
+	'mizu.msstyles=65',
+	'modern.msstyles=62',
+]
+absent_after_install = []
+shortcuts = []
+shortcut_folders = []
+registry = []
+syssetup = []
+installed_bytes = 6018884
+parts_bytes = 190000
+disc_bytes = 0
+
+[[group]]
+id = "charmap"
+title = "Character Map"
+summary = "Character Map and its Unicode name table"
+user = true
+needs = []
+addon = false
+component = "reactos"
+files = [
+	'charmap.exe=2',
+	'getuname.dll=2',
+]
+absent_after_install = []
+shortcuts = [
+	{ inf = "shortcuts.inf", section = "SystemToolsShortcuts", line = '%SystemRoot%\system32\charmap.exe, %CHARMAP_TITLE%, %CHARMAP_DESC%, 0' },
+]
+shortcut_folders = []
+registry = []
+syssetup = []
+installed_bytes = 14484171
+parts_bytes = 830000
+disc_bytes = 0
+
+[[group]]
+id = "accessories"
+title = "Accessories"
+summary = "Paint, WordPad, Write, Calculator, Magnify, On-Screen Keyboard, Remote Desktop, ReactX Diagnostic, SnapShot and the console tools mmc, progman and rapps.com"
+user = true
+needs = []
+addon = false
+component = "reactos"
+files = [
+	'mspaint.exe=2',
+	'wordpad.exe=2',
+	'write.exe=2',
+	'calc.exe=2',
+	'magnify.exe=2',
+	'osk.exe=2',
+	'mstsc.exe=2',
+	'dxdiag.exe=2',
+	'screenshot.exe=2',
+	'rapps.com=2',
+	'mmc.exe=2',
+	'progman.exe=2',
+]
+absent_after_install = []
+shortcuts = [
+	{ inf = "shortcuts.inf", section = "AccessoriesShortcuts", line = '%SystemRoot%\system32\calc.exe, %CALC_TITLE%, %CALC_DESC%, 0, %HOMEDRIVE%%HOMEPATH%' },
+	{ inf = "shortcuts.inf", section = "AccessoriesShortcuts", line = '%SystemRoot%\system32\wordpad.exe, %WORDPAD_TITLE%, %WORDPAD_DESC%, 0, %HOMEDRIVE%%HOMEPATH%' },
+	{ inf = "shortcuts.inf", section = "AccessoriesShortcuts", line = '%SystemRoot%\system32\mspaint.exe, %MSPAINT_TITLE%, %MSPAINT_DESC%, 0, %HOMEDRIVE%%HOMEPATH%' },
+	{ inf = "shortcuts.inf", section = "CommunicationsShortcuts", line = '%SystemRoot%\system32\mstsc.exe, %MSTSC_TITLE%, %MSTSC_DESC%, 0, %HOMEDRIVE%%HOMEPATH%' },
+	{ inf = "shortcuts.inf", section = "SystemToolsShortcuts", line = '%SystemRoot%\system32\dxdiag.exe, %DXDIAG_TITLE%, %DXDIAG_DESC%, 0' },
+	{ inf = "shortcuts.inf", section = "AccessibilityShortcuts", line = '%SystemRoot%\system32\magnify.exe, %MAGNIFY_TITLE%, %MAGNIFY_DESC%, 0' },
+	{ inf = "shortcuts.inf", section = "AccessibilityShortcuts", line = '%SystemRoot%\system32\osk.exe, %OSK_TITLE%, %OSK_DESC%, 0' },
+	{ inf = "rosapps_shortcuts.inf", section = "SystemToolsShortcuts", line = '%SystemRoot%\system32\screenshot.exe, %SCREENSHOT_TITLE%, %SCREENSHOT_DESC%, 0, %HOMEDRIVE%%HOMEPATH%' },
+]
+shortcut_folders = [
+	{ inf = "shortcuts.inf", line = 'CommunicationsShortcuts=2, %ACCESSORIES%\%COMMUNICATIONS%' },
+	{ inf = "rosapps_shortcuts.inf", line = 'CommunicationsShortcuts=2, %ACCESSORIES%\%COMMUNICATIONS%' },
+]
+registry = [
+	'HKCR,"*\OpenWithList\mspaint.exe","",0x00000000,""',
+	'HKCR,"*\OpenWithList\wordpad.exe","",0x00000000,""',
+	'HKCR,"rtffile","FriendlyTypeName",0x00020000,"@%SystemRoot%\system32\wordpad.exe,-1404"',
+	'HKCR,"rtffile\DefaultIcon","",0x00020000,"%SystemRoot%\system32\wordpad.exe,-103"',
+	'HKCR,"rtffile\shell\open\command","",0x00020000,"%SystemRoot%\system32\wordpad.exe ""%1"""',
+	'HKCR,"rtffile\shell\print\command","",0x00020000,"%SystemRoot%\system32\wordpad.exe /p ""%1"""',
+	'HKCR,"jpegfile\shell\edit\command","",0x00020000,"%SystemRoot%\system32\mspaint.exe ""%1"""',
+	'HKCR,"bmpfile\shell\edit\command","",0x00020000,"%SystemRoot%\system32\mspaint.exe ""%1"""',
+	'HKCR,"pngfile\shell\edit\command","",0x00020000,"%SystemRoot%\system32\mspaint.exe ""%1"""',
+	'HKCR,"TIFImage.Document\shell\edit\command","",0x00020000,"%SystemRoot%\system32\mspaint.exe ""%1"""',
+	'HKCR,"rdpfile\DefaultIcon","",0x00020000,"%SystemRoot%\system32\mstsc.exe,0"',
+	'HKCR,"rdpfile\shell\open\command","",0x00020000,"%SystemRoot%\system32\mstsc.exe ""%1"""',
+	'HKCR,"SystemFileAssociations\text\OpenWithList\wordpad.exe","",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\shell\open\command","",0x00020000,"%SystemRoot%\system32\mspaint.exe ""%1"""',
+	'HKLM,"SOFTWARE\Classes\Applications\wordpad.exe\shell\open\command","",0x00020000,"%SystemRoot%\system32\wordpad.exe ""%1"""',
+	'HKLM,"SOFTWARE\Classes\Applications\mmc.exe","NoOpenWith",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".bmp",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".dib",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".jpg",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".jpeg",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".jpe",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".jfif",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".gif",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".emf",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".wmf",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".tif",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".tiff",0x00000000,""',
+	'HKLM,"SOFTWARE\Classes\Applications\mspaint.exe\SupportedTypes",".png",0x00000000,""',
+	'HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\pbrush.exe",,0x00020000,"%SystemRoot%\system32\mspaint.exe"',
+	'HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\pbrush.exe","Path",0x00020000,"%SystemRoot%\system32"',
+	'HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\wordpad.exe",,0x00020000,"%SystemRoot%\system32\wordpad.exe"',
+	'HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\wordpad.exe","Path",0x00020000,"%SystemRoot%\system32"',
+	'HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\write.exe",,0x00020000,"%SystemRoot%\system32\wordpad.exe"',
+	'HKLM,"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\write.exe","Path",0x00020000,"%SystemRoot%\system32"',
+]
+syssetup = []
+installed_bytes = 3841982
+parts_bytes = 820000
+disc_bytes = 0
+
+[[group]]
+id = "net-tools"
+title = "Network tools"
+summary = "ftp, telnet, the telnet service, tftpd, roshttpd, ncftp and netreg"
+user = true
+needs = []
+addon = false
+component = "reactos"
+files = [
+	'ftp.exe=2',
+	'telnet.exe=2',
+	'telnetd.exe=2',
+	'tftpd.exe=2',
+	'roshttpd.exe=2',
+	'ncftp.exe=2',
+	'netreg.exe=2',
+]
+absent_after_install = []
+shortcuts = []
+shortcut_folders = []
+registry = [
+	'HKLM,"SYSTEM\CurrentControlSet\Services\telnetd","Description",0x00000000,%TELNETD_SERVICE_DESCRIPTION%',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\telnetd","DisplayName",0x00000000,%TELNETD_SERVICE%',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\telnetd","ErrorControl",0x00010001,0x00000001',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\telnetd","Group",0x00000000,"Network"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\telnetd","ImagePath",0x00020000,"%SystemRoot%\system32\telnetd.exe"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\telnetd","ObjectName",0x00000000,"LocalSystem"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\telnetd","Start",0x00010001,0x00000003',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\telnetd","Type",0x00010001,0x00000020',
+]
+syssetup = []
+installed_bytes = 3669786
+parts_bytes = 900000
+disc_bytes = 0
+
+[[group]]
+id = "fs-extra"
+title = "Extra file systems"
+summary = "ext2, NFS and Btrfs support (the Btrfs boot driver stays, because Setup copies it)"
+user = true
+needs = []
+addon = false
+component = "reactos"
+files = [
+	'ext2fs.sys=3',
+	'nfs41_driver.sys=3',
+	'nfs41_np.dll=2',
+	'nfsd.exe=2',
+	'ubtrfs.dll=2',
+	'shellbtrfs.dll=2',
+]
+absent_after_install = []
+shortcuts = []
+shortcut_folders = []
+registry = [
+	'HKLM,"SOFTWARE\ReactOS\ReactOS\CurrentVersion\IFS","BtrFS",0x00000000,"ubtrfs.dll"',
+	'HKLM,"SYSTEM\CurrentControlSet\Control\NetworkProvider\Order","ProviderOrder",0x00000000,"nfs41_driver"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\pnfs","DisplayName",0x00000000,"NFSv4.1 Client"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\pnfs","ErrorControl",0x00010001,0x00000001',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\pnfs","ImagePath",0x00020000,"%SystemRoot%\system32\nfsd.exe --noldap"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\pnfs","ObjectName",0x00000000,"LocalSystem"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\pnfs","Start",0x00010001,0x00000003',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\pnfs","Type",0x00010001,0x00000010',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs","ErrorControl",0x00010001,0x00000001',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs","Group",0x00000000,"Boot File System"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs","ImagePath",0x00020000,"system32\drivers\ext2fs.sys"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs","Start",0x00010001,0x00000003',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs","Type",0x00010001,0x00000002',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs\Parameters","CodePage",0x00000000,"default"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs\Parameters","WritingSupport",0x00010001,0x00000001',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs\Parameters","CheckingBitmap",0x00010001,0x00000000',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs\Parameters","Ext3ForceWriting",0x00010001,0x00000001',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\Ext2fs\Parameters","AutoMount",0x00010001,0x00000001',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\nfs41_driver","ErrorControl",0x00010001,0x00000000',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\nfs41_driver","Group",0x00000000,"Network"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\nfs41_driver","ImagePath",0x00020000,"system32\drivers\nfs41_driver.sys"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\nfs41_driver","Start",0x00010001,0x00000003',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\nfs41_driver","Type",0x00010001,0x00000002',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\nfs41_driver\NetworkProvider","DeviceName",0x00000000,\Device\nfs41_driver',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\nfs41_driver\NetworkProvider","Name",0x00000000,"NFS41 Network"',
+	'HKLM,"SYSTEM\CurrentControlSet\Services\nfs41_driver\NetworkProvider","ProviderPath",0x00000000,System32\nfs41_np.dll',
+]
+syssetup = ['11,,shellbtrfs.dll,1']
+installed_bytes = 4013660
+parts_bytes = 1160000
+disc_bytes = 0
+
+[[group]]
+id = "porchlight"
+title = "Welcome tour (Porchlight)"
+summary = "The Porchlight program and its images, its Start menu entry and its Run value"
+user = false
+needs = ["porchlight"]
+addon = false
+component = "afterglow-porchlight"
+files = [
+	'AGPORCH.EXE=83',
+	'afterglow-pointer-default.bmp=84',
+	'afterglow-pointer-large.bmp=84',
+	'afterglow-pointer-outline.bmp=84',
+	'afterglow-preview-dusk.bmp=84',
+	'afterglow-preview-dusk-light.bmp=84',
+	'afterglow-preview-ember.bmp=84',
+	'afterglow-preview-ember-light.bmp=84',
+	'afterglow-preview-aurora.bmp=84',
+	'afterglow-preview-aurora-light.bmp=84',
+	'afterglow-preview-graphite.bmp=84',
+	'afterglow-preview-graphite-light.bmp=84',
+	'afterglow-preview-indigo.bmp=84',
+	'afterglow-preview-indigo-light.bmp=84',
+	'afterglow_shortcuts.inf=6',
+]
+absent_after_install = ["Program Files/Afterglow/Porchlight"]
+shortcuts = []
+shortcut_folders = []
+registry = [
+	'HKCU,"SOFTWARE\Microsoft\Windows\CurrentVersion\Run","AfterglowPorchlight",0x00020000,"""%SystemDrive%\Program Files\Afterglow\Porchlight\AGPORCH.EXE"" /startup"',
+]
+syssetup = []
+installed_bytes = 1738782
+parts_bytes = 120000
+disc_bytes = 0

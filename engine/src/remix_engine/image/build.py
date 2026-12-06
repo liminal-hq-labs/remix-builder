@@ -156,7 +156,7 @@ def install_problem(result: InstallResult, checks: dict | None, unreadable: str 
 	if registry["different"]:
 		first = registry["different"][0]
 		return f"{len(registry['different'])} registry value(s) differ, the first is {first['hive']} {first['key']} {first['name']}"
-	return None
+	return diskcheck.trim_problem(checks.get("trim"))
 
 
 def winlogon_values(disk: Path, offset: int) -> dict:

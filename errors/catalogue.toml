@@ -251,3 +251,27 @@ code = "logon.failed"
 title = "The first-logon setup reported a problem"
 what_to_do = "Action {action} ended with code {code}. See agsetup.log in out/test-boot."
 exit = 1
+
+[[error]]
+code = "trim.unknown"
+title = "The trim names something the base does not have"
+what_to_do = "{subject} is not an entry of this base disc's file list, so it cannot be left off the installed system. Check the name, or use a group."
+exit = 1
+
+[[error]]
+code = "trim.protected"
+title = "The trim reaches a file that must stay"
+what_to_do = "{subject} is a licence text or a file the system needs to start, so it cannot be left off the installed system."
+exit = 1
+
+[[error]]
+code = "trim.needed"
+title = "The trim removes something the remix uses"
+what_to_do = "{subject} uses something the trim removes. Keep that group, or change the setting that uses it."
+exit = 1
+
+[[error]]
+code = "trim.dangling"
+title = "Something would point at a file the trim leaves off"
+what_to_do = "{subject} still names a file that is left off the installed system. The build stopped before writing the disc."
+exit = 1

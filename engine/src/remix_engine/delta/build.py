@@ -19,6 +19,8 @@ from ..errors import EngineError
 from ..events import Events
 from ..hashing import sha256_file
 from ..log import log
+from ..trim import apply as trimapply
+from ..trim import resolve as trimresolve
 from ..work import ensure, resolve_work
 from . import edits, firstlogon, hiveinf, payload
 from . import plan as planmod
@@ -174,6 +176,16 @@ def _cabinet(tree: _Tree, plan: planmod.Plan, texts: dict[str, bytes], scratch: 
 	tree.put("i386/remix.inf", listing)
 	tree.put("i386/remixreg.inf", hiveinf.render(plan.ops))
 	tree.put(edits.TXTSETUP, edits.add_remix_cabinet(tree.need(edits.TXTSETUP)))
+	if plan.trim is not None:
+		# The trim leaves lines out of `reactos.inf` (and `registry.inf`); `reactos.cab` itself is never changed.
+		tree.put(trimapply.REACTOS_INF, plan.trim.reactos_inf)
+		tree.put(trimapply.REGISTRY_INF, plan.trim.registry_inf)
+		count = trimresolve.totals(plan.trim.selection)
+		log(
+			"remix-iso",
+			f"trim: {count['groups']} group(s), {count['files']} file(s) left off, {len(plan.trim.replaced)} INF(s) filtered, "
+			f"{len(plan.trim.shortcuts_removed)} shortcut line(s) and {len(plan.trim.registry_removed)} registry value(s) taken out",
+		)
 	if theme_unattend and plan.theme_value:
 		tree.put(edits.UNATTEND, edits.set_theme(tree.need(edits.UNATTEND), plan.theme_value, edits.UNATTEND))
 	for name, data in texts.items():
@@ -278,6 +290,8 @@ def _build(remix_dir: Path, kit: Path, stage: Path, install_cd: bool, run: _Run,
 			raise EngineError("guard.mismatch", f"the base disc already has {name}", subject=name)
 	texts = planmod.licence_texts(resolved)
 	plan = planmod.build(resolved, opened, root, notice_files, token)
+	for path in resolved.value("trim.files"):
+		run.warning("WARN-TRIM-PATH", f"{path} is left off outside the named groups, which is not tested: boot the remix and look", path)
 	testcd_plan = plan if plan.script is not None else planmod.build(resolved, opened, root, notice_files, token, force_script=True)
 	_cabinet(tree, plan, texts, scratch / "cab", theme_unattend=True)
 	for name, data in notice_files.items():

@@ -251,7 +251,6 @@ fn every_key_a_pattern_sets_is_in_the_schema() {
 		"welcome.tour",
 		"settings",
 		"sounds",
-		"trim",
 		"regional",
 		"boot.entry_name",
 	];

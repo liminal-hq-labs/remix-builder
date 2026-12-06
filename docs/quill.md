@@ -254,6 +254,23 @@ What dominates the parts (compressed with zstd level 19 per group on the install
 
 Without the fork changed, dropping the `.msi`, Gecko and the unused wallpapers would cut about 57 MB, to about 52 MB of parts, under the budget. All three are trim on the disc (WP-RMX-14), which the base cannot apply yet.
 
+## Measured, trim
+
+Run on 2026-12-06 with the same disc, kit, Quill commit (`52874c2c`, programs built from a clone) and harness as part B, on one machine with KVM; the pattern is `quill-tryme` with `[trim] profile = "compact"` ([trim.md](trim.md)), and the untrimmed image was rebuilt the same day for the comparison. The evidence (the request logs, the chunk-to-file table, the install pictures, `check_trim`'s report) is in `~/Documents/Liminal HQ/Remix builder/WP-RMX-14a/`. A first visit is every byte served from the page load until the restored desktop shows (`afterRestore` of `chunk-session.ts`: page, emulator, BIOS, state; the restore reads no disk), taken three times with the same result; the session total adds the parts the same session fetches when it opens File > Open, the Start menu and Programs, Run and pages through the document.
+
+| What | Untrimmed | Trimmed (`compact`) |
+|---|---:|---:|
+| Parts (512, zero parts included) | 109,537,395 | 53,134,325 |
+| State, `zstd -22` | 16,134,617 | 14,928,897 |
+| **First visit, to a live desktop** | **18,903,619** (17 requests) | **17,697,898** (17 requests) |
+| of which page, emulator, BIOS | 2,769,002 | 2,769,001 |
+| Session total | 41,093,015 (29 requests) | 31,062,089 (28 requests) |
+| Parts fetched after the desktop | 22,189,396 (12 parts) | 13,364,191 (11 parts) |
+| `check-state.sh`, `check-clean.ts` | pass | pass |
+| Installed disk, `check_trim` | (65 left-off files present) | clean: no left-off file or folder or registry value, 97 shortcuts all resolve, no empty Start menu folder |
+
+The brief's budget for the first visit (under 20 MB) holds, and the parts are well under 80 MB (53.1 MB; the planner's estimate was about 49 MB). The owner's reference, the old compact remix at about 16 MB, is not reached: the visit is 17.7 MB and 14.9 MB of it is the state. Trim moved the state by 1.2 MB (the fonts and the games the running guest had mapped); the rest of the gap to the old remix's 13.2 MB state is Quill's real programs, the host link, the sound card and the newer base, which a trim does not touch. After the desktop is up, a session that opens dialogs and menus fetches 13.4 MB of parts instead of 22.2 MB: the 7.5 MB chunk that held the Gecko installer's cached copy is gone, and the shell libraries are the rest.
+
 ## What the v86 target still needs
 
 Done, since part A listed twelve things: the image (`remix-image`, WP-RMX-15) and the unattended install; automatic logon (the fork leaves it on); the normal form, parts, manifests and the Quill reader fixture; the sound card driver (`ac97` in `[image]`); `desktop.hide_icons` and the four stock links; the installed path of `otvdmw.exe` (`C:\Program Files\otvdm\otvdmw.exe`, read from the installed disk, so the Windows 3.x shortcut is in the pattern); the real wallpaper, programs and host-link helpers; `scripts/build-v86.sh` and its shellcheck; and part B.
@@ -263,7 +280,7 @@ Still owed:
 1. **`[install]` answers on a `public` remix** (the computer name `QUILLDEMO`, the owner "Quill demo"): the pattern still leaves them out, and the guest shows `MYCOMPUTERNAME` as its domain. A WP-RMX-1 change or an owner decision.
 2. **`welcome.tour = "menu"`** is still refused by a kit without Porchlight; on the fork's kit (which has it) the tour does not open, as the cold-boot picture shows.
 3. **The sound card's registry values** (`ac97-record-mic`, `ac97-volume-control`): not added; the state's sound card registered and no sound was played.
-4. **Size.** Parts 109.8 MB against 80 MB; trim on the disc (WP-RMX-14).
+4. **Size.** Done by the trim (WP-RMX-14a): parts 53.1 MB against 80 MB, first visit 17.7 MB (see above). Getting nearer the old remix's 16 MB means a smaller state, which the trim does not give.
 5. **Quill's own pull requests** ([What Quill changes](#what-quill-changes-to-adopt-it)).
 6. **The logon stage's time** with the real programs (393 s), and the four quick-launch icons the fork's taskbar shows, which the old QAGRR desktop did not.
 

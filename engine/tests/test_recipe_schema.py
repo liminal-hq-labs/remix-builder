@@ -127,19 +127,19 @@ def test_explain_names_a_key_at_its_default_nowhere(tmp_path, capsys):
 
 
 def test_explain_reports_refused_keys_and_unchecked_needs(tmp_path, capsys):
-	remix = make_remix(tmp_path / "bad", {"welcome.tour": "menu", "trim.profile": "base", "desktop.icon_size": 99})
+	remix = make_remix(tmp_path / "bad", {"welcome.tour": "menu", "trim.extra": "x", "desktop.icon_size": 99})
 	code, out, err = run(capsys, tmp_path / "work", "explain", "--dir", str(remix), "--json")
 	document = json.loads(out)
 	assert code == 0 and "2 key(s) refused" in err
-	assert [item["key"] for item in document["refused"]] == ["desktop.icon_size", "trim.profile"]
+	assert [item["key"] for item in document["refused"]] == ["desktop.icon_size", "trim.extra"]
 	assert document["refused"][1] == {
-		"key": "trim.profile",
+		"key": "trim.extra",
 		"code": "key.unsupported",
-		"message": "Trimming is not available on the fork disc yet (WP-RMX-14)",
+		"message": "Use trim.files, which names installed paths (each one a file Setup installs from reactos.inf), or a trim.remove group",
 	}
 	assert document["unchecked_needs"] == [{"key": "welcome.tour", "needs": ["porchlight"]}]
 	code, text, _ = run(capsys, tmp_path / "work", "explain", "--dir", str(remix))
-	assert "Refused:" in text and "trim.profile [key.unsupported]" in text and "Not checked, no kit given: welcome.tour" in text
+	assert "Refused:" in text and "trim.extra [key.unsupported]" in text and "Not checked, no kit given: welcome.tour" in text
 
 
 def test_explain_says_test_boot_only(tmp_path, capsys):

@@ -1,0 +1,33 @@
+# A small trim data file for the data tests.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[data]
+base_kind = "afterglow-fork"
+measured_on = "9a914c74bd012ea1dd0d1b3308b8c99c0e66b2cdc511282ff3bfcaf70941c094"
+protected = ["cmd.exe", "aglui*.ttf"]
+
+[[profile]]
+id = "compact"
+title = "Compact"
+summary = "Games off"
+groups = ["games"]
+
+[[group]]
+id = "games"
+title = "Games"
+summary = "Solitaire"
+user = true
+needs = []
+addon = false
+component = "reactos"
+files = ["sol.exe=2", "cards.dll=2"]
+absent_after_install = []
+shortcuts = [{ inf = "shortcuts.inf", section = "GamesShortcuts", line = "%SystemRoot%\\system32\\sol.exe, %SOL_TITLE%, %SOL_DESC%, 0" }]
+shortcut_folders = [{ inf = "shortcuts.inf", line = "GamesShortcuts=2, %GAMES%" }]
+registry = []
+syssetup = []
+installed_bytes = 1
+parts_bytes = 1
+disc_bytes = 0

@@ -18,7 +18,9 @@ from .work import ensure
 PUBLISHER = "Liminal HQ Labs (unofficial ReactOS remaster)"
 RL_MARKERS = ("i386/afterglow.cab", "i386/afterglow.inf", "i386/agreg.inf")
 THEMES_FOLDER = "reactos/Resources/Themes/Afterglow/"
-EXTRACTED = ("i386/txtsetup.sif", "i386/unattend.inf", "i386/reactos.inf")
+EXTRACTED = ("i386/txtsetup.sif", "i386/unattend.inf", "i386/reactos.inf", "README-AFTERGLOW.txt")
+# The value the fork reads to skip a missing add-on installer without asking (WP-RMX-14); a disc whose README documents it has the feature.
+ADDONS_SWITCH_VALUE = "OfferAddons"
 PLATFORMS = {"BIOS": "x86", "EFI": "efi", "PPC": "ppc", "Mac": "mac"}
 
 
@@ -62,6 +64,10 @@ def _boot(text: str, iso: Path) -> dict | None:
 	}
 
 
+def _text(path: Path) -> str:
+	return path.read_bytes().decode("utf-8", errors="replace") if path.is_file() else ""
+
+
 def _read_inf(path: Path) -> InfFile | None:
 	return InfFile(path.read_bytes()) if path.is_file() else None
 
@@ -88,7 +94,7 @@ def _setup(folder: Path) -> dict:
 	return {"cabinets": cabinets, "hive_infs": hive_infs, "unattended": unattended}
 
 
-def _features(files: list[str], reactos_inf: str) -> list[str]:
+def _features(files: list[str], reactos_inf: str, readme: str = "") -> list[str]:
 	lower = [name.lower() for name in files]
 	inf = reactos_inf.lower()
 	found = set()
@@ -108,6 +114,8 @@ def _features(files: list[str], reactos_inf: str) -> list[str]:
 	):
 		if needle in inf or any(n.endswith("/" + needle) or n == needle for n in lower):
 			found.add(feature)
+	if ADDONS_SWITCH_VALUE in readme:
+		found.add("addons-switch")
 	return sorted(found)
 
 
@@ -155,6 +163,6 @@ def probe(iso: Path, work: Path) -> dict:
 		"kind": classify(files, publisher, setup),
 		"boot": _boot(text, iso),
 		"setup": setup,
-		"features": _features(files, reactos_inf),
+		"features": _features(files, reactos_inf, _text(folder / "README-AFTERGLOW.txt")),
 		"files": len(files),
 	}

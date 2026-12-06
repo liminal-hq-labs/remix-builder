@@ -62,6 +62,11 @@ class FatImage:
 		listing = self.run("mdir", "-s", "-b", "::/").stdout.decode(errors="replace")
 		return [line[3:] for line in listing.splitlines() if line.startswith("::/") and not line.endswith("/")]
 
+	def list_dirs(self) -> list[str]:
+		"""Every folder on the partition, as paths with forward slashes, no leading slash and no trailing one."""
+		listing = self.run("mdir", "-s", "-b", "::/").stdout.decode(errors="replace")
+		return [line[3:-1] for line in listing.splitlines() if line.startswith("::/") and line.endswith("/") and len(line) > 4]
+
 	def read(self, path: str) -> bytes:
 		return self.run("mtype", f"::/{path}").stdout
 

@@ -15,9 +15,10 @@ from pathlib import Path, PurePosixPath
 from . import canonical, hashing, schema
 from .errors import EngineError
 from .schema import SCALAR_KEYS, TABLE_KEYS, Spec, Table
+from .trim import resolve as trimresolve
 
 FILE = "remix.toml"
-KIT_FILES = ("kit.json", "base.json", "sources.json", "SHA256SUMS")
+KIT_FILES = ("kit.json", "base.json", "sources.json", "cab-tree.json", "SHA256SUMS")
 # Needs that are not kit `features`: the kit's own facts, which `Kit.features` adds.
 FORK_COMMIT = "fork-commit"
 WINDOWS_DESTINATION = re.compile(r"[Cc]:\\[^<>:\"|?*\x00-\x1f]+")
@@ -72,6 +73,7 @@ class Kit:
 	base: dict
 	sha256: str
 	sources: dict | None
+	cab_tree: dict | None = None
 
 
 def _read_kit_files(path: Path) -> dict[str, bytes]:
@@ -99,6 +101,7 @@ def load_kit(path: str | Path) -> Kit:
 		info = json.loads(files["kit.json"])
 		base = json.loads(files["base.json"])
 		sources = json.loads(files["sources.json"]) if "sources.json" in files else None
+		cab_tree = json.loads(files["cab-tree.json"]) if "cab-tree.json" in files else None
 	except ValueError as error:
 		raise EngineError("kit.mismatch", f"the kit {path} holds a file that is not JSON: {error}", subject=str(path)) from None
 	if path.is_dir():
@@ -114,7 +117,7 @@ def load_kit(path: str | Path) -> Kit:
 	commit = (info.get("fork") or {}).get("commit")
 	features = frozenset(info.get("features", ())) | ({FORK_COMMIT} if commit else set())
 	catalogue = {entry["id"]: entry for entry in sources["sources"]} if sources else None
-	return Kit(info.get("kind", ""), features, info.get("iso", {}), commit, base, sha256, catalogue)
+	return Kit(info.get("kind", ""), features, info.get("iso", {}), commit, base, sha256, catalogue, cab_tree)
 
 
 class _Bad(Exception):
@@ -246,7 +249,10 @@ class Resolved:
 		"""Everything not at its default that the recipe says in words, in schema order."""
 		changes = []
 		for spec in schema.SCALARS:
-			if spec.words and not self.is_default(spec.key):
+			if spec.key.startswith("trim."):
+				if not self.is_default(spec.key):
+					changes.append(Change(spec.key, self.values[spec.key], self._trim_words(spec.key), spec.where))
+			elif spec.words and not self.is_default(spec.key):
 				changes.append(Change(spec.key, self.values[spec.key], spec.words(self.values[spec.key]), spec.where))
 		for table in schema.TABLES:
 			rows = self.rows[table.key]
@@ -255,12 +261,30 @@ class Resolved:
 				changes.append(Change(table.key, copy.deepcopy(rows), table.words(rows), where))
 		return changes
 
+	def _trim_words(self, key: str) -> str:
+		"""The sentence for a `[trim]` key: the first one set carries the whole effect, the others say what they add."""
+		first = next(name for name in ("trim.profile", "trim.remove", "trim.keep", "trim.files") if not self.is_default(name))
+		if key == first:
+			return trimresolve.words(trimresolve.Inputs.of(self.value), self.kit)
+		value = self.values[key]
+		return {
+			"trim.remove": f"Also leaves off {', '.join(value)}" if value else "",
+			"trim.keep": f"Keeps {', '.join(value)}, which the profile would leave off" if value else "",
+			"trim.files": (
+				f"Leaves off {len(value)} installed file{'s' if len(value) != 1 else ''} by path; "
+				"a removal outside the named groups is not tested, so boot it"
+			),
+			"trim.profile": f"Uses the {value} profile",
+		}[key]
+
 	def document(self, with_base: bool = True) -> dict:
 		"""The resolved recipe as nested tables, as `remix.toml` writes it."""
 		document: dict = {}
 		for key, value in {**self.values, **self.rows}.items():
 			if key.startswith("base.") and not with_base:
 				continue
+			if key.startswith("trim.") and self.is_default(key):
+				continue  # a remix that does not trim keeps the recipe hash, and so the nonce and the lock, it had before the keys existed
 			node = document
 			*path, leaf = key.split(".")
 			for part in path:
@@ -477,6 +501,11 @@ class _Collector:
 			for source in self.values["sources.include"]:
 				if source not in self.kit.sources:
 					self.refuse("sources.include", "key.invalid", f'"{source}" is not a source the kit lists')
+		trim_keys = {"trim.profile", "trim.remove", "trim.keep", "trim.files"} | {"welcome.tour"}
+		if trim_keys & self.present:
+			inputs = trimresolve.Inputs.of(self.values.__getitem__)
+			for key, code, message in trimresolve.problems(inputs, self.kit, trimresolve.datamod.load()):
+				self.refuse(key, code, message)
 		size, chunk = self.values["image.size_mib"], self.values["image.chunk"]
 		touched = "image.size_mib" in self.present or "image.chunk" in self.present
 		if touched and (size * 1048576) % chunk:

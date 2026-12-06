@@ -141,6 +141,10 @@ mod tests {
 		"build.none",
 		"boot.timeout",
 		"logon.failed",
+		"trim.unknown",
+		"trim.protected",
+		"trim.needed",
+		"trim.dangling",
 	];
 
 	#[test]

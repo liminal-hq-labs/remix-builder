@@ -75,6 +75,11 @@ linear = true
 [welcome]
 tour = "menu"
 
+# The compact trim leaves Gecko, Droid Sans Fallback, the games, the DirectX helpers, the extra fonts, the stepped wallpapers and the unused styles off the
+# installed system. WineVDM stays: the Windows 3.x shortcut runs QUILL.EXE through otvdmw.exe, and the build refuses a trim that removes it.
+[trim]
+profile = "compact"
+
 [registry]
 files = ["reg/quill-errors.reg"]
 

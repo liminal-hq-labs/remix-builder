@@ -8,7 +8,7 @@ import shutil
 import pytest
 
 from inventory_support import CATALOGUE, FIXTURES, golden, make_kit
-from remix_engine import inventory, notices, recipe
+from remix_engine import inventory, notices, recipe, schema
 
 UNOFFICIAL = b"It is not made, endorsed or supported by the ReactOS Project."
 
@@ -64,8 +64,10 @@ def test_a_plain_remix_changes_only_its_title(tmp_path, kit):
 
 def test_a_remix_with_no_changes_says_so():
 	class Nothing:
+		kit = None
+
 		def value(self, key):
-			return "Same"
+			return schema.SCALAR_KEYS[key].default if key in schema.SCALAR_KEYS and key.startswith("trim.") else "Same"
 
 		def changed(self):
 			return []

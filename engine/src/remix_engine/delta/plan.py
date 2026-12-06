@@ -12,6 +12,8 @@ from pathlib import Path, PureWindowsPath
 from .. import inventory
 from ..cab import Member
 from ..errors import EngineError
+from ..trim import apply as trimapply
+from ..trim import resolve as trimresolve
 from . import edits, firstlogon, hiveinf, theme
 from .lnk import make_lnk
 from .regtoinf import RegOp
@@ -77,6 +79,7 @@ class Plan:
 	live_removed: list[str] = field(default_factory=list)
 	testcd_only: list[str] = field(default_factory=list)
 	notes: list[str] = field(default_factory=list)
+	trim: trimapply.Applied | None = None  # what the trim left off, or `None` for a remix that trims nothing
 
 
 def _windows_parts(destination: str) -> list[str]:
@@ -229,9 +232,33 @@ def _removals(resolved, tree: Path, plan: Plan, actions: list[firstlogon.Action]
 			plan.notes.append(f"the live desktop has no link called {name}")
 
 
+def _trim(resolved, kit, tree: Path, plan: Plan) -> None:
+	"""The trim: refuse what the remix uses, filter the INFs, put the filtered copies of the cabinet's own INFs into `remix.cab` under the
+	same name and directory id (their lines are out of `reactos.inf`), and audit what is left."""
+	selection = trimresolve.selection_of(resolved)
+	if not selection:
+		return
+	for key, reason in trimresolve.needed(resolved, selection):
+		raise EngineError("trim.needed", f"{key}: {reason}", subject=key)
+	own = {(member.name.casefold(), member.dir_id) for member in plan.members}
+	applied = trimapply.apply(selection, kit, tree)
+	extra = {"i386/remixreg.inf": hiveinf.render(plan.ops)}
+	if plan.theme_file is not None:
+		extra["remix.theme"] = plan.theme_file
+	trimapply.audit(applied, kit, tree, own, extra)
+	for item in applied.replaced:
+		plan.members.append(Member(item.name, item.data, item.dir_id))
+	for path, data in applied.files_installed():
+		plan.installed.append(Installed(path, "cabinet", data, trimapply.COMPONENT))
+	plan.trim = applied
+
+
 def _cabinet_collisions(plan: Plan, kit) -> None:
-	"""Refuse a file `reactos.cab` already installs to the same place: the later cabinet's copy would win and change the base."""
+	"""Refuse a file `reactos.cab` already installs to the same place: the later cabinet's copy would win and change the base. A file the
+	trim leaves out of `reactos.inf` is not installed from `reactos.cab`, so a remix may supply its own at that place."""
 	held = {(entry["name"].casefold(), entry["dir_id"]) for entry in kit.cab_tree["files"]}
+	if plan.trim is not None:
+		held -= {entry.key for entry in plan.trim.selection.entries} | {(item.name.casefold(), item.dir_id) for item in plan.trim.replaced}
 	for member in plan.members:
 		if member.dir_id in plan.directories.known and (member.name.casefold(), member.dir_id) in held:
 			where = plan.directories.paths[member.dir_id] or "\\"
@@ -266,6 +293,7 @@ def build(resolved, kit, tree: Path, notices: dict[str, bytes], token: str, forc
 				f"{INSTALL_ROOT}/{firstlogon.FOLDER}/{firstlogon.NONCE_FILE}",
 			]
 	plan.ops = hiveinf.operations(resolved, bool(plan.script))
+	_trim(resolved, kit, tree, plan)
 	_cabinet_collisions(plan, kit)
 	return plan
 

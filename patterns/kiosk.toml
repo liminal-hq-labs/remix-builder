@@ -22,6 +22,11 @@ default = "Graphite"
 hide_icons = true
 remove_links = ["Afterglow Read Me", "Command Prompt", "Install ReactOS"]
 
+# A trimmed kiosk leaves the games, extra fonts and the rest of the compact set off, and the accessories and Character Map as well:
+# [trim]
+# profile = "compact"
+# remove = ["accessories", "charmap"]
+
 [[startup]]
 name = "Kiosk"
 command = "C:\\Program Files\\Kiosk\\KIOSK.EXE"

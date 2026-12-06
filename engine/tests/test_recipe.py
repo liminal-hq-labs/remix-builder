@@ -31,7 +31,11 @@ SCALARS = {
 	"typography.hinting": ("full", ["heavy", 1]),
 	"typography.stem_darkening": (False, ["no", 0]),
 	"typography.contrast": (2200, [999, 2201, "1400", False]),
-	"welcome.tour": ("menu", ["never", "off"]),
+	"welcome.tour": ("off", ["never", 1]),
+	"trim.profile": ("compact", ["base", 3, "Compact"]),
+	"trim.remove": (["charmap"], ["charmap", ["nothing"], ["charmap", "charmap"], [3]]),
+	"trim.keep": (["droid"], ["droid", ["nothing"], ["charmap"], [3]]),
+	"trim.files": (["C:\\ReactOS\\system32\\telnet.exe"], ["telnet.exe", ["D:\\x.exe"], ["C:\\Windows\\x.exe"], "C:\\ReactOS\\a.exe"]),
 	"registry.files": (["reg/a.reg"], [["reg/missing.reg"], ["a.reg"], ["../reg/a.reg"], ["reg\\a.reg"], "reg/a.reg"]),
 	"sources.include": (["reactos"], [[3], "reactos"]),
 	"boot.media_title": ("ReactOS (Sunset) Boot Media", ["Sunset", 'ReactOS ("x")', "ReactOS (\u00e9)", "x" * 65]),
@@ -65,6 +69,8 @@ def sets_for(key, value):
 		extra = {}
 	if key == "sources.include":
 		extra = {}
+	if key == "trim.keep":
+		extra = {"trim.profile": "compact"}
 	return {**extra, key: value}
 
 
@@ -159,7 +165,7 @@ def test_a_good_value_reaches_the_lock_keys_and_test_only_does_not(tmp_path):
 		"settings.wallpaper",
 		"settings.reg_switches.hide-desktop-icons",
 		"sounds.scheme",
-		"trim.profile",
+		"trim.extra",
 		"iso.live_wallpapers",
 		"iso.exclude_reg",
 		"regional.formats",
@@ -180,8 +186,8 @@ def test_an_rl_key_is_unsupported_with_a_sentence(tmp_path, key):
 
 
 def test_the_trim_sentence_says_why(tmp_path):
-	error = refusal(tmp_path, {"trim.profile": "base"})
-	assert "Trimming is not available on the fork disc yet (WP-RMX-14)" in error.message
+	error = refusal(tmp_path, {"trim.extra": "x"})
+	assert "Use trim.files" in error.message
 
 
 def test_an_unknown_key_and_table_are_refused(tmp_path):
@@ -257,8 +263,7 @@ def test_public_and_commercial_need_a_fork_commit(tmp_path):
 	assert recipe.load(build(tmp_path, name="private")[0], private_kit).value("remix.distribution") == "private"
 
 
-def test_welcome_tour_off_and_adwaita_are_refused_even_with_the_feature(tmp_path):
-	assert "WP-RMX-14" in refusal(tmp_path, {"welcome.tour": "off"}).message
+def test_welcome_tour_off_is_accepted_and_adwaita_is_refused_even_with_the_feature(tmp_path):
 	assert "Adwaita" in refusal(tmp_path, {"typography.ui_face": "adwaita-sans"}, name="a").message
 
 

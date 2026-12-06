@@ -8,6 +8,7 @@ import hashlib
 from pathlib import Path
 
 from ..delta import firstlogon
+from ..trim import lnk_read
 from . import serial
 from .hive import REG_BINARY, REG_DWORD, REG_EXPAND_SZ, REG_MULTI_SZ, REG_SZ, Hive, HiveError, RegistryValue
 from .mtools import PARTITION_OFFSET, FatImage, MtoolsError
@@ -168,6 +169,90 @@ def expected_nonce(payload: dict) -> str:
 	return firstlogon.nonce(payload["lock"]["sha256"], payload["base"]["kit_sha256"])
 
 
+LINK_FOLDERS = ("desktop", "start menu", "application data/microsoft/internet explorer/quick launch")
+# Folders Setup makes empty on every install, with or without a trim.
+EMPTY_BY_DESIGN = frozenset({"startup", "administrative tools"})
+
+
+def _exists(present: set[str], path: str) -> bool:
+	"""Whether `path` (a file, or a folder holding a file) is on the disk, without regard to case."""
+	lowered = path.casefold().rstrip("/")
+	return lowered in present or any(item.startswith(lowered + "/") for item in present)
+
+
+def _link_target_on_disk(present: set[str], target: str) -> bool | None:
+	"""Whether the Windows path a link names is on the disk: `None` for one that cannot be mapped (another drive, an unexpanded `%`)."""
+	if len(target) < 3 or target[1:3] != ":\\" or "%" in target:
+		return None
+	if target[0].upper() != "C":
+		return None
+	return _exists(present, target[3:].replace("\\", "/"))
+
+
+def check_trim(fat: FatImage, listing: list[str], hives: _Hives, trim: dict) -> dict:
+	"""What the trim promised, against the installed disk: no removed file, nothing under a folder the install should not have made, no
+	removed registry value, no shortcut whose target is missing and no empty Start menu folder. Every list in the result should be empty."""
+	present = {path.casefold() for path in listing}
+	files = [entry["path"] for entry in trim["removed"] if entry["path"].casefold() in present]
+	folders = [path for path in trim["absent"] if any(item.startswith(path.casefold() + "/") for item in present)]
+	values = []
+	for record in trim["registry_removed"]:
+		for label, path, key in _target(hives, record):
+			hive = hives.load(path)
+			opened = hive.open_key(key) if hive is not None else None
+			if opened is not None and opened.value(record["name"]) is not None:
+				values.append({"hive": label, "key": record["key"], "name": record["name"]})
+	links, dangling = 0, []
+	for path in listing:
+		parts = path.split("/")
+		if len(parts) < 3 or parts[0].casefold() != PROFILES.casefold() or not path.casefold().endswith(".lnk"):
+			continue
+		inside = "/".join(parts[2:]).casefold()
+		if not inside.startswith(LINK_FOLDERS):
+			continue
+		links += 1
+		found = lnk_read.target(fat.read(path))
+		if found and _link_target_on_disk(present, found) is False:
+			dangling.append({"link": path, "target": found})
+	empty = []
+	for folder in fat.list_dirs():
+		parts = folder.split("/")
+		lowered = folder.casefold()
+		if len(parts) < 4 or parts[0].casefold() != PROFILES.casefold() or parts[2].casefold() != "start menu":
+			continue
+		if parts[-1].casefold() in EMPTY_BY_DESIGN or any(item.startswith(lowered + "/") for item in present):
+			continue
+		empty.append(folder)
+	return {
+		"removed_present": files,
+		"absent_present": folders,
+		"registry_present": values,
+		"dangling_links": dangling,
+		"empty_folders": empty,
+		"links_checked": links,
+	}
+
+
+def trim_problem(trim: dict | None) -> str | None:
+	"""The first thing the trim promised that the installed disk does not keep, in words; `None` when it kept all of it."""
+	if not trim:
+		return None
+	if trim["removed_present"]:
+		return f"{len(trim['removed_present'])} file(s) the trim leaves off were installed, the first is {trim['removed_present'][0]}"
+	if trim["absent_present"]:
+		return f"the install made {trim['absent_present'][0]}, which the trim leaves off"
+	if trim["registry_present"]:
+		first = trim["registry_present"][0]
+		count = len(trim["registry_present"])
+		return f"{count} registry value(s) the trim leaves off were written, the first is {first['key']} {first['name']}"
+	if trim["dangling_links"]:
+		first = trim["dangling_links"][0]
+		return f"{len(trim['dangling_links'])} shortcut(s) point at a missing file, the first is {first['link']} to {first['target']}"
+	if trim["empty_folders"]:
+		return f"{len(trim['empty_folders'])} Start menu folder(s) are empty, the first is {trim['empty_folders'][0]}"
+	return None
+
+
 def check_disk(disk: Path, payload: dict, offset: int = PARTITION_OFFSET) -> dict:
 	"""Check the installed `disk` against the `payload` manifest. Returns `files`, `registry` and `first_logon` as the report holds them,
 	`logs` (the text of `remix.log` and `remix.done`) and `users` (the profiles found). Raises `MtoolsError` for a disk that is not a
@@ -176,10 +261,13 @@ def check_disk(disk: Path, payload: dict, offset: int = PARTITION_OFFSET) -> dic
 	listing = fat.list_files()
 	hives = _Hives(fat, listing)
 	logs = read_logs(fat, listing)
-	return {
+	checked = {
 		"files": check_files(fat, listing, payload["install"]["files"]),
 		"registry": check_registry(hives, payload["install"]["registry"]),
 		"first_logon": first_logon(logs, expected_nonce(payload)),
 		"logs": logs,
 		"users": [name for name in (hives.first_user(),) if name],
 	}
+	if payload["install"].get("trim"):
+		checked["trim"] = check_trim(fat, listing, hives, payload["install"]["trim"])
+	return checked

@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from . import __version__
+from .trim import data as trimdata
 
 SCHEMA_VERSION = 1
 BASE_KINDS = ("afterglow-fork",)
@@ -148,6 +149,8 @@ def _map(table: dict):
 def _string(key, default="", summary="", **extra) -> Spec:
 	return Spec(key, "string", default, summary, **extra)
 
+
+_TRIM = trimdata.load()
 
 SCALARS: tuple[Spec, ...] = (
 	Spec("recipe.extends", "enum", None, "The recipe this one extends", required=True, choices=("base:afterglow",), lock="none"),
@@ -379,9 +382,12 @@ SCALARS: tuple[Spec, ...] = (
 		"Whether the Porchlight tour starts by itself",
 		choices=("autostart", "menu", "off"),
 		needs=("porchlight",),
-		unavailable={"off": "removing the tour from the disc needs trimming, which is not available on the fork disc yet (WP-RMX-14)"},
 		where="i386/remixreg.inf",
-		words=lambda v: "The welcome tour (Porchlight) no longer starts by itself; it stays in the Start menu",
+		words=lambda v: (
+			"The welcome tour (Porchlight) is left off the installed system: its program, Start menu entry and Run value"
+			if v == "off"
+			else "The welcome tour (Porchlight) no longer starts by itself; it stays in the Start menu"
+		),
 		regs=(_reg("HKLM", PORCHLIGHT, "Autostart", "REG_DWORD", _map({"menu": "0"})),),
 	),
 	Spec(
@@ -480,6 +486,42 @@ SCALARS: tuple[Spec, ...] = (
 		lock="none",
 		where="test install CD",
 		words=lambda v: f"Test boot only: the test install uses the time zone {v}",
+	),
+	Spec(
+		"trim.profile",
+		"enum",
+		"full",
+		"What to leave off the installed system: nothing (full) or a named set",
+		choices=("full", *_TRIM.profiles),
+		where="i386/reactos.inf",
+	),
+	Spec(
+		"trim.remove",
+		"list",
+		[],
+		"Groups to leave off, on top of the profile",
+		of="enum",
+		choices=_TRIM.user_groups(),
+		where="i386/reactos.inf",
+	),
+	Spec(
+		"trim.keep",
+		"list",
+		[],
+		"Groups the profile leaves off that this remix keeps",
+		of="enum",
+		choices=_TRIM.user_groups(),
+		where="i386/reactos.inf",
+	),
+	Spec(
+		"trim.files",
+		"list",
+		[],
+		"Expert: installed files to leave off, each one Setup installs from reactos.inf",
+		of="string",
+		max=260,
+		pattern=r"[Cc]:\\(?:[Rr][Ee][Aa][Cc][Tt][Oo][Ss]|[Pp]rogram [Ff]iles)\\[^<>:\"|?*]+",
+		where="i386/reactos.inf",
 	),
 	Spec(
 		"image.size_mib",
@@ -622,10 +664,10 @@ RL_PREFIXES = {
 	"sounds.": (
 		"Sound schemes are not part of the fork disc's recipe; add sound files with [[files]] and a .reg file under [registry] files"
 	),
-	"trim.": "Trimming is not available on the fork disc yet (WP-RMX-14)",
 	"regional.": "Regional formats are not a recipe key on the fork disc; set them in a .reg file under [registry] files",
 }
 RL_KEYS = {
+	"trim.extra": "Use trim.files, which names installed paths (each one a file Setup installs from reactos.inf), or a trim.remove group",
 	"iso.setup_theme": "The visual style comes from appearance.scheme on the fork disc; there is no separate setting to turn it off",
 	"iso.live_wallpapers": "The live disc takes the same wallpapers as the installed system; there is no separate setting",
 	"iso.exclude_reg": "rl's settings files do not exist on the fork disc, so there is nothing to leave out",
@@ -693,6 +735,32 @@ def _table_json(table: Table) -> dict:
 	}
 
 
+def _trim_json() -> dict:
+	"""What the app shows for the trim: the profiles and the groups a remix may name, with the words and sizes of the data."""
+	return {
+		"profiles": [
+			{"id": "full", "title": "Full", "summary": "Nothing is left off", "groups": []},
+			*(
+				{"id": item.id, "title": item.title, "summary": item.summary, "groups": list(item.groups)}
+				for item in _TRIM.profiles.values()
+			),
+		],
+		"groups": [
+			{
+				"id": group.id,
+				"title": group.title,
+				"summary": group.summary,
+				"needs": list(group.needs),
+				"addon": group.addon,
+				"installed_bytes": group.installed_bytes,
+				"parts_bytes": group.parts_bytes,
+			}
+			for group in sorted(_TRIM.groups.values(), key=lambda item: item.id)
+			if group.user
+		],
+	}
+
+
 def document() -> dict:
 	"""The schema in INTERFACES.md's shape: what `remix-engine schema --json` prints."""
 	return {
@@ -700,6 +768,7 @@ def document() -> dict:
 		"engine": {"name": "remix-engine", "version": __version__},
 		"base_kinds": list(BASE_KINDS),
 		"keys": [*(_spec_json(spec) for spec in SCALARS), *(_table_json(table) for table in TABLES)],
+		"trim": _trim_json(),
 	}
 
 
