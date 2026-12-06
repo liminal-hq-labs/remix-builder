@@ -610,6 +610,7 @@ dependencies = [
  "remix-model",
  "remix-preview",
  "remix-sources",
+ "serde",
  "serde_json",
  "sha2",
  "shell-words",

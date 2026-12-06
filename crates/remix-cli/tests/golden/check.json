@@ -1,0 +1,65 @@
+{
+  "downloads": [],
+  "estimate": {
+    "boot_minutes": 0,
+    "build_minutes": 3
+  },
+  "items": [
+    {
+      "code": null,
+      "id": "folder",
+      "state": "ready",
+      "text": "The folder is a remix and up to date"
+    },
+    {
+      "code": null,
+      "id": "engine",
+      "state": "ready",
+      "text": "remix-engine 0.1.0 was found"
+    },
+    {
+      "code": null,
+      "id": "recipe_lock",
+      "state": "ready",
+      "text": "Recipe and lock agree"
+    },
+    {
+      "code": null,
+      "id": "files",
+      "state": "ready",
+      "text": "Every locked file is there and unchanged"
+    },
+    {
+      "code": null,
+      "id": "sources",
+      "state": "ready",
+      "text": "No sources are packaged"
+    },
+    {
+      "code": null,
+      "id": "doctor",
+      "state": "ready",
+      "text": "The tools a build needs are installed"
+    },
+    {
+      "code": null,
+      "id": "base",
+      "state": "ready",
+      "text": "The base disc and its kit are there"
+    },
+    {
+      "code": null,
+      "id": "disk",
+      "state": "ready",
+      "text": "13.8 GB free on the work folder"
+    },
+    {
+      "code": null,
+      "id": "kvm",
+      "state": "skipped",
+      "text": "Not needed: there is no test boot"
+    }
+  ],
+  "ready": true,
+  "warnings": []
+}

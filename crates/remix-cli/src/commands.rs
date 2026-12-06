@@ -18,28 +18,11 @@ pub struct NotBuilt {
 }
 
 /// Every command that is not built yet.
-pub const NOT_BUILT: [NotBuilt; 4] = [
-	NotBuilt {
-		name: "preview",
-		package: "WP-RMX-8",
-		package_name: "Preview and wallpaper conversion",
-	},
-	NotBuilt {
-		name: "check",
-		package: "WP-RMX-7",
-		package_name: "Build driver",
-	},
-	NotBuilt {
-		name: "build",
-		package: "WP-RMX-7",
-		package_name: "Build driver",
-	},
-	NotBuilt {
-		name: "verify",
-		package: "WP-RMX-7",
-		package_name: "Build driver",
-	},
-];
+pub const NOT_BUILT: [NotBuilt; 1] = [NotBuilt {
+	name: "preview",
+	package: "WP-RMX-8",
+	package_name: "Preview and wallpaper conversion",
+}];
 
 /// The row for `name`.
 pub fn find(name: &str) -> Option<&'static NotBuilt> {

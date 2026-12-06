@@ -1,0 +1,21 @@
+[
+  "SHA256SUMS",
+  "build.events.jsonl",
+  "build.log",
+  "licences/AFTERGLOW-CHANGES.txt",
+  "licences/CREDITS.txt",
+  "licences/INVENTORY.txt",
+  "licences/LICENSES/COPYING",
+  "licences/LICENSES/LICENSE-APACHE",
+  "licences/LICENSES/LICENSE-MIT",
+  "licences/README-AFTERGLOW.txt",
+  "licences/REMIX-CHANGES.txt",
+  "licences/REMIX-README.txt",
+  "licences/SHA256SUMS",
+  "licences/SOURCE.txt",
+  "licences/WARNINGS.txt",
+  "licences/inventory.json",
+  "receipt.json",
+  "sunset.iso",
+  "sunset.payload.json"
+]

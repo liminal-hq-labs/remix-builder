@@ -13,6 +13,7 @@
 // A command fails once and exits, so the size of its error does not matter.
 #![allow(clippy::result_large_err)]
 
+mod build;
 mod cli;
 mod cmd;
 mod commands;
