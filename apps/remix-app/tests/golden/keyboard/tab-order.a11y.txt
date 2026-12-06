@@ -10,6 +10,7 @@ Start
 	Button: Use Dark
 	Button: Use Kiosk
 	Button: Use Quill-style
+	Button: Use Quill try-me
 	Button: Use Retro
 	TextInput: Name
 	TextInput: Folder

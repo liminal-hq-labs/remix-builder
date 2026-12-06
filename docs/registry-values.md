@@ -17,7 +17,7 @@ Set by `remixreg.inf` for the default user. A key at its default writes nothing.
 
 | Key | Values (default first) | Registry value it writes |
 |---|---|---|
-| `desktop.hide_icons` | `false`, `true` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` `HideIcons` (`REG_DWORD`) 1. This is what `rl`'s `hide-desktop-icons` wrote; unproven on the fork until WP-RMX-9 boots it |
+| `desktop.hide_icons` | `false`, `true` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` `HideIcons` (`REG_DWORD`) 1. This is what `rl`'s `hide-desktop-icons` wrote; the WP-RMX-9 test boot observed the value in both hives and the fork's shell still showing every desktop icon (`NoDesktop` did not help either); a follow-up is investigating |
 | `desktop.icon_size` | 32, any whole number from 16 to 48 | `HKCU\Control Panel\Desktop\WindowMetrics` `Shell Icon Size` (`REG_SZ`) |
 | `mouse.linear` | `false`, `true` | `HKCU\Control Panel\Mouse` `MouseSpeed`, `MouseThreshold1` and `MouseThreshold2` (`REG_SZ`), each `"0"` |
 | `desktop.remove_links` | a list of link names | no registry value: the first logon deletes the named links from `All Users\Desktop` |
