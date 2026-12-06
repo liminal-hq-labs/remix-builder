@@ -14,9 +14,7 @@ from remix_engine import cli
 from remix_engine.errors import EngineError
 from remix_engine.work import DEFAULT_WORK, resolve_work
 
-STUBS = {
-	"remix-image": "WP-RMX-15",
-}
+STUBS: dict[str, str] = {}  # no command is a stub now: remix-image landed with WP-RMX-15
 SRC = Path(__file__).resolve().parent.parent / "src"
 
 
@@ -31,7 +29,7 @@ def test_help_lists_every_command(capsys):
 		cli.main(["--help"])
 	assert done.value.code == 0
 	out = capsys.readouterr().out
-	for name in ("probe", "doctor", "schema", "explain", "lock", "inventory", "kit", "remix-iso", *STUBS):
+	for name in ("probe", "doctor", "schema", "explain", "lock", "inventory", "kit", "remix-iso", "remix-verify", "remix-image", *STUBS):
 		assert name in out
 
 
