@@ -132,6 +132,15 @@ jobs:
         with:
           shared-key: remix-builder
 
+      # The CLI's tests run the fake engine, which is Python 3.12 or later, and the pinned image has no python3. It is a container job
+      # running as root on Ubuntu 24.04 (Python 3.12), so apt provides it; actions/setup-python would download a build that links
+      # against the runner, not the container. The tests need no disc tools: they use the fake engine, not the real one.
+      - name: Install Python
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3
+          python3 --version
+
       - name: Run the tests
         run: cargo test --workspace --locked
 
