@@ -1,51 +1,58 @@
 # Recipe keys and patterns
 
-Every change a remix can make is a recipe key, validated against `rl schema --json` (RMX-2). The registry values the Afterglow fork reads are proposals in [registry-values.md](registry-values.md). Written from the remix builder plan of 2026-12-03 (`PLAN.md` in `~/Documents/Liminal HQ/Remix builder/`, which stays outside the repository); numbers such as 3.3 or §2.1 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
+Every change a remix can make is a recipe key, validated against `remix-engine schema --json` (RMX-2). The committed copy is `engine/schema/recipe-schema.json`, and a test fails when it differs from the command's output. The registry values the Afterglow fork reads are in [registry-values.md](registry-values.md). Written from the remix builder plan of 2026-12-03 (`PLAN.md` in `~/Documents/Liminal HQ/Remix builder/`, which stays outside the repository) and rewritten for the fork base by WP-RMX-1; numbers such as 3.3 or §2.1 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
+
+The remix recipe is `remix.toml` and nothing else. It starts with `[recipe] extends = "base:afterglow"`, which means the defaults in the kit's `base.json`; there is no chain of recipes beyond that. Arrays of tables (`[[shortcuts]]`, `[[files]]`, `[[startup]]`, `[[components]]`, `[[wallpapers.extra]]`) replace the base's, and the base has none of its own in the recipe: its desktop links belong to the disc and change only through `desktop.remove_links`. Code: `engine/src/remix_engine/schema.py` (the table), `recipe.py` (load, validate, resolve) and `lockfile.py`.
 
 ## What a user can change
 
-Every row is a recipe key. "Exists" means `recipe.py`'s `SCHEMA` has it today; "new" means it must be added, with the lock entry named. The disc column says how the delta applies it.
+Every row is a recipe key. "Needs" names the kit `features` the key requires when it is set to something other than its default; a kit without the feature refuses the key with `key.unsupported`, and with no kit the need is reported as unchecked. The disc column says where WP-RMX-3 applies it, and the lock column says which block of `remix.lock.json` records it.
 
-| User change | Recipe key | Status | On the disc | Lock entry |
+| User change | Recipe key | Needs | On the disc | Lock entry |
 |---|---|---|---|---|
-| Which published disc | `[base]` `release`, `url` or `iso_path`, `iso_sha256`, `kit_sha256` | new | the input | `base`: all four keys |
-| Remix identity | `[remix]` `title`, `author`, `contact`, `version`, `pattern`, `distribution` (`private`, `public` or `commercial`; it only shapes warnings, 3.4) | new | `NOTICE.txt`, `CHANGES.txt`, the package's `SOURCE.txt` | `remix`: the table's canonical JSON SHA-256 |
-| Colour scheme (palette) | `appearance.scheme`: `dusk` (default), `dusk-light`, `ember`, `ember-light`, `aurora`, `aurora-light`, `graphite`, `graphite-light` | new | Afterglow's `desktop/schemes/<scheme>.reg` added to the settings files after `apply_reg` (first logon and live registry). The eight are the schemes the pinned style holds (Afterglow `desktop/README.md`, `desktop/schemes/` at `fd023f4f`) | `appearance.scheme` and the `.reg` file's SHA-256 inside the pinned Afterglow tar |
-| Visual style on or off | `iso.setup_theme` (`afterglow` or `stock`) | exists | `[Shell]` of `unattend.inf` (RL-85.3) | `iso` (exists) |
-| Wallpaper list | `wallpapers.scenes` (`"all"`, a list, `[]`), `wallpapers.replace_stock` | exists | the BMPs in the cabinet (`ReactOS\Web\Wallpaper`) and the live folder | `wallpapers.scenes` (exists) |
-| The user's own wallpapers | `[[wallpapers.extra]]` `source`, `name` (the list name), `component` | new | a 24-bit BMP at the display size, made by the Rust front end (fill crop, as RL-58), in the cabinet and live folder | `wallpapers.extra`: the source's and the rendered BMP's SHA-256 |
-| Default wallpaper and its fit | `settings.wallpaper`, `settings.wallpaper_style` | exists | the `display` settings file | via `settings` (lock v2, WP-RL-TRUST-2) |
-| Desktop icon size, display size | `settings.icon_size`, `settings.display_width`, `settings.display_height` | exists | the `display` settings file | via `settings` |
-| Small switches (hide desktop icons, linear mouse, Canadian formats, pointer defaults, quiet) | `[settings.reg_switches]` a table of named settings file to `true` or `false` | new | resolved onto `settings.reg_files`: the inherited list, minus the names switched off, plus the names switched on in the order `guest/reg/` defines | the resolved list and each named file's SHA-256 |
-| Regional formats | `regional.formats`: `canada` or `none` | new (sugar over `regional-canada`, so the app does not have to repeat the base's whole `reg_files` list, which a child list replaces) | the first logon runs it only for locales 0409 and 1009, as today | the resolved list |
-| Shortcuts | `[[shortcuts]]` (all keys exist: `name`, `target`, `arguments`, `working_dir`, `description`, `icon`, `icon_index`, `show`) and `settings.remove_desktop_shortcuts` | exists | `LNKnn.LNK` in the cabinet, copied at the first logon (RL-81.6); live desktop links (RL-84.7) | new in lock v2: each shortcut's canonical JSON |
-| Shortcut icons | `shortcuts[].icon` pointing at an `.ico` the remix adds | exists | the `.ico` in the cabinet | the file's SHA-256 (exists for `[[files]]`) |
-| Extra files and bundled apps | `[[files]]` `source`, `destination` (exist) plus `component` (new, optional) | partly new | in the cabinet; a folder outside the system folder goes through the first logon (RL-85.9) | `files` (exists) plus `component` |
-| Components (who made it, under what licence; optional) | `[[components]]` `id` (required), `name`, `licence` (SPDX expression or free text), `copyright`, `licence_files`, `source` (URL, or `included`), `source_note`, `homepage` | new | listed in `NOTICE.txt`; texts in `LICENSES/` | `components`: each licence file's SHA-256 |
-| Apps built from source | `[builds.NAME]` (exists), plus a `component` key (new) | partly new | outputs written by `[[files]]` `built:NAME/FILE` | `builds` (exists) |
-| Sound scheme and samples | `sounds.scheme`, `sounds.samples` | exists | files in the cabinet and the generated settings file | `sounds` (exists) |
-| Start programs at logon | `.reg` paths in `settings.reg_files` (exists, as `quill-run.reg` does) and, for the app's form, `[[startup]]` `name`, `command` (new) which `rl` turns into a generated `remix-run.reg` | partly new | a settings file applied at the first logon | the generated file's SHA-256 |
-| System trim | `trim.profile`, `trim.extra` | exists | **not on the ISO yet**: `rl iso` refuses a trim (RL-85.2). Planned mechanism: `reactos.inf` `[SourceFiles]` removals (`isotree.remove_source_files`, already used for the stock wallpapers) plus the shortcut removals. The app shows the choice, disabled, with the reason | `trim_lists` (exists) |
-| Boot menu names | `boot.entry_name` (default `ReactOS (Afterglow)`, from `patch_boot.ENTRY_NAME`), `boot.media_title` (default `ReactOS (Afterglow) Boot Media`) | new | the disc's `freeldr.ini` (`MENU_EDITS`) and the installed menu `FLA1.INI` regenerated by `patch_boot.afterglow_menu` with the new name; its pinned result SHA-256 becomes a computed and recorded one | `boot`: both strings and the resulting `FLA1.INI` SHA-256 |
-| Volume label | `iso.volume` (up to 32 letters, digits, spaces and underscores) | exists | `write_iso` | `iso` (exists) |
-| Live environment wallpapers | `iso.live_wallpapers` | exists | the live folder | `iso` (exists) |
-| Settings left out of the disc | `iso.exclude_reg` | exists | first logon and live registry | `iso` (exists) |
-| Packaged sources | `[sources] include` (source ids from the kit's catalogue, 3.5) | new | `out/licences/source/`, not the disc; `SOURCE.txt` and `NOTICE.txt` say what is included | each included id's URL, SHA-256 and size |
-| Output target | `remix.target`: `iso` (default) or `v86` (later, the QAGRR path) | new | `iso` is this plan; `v86` runs the full `rl install`, `rl image`, `rl parts` path | `remix.target` |
+| The recipe it extends | `[recipe] extends`, always `"base:afterglow"` | | nothing | none |
+| Which base | `[base] kind` (`afterglow-fork`), `iso_path`, `iso_sha256` (required), `kit_path`, `kit_sha256` | | the input disc and kit; `iso_sha256` must be the kit's disc, `kit_sha256` the kit's own sum | `base` |
+| Remix identity | `[remix]` `title` (required, at most 64), `author`, `contact`, `version`, `pattern` (set by `remix init`, recorded only) | | the licence package and notices | `remix.sha256` |
+| Who it is for | `remix.distribution`: `private` (default), `public`, `commercial`; only warnings change | `fork-commit` for `public` and `commercial` | nothing on the disc | `keys` |
+| Output target | `remix.target`: `iso` (default) or `v86`, which adds `remix-image` | | the `v86` image beside the disc | `keys` |
+| Colour palette | `appearance.scheme`: `dusk` (default), `dusk-light`, `ember`, `ember-light`, `aurora`, `aurora-light`, `graphite`, `graphite-light`, `indigo`, `indigo-light` | `themes-10` | `[Shell] CustomDefaultThemeFile` names `<scheme>.theme` in both answer files | `keys` |
+| Default wallpaper | `wallpapers.default`: a base wallpaper's name or an extra's name; the theme's own when unset | `themes-10` | a generated `remix.theme` in the cabinet | `keys` |
+| Wallpaper fit | `wallpapers.fit`: `fill` (default), `fit`, `stretch`, `centre`, `tile` | | `WallpaperStyle` and `TileWallpaper` in `remix.theme` | `keys` |
+| The user's own wallpapers | `[[wallpapers.extra]]` `source` (a 24-bit BMP in `wallpapers/`; the Rust side converts, RMX-34), `name`, `component`, `original` (the picture it came from) | | copied to `Web\Wallpaper` in the cabinet and the live folder | `wallpapers`: both files' SHA-256 |
+| Hide the desktop's icons | `desktop.hide_icons` (`false`) | | `HideIcons` (see [registry-values.md](registry-values.md)) | `keys` |
+| Desktop icon size | `desktop.icon_size`, 16 to 48 (32) | | `Shell Icon Size` | `keys` |
+| Remove stock desktop links | `desktop.remove_links`, a list of link names | | the first logon deletes them from `All Users\Desktop` | `keys` |
+| Linear mouse | `mouse.linear` (`false`) | | `MouseSpeed`, `MouseThreshold1` and `MouseThreshold2` set to `0` | `keys` |
+| Typography | `typography.ui_face` (`afterglow-ui`; `adwaita-sans` is refused until the disc carries it), `smoothing` (`standard`, `cleartype`, `off`), `orientation` (`rgb`, `bgr`), `hinting` (`light`, `full`, `none`), `stem_darkening` (`true`), `contrast` (1000 to 2200, 1400) | `ui-font` for the face, `typography` for the rest | the registry values in [registry-values.md](registry-values.md), through `i386/remixreg.inf` | `keys` |
+| Welcome tour | `welcome.tour`: `autostart` (default), `menu`; `off` is refused until trimming exists on the fork disc (WP-RMX-14) | `porchlight` | `Autostart` = 0 in the machine key | `keys` |
+| Shortcuts | `[[shortcuts]]` `name`, `target`, `arguments`, `working_dir`, `description`, `icon`, `icon_index`, `place` (`desktop` or `programs`), `folder` | | `.lnk` files made at build and copied at the first logon | `shortcuts`: each row |
+| Extra files and bundled apps | `[[files]]` `source` (under `files/`), `destination` (a Windows path under `C:\`), `component` | | in the cabinet when the destination is under `C:\ReactOS\`, else copied at the first logon | `files`: each source's SHA-256 and size |
+| Start programs at logon | `[[startup]]` `name`, `command` | | a `Run` value for every new user | `remix.sha256` |
+| Your own registry files | `[registry] files`, a list of `.reg` paths under `reg/` | | each converted to `AddReg` lines (RMX-21) | `reg_files`: each file's SHA-256 |
+| Components (who made it, under what licence; optional) | `[[components]]` `id` (required), `name`, `licence`, `copyright`, `licence_files` (under `licences/`), `source`, `source_note`, `homepage` | | the licence package and notices | `components`: each licence file's SHA-256 |
+| Packaged sources | `[sources] include`, a list of source ids from the kit's catalogue | | `out/licences/source/`, not the disc | `sources`: each id's URL, SHA-256 and size |
+| Boot menu names | `boot.media_title`, `boot.setup_name`, `boot.live_name`: start `ReactOS (`, close the bracket, printable ASCII, no double quote, at most 64 characters (RMX-9) | | the disc's `freeldr.ini` only; the installed entry stays `ReactOS (Afterglow)` | `keys` |
+| Volume label | `iso.volume`, up to 32 of letters, digits, spaces and underscores (`Afterglow`) | | the disc writer | `keys` |
+| Test install | `[install]` `computer_name`, `owner_name`, `locale`, `time_zone` | | **test boot only**: the test install CD and the `v86` image, never the published disc | none; they never reach the lock's `keys`, and a `public` or `commercial` remix cannot set them |
+| The `v86` image | `[image]` `size_mib` (4096), `chunk` (8388608), `level` (19), `audio` (`ac97`, `none`), `memory_mb` (256), only with `remix.target = "v86"` | | WP-RMX-15 | `keys` |
 
-Lock: a remix writes `remix.lock.json` beside `remix.toml`. It is `rl lock`'s document (with the lock v2 work in WP-RL-TRUST-2 when that lands) plus a `base` block (ISO and kit sums), a `remix` block and the `components` block. `rl verify` and `remix check` fail on drift, as for any recipe.
+**Gone.** Every `rl` key a pattern might still carry is refused with `key.unsupported` and a sentence that says why: `iso.setup_theme`, `wallpapers.scenes`, `wallpapers.replace_stock`, `settings.*` (with `settings.reg_switches`), `sounds.*`, `trim.*` (not available on the fork disc yet, WP-RMX-14), `iso.live_wallpapers`, `iso.exclude_reg`, `regional.formats` and `boot.entry_name`. A key that is not in the schema at all is refused with `key.invalid`.
+
+**Resolving.** A key left out resolves to its default (the kit's, for the boot names and the volume label). A key set to its default is accepted and writes nothing, so the lock's `keys` holds only the published scalar keys whose value differs from the default. `remix-engine explain` says what each key that is not at its default changes and where, and lists the refused keys. `remix-engine lock` writes `remix.lock.json` in a remix folder that holds `.remix/owned`; `lock --check` exits 1 naming the first thing that drifted.
+
+Lock: a remix writes `remix.lock.json` beside `remix.toml` ([INTERFACES.md](briefs/engine/INTERFACES.md) has its shape): a `base` block (the disc and kit sums and the fork commit), `remix.sha256` (the canonical JSON of the resolved recipe minus `[base]`), the `keys`, the hashed `files`, `wallpapers`, `reg_files` and `components`, the `shortcuts` rows and the pinned `sources`. `remix-engine lock --check` and `remix check` fail on drift.
 
 ## Configuration patterns
 
 A pattern is a small TOML file in `patterns/` that is a valid recipe extending the base, plus a `[pattern]` table the tool reads and strips:
 
 ```toml
-# Dark: the Graphite scheme, the dark scenes only, desktop icons hidden.
+# Dark: the Graphite scheme, desktop icons hidden.
 [pattern]
 id = "dark"
 title = "Dark"
-summary = "Graphite colours and the dark wallpapers only"
-needs = []            # features the pattern needs; "trim-on-disc" disables it until RL-85.2 lifts
+summary = "Graphite colours and no desktop icons"
+needs = ["themes-10"]  # kit features the pattern needs; it is disabled without them
 
 [recipe]
 extends = "base:afterglow"
@@ -53,31 +60,25 @@ extends = "base:afterglow"
 [appearance]
 scheme = "graphite"
 
-[wallpapers]
-scenes = ["graphite-dark-smooth", "dusk-dark-smooth", "ember-dark-smooth", "aurora-dark-smooth", "indigo-dark-smooth"]
-
-[settings]
-wallpaper = "C:\\ReactOS\\Web\\Wallpaper\\Graphite.bmp"
-
-[settings.reg_switches]
-hide-desktop-icons = true
+[desktop]
+hide_icons = true
 ```
 
 `remix init` copies the pattern's recipe tables into `remix.toml` and records `remix.pattern = "dark"` (RMX-7), so a remix folder never depends on a pattern file's later edits.
 
-| Pattern | What it sets | Builds on the ISO target today |
+| Pattern | What it sets | Builds on the fork disc today |
 |---|---|---|
 | `afterglow` | nothing: the published disc as it is (the identity remix, used by the CI byte-identity gate) | yes |
-| `minimal` | `trim.profile = "base"`, one wallpaper, no samples | **no**: needs a trim on the disc (RL-85.2) |
-| `dark` | Graphite scheme, dark scenes, hidden desktop icons | yes |
-| `retro` | `setup_theme = "stock"` with the Afterglow wallpapers kept, 800 × 600, 16 px desktop icons… | yes (only settings files and wallpapers change); the exact list is an owner call (RMX-24) |
-| `kiosk` | one wallpaper, desktop icons hidden, stock desktop links removed, one app started at logon from `[[startup]]` | yes without trim; the trimmed version waits for RL-85.2 |
-| `quill-style` | Quill-like: an app folder, its shortcuts with their icons, a wallpaper of its own, a program started at logon, the `Sound test` link repeated (a child `[[shortcuts]]` list replaces the base's) | yes, with placeholder files the user replaces; it is a template, not QAGRR |
+| `minimal` | a trim profile | **no**: trimming is not available on the fork disc yet (WP-RMX-14) |
+| `dark` | Graphite scheme, hidden desktop icons | yes |
+| `retro` | a stock-looking desktop with 16 px icons | the exact list is an owner call (RMX-24) |
+| `kiosk` | desktop icons hidden, stock desktop links removed, one app started at logon from `[[startup]]` | yes |
+| `quill-tryme` | the Quill try-me image: an app folder, its shortcuts with their icons, a program started at logon, `remix.target = "v86"` (WP-RMX-19) | yes, with the `v86` image |
 
 ## Quill as a recipe
 
-QAGRR is already a recipe, so the builder expresses it with what it has plus one target:
+Quill's try-me page is a remix, and the engine builds it with the keys above:
 
-- On the **ISO target** today, QAGRR as written does not fit: it extends the compact recipe (a trim, refused on the disc by RL-85.2), adds `trim-extra.txt`, and needs `ac97-preinstall`, which the disc leaves out by default (`iso.exclude_reg`, RL-81.3). The `quill-style` pattern is the ISO-shaped cousin: the same kinds of changes (an app folder, shortcuts with icons, a wallpaper, a Run entry, the sixth saver as a declared component) without the trim and the AC'97 file.
-- On the **`v86` target** (WP-RMX-15), a remix runs `rl install`, `rl image`, `rl parts` and `rl manifest`, exactly as `build-with-rl.sh` does, and QAGRR becomes a remix folder: `qagrr.toml` as `remix.toml` with `remix.target = "v86"`, `[[components]]` for Quill (Apache-2.0 OR MIT), the host-link helpers and Ghostwriter, and the payload files that `build-with-rl.sh` stages today. The Quill programs still come from Quill's own build (`--build-quill`); the remix folder names them, it does not build them, unless `[builds.quill]` with a remote `script` is adopted (RMX-24).
+- On the **ISO target**, a Quill-style remix is an app folder (`[[files]]`), its shortcuts with icons (`[[shortcuts]]`), a program started at logon (`[[startup]]`), a wallpaper of its own (`[[wallpapers.extra]]`) and the app's licence declared as a component (`[[components]]`). It needs no trim and no AC'97 file.
+- On the **`v86` target** (WP-RMX-15), the same remix with `remix.target = "v86"` and an `[image]` table installs the disc in QEMU and writes the image parts Quill's page reads. The Quill programs still come from Quill's own build; the remix folder names them, it does not build them.
 - The saved v86 state stays Quill's harness (the review's advice, section 3 "Snapshot ownership").
