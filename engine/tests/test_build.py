@@ -128,3 +128,25 @@ def test_the_data_files_inside_the_archive_are_read_by_kit_and_inventory(pyz, sy
 		env={**os.environ, "PYTHONPATH": str(pyz)},
 	)
 	assert table.returncode == 0 and int(table.stdout) > 0, table.stderr
+
+
+def test_the_archive_protects_itself_and_not_the_folders_around_it(pyz, tmp_path):
+	"""A checkout protects its repository; a zipapp protects its own file, so an output beside or above it is fine."""
+	script = (
+		"from pathlib import Path; from remix_engine import safepaths; from remix_engine.image import build; import sys; "
+		"print(safepaths.REPO); out = Path(sys.argv[1]); safepaths.validate_output(out, [], Path(sys.argv[2]), 'dir'); "
+		"print(build.engine_commit())"
+	)
+	home = tmp_path / "home"
+	(home / ".git").mkdir(parents=True)
+	(home / "bin").mkdir()
+	shutil.copy(pyz, home / "bin" / "remix-engine.pyz")
+	archive = home / "bin" / "remix-engine.pyz"
+	done = subprocess.run(
+		[sys.executable, "-P", "-c", script, str(home / "out"), str(tmp_path / "work")],
+		capture_output=True,
+		text=True,
+		env={**os.environ, "PYTHONPATH": str(archive)},
+	)
+	assert done.returncode == 0, done.stderr
+	assert done.stdout.splitlines() == [str(archive), GIT_COMMIT]

@@ -76,7 +76,7 @@ def engine_commit() -> str:
 	"""The commit the engine runs from: `git rev-parse HEAD` of its checkout, else the one a zipapp recorded in its `COMMIT` file, else
 	an empty string."""
 	root = Path(__file__).resolve().parents[4]
-	if (root / ".git").exists():
+	if Path(__file__).parent.is_dir() and (root / ".git").exists():
 		done = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
 		if done.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", done.stdout.strip()):
 			return done.stdout.strip()

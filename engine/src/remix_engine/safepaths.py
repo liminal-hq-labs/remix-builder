@@ -24,7 +24,9 @@ from .log import log
 from .work import DEFAULT_WORK
 
 MARKER = ".remix-owned"
-REPO = Path(__file__).resolve().parents[3]
+_PACKAGE = Path(__file__).resolve().parent
+# The protected place: the repository root in a checkout, or the zipapp file itself (the package's "folder" is then a path through it).
+REPO = _PACKAGE.parents[2] if _PACKAGE.is_dir() else _PACKAGE.parent
 
 
 class UnsafePathError(EngineError):
