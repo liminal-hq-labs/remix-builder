@@ -75,7 +75,7 @@ my-remix/
   .remix/
     owned                    the ownership marker (as rl's .rl-owned, RL-74.1)
     journal.toml             the edits as remix commands, in order (what `remix journal` prints)
-    schema.sha256            the rl schema the folder was written against
+    schema.sha256            the engine schema the folder was written against
   out/                       written only by `remix build`, staged and promoted whole
     NAME.iso                 the remix disc
     NAME.payload.json        the remix disc's payload manifest
@@ -87,15 +87,15 @@ my-remix/
     test-boot/               after verify: screenshots, agsetup.log, the payload check report, the QEMU exit record
 ```
 
-Large and regenerable files (the downloaded base ISO and kit, the extracted tree, the test install CD, the test disk) go in `rl`'s work folder (`$RL_WORK`, default `~/.cache/reactos-liminal`), never in the remix folder.
+Large and regenerable files (the base kit, the extracted tree, the test install CD, the test disk, packaged sources) go in the engine's work folder (`$REMIX_WORK`, default `~/.cache/remix-builder`), never in the remix folder (RMX-67).
 
-**The app emits that folder, proved by a test.** The app's edits go through `remix-model` in-process (RMX-8) and append to `.remix/journal.toml`; a CI test drives the app headlessly through a scripted session, replays the journal with the CLI into a fresh folder, and requires the two folders to be byte-identical (excluding `out/`).
+**The app emits that folder, proved by a test.** The app's edits go through `remix-model` in-process (RMX-8) and append to `.remix/journal.toml`; a test drives the app headlessly through a scripted session (locally, because CI has no Lintel), replays the journal with the CLI into a fresh folder, and requires the two folders to be byte-identical (excluding `out/`).
 
 ## What a test boot proves
 
 `remix-engine remix-verify` (`remix verify`) installs the remix's test install CD onto a blank 4 GiB disk under QEMU with KVM (`pc`, Pentium III, 768 MB, `-vga std`, no network) in three runs on one disk, each ended by the guest itself: text-mode Setup from the CD, the graphical second stage, and the first logon. It then reads the installed FAT32 disk with `mtools` and compares it with the payload manifest. It proves that the fork's unchanged Setup applied what the disc carries, on one machine definition at 1024 × 768. It does not prove the published disc (which differs from the test CD only in its answers), the live environment, VirtualBox, UEFI, real hardware or `v86`.
 
-Facts settled on the proxy disc (fork commit `65534646`, 2026-12-06), each with its evidence frame in `~/Documents/Liminal HQ/Remix builder/WP-RMX-9/` (see `NOTES.md` there):
+Facts settled on the proxy disc (fork commit `65534646`, 2026-12-06; the hide-icons result on the same disc, and the `v86` image on the `19688d0` disc), each with its evidence frame in `~/Documents/Liminal HQ/Remix builder/WP-RMX-9/` (see `NOTES.md` there):
 
 - **Setup reads a second cabinet and a second hive INF.** `Cabinet = remix.cab` and `AddReg = remixreg.inf,AddReg` are applied: every `install.files` entry is on the installed disk with its SHA-256, and every `install.registry` value is in the Default User hive and in the first user's `NTUSER.DAT` (`full/`, `kitchen/`).
 - **A remix theme takes effect.** With `[Shell] CustomDefaultThemeFile` naming `remix.theme` (the Ember `.theme` with another wallpaper), the first user's hive holds `ThemeManager\ColorName = Ember`, `Wallpaper = ...\WP9Wall.bmp`, and the desktop shows the Ember window colours and the new wallpaper (`full/screenshots/desktop.png`). The Default User hive keeps the stock values; the theme is applied when the user is created. The Appearance page's preselection was not looked at by hand.

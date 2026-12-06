@@ -30,12 +30,27 @@ What the screens need ([app-screens.md](app-screens.md), "What the screens need 
 | Tables with columns | S4's tables | `widgets/table.rs`: Lintel's rows and columns, a header, separators and a root widget with the `Table` role. Wanted: a table widget with sortable columns and row selection |
 | Find in the log view | S8's Find | WP-RMX-11: filter only |
 
-Smaller things found while building the screens, for Lintel's lead: a text field has `on_submit` but no message when it loses focus, so the app commits drafts on Enter and when a screen is left; `TextField::description` is read by assistive technology but not drawn, so the app draws its own hints; a sidebar row has no badge; a dialog whose content is wider than its window widens the whole window layout and pushes its buttons off the edge, so every dialog gives its text a width.
-
 The tree view the plan listed as a gap exists now (`Tree`, `TreeItem` in Lintel's `docs/lists.md`), so S9's "Show changes" can use it; whether it shows sizes in a second column is not checked.
+
+## Fixes wanted from Lintel
+
+Nothing in Lintel was patched from here; each item has a workaround in the app, named with its decision.
+
+1. **`PaintCx::image(Image, Rect)`**, so a widget can draw a picture; the thumbnails, the preview and the test-boot pictures are rectangle grids meanwhile, coarse at 1024 × 768 (RMX-205).
+2. **An app hook in `lintel-i18n`** and an exported `TextMeasure` adapter, so the app's catalogue and `text.rs` copies can go (RMX-60, RMX-204).
+3. **A focus request that names a widget or region from `update`** (a `Command::Focus` taking a name or a region id), so `F6` and `Shift+F6` can cycle the sidebar, the content and the status bar, `Ctrl+L` can focus the log and `Ctrl+F` a filter field (RMX-223, RMX-224).
+4. **Find in the log view**; the app has the filter only (RMX-37, RMX-216).
+5. **A table widget** with columns, sorting, keyboard row selection and a per-row action whose accessible name includes the row (S4's "Remove" on every row, S7's "Declare…") (RMX-205).
+6. **A `Button` with an accessible name apart from its visible label**, so S7's "Declare… {path}" can show a short label at 200% (RMX-230).
+7. **A child window that can be sent messages from the main window**, so D6 can show its own progress (RMX-218), and one that resizes when the text scale changes while it is open.
+8. **Text fields:** a message when a field loses focus (the app commits drafts on Enter and when a screen is left, RMX-206) and a drawn `description` (it is read by assistive technology only).
+9. **Sidebar:** a badge, and a row that grows with or wraps its text instead of a fixed 40 px row, so a long label at 200% does not overlap its neighbour (RMX-226).
+10. **Dialogs and messages:** a dialog whose content is wider than its window should clip or wrap, not widen its layout and push its buttons off the edge (a 640 px `Label` in a 560 px `Dialog`); `MessageDialog` should wrap its message and note, which today run past the window and, under right to left, start left of it (the app widens the window, RMX-226).
+11. **A scroll view that scrolls sideways** when its content is wider than the window, so a wide table is reachable at 200% in a small window.
+12. **Menu items' accessibility nodes should carry their shortcut** (AccessKit `keyboard_shortcut`); the key is drawn but not in the tree, so a screen reader does not say "Ctrl+B".
 
 ## Not verified
 
 - The app on Wayland, on a real GNOME or KDE session, on Windows, with the GPU backend or with a screen reader. Only an Xvfb run with the CPU renderer was looked at.
 - Lintel's widget behaviour beyond what its own `docs/progress.md` claims; this page did not re-run Lintel's tests.
-- Budgets: the plan's 500 ms cold start, 200 MB resident and 25 MB binary for the app were not measured.
+- Budgets: measured on Xvfb with the CPU renderer only (first frame under 100 ms, 37 MB resident, a 16.6 MB binary); not on a desktop session.

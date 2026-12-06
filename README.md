@@ -14,7 +14,7 @@ Pick a pattern, change the colours, wallpapers, shortcuts and programs, and get 
 
 Remix Builder is unofficial: it is not made, endorsed or supported by the ReactOS Project, and the licence package it writes is not legal advice.
 
-> **Status:** experimental, and no remix disc can be made yet. Every `remix` command works — the folder, its edits and journal, the preview, the licence manager, and `check`, `build` and `verify` against a test engine — and the engine reads the base disc, resolves and locks recipes and builds the base kit. Writing the remix disc, the test boot, the `v86` image and the app's screens are still being built. There are no releases.
+> **Status:** experimental. On a Linux machine with KVM, the `remix` command line builds a remix disc of the Afterglow Remaster, test-boots it in QEMU, and builds the `v86` disk image that Quill's Try ReactOS page boots. The app has every screen but runs only from a local build beside the Lintel toolkit. Nothing has been released or run on GitHub CI yet, and the base is a locally built fork disc until the fork publishes one.
 
 ## What it's for
 
@@ -26,12 +26,15 @@ Remix Builder is unofficial: it is not made, endorsed or supported by the ReactO
 
 ## Install and run
 
-Nothing to install yet. From source, with the pinned Rust toolchain and Python 3.12 or later:
+Nothing is released yet. From source, with the pinned Rust toolchain, Python 3.12 or later and the disc tools `remix doctor` lists:
 
 ```sh
-cargo run -p remix-cli -- --help
-PYTHONPATH=engine/src python3 -P -m remix_engine --help
+cargo run -p remix-cli -- doctor
+cargo run -p remix-cli -- init ~/Remixes/mine --pattern dark --base-iso AFTERGLOW.iso
+cargo run -p remix-cli -- --dir ~/Remixes/mine build --test-boot
 ```
+
+`bash packaging/cli/build.sh VERSION OUTDIR` makes the self-contained command-line bundle (`remix` with the engine zipapp), as [docs/packaging.md](docs/packaging.md) describes.
 
 ## Documentation
 
