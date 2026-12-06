@@ -32,6 +32,11 @@ startup = [
 	{ name = "HostLink", command = "C:\\Quill\\HOSTLINK.EXE" },
 	{ name = "HostLinkTray", command = "C:\\Quill\\HLTRAY.EXE" },
 ]
+# The Windows 3.x shortcut needs the kit's optional-winevdm: QUILL.EXE reaches WineVDM only through otvdmw.exe, which keeps the command line.
+shortcuts = [
+	{ name = "Quill", target = "C:\\Quill\\QUILL32.EXE", arguments = "C:\\Quill\\DEMO.QLD", working_dir = "C:\\Quill", description = "Quill, opening the demo letter", icon = "C:\\Quill\\QUILLDESK.ICO", place = "desktop" },
+	{ name = "Quill (Windows 3.x, slow)", target = "C:\\Program Files\\otvdm\\otvdmw.exe", arguments = "C:\\Quill\\QUILL.EXE C:\\Quill\\DEMO16.QLD", working_dir = "C:\\Quill", description = "Quill, Windows 3.x build, opening the demo letter; slow, WineVDM inside the emulator", icon = "C:\\Quill\\QUILL31DESK.ICO", place = "desktop" },
+]
 
 [pattern]
 id = "quill-tryme"
@@ -80,16 +85,6 @@ default = "Quill Afterglow"
 source = "wallpapers/quill-afterglow.bmp"
 name = "Quill Afterglow"
 component = "quill"
-
-# The Windows 3.x shortcut (otvdmw.exe, optional-winevdm) waits until the installed path of otvdmw.exe is confirmed.
-[[shortcuts]]
-name = "Quill"
-target = "C:\\Quill\\QUILL32.EXE"
-arguments = "C:\\Quill\\DEMO.QLD"
-working_dir = "C:\\Quill"
-description = "Quill, opening the demo letter"
-icon = "C:\\Quill\\QUILLDESK.ICO"
-place = "desktop"
 
 [[components]]
 id = "quill"
