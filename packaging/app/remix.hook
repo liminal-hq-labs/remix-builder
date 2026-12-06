@@ -1,0 +1,18 @@
+#!/bin/sh
+# Sourced by the AppImage's AppRun: points the app at the bundled `remix` and engine, and says what the host must supply.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# The engine and its tools (python3 3.12 or later, xorriso, QEMU and the rest of `engine.toml`) are not in the image: they come from
+# the host. Nothing is blocked here; the app opens and its doctor page lists what is missing.
+
+: "${REMIX_BIN:=$APPDIR/bin/remix}"
+: "${REMIX_ENGINE:=$APPDIR/share/remix-builder/remix-engine.pyz}"
+export REMIX_BIN REMIX_ENGINE
+
+if [ ! -f "$REMIX_ENGINE" ] && [ ! -d "$REMIX_ENGINE" ]; then
+	echo "Remix Builder: the engine is missing at $REMIX_ENGINE; set REMIX_ENGINE to a remix-engine.pyz." >&2
+elif ! command -v python3 >/dev/null 2>&1; then
+	echo "Remix Builder: python3 3.12 or later is not installed. The engine runs on the host's Python, and it needs xorriso, QEMU and the other tools in engine.toml too. See REQUIREMENTS.md in the app's tarball, or run: remix doctor" >&2
+fi
