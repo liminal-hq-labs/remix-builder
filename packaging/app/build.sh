@@ -9,8 +9,8 @@
 # Writes OUTDIR/remix-builder-VERSION-x86_64-linux.tar.gz (the CLI bundle's tree plus `bin/remix-builder`, a desktop file, the icon in
 # hicolor sizes and AppStream metadata), OUTDIR/remix-cli-VERSION-x86_64-linux.tar.gz, `SHA256SUMS` for both, and
 # OUTDIR/Remix_Builder-VERSION-x86_64.AppDir. Local only: the app depends on Lintel by a path CI does not have (RMX-1.2), so it
-# needs a Lintel clone beside this repository. If `appimagetool` is on the path the AppImage is made too; otherwise `README.md`
-# here gives the exact command. Needs `rsvg-convert` for the icon sizes. Nothing is published.
+# needs a Lintel clone beside this repository. If `appimagetool` is on the path a plain AppImage is made too; the real one is made by `build-appimage.sh`, and `README.md`
+# here says how. Needs `rsvg-convert` for the icon sizes. Nothing is published.
 
 set -euo pipefail
 
@@ -108,7 +108,7 @@ if command -v appimagetool >/dev/null; then
 		exit 1
 	fi
 else
-	echo "build.sh: appimagetool is not installed, so no AppImage was made; see packaging/app/README.md" >&2
+	echo "build.sh: no AppImage here; packaging/app/build-appimage.sh makes it from the tarball (see packaging/app/README.md)" >&2
 fi
 
 (cd "$outdir" && sha256sum "$name.tar.gz" "remix-cli-${version}-x86_64-linux.tar.gz" >SHA256SUMS)

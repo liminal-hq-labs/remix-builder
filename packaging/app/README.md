@@ -11,21 +11,32 @@ needs the repository beside a Lintel clone, `rsvg-convert` and the Rust toolchai
 - `remix-builder-VERSION-x86_64-linux.tar.gz` — the CLI bundle's tree plus `bin/remix-builder`, `libexec/remix-builder/remix-builder` (the app itself), `share/applications/hq.liminal.RemixBuilder.desktop`, `share/metainfo/hq.liminal.RemixBuilder.metainfo.xml` and the icon in hicolor sizes (16 to 512 and scalable). Under 40 MB.
 - `remix-cli-VERSION-x86_64-linux.tar.gz` — the CLI bundle (see `packaging/cli`).
 - `SHA256SUMS` for both.
-- `Remix_Builder-VERSION-x86_64.AppDir` — the same files under `usr/`, with `AppRun`, the desktop file and the icon at the root.
+- `Remix_Builder-VERSION-x86_64.AppDir` — the same files under `usr/`, with `AppRun`, the desktop file and the icon at the root (the plain AppDir; the AppImage is made by `build-appimage.sh`, below).
 
 `bin/remix-builder` is a short script: the app runs `remix` from `$REMIX_BIN` or the path, so the script points `REMIX_BIN` at the `remix` beside it, then starts the real binary. `remix` finds `share/remix-builder/remix-engine.pyz` relative to itself.
 
 ## The AppImage
 
-`appimagetool` is not part of the build and nothing downloads it. If it is on the path, `build.sh` makes `Remix_Builder-VERSION-x86_64.AppImage` (under 45 MB). Otherwise, to make it by hand:
+```sh
+bash packaging/app/build-appimage.sh VERSION OUTDIR [APP_TARBALL]
+```
 
-1. Download a release of `appimagetool-x86_64.AppImage` from `https://github.com/AppImage/appimagetool/releases` into `~/.cache/remix-builder/tools/`, check its SHA-256 against the value the release publishes, and `chmod +x` it. Never put it in the repository.
-2. Run it on the AppDir `build.sh` wrote. Add `--appimage-extract-and-run` if FUSE is not available:
+takes the app tarball `build.sh` wrote (`OUTDIR/remix-builder-VERSION-x86_64-linux.tar.gz` unless a path is given) and writes `OUTDIR/Remix_Builder-VERSION-x86_64.AppImage` and its `.sha256` (about 13 MB, under the 45 MB budget). It needs Docker and network access; nothing else is installed on the host and nothing is published.
 
-   ```sh
-   ARCH=x86_64 ~/.cache/remix-builder/tools/appimagetool-x86_64.AppImage OUTDIR/Remix_Builder-VERSION-x86_64.AppDir OUTDIR/Remix_Builder-VERSION-x86_64.AppImage
-   ```
+It follows Liminal HQ's AppImage route (`package-arch-appimage.yml` in `liminal-hq/.github`), because Tauri's own AppImage tooling does not bundle properly and the app is not a Tauri app anyway. `docker run` starts the pinned Arch container, `ghcr.io/pkgforge-dev/archlinux@sha256:f6fc7e14…` (the digest the shared workflow pins), and inside it the script:
 
-3. The image's `AppRun` sets `REMIX_ENGINE` to the bundled `remix-engine.pyz` and `REMIX_BIN` to the bundled `remix`. Check it with `./Remix_Builder-VERSION-x86_64.AppImage --version`.
+1. does what `pkgforge-dev/anylinux-setup-action` (pinned by commit) does: installs `base-devel`, `git`, `xorg-server-xvfb`, `zsync` and friends, then fetches `quick-sharun`, `get-debloated-pkgs` and `make-aur-package` from pkgforge's `main`; adds Mesa with `get-debloated-pkgs --add-mesa --prefer-nano` as the shared workflow does;
+2. assembles an AppDir from the tarball: the real `remix-builder` binary, `remix`, `share/remix-builder/remix-engine.pyz`, the desktop file, the icon and the AppStream metadata;
+3. runs `quick-sharun` on the two binaries and on the windowing libraries the toolkit loads with `dlopen` (`libX11`, `libXcursor`, `libXi`, `libXrandr`, `libxcb`, `libxkbcommon`, the Wayland client libraries), which `ldd` cannot see;
+4. adds `bin/10-remix.hook` (`remix.hook`), which `AppRun` sources: it sets `REMIX_BIN` and `REMIX_ENGINE` to the bundled copies unless the caller set them, as `launcher.sh` does for the tarball;
+5. runs `quick-sharun --make-appimage` and `quick-sharun --test` (a start under Xvfb), and copies the image out.
 
-The AppDir carries only the app's own files: it relies on the host's C library and graphics libraries (what `ldd usr/libexec/remix-builder/remix-builder` lists), and on the host's Python 3.12 and disc tools for builds. `linuxdeploy` would bundle the libraries; it is not used.
+**Host requirements, never bundled.** The engine and its tools are not in the image: Python 3.12 or later and the tools in `engine.toml` (`xorriso`, `mkisofs` or `genisoimage`, `gcab`, `cabextract`, `mtools`, `qemu-system-i386`, `zstd`) come from the host, and a test boot wants KVM. The app opens without them. If `python3` or the engine file is missing at start-up the hook prints a message on stderr saying so, and `remix doctor` lists what is missing. `remix` inside the image: `./Remix_Builder-VERSION-x86_64.AppImage remix --json doctor`.
+
+**What is pinned.** The image digest and the setup action's commit are pinned. Arch's rolling repositories, pkgforge's debloated packages and `quick-sharun` itself are current at the time of the run, so a run can change without a change here. To bump the image, change it in `liminal-hq/.github` first and then in `build-appimage.sh`.
+
+**Not byte for byte the same twice.** `quick-sharun` maps `/usr` paths to random names under `/tmp` and writes them into the binaries; the script fixes those names from the version (`_tmp_bin`, `_tmp_lib`, `_tmp_share`), so the files inside two images are the same (`diff -r` of the two extracted images finds nothing). The images themselves still differ by a few kilobytes at the end: `appimagetool` rewrites `.env` and the desktop file as it builds, and their modification time reaches the DwarFS metadata. A reproducible image would need that tool to honour `SOURCE_DATE_EPOCH`. Compare the extracted trees, not the image hashes.
+
+**In CI.** `.github/workflows/appimage.yml` runs the same script on `workflow_dispatch`, taking the tarball from a release asset URL or an artifact of an earlier run, and uploads the AppImage for seven days. It cannot build the app (Lintel has no remote, RMX-1.2), it is not in `ci.yml` and `CI result` does not need it.
+
+Run it by hand under a window system without FUSE with `--appimage-extract-and-run`, and with `LINTEL_RENDERER=cpu` where there is no GPU. The AppDir that `build.sh` writes is kept for inspection and for `appimagetool` users; the Docker route does not use it.
