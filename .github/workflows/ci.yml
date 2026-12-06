@@ -77,15 +77,22 @@ jobs:
           BANNER_REQUIRE_RENDER: '1'
         run: bash scripts/check-banner.sh
 
-  # Rust: one job per check in the shared ci-rust image. Take the current digest from
-  # https://github.com/liminal-hq/.github/blob/main/docs/reference/recommended-image-pins.md
+  # Rust, Python and shell: one job per check in this repository's own CI image (docker/ci, docs/ci-image.md), pinned by digest. Take
+  # the digest from the step summary of the `CI image` workflow run that published it. The banner, workflow and decision-id jobs
+  # stay on the runner: the banner drives the runner's Chrome, and the other two need nothing the runner lacks.
   # These cover the root workspace only; the Lintel app (apps/remix-app) is not built here (RMX-1.2).
   fmt:
     name: Format
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
     container:
-      image: ghcr.io/liminal-hq/ci-rust@sha256:f12097be8cc22eb5145a46bc9f75b38a67fedd5833add4392e11ce85023e64df
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -99,8 +106,14 @@ jobs:
     name: Clippy
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
     container:
-      image: ghcr.io/liminal-hq/ci-rust@sha256:f12097be8cc22eb5145a46bc9f75b38a67fedd5833add4392e11ce85023e64df
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -119,8 +132,14 @@ jobs:
     name: Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
     container:
-      image: ghcr.io/liminal-hq/ci-rust@sha256:f12097be8cc22eb5145a46bc9f75b38a67fedd5833add4392e11ce85023e64df
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -132,15 +151,6 @@ jobs:
         with:
           shared-key: remix-builder
 
-      # The CLI's tests run the fake engine, which is Python 3.12 or later, and the pinned image has no python3. It is a container job
-      # running as root on Ubuntu 24.04 (Python 3.12), so apt provides it; actions/setup-python would download a build that links
-      # against the runner, not the container. The tests need no disc tools: they use the fake engine, not the real one.
-      - name: Install Python
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends python3
-          python3 --version
-
       - name: Run the tests
         run: cargo test --workspace --locked
 
@@ -148,6 +158,14 @@ jobs:
     name: Shell scripts
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    container:
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -155,7 +173,7 @@ jobs:
           persist-credentials: false
 
       - name: Run shellcheck
-        run: docker run --rm -v "${GITHUB_WORKSPACE}:/mnt" -w /mnt koalaman/shellcheck:v0.10.0 --severity=warning scripts/*.sh packaging/*.sh packaging/*/*.sh
+        run: shellcheck --severity=warning scripts/*.sh packaging/*.sh packaging/*/*.sh
 
   actionlint:
     name: Workflows
@@ -191,6 +209,14 @@ jobs:
     name: Engine lint
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    container:
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     defaults:
       run:
         working-directory: engine
@@ -199,14 +225,6 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-
-      - name: Install ruff
-        run: python3 -m pip install ruff
 
       - name: Check the code
         run: ruff check .
@@ -218,6 +236,14 @@ jobs:
     name: Engine tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    container:
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     defaults:
       run:
         working-directory: engine
@@ -226,19 +252,6 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-
-      - name: Install the disc tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xorriso genisoimage gcab cabextract mtools zstd
-
-      - name: Install pytest
-        run: python3 -m pip install pytest
 
       # The `disc` marker needs the proxy disc, which CI does not have, so those tests are not selected.
       - name: Run the tests
@@ -251,21 +264,22 @@ jobs:
     name: Engine package
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    container:
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-
-      - name: Install the disc tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xorriso genisoimage gcab cabextract mtools zstd
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "${GITHUB_WORKSPACE}"
 
       - name: Build the zipapp twice and compare
         run: |
@@ -298,22 +312,24 @@ jobs:
     name: CLI bundle
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
     container:
-      image: ghcr.io/liminal-hq/ci-rust@sha256:f12097be8cc22eb5145a46bc9f75b38a67fedd5833add4392e11ce85023e64df
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      # The engine's zipapp and the bundle's `doctor` run need Python 3.12 or later and git in the image.
+      # The engine's zipapp and the bundle's `doctor` run need Python 3.12 or later and git, both in the image.
       - name: Check the image's tools
         run: |
           git config --global --add safe.directory "${GITHUB_WORKSPACE}"
-          if ! command -v python3 >/dev/null; then
-            apt-get update
-            apt-get install -y --no-install-recommends python3
-          fi
           python3 --version
           git --version
 
