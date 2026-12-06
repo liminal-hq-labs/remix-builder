@@ -5,9 +5,11 @@
 
 //! The closed choices of the remix recipe keys (`docs/recipe-keys.md`).
 //!
-//! Only the choices are here. Every key is validated against `rl schema --json`, never against a
-//! second copy of the rules in Rust (RMX-2); these types are what the app's controls and the
-//! CLI's messages are made from.
+//! Only the choices the app and the command line need at compile time are here. Every key is
+//! validated against the engine's schema (`remix-engine schema --json`, embedded as
+//! [`crate::Schema`]), never against a second copy of the rules in Rust (RMX-2). The colour
+//! schemes are not a type: the schema's `choices` for `appearance.scheme` are the list (the fork
+//! has ten, Indigo and Indigo light among them).
 
 /// `remix.distribution`: how the remix will be shared. It only shapes warnings (PLAN §3.4).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -20,66 +22,12 @@ pub enum Distribution {
 	Commercial,
 }
 
-/// `appearance.scheme`: the eight colour schemes the pinned Afterglow style holds (RMX-19).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Scheme {
-	/// Dusk, the default.
-	Dusk,
-	/// Dusk light.
-	DuskLight,
-	/// Ember.
-	Ember,
-	/// Ember light.
-	EmberLight,
-	/// Aurora.
-	Aurora,
-	/// Aurora light.
-	AuroraLight,
-	/// Graphite.
-	Graphite,
-	/// Graphite light.
-	GraphiteLight,
-}
-
-impl Scheme {
-	/// Every scheme, in the order the app lists them.
-	pub const ALL: [Scheme; 8] = [
-		Scheme::Dusk,
-		Scheme::DuskLight,
-		Scheme::Ember,
-		Scheme::EmberLight,
-		Scheme::Aurora,
-		Scheme::AuroraLight,
-		Scheme::Graphite,
-		Scheme::GraphiteLight,
-	];
-
-	/// The recipe value, which is also the name of Afterglow's `desktop/schemes/<id>.reg`.
-	pub fn id(self) -> &'static str {
-		match self {
-			Scheme::Dusk => "dusk",
-			Scheme::DuskLight => "dusk-light",
-			Scheme::Ember => "ember",
-			Scheme::EmberLight => "ember-light",
-			Scheme::Aurora => "aurora",
-			Scheme::AuroraLight => "aurora-light",
-			Scheme::Graphite => "graphite",
-			Scheme::GraphiteLight => "graphite-light",
-		}
-	}
-
-	/// The scheme a recipe value names.
-	pub fn from_id(id: &str) -> Option<Scheme> {
-		Scheme::ALL.into_iter().find(|scheme| scheme.id() == id)
-	}
-}
-
 /// `remix.target`: what a build makes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Target {
 	/// A disc, as a delta on the published one. The default.
 	Iso,
-	/// v86 disk parts through the full `rl install` path (WP-RMX-15, later).
+	/// `v86` disk parts for Quill's try-me page (RMX-75).
 	V86,
 }
 
@@ -96,17 +44,4 @@ pub enum WallpaperFit {
 	Centre,
 	/// Tile from the top left.
 	Tile,
-}
-
-#[cfg(test)]
-mod tests {
-	use super::*;
-
-	#[test]
-	fn every_scheme_round_trips_through_its_id() {
-		for scheme in Scheme::ALL {
-			assert_eq!(Scheme::from_id(scheme.id()), Some(scheme));
-		}
-		assert_eq!(Scheme::from_id("indigo"), None);
-	}
 }

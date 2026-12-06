@@ -1,0 +1,20 @@
+# Dark: the Graphite scheme and desktop icons hidden. A test pattern.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[pattern]
+id = "dark"
+title = "Dark"
+summary = "Graphite colours and the dark wallpapers only"
+needs = []
+
+[recipe]
+extends = "base:afterglow"
+
+# The palette.
+[appearance]
+scheme = "graphite" # dark
+
+[settings]
+hide_desktop_icons = true

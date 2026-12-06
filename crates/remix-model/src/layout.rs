@@ -21,14 +21,20 @@ pub const REG: &str = "reg";
 pub const LICENCES: &str = "licences";
 /// The tool's own state: the ownership marker, the journal and the schema digest.
 pub const STATE: &str = ".remix";
-/// The ownership marker inside [`STATE`], as `rl`'s `.rl-owned` (RL-74.1).
+/// The ownership marker inside [`STATE`], as `.rl-owned` was in the retired `rl` (RL-74.1).
 pub const OWNED: &str = ".remix/owned";
 /// The edits as `remix` commands, in order.
 pub const JOURNAL: &str = ".remix/journal.toml";
-/// The SHA-256 of the `rl` schema the folder was written against.
+/// The build lock, held for the life of a build and holding its process id.
+pub const BUILD_LOCK: &str = ".remix/build.lock";
+/// The SHA-256 of the recipe schema the folder was written against.
 pub const SCHEMA_DIGEST: &str = ".remix/schema.sha256";
 /// The build output. Written only by `remix build`, staged and promoted whole.
 pub const OUT: &str = "out";
+/// Where a staged `out/` is built before it is promoted.
+pub const OUT_STAGE_PREFIX: &str = ".out.rmx-stage-";
+/// Where the previous `out/` waits while a promotion finishes.
+pub const OUT_PREVIOUS: &str = ".out.rmx-previous";
 
 /// The folders `remix init` creates, in the order it creates them. `out/` is not one of them.
 pub const INIT_FOLDERS: [&str; 6] = [FILES, WALLPAPERS, ICONS, REG, LICENCES, STATE];
