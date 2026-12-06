@@ -33,6 +33,8 @@ Every row is a recipe key. "Exists" means `recipe.py`'s `SCHEMA` has it today; "
 | Packaged sources | `[sources] include` (source ids from the kit's catalogue, 3.5) | new | `out/licences/source/`, not the disc; `SOURCE.txt` and `NOTICE.txt` say what is included | each included id's URL, SHA-256 and size |
 | Output target | `remix.target`: `iso` (default) or `v86` (later, the QAGRR path) | new | `iso` is this plan; `v86` runs the full `rl install`, `rl image`, `rl parts` path | `remix.target` |
 
+The colour schemes are not a type in the Rust code: the schema's `choices` for `appearance.scheme` are the list the app and `remix set` offer, and the fork has ten (Indigo and Indigo light besides the eight above, RMX-65). `remix-model` no longer has a `Scheme` enum (WP-RMX-5).
+
 Lock: a remix writes `remix.lock.json` beside `remix.toml`. It is `rl lock`'s document (with the lock v2 work in WP-RL-TRUST-2 when that lands) plus a `base` block (ISO and kit sums), a `remix` block and the `components` block. `rl verify` and `remix check` fail on drift, as for any recipe.
 
 ## Configuration patterns
