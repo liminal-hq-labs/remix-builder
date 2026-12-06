@@ -549,7 +549,10 @@ impl RemixBuilder {
 			}));
 		}
 		if let Some(text) = applied.announce {
-			tasks.push(Task::command(Command::Announce(UiText::data(text))));
+			tasks.push(Task::command(Command::announce(UiText::data(text))));
+		}
+		if let Some(text) = applied.alert {
+			tasks.push(Task::command(Command::alert(UiText::data(text))));
 		}
 		Task::batch(tasks)
 	}

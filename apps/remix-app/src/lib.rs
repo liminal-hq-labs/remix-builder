@@ -17,6 +17,7 @@ pub mod dialogs;
 mod flow;
 mod frame;
 pub mod i18n;
+pub mod keys;
 pub mod licdata;
 pub mod preview;
 pub mod report;

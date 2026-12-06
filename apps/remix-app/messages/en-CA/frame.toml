@@ -57,7 +57,7 @@
 "common.no_remix_body" = "Start from a pattern or open a remix folder on the Start screen."
 "common.go_start" = "Go to Start"
 "common.error_edit" = "{title}. {what}"
-"common.shortcuts_note" = "Ctrl+1 to Ctrl+9 go to a screen. Ctrl+Z and Ctrl+Shift+Z undo and redo an edit. Ctrl+O opens a remix folder and Ctrl+N makes a new one."
+"common.shortcuts_note" = "Menus show these keys beside their commands."
 "commands.title" = "Commands for this remix"
 "commands.note" = "These are the commands the folder's journal holds. Run them in an empty folder to make the same remix."
 "commands.none" = "No edits yet."

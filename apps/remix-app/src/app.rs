@@ -276,6 +276,8 @@ pub enum Msg {
 	ShowShortcuts,
 	/// Open the About window.
 	ShowAbout,
+	/// `Ctrl+F`: put the person at the current list's filter.
+	FindInList,
 	// Preview.
 	/// A preview came back for this request.
 	Preview(u64, Result<crate::widgets::image::Picture, String>),
@@ -530,7 +532,12 @@ impl RemixBuilder {
 		self.pattern
 	}
 
-	/// The open remix.
+	/// Whether the build screen's log filter is open.
+	pub fn filter_open(&self) -> bool {
+		self.open_dropdown == Some("log-filter")
+	}
+
+	/// The open remix's session.
 	pub fn session(&self) -> Option<&Session> {
 		self.session.as_ref()
 	}
@@ -1086,6 +1093,13 @@ impl App for RemixBuilder {
 			Msg::ShowCommands => return self.open_commands(),
 			Msg::ShowShortcuts => return self.open_shortcuts(),
 			Msg::ShowAbout => return self.open_about(),
+			Msg::FindInList => {
+				// The log's filter is the one list filter there is (the log has no find yet): `Ctrl+F` opens it on
+				// the build screen once a run has made a log.
+				if self.screen == Screen::Build && self.run.is_some() {
+					self.open_dropdown = Some("log-filter");
+				}
+			}
 			Msg::LicTab(_)
 			| Msg::LicRefresh
 			| Msg::OpenPackage

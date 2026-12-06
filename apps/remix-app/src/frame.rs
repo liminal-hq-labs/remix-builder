@@ -5,8 +5,8 @@
 
 //! The window's frame (`docs/app-screens.md`, "The frame"): Lintel's title bar with the app menu button, the menu
 //! bar from the same model, the sidebar with the nine screens, the notice bar, the content in a scroll view and the
-//! status bar. Keyboard: `Ctrl+1` to `Ctrl+9` go to a screen, `Ctrl+Z` and `Ctrl+Shift+Z` undo and redo, `Ctrl+O` opens
-//! a remix folder, `Ctrl+N` goes to Start, `Ctrl+Q` quits; `F10` or a lone `Alt` opens the menu bar.
+//! status bar. Its keys are the map in [`crate::keys`]; `F10` or a lone
+//! `Alt` opens the menu bar.
 
 use lintel_core::app::App;
 use lintel_core::element::Element;
@@ -16,7 +16,6 @@ use lintel_i18n::UiText;
 use lintel_widgets::button::Button;
 use lintel_widgets::menu_model::{Menu, MenuEntry, MenuItem, MenuModel, Menus, MnemonicMode};
 use lintel_widgets::scroll::scroll_view;
-use lintel_widgets::shortcuts::{Shortcut, Shortcuts};
 use lintel_widgets::sidebar::{SidebarItem, sidebar};
 use lintel_widgets::status_bar::StatusBar;
 use lintel_widgets::title_bar::{TitleAlign, TitleBar};
@@ -24,6 +23,7 @@ use lintel_widgets::title_bar::{TitleAlign, TitleBar};
 use crate::app::{Msg, Notice, RemixBuilder, Screen};
 use crate::dialogs::STYLE;
 use crate::i18n::{msg, s, t, ui};
+use crate::keys::{self, Action};
 use crate::ui::CONTENT_WIDTH;
 
 /// The sidebar's width.
@@ -89,10 +89,10 @@ impl RemixBuilder {
 			ui(msg::MENU_FILE),
 			[
 				MenuItem::new(ui(msg::MENU_NEW), Msg::Go(Screen::Start))
-					.shortcut(Shortcut::ctrl('n'))
+					.shortcut(keys::shortcut(Action::New))
 					.into(),
 				MenuItem::new(ui(msg::MENU_OPEN), Msg::OpenFolder)
-					.shortcut(Shortcut::ctrl('o'))
+					.shortcut(keys::shortcut(Action::Open))
 					.into(),
 				Menu::new(ui(msg::MENU_OPEN_RECENT), recent).into(),
 				MenuEntry::Separator,
@@ -102,7 +102,7 @@ impl RemixBuilder {
 				MenuEntry::Separator,
 				MenuItem::new(ui(msg::MENU_PREFERENCES), Msg::OpenPreferences).into(),
 				MenuItem::new(ui(msg::MENU_QUIT), Msg::Quit)
-					.shortcut(Shortcut::ctrl('q'))
+					.shortcut(keys::shortcut(Action::Quit))
 					.into(),
 			],
 		);
@@ -110,11 +110,11 @@ impl RemixBuilder {
 			ui(msg::MENU_EDIT),
 			[
 				MenuItem::new(undo, Msg::Undo)
-					.shortcut(Shortcut::ctrl('z'))
+					.shortcut(keys::shortcut(Action::Undo))
 					.enabled(can_undo)
 					.into(),
 				MenuItem::new(redo, Msg::Redo)
-					.shortcut(Shortcut::ctrl('z').with_shift())
+					.shortcut(keys::shortcut(Action::Redo))
 					.enabled(can_redo)
 					.into(),
 			],
@@ -137,15 +137,15 @@ impl RemixBuilder {
 					.enabled(open && !running)
 					.into(),
 				MenuItem::new(ui(msg::MENU_BUILD_ONLY), Msg::StartBuild(false))
-					.shortcut(Shortcut::ctrl('b'))
+					.shortcut(keys::shortcut(Action::Build))
 					.enabled(open && !running)
 					.into(),
 				MenuItem::new(ui(msg::MENU_BUILD_AND_BOOT), Msg::StartBuild(true))
-					.shortcut(Shortcut::ctrl('b').with_shift())
+					.shortcut(keys::shortcut(Action::BuildAndBoot))
 					.enabled(open && !running)
 					.into(),
 				MenuItem::new(ui(msg::MENU_CANCEL_BUILD), Msg::AskCancel)
-					.shortcut(Shortcut::ctrl('.'))
+					.shortcut(keys::shortcut(Action::Cancel))
 					.enabled(running)
 					.into(),
 			],
@@ -205,7 +205,13 @@ impl RemixBuilder {
 		[base, saved, last].join(" · ")
 	}
 
+	/// The sidebar's width: wider as the text scale grows, because a row of the sidebar is one line of a fixed height.
+	fn sidebar_width(&self) -> f32 {
+		SIDEBAR_WIDTH * (1.0 + (self.appearance.clamped_text_scale().min(2.0) - 1.0) * 0.8)
+	}
+
 	fn nav(&self) -> Element<Msg> {
+		let width = self.sidebar_width();
 		let items = Screen::ALL.iter().map(|screen| {
 			let name = format!("{} {}", screen.index() + 1, s(screen.name()));
 			let label = match self.badge(*screen) {
@@ -228,19 +234,19 @@ impl RemixBuilder {
 		column([
 			column([
 				Element::from(Label::new(UiText::data(name)).style("app-subheading"))
-					.width(Dim::Px(SIDEBAR_WIDTH - 24.0)),
+					.width(Dim::Px(width - 24.0)),
 				Element::from(
 					Label::new(UiText::data(path))
 						.style("ui-sm")
 						.tone(LabelTone::Muted),
 				)
-				.width(Dim::Px(SIDEBAR_WIDTH - 24.0)),
+				.width(Dim::Px(width - 24.0)),
 			])
 			.padding(Padding::symmetric(Space::S3, Space::S3))
 			.gap(Space::S1),
 			nav,
 		])
-		.width(Dim::Px(SIDEBAR_WIDTH))
+		.width(Dim::Px(width))
 		.shrink(0.0)
 		.align(Align::Stretch)
 	}
@@ -266,16 +272,12 @@ impl RemixBuilder {
 
 	/// The window's content.
 	pub(crate) fn window(&self) -> Element<Msg> {
+		crate::widgets::table::set_text_scale(self.appearance.clamped_text_scale());
 		let mut menus = Menus::new(self.menu_model(), &self.menus, Msg::Menu)
 			.bar_visible(self.menu_bar)
 			.mnemonics(MnemonicMode::OnAlt)
 			.app_entries(self.app_entries());
-		let mut table = Shortcuts::new();
-		for screen in Screen::ALL {
-			let digit = char::from_digit(screen.index() as u32 + 1, 10).unwrap_or('1');
-			table = table.bind(Shortcut::ctrl(digit), Msg::Go(screen));
-		}
-		menus = menus.with_shortcuts(table);
+		menus = menus.with_shortcuts(keys::window_shortcuts());
 		let title = TitleBar::new()
 			.title(self.title())
 			.appearance(&self.appearance)
