@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "after": null,
+      "before": "Quill/QUILL32.EXE",
+      "key": "files"
+    }
+  ],
+  "files": [],
+  "journal": "remix remove file Quill/QUILL32.EXE"
+}

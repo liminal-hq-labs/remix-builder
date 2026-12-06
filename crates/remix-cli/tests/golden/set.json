@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "after": "ember",
+      "before": "graphite",
+      "key": "appearance.scheme"
+    }
+  ],
+  "files": [],
+  "journal": "remix set appearance.scheme ember"
+}

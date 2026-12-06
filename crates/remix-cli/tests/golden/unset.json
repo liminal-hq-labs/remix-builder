@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "after": "dusk",
+      "before": "ember",
+      "key": "appearance.scheme"
+    }
+  ],
+  "files": [],
+  "journal": "remix unset appearance.scheme"
+}

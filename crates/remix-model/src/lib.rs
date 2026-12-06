@@ -32,6 +32,7 @@ pub mod journal;
 
 pub use diff::recipe_diff;
 pub use error::ModelError;
+pub use folder::hash_file;
 pub use folder::{
 	BaseSpec, Change, ComponentSpec, FileRecord, InitOptions, ItemKind, KeyChange, RemixFolder,
 	ShortcutSpec, Snapshot, Tx,

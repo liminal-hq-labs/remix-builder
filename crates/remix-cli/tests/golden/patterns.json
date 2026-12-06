@@ -1,0 +1,30 @@
+{
+  "patterns": [
+    {
+      "available": true,
+      "id": "dark",
+      "needs": [],
+      "reason": null,
+      "summary": "Graphite colours and the dark wallpapers only",
+      "title": "Dark"
+    },
+    {
+      "available": true,
+      "id": "kiosk",
+      "needs": [],
+      "reason": null,
+      "summary": "One app started at logon",
+      "title": "Kiosk"
+    },
+    {
+      "available": false,
+      "id": "trim",
+      "needs": [
+        "trim-on-disc"
+      ],
+      "reason": "needs trim-on-disc, which this base cannot apply yet",
+      "summary": "Needs a trim on the disc",
+      "title": "Trim"
+    }
+  ]
+}
