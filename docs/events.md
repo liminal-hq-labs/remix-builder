@@ -1,6 +1,6 @@
 # The event protocol
 
-How the engine (`remix-engine`) tells `remix`, and `remix` tells the app, what a build is doing (RMX-30, RMX-70). The app never parses log text: it reads these objects. The engine's event writer exists (WP-RMX-18); its stages come with WP-RMX-3, WP-RMX-9 and WP-RMX-15, and `remix` relays them in WP-RMX-7. The canonical copy of the engine's side is [briefs/engine/INTERFACES.md](briefs/engine/INTERFACES.md) "Events"; this page and it agree.
+How the engine (`remix-engine`) tells `remix`, and `remix` tells the app, what a build is doing (RMX-30, RMX-70). The app never parses log text: it reads these objects. The engine's event writer exists (WP-RMX-18); its stages come with WP-RMX-3, WP-RMX-9 and WP-RMX-15, and `remix` relays them (WP-RMX-7, proved against a fake engine). The canonical copy of the engine's side is [briefs/engine/INTERFACES.md](briefs/engine/INTERFACES.md) "Events"; this page and it agree.
 
 ## Transport
 
@@ -26,7 +26,7 @@ An example: `{"v":1,"kind":"stage","id":"cabinet","n":4,"of":7,"title":"Write th
 
 ## Stage ids
 
-The engine's `remix-iso` stages in order: `folder`, `base`, `extract`, `cabinet`, `live`, `iso`, `licences` (`of` 7). `remix-verify` adds `boot_install` and `boot_logon`; `remix-image` adds `image_install`, `image_logon`, `image_normal` and `image_parts`. `remix build` adds its own `preflight` before the engine and `package` after it, and renumbers `n` and `of` so a run counts from 1. The app shows the event's `title` for an id it has no string for, so S8 ([app-screens.md](app-screens.md)) follows whatever stages arrive.
+The engine's `remix-iso` stages in order: `folder`, `base`, `extract`, `cabinet`, `live`, `iso`, `licences` (`of` 7). `remix-verify` adds `boot_install` and `boot_logon`; `remix-image` adds `image_install`, `image_logon`, `image_normal` and `image_parts`. `remix build` adds its own `preflight` before the engine and `package` after the engine's `licences`, and renumbers `n` and `of` so a run counts from 1: with `--test-boot` the two `boot_*` stages follow `package`, with the `v86` target the four `image_*` stages follow those. A `build` is `preflight` (1), the seven of `remix-iso` (2 to 8), `package` (9) and up to six more; a `verify` is `preflight` and the two `boot_*` stages. `remix` relays the engine's lines unchanged except the renumbered `stage`, does not relay the engine's `done` (it ends the run with its own, the last line), and turns a line that is not an event into a `log` with source `remix`. Its own `artefact` events are `package` (`licences`) and `receipt` (`receipt.json`, with its SHA-256). The app shows the event's `title` for an id it has no string for, so S8 ([app-screens.md](app-screens.md)) follows whatever stages arrive.
 
 ## Error codes
 
@@ -60,7 +60,7 @@ The catalogue (`errors/catalogue.toml`, created by WP-RMX-5, edited afterwards b
 
 ## Cancelling
 
-The app sends SIGTERM to its own `remix` child, by the PID it holds; `remix` forwards it to the engine, which stops QEMU by confirmed identity (the driver copied from `rl`) and exits 130. The stream then ends with `done` and `outcome` `cancelled`. After 30 seconds without `done` the app ends its own child group and says so ([app-screens.md](app-screens.md), "It never runs QEMU itself").
+The app sends SIGTERM to its own `remix` child, by the PID it holds; `remix` forwards it to the engine's PID (never to any other), which stops QEMU by confirmed identity (the driver copied from `rl`) and exits 130. `remix` gives the engine 25 seconds (`REMIX_CANCEL_GRACE`) to finish, then sends SIGKILL to the engine's process group, and ends the stream with `done` and `outcome` `cancelled` and exit 130; the stage is left for diagnosis and `out/` is never touched. After 30 seconds without `done` the app ends its own child group and says so ([app-screens.md](app-screens.md), "It never runs QEMU itself").
 
 ## Changes
 
