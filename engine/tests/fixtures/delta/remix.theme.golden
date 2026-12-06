@@ -1,0 +1,14 @@
+; The Afterglow palette with the wallpaper settings of Test. Made by Remix Builder.
+
+[Theme]
+DisplayName=Test
+
+[Control Panel\Desktop]
+Wallpaper=%SystemRoot%\Web\Wallpaper\Lake.bmp
+TileWallpaper=0
+WallpaperStyle=6
+
+[VisualStyles]
+Path=%WINDIR%\Resources\Themes\Afterglow\afterglow.msstyles
+ColorStyle=Ember
+Size=Normal

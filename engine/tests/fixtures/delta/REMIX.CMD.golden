@@ -1,0 +1,47 @@
+@echo off
+rem First-logon script of a remix made with Remix Builder. The RunOnce value in remixreg.inf starts it.
+set RX=%SystemRoot%\Remix
+set LOG=%RX%\remix.log
+if exist "%RX%\remix.done" exit
+set FAILED=
+echo remix: start @NONCE@ >> "%LOG%"
+if "%REMIX_TESTBOOT%"=="1" echo remix: start @NONCE@ >> COM1
+rem file-01
+set RC=0
+if not exist "C:\Quill" mkdir "C:\Quill"
+copy /y "%RX%\payload\Quill\QUILL32.EXE" "C:\Quill\QUILL32.EXE" > nul
+if errorlevel 1 set RC=1
+if not "%RC%"=="0" set FAILED=1
+echo remix: status file-01 @NONCE@ %RC% >> "%LOG%"
+if "%REMIX_TESTBOOT%"=="1" echo remix: status file-01 @NONCE@ %RC% >> COM1
+rem shortcut-01
+set RC=0
+if not exist "%ALLUSERSPROFILE%\Desktop" mkdir "%ALLUSERSPROFILE%\Desktop"
+copy /y "%RX%\LNK01.LNK" "%ALLUSERSPROFILE%\Desktop\Quill.lnk" > nul
+if errorlevel 1 set RC=1
+if not "%RC%"=="0" set FAILED=1
+echo remix: status shortcut-01 @NONCE@ %RC% >> "%LOG%"
+if "%REMIX_TESTBOOT%"=="1" echo remix: status shortcut-01 @NONCE@ %RC% >> COM1
+rem shortcut-02
+set RC=0
+if not exist "%ALLUSERSPROFILE%\Start Menu" mkdir "%ALLUSERSPROFILE%\Start Menu"
+if not exist "%ALLUSERSPROFILE%\Start Menu\Programs" mkdir "%ALLUSERSPROFILE%\Start Menu\Programs"
+if not exist "%ALLUSERSPROFILE%\Start Menu\Programs\Quill" mkdir "%ALLUSERSPROFILE%\Start Menu\Programs\Quill"
+copy /y "%RX%\LNK02.LNK" "%ALLUSERSPROFILE%\Start Menu\Programs\Quill\Quill help.lnk" > nul
+if errorlevel 1 set RC=1
+if not "%RC%"=="0" set FAILED=1
+echo remix: status shortcut-02 @NONCE@ %RC% >> "%LOG%"
+if "%REMIX_TESTBOOT%"=="1" echo remix: status shortcut-02 @NONCE@ %RC% >> COM1
+rem remove-link-01
+set RC=0
+if exist "%ALLUSERSPROFILE%\Desktop\Command Prompt.lnk" del /q "%ALLUSERSPROFILE%\Desktop\Command Prompt.lnk"
+if errorlevel 1 set RC=1
+if not "%RC%"=="0" set FAILED=1
+echo remix: status remove-link-01 @NONCE@ %RC% >> "%LOG%"
+if "%REMIX_TESTBOOT%"=="1" echo remix: status remove-link-01 @NONCE@ %RC% >> COM1
+if not defined FAILED echo remix: done @NONCE@ >> "%LOG%"
+if not defined FAILED echo @NONCE@ > "%RX%\remix.done"
+if not defined FAILED if "%REMIX_TESTBOOT%"=="1" echo remix: done @NONCE@ >> COM1
+if "%REMIX_TESTBOOT%"=="1" reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v REMIX_TESTBOOT /f
+if "%REMIX_TESTBOOT%"=="1" shutdown -s -t 20
+exit
