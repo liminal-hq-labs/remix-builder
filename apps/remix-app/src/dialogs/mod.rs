@@ -7,6 +7,7 @@
 //! answers through an [`AnswerSlot`], opened by the main window with [`open_child`] in a modal child window
 //! (`lintel_shell::dialog_window`), so the tests drive each one headless without a window.
 
+pub mod about;
 pub mod add_files;
 pub mod add_shortcut;
 pub mod cancel;
@@ -25,7 +26,7 @@ use lintel_widgets::dialog::{DialogAnswer, DialogSpec, MessageDialog};
 use lintel_widgets::window_buttons::ControlsStyle;
 
 use crate::app::{Msg, RemixBuilder};
-use crate::i18n::{msg, s, t, ui};
+use crate::i18n::{msg, s, ui};
 use crate::text::ShellText;
 
 /// The controls style the dialogs draw their title bar in.
@@ -193,12 +194,11 @@ pub fn shortcuts_spec() -> DialogSpec {
 		.size((560.0, 420.0))
 }
 
-/// What the About window says.
+/// What the About window's frame is: widened for the longest line it holds.
 pub fn about_spec() -> DialogSpec {
-	let detail = t(msg::ABOUT_DETAIL).arg("version", env!("CARGO_PKG_VERSION"));
 	widened(
-		DialogSpec::about(ui(msg::MENU_ABOUT), ui(msg::ABOUT_MESSAGE), detail.ui()),
-		&[s(msg::ABOUT_MESSAGE), detail.resolve()],
+		about::spec(),
+		&[s(msg::ABOUT_MESSAGE), about::detail().resolve()],
 	)
 }
 
@@ -214,7 +214,24 @@ pub fn open_shortcuts(app: &RemixBuilder) -> Task<Msg> {
 
 /// Opens the About window.
 pub fn open_about(app: &RemixBuilder) -> Task<Msg> {
-	message_window(app, about_spec())
+	let spec = about_spec();
+	let focus = spec.default_label();
+	let size = spec.window_size();
+	open_child(
+		app,
+		size,
+		focus,
+		DialogAnswer::Dismissed,
+		|_| Msg::Noop,
+		move |slot| {
+			about::AboutWindow::new(
+				spec,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
 }
 
 /// Opens D2, the download consent, listing `items`.

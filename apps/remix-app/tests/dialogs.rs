@@ -212,3 +212,32 @@ fn the_dialogs_draw_in_light() {
 	i18n::set_locale("en-CA");
 	let _ = goldens;
 }
+
+#[test]
+fn about_draws_the_logo_dark_and_light_and_closes() {
+	for (theme, name) in [
+		(ThemeId::Afterglow, "dialogs/about"),
+		(ThemeId::AfterglowLight, "dialogs/about-light"),
+	] {
+		let (heard, answer) = sink::<lintel_widgets::dialog::DialogAnswer>();
+		let spec = remix_app::dialogs::about_spec();
+		let size = spec.window_size();
+		let mut ui = window(
+			remix_app::dialogs::about::AboutWindow::new(spec, answer),
+			size,
+			theme,
+			"en-CA",
+		);
+		assert_shown(
+			&mut ui,
+			name,
+			if name == "dialogs/about" {
+				&[1.0, 2.0]
+			} else {
+				&[1.0]
+			},
+		);
+		ui.press(Key::Escape);
+		assert_eq!(heard.lock().unwrap().len(), 1, "{name}");
+	}
+}
