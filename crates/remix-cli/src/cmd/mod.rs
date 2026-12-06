@@ -13,6 +13,7 @@ mod edit;
 mod explain;
 mod init;
 mod journal;
+mod licences;
 mod lock;
 mod patterns;
 
@@ -20,6 +21,8 @@ use std::path::{Component, Path, PathBuf};
 
 use remix_model::{Change, Pattern, patterns as model_patterns};
 use serde_json::{Value, json};
+
+pub use licences::LicencesCmd;
 
 use crate::cli::Command;
 use crate::commands;
@@ -70,7 +73,7 @@ pub fn dispatch(ctx: &Ctx, command: Command) -> Result<Reply, CliError> {
 		Command::Lock => lock::run(ctx),
 		Command::Journal => journal::run(ctx),
 		Command::Preview(_) => not_built("preview"),
-		Command::Licences(_) => not_built("licences"),
+		Command::Licences(command) => licences::run(ctx, command),
 		Command::Check(_) => not_built("check"),
 		Command::Build(_) => not_built("build"),
 		Command::Verify(_) => not_built("verify"),

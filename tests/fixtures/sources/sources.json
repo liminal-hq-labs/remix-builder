@@ -1,0 +1,45 @@
+{
+	"schema": 1,
+	"sources": [
+		{
+			"id": "reactos",
+			"name": "ReactOS 0.4.16",
+			"url": "https://example.invalid/reactos/archive/822e8647792a2c43f033e3e00ed273d59f163c7b.tar",
+			"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+			"size": 612368384,
+			"licence": "GPL-2.0-or-later",
+			"covers": ["reactos"],
+			"fetchable": true
+		},
+		{
+			"id": "wine-gecko",
+			"name": "Wine Gecko 2.40",
+			"url": "https://example.invalid/wine-gecko/2.40/wine-mozilla-2.40-src.tar.bz2",
+			"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+			"size": 104857600,
+			"licence": "MPL-1.1",
+			"covers": ["wine-gecko"],
+			"fetchable": true
+		},
+		{
+			"id": "winevdm",
+			"name": "WineVDM (otvdm)",
+			"url": "https://example.invalid/otvdm/archive/bc73d62b3da399efc76796f659eff85e2e7e9a45.tar",
+			"sha256": null,
+			"size": null,
+			"licence": "LGPL-2.1-or-later",
+			"covers": ["winevdm"],
+			"fetchable": true
+		},
+		{
+			"id": "mingw-runtime",
+			"name": "MinGW runtime DLLs",
+			"url": null,
+			"sha256": null,
+			"size": null,
+			"licence": "GPL-3.0-with-GCC-exception",
+			"covers": ["winevdm"],
+			"fetchable": false
+		}
+	]
+}

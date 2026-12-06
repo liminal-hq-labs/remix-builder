@@ -14,9 +14,8 @@ const COMMANDS: [&str; 16] = [
 ];
 
 /// The commands no package has built yet, with the package that builds each.
-const NOT_BUILT: [(&str, &str); 5] = [
+const NOT_BUILT: [(&str, &str); 4] = [
 	("preview", "WP-RMX-8"),
-	("licences", "WP-RMX-17"),
 	("check", "WP-RMX-7"),
 	("build", "WP-RMX-7"),
 	("verify", "WP-RMX-7"),
@@ -77,8 +76,8 @@ fn not_built_commands_take_any_arguments() {
 	let output = remix(&["--json", "build", "--test-boot", "--events"]);
 	assert_eq!(output.status.code(), Some(1));
 	assert!(stdout(&output).contains("\"code\":\"not-built\""));
-	let output = remix(&["licences", "list", "--files"]);
-	assert!(stderr(&output).contains("WP-RMX-17"));
+	let output = remix(&["preview", "--out", "x", "--size"]);
+	assert!(stderr(&output).contains("WP-RMX-8"));
 }
 
 #[test]
@@ -115,9 +114,9 @@ fn json_errors_follow_the_event_protocol() {
 
 #[test]
 fn a_command_s_help_names_its_package() {
-	let output = remix(&["help", "licences"]);
+	let output = remix(&["help", "preview"]);
 	assert!(output.status.success());
-	assert!(stdout(&output).contains("WP-RMX-17"));
+	assert!(stdout(&output).contains("WP-RMX-8"));
 }
 
 #[test]

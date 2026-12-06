@@ -1,0 +1,36 @@
+{
+  "components": [
+    {
+      "id": "sunset",
+      "licence": "MIT",
+      "name": "sunset",
+      "origin": "remix",
+      "packaged": false,
+      "shipped_by": "you",
+      "source": "included"
+    }
+  ],
+  "files": [
+    {
+      "component": "sunset",
+      "dest": "Sunset/TOOL.EXE",
+      "kind": "file",
+      "licence": "MIT",
+      "source_note": "in the remix folder"
+    },
+    {
+      "component": "sunset",
+      "dest": "Sunset/NOTES.TXT",
+      "kind": "file",
+      "licence": "MIT",
+      "source_note": "in the remix folder"
+    },
+    {
+      "component": null,
+      "dest": "Lake",
+      "kind": "wallpaper",
+      "licence": null,
+      "source_note": null
+    }
+  ]
+}
