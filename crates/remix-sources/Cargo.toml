@@ -15,3 +15,19 @@ repository.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tar.workspace = true
+thiserror.workspace = true
+# The only HTTP client: TLS through rustls with the `ring` provider (the default `aws-lc-rs` needs a C and
+# CMake toolchain on every host) and the bundled web roots; no other default feature (WP-RMX-17).
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+[dev-dependencies]
+nix.workspace = true
+tempfile.workspace = true
