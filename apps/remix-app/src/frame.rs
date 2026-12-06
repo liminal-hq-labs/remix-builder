@@ -14,17 +14,23 @@ use lintel_core::layout::{Align, Dim, Padding, Space, column, row};
 use lintel_core::reference::{Label, LabelTone};
 use lintel_i18n::UiText;
 use lintel_widgets::button::Button;
-use lintel_widgets::menu_model::{Menu, MenuEntry, MenuItem, MenuModel, Menus, MnemonicMode};
+use lintel_widgets::menu_model::{
+	AppMark, Menu, MenuEntry, MenuHeader, MenuItem, MenuModel, Menus, MnemonicMode,
+};
 use lintel_widgets::scroll::scroll_view;
 use lintel_widgets::sidebar::{SidebarItem, sidebar};
 use lintel_widgets::status_bar::StatusBar;
 use lintel_widgets::title_bar::{TitleAlign, TitleBar};
 
 use crate::app::{Msg, Notice, RemixBuilder, Screen};
+use crate::art::logo::Logo;
 use crate::dialogs::STYLE;
 use crate::i18n::{msg, s, t, ui};
 use crate::keys::{self, Action};
 use crate::ui::CONTENT_WIDTH;
+
+/// The logo in the sidebar's header.
+const LOGO_SIDE: f32 = 32.0;
 
 /// The sidebar's width.
 pub const SIDEBAR_WIDTH: f32 = 220.0;
@@ -162,6 +168,10 @@ impl RemixBuilder {
 
 	fn app_entries(&self) -> Vec<MenuEntry<Msg>> {
 		vec![
+			MenuEntry::Header(MenuHeader::new(
+				AppMark::Icon(include_str!("../assets/mark.svg")),
+				ui(msg::APP_TITLE),
+			)),
 			MenuItem::check(
 				ui(msg::MENU_MENU_BAR),
 				self.menu_bar,
@@ -233,8 +243,13 @@ impl RemixBuilder {
 		};
 		column([
 			column([
-				Element::from(Label::new(UiText::data(name)).style("app-subheading"))
-					.width(Dim::Px(width - 24.0)),
+				row([
+					Logo::new(LOGO_SIDE).into(),
+					Element::from(Label::new(UiText::data(name)).style("app-subheading"))
+						.width(Dim::Px(width - 24.0 - LOGO_SIDE - 12.0)),
+				])
+				.gap(Space::S3)
+				.align(Align::Center),
 				Element::from(
 					Label::new(UiText::data(path))
 						.style("ui-sm")
@@ -243,7 +258,7 @@ impl RemixBuilder {
 				.width(Dim::Px(width - 24.0)),
 			])
 			.padding(Padding::symmetric(Space::S3, Space::S3))
-			.gap(Space::S1),
+			.gap(Space::S2),
 			nav,
 		])
 		.width(Dim::Px(width))

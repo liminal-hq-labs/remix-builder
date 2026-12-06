@@ -927,7 +927,7 @@ What `apps/remix-app` draws today, where it is not the wireframe above.
 - **S9.** From `out/receipt.json`, `out/SHA256SUMS`, the payload manifest and the package's `inventory.json`: the pictures (the app-local image view), the disc with Copy SHA-256 (shown shortened), the licences line, the changes counts with "Show changes" as a tree (300 paths a branch), the receipt, Open folder, Show as commands…, Build again. It is marked stale when `remix.toml` or `remix.lock.json` is newer than the receipt or the folder was edited while the build ran.
 - **Live regions.** The build's progress is announced politely as "Stage 4 of 9, Write the cabinet", at most every ten seconds; the first error of a run is announced assertively, once, as the catalogue's title and what to do.
 - **Edits.** A control change is one `remix-model` transaction. A text field commits on Enter and when the person leaves the screen or opens a dialog, so one keystroke is not one journal entry. A refusal shows in the notice bar in the error catalogue's words and the draft stays.
-- **Widgets.** The image view paints a picture as runs of rectangles on a coarse grid, because Lintel's paint context cannot draw a picture; the table is Lintel's rows and columns with a header and the `Table` role.
+- **Widgets.** The image view paints a picture as merged rectangles on a grid of logical pixels, because Lintel's paint context cannot draw a picture (the pattern cards and the preview show the real desktop mock, and the logo is drawn from vectors, `art/`); the table is Lintel's rows and columns with a header and the `Table` role.
 
 ### What the screens need from the toolkit
 

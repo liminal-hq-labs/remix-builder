@@ -19,15 +19,22 @@ use lintel_widgets::heading::Heading;
 use lintel_widgets::separator::Separator;
 use lintel_widgets::text_field::TextField;
 use remix_model::Pattern;
-use remix_preview::scheme_colours;
 
 use crate::app::{Msg, RemixBuilder};
+use crate::art::logo::Logo;
+use crate::art::previews::placeholder;
 use crate::i18n::{Key, msg, t, ui};
 use crate::ui::{FIELD_WIDTH, field_row, note, para, section, sized, title};
-use crate::widgets::image::{ImageView, Picture};
+use crate::widgets::image::ImageView;
 
 /// A card's width.
 const CARD_WIDTH: f32 = 205.0;
+
+/// The most cells a card's picture is sampled on: one per logical pixel of the 165 by 124 picture.
+const CARD_CELLS: u32 = 21_000;
+
+/// The logo beside the heading.
+const LOGO_SIDE: f32 = 64.0;
 
 fn pattern_words(id: &str) -> Option<(Key, Key)> {
 	Some(match id {
@@ -48,48 +55,6 @@ fn pattern_words(id: &str) -> Option<(Key, Key)> {
 	})
 }
 
-/// The scheme a pattern sets, or the base's default.
-fn pattern_scheme(pattern: &Pattern) -> String {
-	pattern
-		.recipe
-		.get("appearance")
-		.and_then(|table| table.get("scheme"))
-		.and_then(|item| item.as_str())
-		.unwrap_or("dusk")
-		.to_string()
-}
-
-/// A small drawing of a desktop in the pattern's colours: the desktop, a window with its title bar and the taskbar.
-pub fn thumbnail(scheme: &str) -> Picture {
-	let colours = scheme_colours(scheme).or_else(|| scheme_colours("dusk"));
-	let Some(colours) = colours else {
-		return Picture::solid(64, 48, [40, 40, 48]);
-	};
-	let (width, height) = (64_u32, 48_u32);
-	let mut rgba = Vec::with_capacity((width * height * 4) as usize);
-	for y in 0..height {
-		for x in 0..width {
-			let colour = if y >= height - 6 {
-				if x < 12 {
-					colours.start
-				} else {
-					colours.taskbar
-				}
-			} else if (14..46).contains(&x) && (8..34).contains(&y) {
-				if y < 14 {
-					colours.active_title
-				} else {
-					colours.window
-				}
-			} else {
-				colours.desktop
-			};
-			rgba.extend_from_slice(&[colour[0], colour[1], colour[2], 255]);
-		}
-	}
-	Picture::new(width, height, rgba).unwrap_or_else(|| Picture::solid(1, 1, [0, 0, 0]))
-}
-
 impl RemixBuilder {
 	fn pattern_card(&self, index: usize, pattern: &Pattern) -> Element<Msg> {
 		let (name, summary) = match pattern_words(&pattern.id) {
@@ -105,9 +70,16 @@ impl RemixBuilder {
 		};
 		let alt = t(msg::START_PATTERN_ALT).arg("name", &name).ui();
 		let mut body: Vec<Element<Msg>> = vec![
-			ImageView::new(thumbnail(&pattern_scheme(pattern)), alt)
-				.width(CARD_WIDTH - 40.0)
-				.into(),
+			ImageView::new(
+				self.pattern_art
+					.get(&pattern.id)
+					.cloned()
+					.unwrap_or_else(placeholder),
+				alt,
+			)
+			.width(CARD_WIDTH - 40.0)
+			.max_cells(CARD_CELLS)
+			.into(),
 			Heading::card_title(lintel_i18n::UiText::data(name.clone())).into(),
 			Element::from(
 				Label::new(lintel_i18n::UiText::data(summary))
@@ -182,8 +154,12 @@ impl RemixBuilder {
 			);
 		}
 		let mut body: Vec<Element<Msg>> = vec![
-			title(ui(msg::START_HEADING)),
-			para(ui(msg::START_LEDE)),
+			row([
+				Logo::new(LOGO_SIDE).into(),
+				column([title(ui(msg::START_HEADING)), para(ui(msg::START_LEDE))]).gap(Space::S1),
+			])
+			.gap(Space::S4)
+			.align(Align::Center),
 			section(ui(msg::START_PATTERNS)),
 		];
 		body.push(column(lines).gap(Space::S3));

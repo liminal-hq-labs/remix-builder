@@ -22,6 +22,9 @@ use crate::widgets::image::ImageView;
 /// The width the preview is drawn at.
 const PREVIEW_WIDTH: f32 = 420.0;
 
+/// The most cells the preview is sampled on: one per logical pixel of the 420 by 315 picture, with room to spare.
+const PREVIEW_CELLS: u32 = 140_000;
+
 /// The words for a scheme id.
 pub fn scheme_name(id: &str) -> UiText {
 	let key: Option<Key> = match id {
@@ -94,7 +97,7 @@ impl RemixBuilder {
 				};
 				ImageView::new(picture.clone(), alt)
 					.width(PREVIEW_WIDTH)
-					.max_cells(36_000)
+					.max_cells(PREVIEW_CELLS)
 					.into()
 			}
 			(None, Some(reason)) => note(t(msg::PREVIEW_FAILED).arg("reason", reason).ui()),
