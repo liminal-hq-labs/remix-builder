@@ -123,20 +123,39 @@ impl RemixBuilder {
 		} else {
 			t(msg::BUILD_RUNNING).arg("remix", &name)
 		};
+		let action: Element<Msg> = if ended {
+			Button::new(ui(msg::RESULT_BUILD_AGAIN))
+				.variant(ButtonVariant::Primary)
+				.on_press(Msg::BuildAgain)
+				.into()
+		} else {
+			Button::new(ui(msg::BUILD_CANCEL))
+				.on_press(Msg::AskCancel)
+				.into()
+		};
 		let head = row([
 			title(heading.ui()).grow(1.0),
-			Element::from(Label::new(
+			Label::new(
 				t(msg::BUILD_ELAPSED)
 					.arg("time", clock(run.now.as_secs()))
 					.ui(),
-			)),
+			)
+			.into(),
+			action,
 		])
+		.gap(Space::S3)
 		.align(Align::Center);
 		let mut left: Vec<Element<Msg>> = Vec::new();
 		let failed = run.error.is_some();
 		for (index, stage) in run.stages.iter().enumerate() {
 			let current = run.current() == Some(index);
-			let (mark, word) = if current && failed {
+			let last = index + 1 == run.stages.len();
+			let stopped = last
+				&& matches!(
+					run.outcome.as_ref().map(|(outcome, _)| *outcome),
+					Some(Outcome::Failed | Outcome::Cancelled)
+				);
+			let (mark, word) = if (current && failed) || stopped {
 				("✕", ui(msg::BUILD_STAGE_FAILED))
 			} else if current && !ended {
 				("●", ui(msg::BUILD_STAGE_NOW))
@@ -259,22 +278,7 @@ impl RemixBuilder {
 				ui(msg::BUILD_STALE),
 			));
 		}
-		let mut foot: Vec<Element<Msg>> = vec![note(ui(msg::BUILD_KEEP_EDITING)).grow(1.0)];
-		if !ended {
-			foot.push(
-				Button::new(ui(msg::BUILD_CANCEL))
-					.on_press(Msg::AskCancel)
-					.into(),
-			);
-		} else {
-			foot.push(
-				Button::new(ui(msg::RESULT_BUILD_AGAIN))
-					.variant(ButtonVariant::Primary)
-					.on_press(Msg::BuildAgain)
-					.into(),
-			);
-		}
-		parts.push(row(foot).gap(Space::S3).align(Align::Center));
+		parts.push(note(ui(msg::BUILD_KEEP_EDITING)));
 		if matches!(run.kind, RunKind::Fetch) {
 			return self.page(vec![title(ui(msg::BUILD_HEADING))]);
 		}

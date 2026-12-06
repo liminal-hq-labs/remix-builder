@@ -49,6 +49,15 @@ impl RemixBuilder {
 		}
 	}
 
+	/// Reads the data of the screen showing, when it was chosen before a remix was open (`--screen`).
+	pub(crate) fn refresh_screen(&mut self) {
+		match self.screen {
+			Screen::Licences if self.lic.is_none() => self.reload_lic(),
+			Screen::Result if self.receipt.is_none() => self.reload_receipt(),
+			_ => {}
+		}
+	}
+
 	/// Forgets everything about the last remix's builds: a different remix opened.
 	pub(crate) fn reset_build(&mut self) {
 		self.lic = None;

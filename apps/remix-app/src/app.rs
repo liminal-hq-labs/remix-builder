@@ -499,12 +499,14 @@ impl RemixBuilder {
 	/// Starts on `screen`.
 	pub fn on_screen(mut self, screen: Screen) -> RemixBuilder {
 		self.screen = screen;
+		self.refresh_screen();
 		self
 	}
 
 	/// Opens `dir` before the first frame. A failure is the notice bar's.
 	pub fn with_folder(mut self, dir: &Path) -> RemixBuilder {
 		let _ = self.open_folder(dir);
+		self.refresh_screen();
 		self
 	}
 
