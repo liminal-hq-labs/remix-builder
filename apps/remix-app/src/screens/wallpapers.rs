@@ -130,7 +130,7 @@ impl RemixBuilder {
 			body.push(table(
 				ui(msg::WALLPAPERS_YOURS),
 				&[
-					Col::fixed(ui(msg::WALLPAPERS_THUMB_ALT).clone(), 90.0),
+					Col::fixed(ui(msg::WALLPAPERS_COL_PICTURE), 90.0),
 					Col::flexible(ui(msg::WALLPAPERS_NAME)),
 					Col::fixed(ui(msg::APPS_COL_ACTION), 100.0),
 				],

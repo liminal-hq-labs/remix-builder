@@ -24,7 +24,7 @@ use lintel_widgets::text_field::TextField;
 
 use super::STYLE;
 use crate::i18n::{msg, s, ui};
-use crate::ui::{FIELD_WIDTH, field_row, note, sized};
+use crate::ui::{FIELD_WIDTH, field_row, note_in, sized};
 
 /// The window's size.
 pub const SIZE: (f64, f64) = (560.0, 440.0);
@@ -179,7 +179,7 @@ impl App for AddShortcut {
 		let mut rows: Vec<Element<DialogMsg>> = vec![
 			text(msg::SHORTCUT_NAME, &self.name, Field::Name),
 			text(msg::SHORTCUT_RUNS, &self.runs, Field::Runs),
-			note(ui(msg::SHORTCUT_BROWSE_NOTE)),
+			note_in(ui(msg::SHORTCUT_BROWSE_NOTE), SIZE.0 as f32 - 60.0),
 			text(msg::SHORTCUT_ARGUMENTS, &self.arguments, Field::Arguments),
 			text(msg::SHORTCUT_START_IN, &self.start_in, Field::StartIn),
 			field_row(
@@ -195,7 +195,7 @@ impl App for AddShortcut {
 			),
 		];
 		if let Some(error) = &self.error {
-			rows.push(note(error.clone()));
+			rows.push(note_in(error.clone(), SIZE.0 as f32 - 60.0));
 		}
 		let spec = DialogSpec::custom(ui(msg::SHORTCUT_TITLE))
 			.size(SIZE)

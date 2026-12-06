@@ -238,13 +238,13 @@ impl RemixBuilder {
 
 	fn notice_bar(&self) -> Option<Element<Msg>> {
 		let Notice { text, error } = self.notice.as_ref()?;
+		let text = text.resolve();
 		let mark = if *error { "✕" } else { "✓" };
 		let word = s(msg::APPS_DISMISS);
 		Some(
 			row([
 				Label::new(UiText::data(mark)).into(),
-				Element::from(Label::new(UiText::data(text.clone())))
-					.width(Dim::Px(CONTENT_WIDTH - 220.0)),
+				Element::from(Label::new(UiText::data(text))).width(Dim::Px(CONTENT_WIDTH - 220.0)),
 				Button::new(UiText::data(word))
 					.on_press(Msg::Dismiss)
 					.into(),

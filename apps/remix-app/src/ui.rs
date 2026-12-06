@@ -39,6 +39,11 @@ pub fn note<Msg: 'static>(text: UiText) -> Element<Msg> {
 	wrapped(Label::new(text).style("ui-sm").tone(LabelTone::Muted))
 }
 
+/// A line of secondary text that wraps at `width`, for a dialog narrower than a screen.
+pub fn note_in<Msg: 'static>(text: UiText, width: f32) -> Element<Msg> {
+	Element::from(Label::new(text).style("ui-sm").tone(LabelTone::Muted)).width(Dim::Px(width))
+}
+
 /// A screen's heading.
 pub fn title<Msg: 'static>(text: UiText) -> Element<Msg> {
 	Heading::title(text).into()

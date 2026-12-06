@@ -106,19 +106,20 @@ impl RemixBuilder {
 			.get(key)
 			.cloned()
 			.unwrap_or_else(|| self.committed_text(session, key));
-		let mut field = TextField::new(ui(label), value)
+		let field = TextField::new(ui(label), value)
 			.on_change(move |text| Msg::Draft(key, text))
 			.on_submit(Msg::Commit(key));
-		if let Some(hint) = hint.or_else(|| self.avail_note(key)) {
-			field = field.description(hint);
-		}
-		field_row(
+		let row = field_row(
 			ui(label),
 			sized(
 				Element::from(field).disabled(self.key_disabled(key)),
 				FIELD_WIDTH,
 			),
-		)
+		);
+		match hint.or_else(|| self.avail_note(key)) {
+			Some(hint) => column([row, note(hint)]).gap(Space::S1),
+			None => row,
+		}
 	}
 
 	/// A check box that sets a `bool` key.

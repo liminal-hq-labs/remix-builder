@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use lintel_core::app::App;
 use lintel_core::element::Element;
-use lintel_core::layout::{Space, column};
+use lintel_core::layout::{Dim, Space, column};
 use lintel_core::reference::Label;
 use lintel_core::task::{Command, Task};
 use lintel_core::window_controls::WindowAction;
@@ -20,7 +20,7 @@ use lintel_widgets::dialog::{ACTION, CANCEL, Dialog, DialogAnswer, DialogButton,
 
 use super::STYLE;
 use crate::i18n::{msg, t, ui};
-use crate::ui::note;
+use crate::ui::note_in;
 
 /// The window's size.
 pub const SIZE: (f64, f64) = (560.0, 380.0);
@@ -75,22 +75,24 @@ impl App for Consent {
 	}
 
 	fn view(&self) -> Element<DialogMsg> {
-		let mut rows: Vec<Element<DialogMsg>> = vec![note(ui(msg::DOWNLOAD_LEDE))];
+		let mut rows: Vec<Element<DialogMsg>> =
+			vec![note_in(ui(msg::DOWNLOAD_LEDE), SIZE.0 as f32 - 60.0)];
 		for item in &self.items {
 			rows.push(
-				Label::new(
+				Element::from(Label::new(
 					t(msg::DOWNLOAD_ITEM)
 						.arg("what", &item.what)
 						.arg("size", &item.size)
 						.arg("host", &item.host)
 						.ui(),
-				)
-				.into(),
+				))
+				.width(Dim::Px(SIZE.0 as f32 - 60.0)),
 			);
 		}
-		rows.push(note(ui(msg::DOWNLOAD_CHECKED)));
-		rows.push(note(
+		rows.push(note_in(ui(msg::DOWNLOAD_CHECKED), SIZE.0 as f32 - 60.0));
+		rows.push(note_in(
 			t(msg::DOWNLOAD_SAVED_IN).arg("path", &self.saved_in).ui(),
+			SIZE.0 as f32 - 60.0,
 		));
 		let spec = DialogSpec::custom(ui(msg::DOWNLOAD_TITLE))
 			.size(SIZE)

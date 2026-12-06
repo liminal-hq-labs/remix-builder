@@ -24,6 +24,7 @@
 "wallpapers.icons_none" = "Shortcuts with their own icons appear here."
 "wallpapers.icon_stock" = "stock"
 "wallpapers.name" = "Name"
+"wallpapers.col_picture" = "Picture"
 "wallpapers.pick_title" = "Choose a wallpaper"
 "wallpapers.bmp_only" = "Only 24-bit BMP pictures can be added until picture conversion lands in the command line."
 "wallpapers.thumb_alt" = "Wallpaper {name}"

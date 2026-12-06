@@ -99,9 +99,9 @@ impl RemixBuilder {
 		let unavailable = pattern.unmet_need(None).is_some();
 		let selected = index == self.pattern;
 		let label = if selected {
-			format!("✓ {name}")
+			t(msg::PATTERN_SELECTED).arg("name", &name).resolve()
 		} else {
-			name.clone()
+			t(msg::PATTERN_USE).arg("name", &name).resolve()
 		};
 		let alt = t(msg::START_PATTERN_ALT).arg("name", &name).ui();
 		let mut body: Vec<Element<Msg>> = vec![

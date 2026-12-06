@@ -43,3 +43,5 @@
 "start.error_folder" = "Choose a folder to make it in."
 "start.opened" = "Opened {name}."
 "start.pattern_alt" = "A small desktop in the colours of the {name} pattern"
+"pattern.use" = "Use {name}"
+"pattern.selected" = "✓ {name}, selected"

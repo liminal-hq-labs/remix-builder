@@ -27,7 +27,7 @@ use remix_model::{ComponentSpec, ItemKind, ModelError, Pattern, SafetyContext, S
 
 use crate::config::{Settings, ThemeChoice};
 use crate::dialogs::{self, add_files, add_shortcut};
-use crate::i18n::{msg, s, t};
+use crate::i18n::{Text, msg, s, t};
 use crate::preview::{self, PreviewState};
 use crate::session::Session;
 
@@ -156,11 +156,31 @@ impl Failure {
 	}
 }
 
+/// The words of a notice, kept as the message and its arguments so they are resolved in the locale showing when the bar
+/// is drawn, not the one showing when the notice was made.
+#[derive(Clone, Debug)]
+pub enum Words {
+	/// A catalogue message with its arguments.
+	Text(Text),
+	/// A refusal in the error catalogue's words.
+	Failure(Failure),
+}
+
+impl Words {
+	/// The words in the active locale.
+	pub fn resolve(&self) -> String {
+		match self {
+			Words::Text(text) => text.resolve(),
+			Words::Failure(failure) => failure.line(),
+		}
+	}
+}
+
 /// What the notice bar says.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct Notice {
 	/// The words.
-	pub text: String,
+	pub text: Words,
 	/// Whether it is an error (an icon and a word, never colour alone).
 	pub error: bool,
 }
@@ -362,6 +382,15 @@ impl RemixBuilder {
 		self
 	}
 
+	/// Opens an already opened remix, for a test that picks the schema.
+	pub fn with_session(mut self, session: Session) -> RemixBuilder {
+		if self.inline_preview {
+			self.preview.picture = preview::draw(&preview::spec_for(&session)).ok();
+		}
+		self.session = Some(session);
+		self
+	}
+
 	/// Starts on `screen`.
 	pub fn on_screen(mut self, screen: Screen) -> RemixBuilder {
 		self.screen = screen;
@@ -382,6 +411,16 @@ impl RemixBuilder {
 	/// The screen showing.
 	pub fn screen(&self) -> Screen {
 		self.screen
+	}
+
+	/// The patterns the cards offer.
+	pub fn patterns(&self) -> &[Pattern] {
+		&self.patterns
+	}
+
+	/// The card chosen.
+	pub fn pattern_index(&self) -> usize {
+		self.pattern
 	}
 
 	/// The open remix.
@@ -447,7 +486,7 @@ impl RemixBuilder {
 					self.preview.picture = preview::draw(&spec).ok();
 				}
 				self.notice = Some(Notice {
-					text: t(msg::START_OPENED).arg("name", &name).resolve(),
+					text: Words::Text(t(msg::START_OPENED).arg("name", &name)),
 					error: false,
 				});
 				self.screen = Screen::Appearance;
@@ -455,7 +494,7 @@ impl RemixBuilder {
 			}
 			Err(error) => {
 				self.notice = Some(Notice {
-					text: Failure::of(&error).line(),
+					text: Words::Failure(Failure::of(&error)),
 					error: true,
 				});
 				false
@@ -515,7 +554,7 @@ impl RemixBuilder {
 			}
 			Err(error) => {
 				self.notice = Some(Notice {
-					text: Failure::of(&error).line(),
+					text: Words::Failure(Failure::of(&error)),
 					error: true,
 				});
 				false
@@ -771,15 +810,15 @@ impl App for RemixBuilder {
 					Ok(path) => {
 						if self.open_folder(&path) {
 							self.notice = Some(Notice {
-								text: t(msg::START_CREATED)
-									.arg(
+								text: Words::Text(
+									t(msg::START_CREATED).arg(
 										"name",
 										self.session
 											.as_ref()
 											.map(Session::title)
 											.unwrap_or_default(),
-									)
-									.resolve(),
+									),
+								),
 								error: false,
 							});
 							self.preview = PreviewState::default();
@@ -788,7 +827,7 @@ impl App for RemixBuilder {
 					}
 					Err(failure) => {
 						self.notice = Some(Notice {
-							text: failure.line(),
+							text: Words::Failure(failure),
 							error: true,
 						})
 					}
@@ -869,7 +908,7 @@ impl App for RemixBuilder {
 					let files = files_under(&path);
 					let request = add_files::Request {
 						files: files.iter().map(|(source, _)| source.clone()).collect(),
-						folder: format!("C:\\{name}"),
+						folder: name,
 						relative: files.into_iter().map(|(_, relative)| relative).collect(),
 						declared: add_files::Declared::None,
 					};
@@ -969,21 +1008,21 @@ impl RemixBuilder {
 		let name = self.new_name.trim().to_string();
 		if name.is_empty() {
 			self.notice = Some(Notice {
-				text: s(msg::START_ERROR_NAME),
+				text: Words::Text(t(msg::START_ERROR_NAME)),
 				error: true,
 			});
 			return Task::none();
 		}
 		if self.new_folder.trim().is_empty() {
 			self.notice = Some(Notice {
-				text: s(msg::START_ERROR_FOLDER),
+				text: Words::Text(t(msg::START_ERROR_FOLDER)),
 				error: true,
 			});
 			return Task::none();
 		}
 		let Some(iso) = self.base_disc() else {
 			self.notice = Some(Notice {
-				text: s(msg::START_BASE_NEEDED),
+				text: Words::Text(t(msg::START_BASE_NEEDED)),
 				error: true,
 			});
 			return Task::none();
@@ -1008,14 +1047,14 @@ impl RemixBuilder {
 		let path = path.to_path_buf();
 		let Ok(bmp) = std::fs::read(&path) else {
 			self.notice = Some(Notice {
-				text: s(msg::WALLPAPERS_BMP_ONLY),
+				text: Words::Text(t(msg::WALLPAPERS_BMP_ONLY)),
 				error: true,
 			});
 			return Task::none();
 		};
 		if preview::bmp_picture(&bmp).is_none() {
 			self.notice = Some(Notice {
-				text: s(msg::WALLPAPERS_BMP_ONLY),
+				text: Words::Text(t(msg::WALLPAPERS_BMP_ONLY)),
 				error: true,
 			});
 			return Task::none();

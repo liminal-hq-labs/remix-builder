@@ -11,6 +11,7 @@ use std::sync::Arc;
 use lintel_core::app::App;
 use lintel_core::element::Element;
 use lintel_core::layout::{Space, column};
+use lintel_core::reference::{Label, LabelTone};
 use lintel_core::task::{Command, Task};
 use lintel_core::window_controls::WindowAction;
 use lintel_i18n::UiText;
@@ -25,10 +26,10 @@ use lintel_widgets::radio::{RadioGroup, RadioOption};
 use super::STYLE;
 use crate::config::{Settings, ThemeChoice};
 use crate::i18n::{msg, t, ui};
-use crate::ui::{FIELD_WIDTH, field_row, note, sized};
+use crate::ui::{FIELD_WIDTH, field_row, note_in, sized};
 
 /// The window's size.
-pub const SIZE: (f64, f64) = (620.0, 560.0);
+pub const SIZE: (f64, f64) = (620.0, 520.0);
 
 /// The memory limits offered, in GiB.
 pub const MEMORY: [u32; 4] = [4, 8, 16, 32];
@@ -146,14 +147,18 @@ impl App for Preferences {
 		} else {
 			ui(msg::PREFS_ENGINE_UNAVAILABLE)
 		};
+		let caption = |text: UiText| -> Element<DialogMsg> {
+			Label::new(text).tone(LabelTone::Secondary).into()
+		};
 		let rows: Vec<Element<DialogMsg>> = vec![
+			caption(ui(msg::PREFS_WORK_FOLDER)),
 			sized(
 				FilePicker::new(ui(msg::PREFS_WORK_FOLDER), work)
 					.on_change(DialogMsg::Work)
 					.on_browse(DialogMsg::Browse),
 				FIELD_WIDTH + 140.0,
 			),
-			note(ui(msg::PREFS_WORK_FOLDER_NOTE)),
+			note_in(ui(msg::PREFS_WORK_FOLDER_NOTE), SIZE.0 as f32 - 60.0),
 			Checkbox::new(ui(msg::PREFS_OFFLINE), self.settings.offline)
 				.on_change(DialogMsg::Offline)
 				.into(),
@@ -168,6 +173,7 @@ impl App for Preferences {
 					200.0,
 				),
 			),
+			caption(ui(msg::PREFS_THEME)),
 			RadioGroup::new(
 				ui(msg::PREFS_THEME),
 				[
@@ -182,7 +188,10 @@ impl App for Preferences {
 			Checkbox::new(ui(msg::PREFS_REDUCED_MOTION), self.settings.reduced_motion)
 				.on_change(DialogMsg::Motion)
 				.into(),
-			field_row(ui(msg::PREFS_ENGINE), note(engine)),
+			field_row(
+				ui(msg::PREFS_ENGINE),
+				note_in(engine, SIZE.0 as f32 - 240.0),
+			),
 		];
 		let spec = DialogSpec::custom(ui(msg::PREFS_TITLE))
 			.size(SIZE)

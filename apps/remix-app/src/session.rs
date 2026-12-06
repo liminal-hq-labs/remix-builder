@@ -111,6 +111,11 @@ impl Session {
 		RemixFolder::open(dir).map(Session::wrap)
 	}
 
+	/// Opens the remix folder at `dir` against another schema (the engine's own file, in a test).
+	pub fn open_with(dir: &Path, schema: std::sync::Arc<Schema>) -> Result<Session, ModelError> {
+		RemixFolder::open_with(dir, schema).map(Session::wrap)
+	}
+
 	/// Makes a remix folder from `pattern` on the base disc `iso`, as `remix init` does (no engine probe: the kind is
 	/// checked at build). The first journal entry is the `init` command.
 	pub fn create(

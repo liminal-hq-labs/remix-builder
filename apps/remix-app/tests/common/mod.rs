@@ -22,9 +22,26 @@ use tempfile::TempDir;
 /// The window's logical size.
 pub const SIZE: (f64, f64) = (1180.0, 760.0);
 
-/// A temporary folder with a fake base disc in it.
+/// A folder for one test: temporary, or at a fixed path so a path that shows in a golden is the same on every run.
+pub enum Dir {
+	/// Removed when dropped.
+	Temp(TempDir),
+	/// `/tmp/remix-app-tests/<name>`, emptied before use.
+	Fixed(PathBuf),
+}
+
+impl Dir {
+	pub fn path(&self) -> &Path {
+		match self {
+			Dir::Temp(dir) => dir.path(),
+			Dir::Fixed(path) => path,
+		}
+	}
+}
+
+/// A test's folder with a fake base disc in it.
 pub struct Fixture {
-	pub dir: TempDir,
+	pub dir: Dir,
 	pub iso: PathBuf,
 }
 
@@ -42,8 +59,21 @@ pub fn tmp() -> TempDir {
 	}
 }
 
+/// A fixture at a fixed path named `name`, for tests whose goldens show the folder's path.
+pub fn fixture_named(name: &str) -> Fixture {
+	let path = Path::new("/tmp/remix-app-tests").join(name);
+	let _ = std::fs::remove_dir_all(&path);
+	std::fs::create_dir_all(&path).unwrap();
+	let iso = path.join("base.iso");
+	std::fs::write(&iso, b"a fake base disc, only its sum matters here").unwrap();
+	Fixture {
+		dir: Dir::Fixed(path),
+		iso,
+	}
+}
+
 pub fn fixture() -> Fixture {
-	let dir = tmp();
+	let dir = Dir::Temp(tmp());
 	let iso = dir.path().join("base.iso");
 	std::fs::write(&iso, b"a fake base disc, only its sum matters here").unwrap();
 	Fixture { dir, iso }

@@ -25,7 +25,7 @@ use lintel_widgets::text_field::TextField;
 
 use super::STYLE;
 use crate::i18n::{msg, s, t, ui};
-use crate::ui::{FIELD_WIDTH, field_row, note, sized};
+use crate::ui::{FIELD_WIDTH, field_row, note_in, sized};
 
 /// The window's size.
 pub const SIZE: (f64, f64) = (600.0, 640.0);
@@ -74,7 +74,7 @@ pub enum Declared {
 pub struct Request {
 	/// The files, on this computer.
 	pub files: Vec<PathBuf>,
-	/// The folder on drive C: they go in, such as `C:\Sunset`.
+	/// The folder on drive C: they go in, such as `Sunset` (the model refuses a drive letter and the drive's root).
 	pub folder: String,
 	/// For a folder that was added whole: each file's path inside it, parallel to `files`. Empty for plain files.
 	pub relative: Vec<String>,
@@ -85,7 +85,7 @@ pub struct Request {
 impl Request {
 	/// Each file and where it goes on the installed system.
 	pub fn destinations(&self) -> Vec<(PathBuf, String)> {
-		let folder = self.folder.trim_end_matches(['\\', '/']);
+		let folder = self.folder.trim_matches(['\\', '/', ' ']);
 		self.files
 			.iter()
 			.enumerate()
@@ -96,7 +96,12 @@ impl Request {
 						.map(|name| name.to_string_lossy().to_string())
 						.unwrap_or_default()
 				});
-				(source.clone(), format!("{folder}\\{name}"))
+				let destination = if folder.is_empty() {
+					name
+				} else {
+					format!("{folder}\\{name}")
+				};
+				(source.clone(), destination)
 			})
 			.collect()
 	}
@@ -200,7 +205,7 @@ impl AddFiles {
 			components,
 			sink,
 			files: Vec::new(),
-			folder: "C:\\".to_string(),
+			folder: String::new(),
 			mode: 0,
 			pick: None,
 			pick_open: false,
@@ -304,7 +309,10 @@ impl AddFiles {
 				.file_name()
 				.map(|n| n.to_string_lossy().to_string())
 				.unwrap_or_default();
-			rows.push(note(t(msg::ADD_FILES_MICROSOFT).arg("file", name).ui()));
+			rows.push(note_in(
+				t(msg::ADD_FILES_MICROSOFT).arg("file", name).ui(),
+				SIZE.0 as f32 - 60.0,
+			));
 		}
 		rows.push(Element::from(
 			Label::new(ui(msg::ADD_FILES_WHO)).tone(LabelTone::Secondary),
@@ -415,7 +423,7 @@ impl AddFiles {
 				));
 			}
 		}
-		rows.push(note(ui(msg::ADD_FILES_LATER)));
+		rows.push(note_in(ui(msg::ADD_FILES_LATER), SIZE.0 as f32 - 60.0));
 		column(rows).gap(Space::S3)
 	}
 }
