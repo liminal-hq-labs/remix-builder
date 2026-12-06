@@ -44,18 +44,15 @@ pub fn scheme_of(recipe: &toml::Table) -> String {
 		.to_string()
 }
 
-/// How the recipe places a wallpaper, `Fill` when it says nothing. The key is `wallpapers.fit`
-/// (the engine's schema); `settings.wallpaper_style` is read too, because the schema `remix-model`
-/// embeds still names it so.
+/// How the recipe places a wallpaper, `Fill` when it says nothing: `wallpapers.fit` (`fill`,
+/// `fit`, `stretch`, `centre` or `tile`.
 pub fn fit_of(recipe: &toml::Table) -> Fit {
-	let word = |table: &str, key: &str| {
-		recipe
-			.get(table)
-			.and_then(toml::Value::as_table)
-			.and_then(|table| table.get(key))
-			.and_then(toml::Value::as_str)
-	};
-	match word("wallpapers", "fit").or_else(|| word("settings", "wallpaper_style")) {
+	let word = recipe
+		.get("wallpapers")
+		.and_then(toml::Value::as_table)
+		.and_then(|table| table.get("fit"))
+		.and_then(toml::Value::as_str);
+	match word {
 		Some("fit") => Fit::Fit,
 		Some("stretch") => Fit::Stretch,
 		Some("centre") => Fit::Centre,

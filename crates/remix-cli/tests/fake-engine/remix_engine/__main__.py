@@ -14,7 +14,7 @@ import time
 import tomllib
 from pathlib import Path
 
-SCHEMA = Path(__file__).resolve().parents[3] / ".." / "remix-model" / "tests" / "fixtures" / "recipe-schema.json"
+SCHEMA = Path(__file__).resolve().parents[5] / "engine" / "schema" / "recipe-schema.json"
 
 
 def canonical(document) -> str:

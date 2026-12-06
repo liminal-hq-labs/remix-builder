@@ -36,7 +36,7 @@ pub const MOCK_SIZE: (u32, u32) = (1024, 768);
 /// The icon frame sizes the preview reads from a shortcut's `.ico`.
 pub const ICON_SIZES: [u32; 2] = [32, 16];
 
-/// How a wallpaper is placed on the desktop (RMX-34), the same five as `settings.wallpaper_style`.
+/// How a wallpaper is placed on the desktop (RMX-34), the same five as `wallpapers.fit`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Fit {
 	/// Scale to cover and crop the centre. The default, and the rule the Remaster's wallpapers use.

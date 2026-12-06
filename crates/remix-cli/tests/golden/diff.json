@@ -16,13 +16,37 @@
   },
   "recipe": [
     {
-      "base": "",
+      "base": null,
+      "key": "recipe.extends",
+      "op": "set",
+      "remix": "base:afterglow"
+    },
+    {
+      "base": null,
+      "key": "base.kind",
+      "op": "set",
+      "remix": "afterglow-fork"
+    },
+    {
+      "base": null,
+      "key": "base.iso_path",
+      "op": "set",
+      "remix": "<ROOT>/discs/afterglow-test.iso"
+    },
+    {
+      "base": null,
+      "key": "base.iso_sha256",
+      "op": "set",
+      "remix": "619060dc85df46c44de9ec1587d8c4ae8291df9b2715e88e0ad119f83f2e85f3"
+    },
+    {
+      "base": null,
       "key": "remix.title",
       "op": "set",
       "remix": "Sunset"
     },
     {
-      "base": "",
+      "base": null,
       "key": "remix.pattern",
       "op": "set",
       "remix": "dark"
@@ -35,7 +59,7 @@
     },
     {
       "base": false,
-      "key": "settings.hide_desktop_icons",
+      "key": "desktop.hide_icons",
       "op": "set",
       "remix": true
     }

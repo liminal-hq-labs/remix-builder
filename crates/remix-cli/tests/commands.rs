@@ -222,7 +222,13 @@ fn refusals_name_their_code_and_leave_the_folder_alone() {
 		"key.invalid",
 	);
 	world.fails(
-		&["--dir", "sunset", "set", "legacy.thing", "true"],
+		&[
+			"--dir",
+			"sunset",
+			"set",
+			"typography.ui_face",
+			"adwaita-sans",
+		],
 		"key.unsupported",
 	);
 	world.fails(

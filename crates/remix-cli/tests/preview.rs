@@ -215,12 +215,7 @@ fn add_wallpaper_converts_png_jpeg_and_bmp_to_a_24_bit_bmp() {
 fn fit_bars_in_the_stored_bmp_match_the_preview_scheme() {
 	let world = World::new();
 	init(&world);
-	// `wallpapers.fit` is the engine's key; the model's embedded schema still calls it
-	// `settings.wallpaper_style`.
-	let fit = world.run(&["--dir", "sunset", "set", "wallpapers.fit", "fit"]);
-	if !fit.status.success() {
-		world.ok(&["--dir", "sunset", "set", "settings.wallpaper_style", "fit"]);
-	}
+	world.ok(&["--dir", "sunset", "set", "wallpapers.fit", "fit"]);
 	let wide = world.root.join("wide.png");
 	picture(&wide, 200, 50, [255, 255, 255]);
 	world.ok(&[

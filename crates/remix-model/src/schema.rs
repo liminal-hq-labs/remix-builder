@@ -9,7 +9,7 @@
 //! The rules live in the engine; this module reads what the document says: which keys exist,
 //! their types and limits, the base kinds and kit features each needs, and the order of tables.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -78,6 +78,15 @@ pub struct KeySpec {
 	/// Applies to the test install CD and the `v86` image only.
 	#[serde(default)]
 	pub test_only: bool,
+	/// A `path` key's folder: the value must be written `<under>/name`, in that subfolder.
+	#[serde(default)]
+	pub under: Option<String>,
+	/// Enum values the engine does not offer yet, each with the reason.
+	#[serde(default)]
+	pub unavailable: BTreeMap<String, String>,
+	/// Kit features an enum value needs on top of `needs`.
+	#[serde(default)]
+	pub needs_by_value: BTreeMap<String, Vec<String>>,
 	/// Which block of the lock holds it.
 	#[serde(default)]
 	pub lock: Option<String>,
@@ -98,6 +107,21 @@ impl KeySpec {
 				.to_string(),
 			_ => "string".to_string(),
 		}
+	}
+
+	/// The field that names one entry of an array-table key. The schema's `identity` when it
+	/// carries one; otherwise the engine's own choice: `destination` for `files`, `id` for
+	/// `components` and `name` for the rest.
+	pub fn identity_field(&self) -> String {
+		if let Some(identity) = &self.identity {
+			return identity.clone();
+		}
+		match self.key.as_str() {
+			"files" => "destination",
+			"components" => "id",
+			_ => "name",
+		}
+		.to_string()
 	}
 
 	/// The field called `name` of an array-table key.
@@ -143,10 +167,11 @@ pub struct Schema {
 }
 
 impl Schema {
-	/// The schema committed with the engine (RMX-71). To switch to the engine's own file once it
-	/// lands, change the one path below to `../../../engine/schema/recipe-schema.json`.
+	/// The schema committed with the engine, `engine/schema/recipe-schema.json` (RMX-71). It is
+	/// read from the repository's own path: the workspace is never published, as `build.rs` also
+	/// reads `patterns/` from outside the crate. A test keeps it equal to what the engine prints.
 	pub fn embedded() -> Schema {
-		const TEXT: &str = include_str!("../tests/fixtures/recipe-schema.json");
+		const TEXT: &str = include_str!("../../../engine/schema/recipe-schema.json");
 		Schema::from_json(TEXT).expect("the embedded schema is valid")
 	}
 
@@ -201,6 +226,25 @@ impl Schema {
 			.then(|| format!("this base ({base_kind}) cannot apply it"))
 	}
 
+	/// Why an enum `value` of `spec` cannot be used: the engine does not offer it yet, or the
+	/// kit lacks a feature that value needs (`features` is `None` when no kit is known).
+	pub fn unsupported_value(
+		&self,
+		spec: &KeySpec,
+		value: &str,
+		features: Option<&BTreeSet<String>>,
+	) -> Option<String> {
+		if let Some(reason) = spec.unavailable.get(value) {
+			return Some(format!("\"{value}\" is not available: {reason}"));
+		}
+		let features = features?;
+		spec.needs_by_value
+			.get(value)?
+			.iter()
+			.find(|need| !features.contains(*need))
+			.map(|need| format!("\"{value}\" needs the {need} feature, which the kit lacks"))
+	}
+
 	/// The first of a key's `needs` the kit's `features` lack, as a reason.
 	pub fn unsupported_by_kit(
 		&self,
@@ -225,11 +269,16 @@ mod tests {
 		assert_eq!(schema.sha256().len(), 64);
 		let scheme = schema.key("appearance.scheme").unwrap();
 		assert_eq!(scheme.ty.as_deref(), Some("enum"));
+		assert_eq!(scheme.choices.len(), 10);
 		assert!(scheme.choices.contains(&"indigo-light".to_string()));
 		let files = schema.key("files").unwrap();
 		assert_eq!(files.kind, KeyKind::ArrayTable);
-		assert_eq!(files.identity.as_deref(), Some("destination"));
-		assert!(files.field("source").unwrap().required);
+		assert_eq!(files.identity_field(), "destination");
+		let source = files.field("source").unwrap();
+		assert!(source.required);
+		assert_eq!(source.under.as_deref(), Some("files"));
+		assert_eq!(schema.key("components").unwrap().identity_field(), "id");
+		assert_eq!(schema.key("shortcuts").unwrap().identity_field(), "name");
 	}
 
 	#[test]
@@ -257,13 +306,77 @@ mod tests {
 	fn needs_and_bases_are_reported() {
 		let schema = Schema::embedded();
 		let contrast = schema.key("typography.contrast").unwrap();
-		let features: BTreeSet<String> = ["savers".to_string()].into();
+		let features: BTreeSet<String> = ["themes-10".to_string()].into();
 		assert!(schema.unsupported_by_kit(contrast, &features).is_some());
-		let legacy = schema.key("legacy.thing").unwrap();
+		let scheme = schema.key("appearance.scheme").unwrap();
+		assert!(schema.unsupported_by_kit(scheme, &features).is_none());
 		assert!(
 			schema
-				.unsupported_by_base(legacy, "afterglow-fork")
+				.unsupported_by_base(scheme, "afterglow-fork")
+				.is_none()
+		);
+		assert!(schema.unsupported_by_base(scheme, "other-base").is_some());
+	}
+
+	#[test]
+	fn unavailable_and_value_needs_are_reported() {
+		let schema = Schema::embedded();
+		let face = schema.key("typography.ui_face").unwrap();
+		assert!(
+			schema
+				.unsupported_value(face, "adwaita-sans", None)
+				.unwrap()
+				.contains("Adwaita Sans")
+		);
+		assert!(
+			schema
+				.unsupported_value(face, "afterglow-ui", None)
+				.is_none()
+		);
+		let distribution = schema.key("remix.distribution").unwrap();
+		let none: BTreeSet<String> = BTreeSet::new();
+		assert!(
+			schema
+				.unsupported_value(distribution, "public", Some(&none))
 				.is_some()
+		);
+		assert!(
+			schema
+				.unsupported_value(distribution, "private", Some(&none))
+				.is_none()
+		);
+		assert!(
+			schema
+				.unsupported_value(distribution, "public", None)
+				.is_none()
+		);
+	}
+
+	/// The embedded copy is what the engine prints. Skipped when `python3` is not installed.
+	#[test]
+	fn the_embedded_schema_is_what_the_engine_prints() {
+		let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+		let output = match std::process::Command::new("python3")
+			.args(["-P", "-m", "remix_engine", "schema", "--json"])
+			.env("PYTHONPATH", root.join("engine/src"))
+			.output()
+		{
+			Ok(output) => output,
+			Err(error) if error.kind() == std::io::ErrorKind::NotFound => return,
+			Err(error) => panic!("python3 did not start: {error}"),
+		};
+		assert!(
+			output.status.success(),
+			"the engine's schema command failed: {}",
+			String::from_utf8_lossy(&output.stderr)
+		);
+		let printed: Value = serde_json::from_slice(&output.stdout).unwrap();
+		let committed: Value =
+			serde_json::from_str(include_str!("../../../engine/schema/recipe-schema.json"))
+				.unwrap();
+		assert_eq!(
+			printed, committed,
+			"engine/schema/recipe-schema.json is out of date; rewrite it with `remix-engine schema --json`"
 		);
 	}
 }
