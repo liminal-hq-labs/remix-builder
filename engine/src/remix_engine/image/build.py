@@ -324,7 +324,11 @@ def _copy_shots(installed: InstallResult, run_dir: Path, shots: Path | None) -> 
 	if shots is None:
 		return []
 	shots.mkdir(parents=True, exist_ok=True)
-	sources = [(shot.path, f"{shot.path.parent.name}-{shot.path.name}") for shot in installed.screenshots if shot.path.is_file()]
+	sources = [
+		(shot.path, f"{shot.path.parent.name}-{shot.path.name}")
+		for shot in installed.screenshots
+		if shot.path.is_file() and shot.path.parent.name != "shots"  # the desktop pictures are added below
+	]
 	sources += [(run_dir / "shots" / name, f"install-{name}") for name in ("desktop.png", "desktop-late.png")]
 	sources.append((run_dir / "coldboot" / "desktop.png", "cold-boot-desktop.png"))
 	copied = []
@@ -362,6 +366,11 @@ def _check_install(installed, golden, payload, nonce, settings, accel, run_dir, 
 		**({"timeout": 600.0} | (options or {})),
 	)
 	timings["image_logon"] += boot.seconds
+	if boot.ok:
+		log(
+			"remix-image",
+			f"cold boot: {boot.detail}; COM1 carried {boot.serial_bytes} bytes ({len(boot.serial_remix_lines)} first-logon lines)",
+		)
 	if boot.ok and boot.serial_remix_lines:
 		raise EngineError("logon.failed", f"the cold boot wrote a first-logon line to COM1: {boot.serial_remix_lines[0]}")
 	if not boot.ok:
