@@ -9,7 +9,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import __version__
+from . import VERSION_LINE
 from .commands import doctor, explain, inventory, kit, lock, probe, remix_image, remix_iso, remix_verify, schema
 from .errors import EngineError
 from .memory import apply_limit, parse_bytes
@@ -27,7 +27,7 @@ class Context:
 
 def build_parser() -> argparse.ArgumentParser:
 	parser = argparse.ArgumentParser(prog="remix-engine", description="The Remix Builder engine.")
-	parser.add_argument("--version", action="version", version=f"remix-engine {__version__}")
+	parser.add_argument("--version", action="version", version=VERSION_LINE)
 	parser.add_argument("--work", metavar="DIR", help="the work folder (default $REMIX_WORK, else ~/.cache/remix-builder)")
 	parser.add_argument(
 		"--memory-max",

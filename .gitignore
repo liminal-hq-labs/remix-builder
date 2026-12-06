@@ -19,3 +19,6 @@ __pycache__/
 *.swp
 .vscode/
 .idea/
+
+# The zipapp build writes this into its staging folder; a checkout never has it.
+/engine/src/remix_engine/_build.py
