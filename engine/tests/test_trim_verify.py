@@ -11,11 +11,10 @@ import pytest
 
 from hive_fixture import build_hive, key, sz
 from remix_engine import probe
-from remix_engine.commands.remix_verify import _trim_problem
 from remix_engine.delta.firstlogon import nonce as make_nonce
 from remix_engine.delta.lnk import make_lnk
 from remix_engine.trim import lnk_read
-from remix_engine.vm.verify import check_disk
+from remix_engine.vm.verify import check_disk, trim_problem
 from vm_support import make_fat_image, put
 
 pytestmark = pytest.mark.skipif(shutil.which("mformat") is None, reason="needs mtools")
@@ -61,7 +60,7 @@ def test_a_clean_disk_reports_nothing_and_counts_the_links_it_read(tmp_path):
 	trim = check_disk(disk(tmp_path, dirty=False), PAYLOAD)["trim"]
 	assert trim["removed_present"] == [] and trim["absent_present"] == [] and trim["registry_present"] == []
 	assert trim["dangling_links"] == [] and trim["empty_folders"] == [] and trim["links_checked"] == 2
-	assert _trim_problem(trim) is None
+	assert trim_problem(trim) is None
 
 
 def test_each_thing_the_trim_promised_is_found_when_it_is_still_there(tmp_path):
@@ -80,12 +79,12 @@ def test_a_payload_without_a_trim_is_not_checked_for_one(tmp_path):
 
 def test_the_first_problem_is_said_in_words():
 	clean = {"removed_present": [], "absent_present": [], "registry_present": [], "dangling_links": [], "empty_folders": []}
-	assert "1 file(s) the trim leaves off were installed" in _trim_problem({**clean, "removed_present": ["a/b"]})
-	assert "the install made ReactOS/Installer" in _trim_problem({**clean, "absent_present": ["ReactOS/Installer"]})
-	assert "registry value" in _trim_problem({**clean, "registry_present": [{"key": "K", "name": "N"}]})
-	assert "point at a missing file" in _trim_problem({**clean, "dangling_links": [{"link": "L", "target": "T"}]})
-	assert "Start menu folder" in _trim_problem({**clean, "empty_folders": ["F"]})
-	assert _trim_problem(None) is None
+	assert "1 file(s) the trim leaves off were installed" in trim_problem({**clean, "removed_present": ["a/b"]})
+	assert "the install made ReactOS/Installer" in trim_problem({**clean, "absent_present": ["ReactOS/Installer"]})
+	assert "registry value" in trim_problem({**clean, "registry_present": [{"key": "K", "name": "N"}]})
+	assert "point at a missing file" in trim_problem({**clean, "dangling_links": [{"link": "L", "target": "T"}]})
+	assert "Start menu folder" in trim_problem({**clean, "empty_folders": ["F"]})
+	assert trim_problem(None) is None
 
 
 def test_the_nonce_helper_is_the_one_the_disk_check_uses():

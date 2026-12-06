@@ -85,6 +85,15 @@ def test_every_shortcut_line_a_group_names_is_in_its_section_exactly_once(disc):
 			)
 
 
+def test_the_base_has_no_shortcut_folder_without_a_shortcut(disc):
+	from remix_engine.trim import filter as flt
+	from remix_engine.trim.apply import CABINET_INFS
+
+	opened, tree, _ = disc
+	infs = {name: cabinet_inf(opened, tree, name) for name in CABINET_INFS}
+	assert flt.empty_folder_lines(infs) == []
+
+
 def selection_for(opened, **kwargs):
 	kit_recipe = recipe.load_kit(KIT)
 	return resolve.select(

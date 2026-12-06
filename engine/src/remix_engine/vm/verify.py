@@ -233,6 +233,26 @@ def check_trim(fat: FatImage, listing: list[str], hives: _Hives, trim: dict) -> 
 	}
 
 
+def trim_problem(trim: dict | None) -> str | None:
+	"""The first thing the trim promised that the installed disk does not keep, in words; `None` when it kept all of it."""
+	if not trim:
+		return None
+	if trim["removed_present"]:
+		return f"{len(trim['removed_present'])} file(s) the trim leaves off were installed, the first is {trim['removed_present'][0]}"
+	if trim["absent_present"]:
+		return f"the install made {trim['absent_present'][0]}, which the trim leaves off"
+	if trim["registry_present"]:
+		first = trim["registry_present"][0]
+		count = len(trim["registry_present"])
+		return f"{count} registry value(s) the trim leaves off were written, the first is {first['key']} {first['name']}"
+	if trim["dangling_links"]:
+		first = trim["dangling_links"][0]
+		return f"{len(trim['dangling_links'])} shortcut(s) point at a missing file, the first is {first['link']} to {first['target']}"
+	if trim["empty_folders"]:
+		return f"{len(trim['empty_folders'])} Start menu folder(s) are empty, the first is {trim['empty_folders'][0]}"
+	return None
+
+
 def check_disk(disk: Path, payload: dict, offset: int = PARTITION_OFFSET) -> dict:
 	"""Check the installed `disk` against the `payload` manifest. Returns `files`, `registry` and `first_logon` as the report holds them,
 	`logs` (the text of `remix.log` and `remix.done`) and `users` (the profiles found). Raises `MtoolsError` for a disk that is not a

@@ -77,7 +77,7 @@ def test_reactos_inf_loses_exactly_the_groups_files_and_the_replaced_inf(base, b
 	gone = removed_lines(disc_files(base.iso)["i386/reactos.inf"], disc_files(result.iso)["i386/reactos.inf"])
 	files = {f"{entry.name}={entry.dir_id}" for group_id in DATA.profiles["compact"].groups for entry in DATA.groups[group_id].files}
 	listed = {text for text in gone if "=" in text and not text.split("=")[0].strip().isdigit()}
-	assert listed == files | {"shortcuts.inf=6"}
+	assert listed == files | {"shortcuts.inf=6", "rosapps_shortcuts.inf=6"}
 	assert len(files) == 66
 
 
@@ -116,8 +116,8 @@ def test_the_payload_says_what_was_left_off_and_what_replaced_it(built):
 	assert len(trim["removed"]) == 66 and {item["component"] for item in trim["removed"]} >= {"wine-gecko", "droid-font", "reactos"}
 	assert trim["absent"] == ["ReactOS/Installer", "ReactOS/system32/gecko"]
 	assert trim["kept_addons"] == []
-	assert [item["path"] for item in trim["replaced"]] == ["ReactOS/inf/shortcuts.inf"]
-	assert len(trim["shortcuts_removed"]) == 4 and trim["registry_removed"][0]["hive"] == "machine"
+	assert [item["path"] for item in trim["replaced"]] == ["ReactOS/inf/rosapps_shortcuts.inf", "ReactOS/inf/shortcuts.inf"]
+	assert len(trim["shortcuts_removed"]) == 5 and trim["registry_removed"][0]["hive"] == "machine"
 	paths = {item["path"]: item for item in payload["install"]["files"]}
 	assert paths["ReactOS/inf/shortcuts.inf"]["how"] == "cabinet" and paths["ReactOS/inf/shortcuts.inf"]["component"] == "reactos"
 	changed = {item["path"] for item in payload["disc"]["changed"]}

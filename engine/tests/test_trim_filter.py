@@ -103,7 +103,14 @@ def test_a_shortcut_folder_for_an_empty_section_is_found():
 		b"[ShortcutFolders]\r\nGamesShortcuts=2, %GAMES%\r\nProgramShortcuts=2,\r\n\r\n[GamesShortcuts]\r\n; none\r\n\r\n"
 		b"[ProgramShortcuts]\r\nx.exe, A, B, 0\r\n"
 	)
-	assert flt.empty_folder_lines(inf) == ["GamesShortcuts=2, %GAMES%"]
+	assert flt.empty_folder_lines({"a.inf": inf}) == [("a.inf", "GamesShortcuts=2, %GAMES%")]
+
+
+def test_a_shortcut_folder_line_is_not_empty_when_another_inf_fills_its_section():
+	folders = InfFile(b"[ShortcutFolders]\r\nGamesShortcuts=2, %GAMES%\r\n")
+	filled = InfFile(b"[GamesShortcuts]\r\nsol.exe, A, B, 0\r\n")
+	assert flt.empty_folder_lines({"rosapps.inf": folders, "shortcuts.inf": filled}) == []
+	assert flt.empty_folder_lines({"rosapps.inf": folders}) == [("rosapps.inf", "GamesShortcuts=2, %GAMES%")]
 
 
 @pytest.mark.parametrize(

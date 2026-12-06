@@ -87,15 +87,22 @@ def content_lines(inf: InfFile, section: str, label: str) -> list[str]:
 	return [text for text in inf.section_lines(section) if text.strip() and not text.lstrip("﻿ \t").startswith(";")]
 
 
-def empty_folder_lines(inf: InfFile) -> list[str]:
-	"""The `[ShortcutFolders]` lines whose section holds nothing, which Setup would make a folder for."""
-	if "ShortcutFolders" not in inf.sections():
-		return []
+def empty_folder_lines(infs: dict[str, InfFile]) -> list[tuple[str, str]]:
+	"""The `(file, line)` of every `[ShortcutFolders]` line, in any of `infs`, whose section holds no shortcut in any of them: Setup would
+	make a Start menu folder for it and leave it empty."""
+	filled = set()
+	for inf in infs.values():
+		for section in inf.sections():
+			if section != "ShortcutFolders" and content_lines(inf, section, section):
+				filled.add(section.casefold())
 	empty = []
-	for text in inf.section_lines("ShortcutFolders"):
-		name = text.partition("=")[0].strip()
-		if name and not text.lstrip().startswith(";") and name in inf.sections() and not content_lines(inf, name, name):
-			empty.append(text)
+	for name, inf in infs.items():
+		if "ShortcutFolders" not in inf.sections():
+			continue
+		for text in inf.section_lines("ShortcutFolders"):
+			section = text.partition("=")[0].strip()
+			if section and not text.lstrip().startswith(";") and section.casefold() not in filled:
+				empty.append((name, text))
 	return empty
 
 

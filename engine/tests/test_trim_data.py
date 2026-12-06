@@ -131,3 +131,10 @@ def test_a_file_that_is_not_toml_is_refused():
 	with pytest.raises(EngineError) as refused:
 		trimdata.parse(b"[[group\n")
 	assert refused.value.code == "trim.unknown"
+
+
+def test_a_group_that_empties_a_start_menu_folder_names_the_folder_line_in_every_inf_that_makes_it():
+	groups = trimdata.load().groups
+	for group_id in ("games", "accessories"):
+		infs = {item.inf for item in groups[group_id].shortcut_folders}
+		assert infs == {"shortcuts.inf", "rosapps_shortcuts.inf"}, group_id

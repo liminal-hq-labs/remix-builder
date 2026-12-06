@@ -123,6 +123,7 @@ shortcuts = [
 ]
 shortcut_folders = [
 	{ inf = "shortcuts.inf", line = 'GamesShortcuts=2, %GAMES%' },
+	{ inf = "rosapps_shortcuts.inf", line = 'GamesShortcuts=2, %GAMES%' },
 ]
 registry = []
 syssetup = []
@@ -323,6 +324,7 @@ shortcuts = [
 ]
 shortcut_folders = [
 	{ inf = "shortcuts.inf", line = 'CommunicationsShortcuts=2, %ACCESSORIES%\%COMMUNICATIONS%' },
+	{ inf = "rosapps_shortcuts.inf", line = 'CommunicationsShortcuts=2, %ACCESSORIES%\%COMMUNICATIONS%' },
 ]
 registry = [
 	'HKCR,"*\OpenWithList\mspaint.exe","",0x00000000,""',

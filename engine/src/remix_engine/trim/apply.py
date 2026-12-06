@@ -231,6 +231,7 @@ def audit(applied: Applied, kit, root: Path, kept_names: set[tuple[str, int]] | 
 	hits: list[str] = []
 	hits += _scan(inf_lines(InfFile(applied.registry_inf)), REGISTRY_INF, patterns, folders, allow)
 	replaced = {item.name: item for item in applied.replaced}
+	infs: dict[str, InfFile] = {}
 	for name in CABINET_INFS:
 		if name.casefold() in {entry.name.casefold() for entry in selection.entries}:
 			continue  # not installed at all
@@ -238,9 +239,10 @@ def audit(applied: Applied, kit, root: Path, kept_names: set[tuple[str, int]] | 
 			inf = InfFile(replaced[name].data)
 		else:
 			inf = InfFile(filtermod.read_cabinet_file(root / CABINET, name, next(r for r in kit.cab_tree["files"] if r["name"] == name)))
+		infs[name] = inf
 		hits += _scan(inf_lines(inf), f"inf/{name}", patterns, folders, allow)
-		for text in filtermod.empty_folder_lines(inf):
-			hits.append(f"inf/{name}: [ShortcutFolders] {text.strip()} makes a folder for a section the trim left empty")
+	for name, text in filtermod.empty_folder_lines(infs):
+		hits.append(f"inf/{name}: [ShortcutFolders] {text.strip()} makes a folder for a section the trim left empty")
 	for item in kit.base.get("themes", []):
 		path = root / item["file"]
 		if path.is_file():
