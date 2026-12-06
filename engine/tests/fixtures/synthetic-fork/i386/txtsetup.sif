@@ -1,0 +1,21 @@
+[Version]
+Signature = "$Windows NT$"
+;Signature = "$ReactOS$"
+
+[SourceDisksNames]
+_1 = %cdname%,%cdtagfile%,,""
+
+[Cabinets]
+Cabinet = reactos.cab
+
+[HiveInfs.Install]
+; Called "HiveInfs.Fresh" on Windows
+AddReg = caroots.inf,AddReg
+AddReg = registry.inf,AddReg
+
+[HiveInfs.Upgrade]
+DelReg = registry.inf,DelReg
+AddReg = registry.inf,AddReg
+
+[Strings]
+cdname      = "ReactOS Installation Media"
