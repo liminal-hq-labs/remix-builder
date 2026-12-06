@@ -1,0 +1,43 @@
+# The remix engine: a standard-library Python package that reads, rewrites and verifies Afterglow discs.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "remix-engine"
+version = "0.1.0"
+description = "The Remix Builder engine: probe, resolve, rewrite and verify an Afterglow disc"
+requires-python = ">=3.12"
+license = "Apache-2.0 OR MIT"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["ruff", "pytest"]
+
+[project.scripts]
+remix-engine = "remix_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+markers = ["disc: needs the proxy disc on this machine (REMIX_PROXY_ISO or the scratch folder)"]
+addopts = "-m 'not disc'"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.format]
+indent-style = "tab"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "W"]
+ignore = ["W191"]
