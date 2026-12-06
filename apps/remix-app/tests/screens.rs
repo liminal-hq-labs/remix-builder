@@ -99,26 +99,3 @@ fn a_screen_with_no_remix_open_says_so_and_offers_start() {
 		assert!(text.contains("Go to Start"));
 	}
 }
-
-#[test]
-fn the_screens_draw_in_the_pseudo_locales() {
-	let fixture = fixture_named("the_screens_draw_in_the_pseudo_locales");
-	let folder = showcase(&fixture);
-	for (locale, tag) in [("en-XA", "en-xa"), ("ar-XB", "ar-xb")] {
-		for (screen, name) in [
-			(Screen::Start, "start"),
-			(Screen::Appearance, "appearance"),
-			(Screen::Branding, "branding"),
-			(Screen::Apps, "apps"),
-		] {
-			let mut ui = shown_tall(
-				app(Some(&folder), screen),
-				ThemeId::Afterglow,
-				locale,
-				900.0,
-			);
-			assert_shown(&mut ui, &format!("{name}/{tag}"), &[1.0]);
-		}
-	}
-	remix_app::i18n::set_locale("en-CA");
-}

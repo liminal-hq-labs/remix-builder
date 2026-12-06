@@ -195,24 +195,20 @@ fn preferences_edit_a_copy_and_answer_on_ok() {
 }
 
 #[test]
-fn the_dialogs_draw_in_light_and_the_pseudo_locales() {
-	for (theme, locale, name) in [
-		(ThemeId::AfterglowLight, "en-CA", "light"),
-		(ThemeId::Afterglow, "en-XA", "en-xa"),
-		(ThemeId::Afterglow, "ar-XB", "ar-xb"),
-	] {
-		let (_, answer) = sink::<Option<add_shortcut::Request>>();
-		let mut ui = window(AddShortcut::new(answer), add_shortcut::SIZE, theme, locale);
-		assert_shown(&mut ui, &format!("dialogs/add-shortcut-{name}"), &[1.0]);
-		let (_, answer) = sink::<Option<Settings>>();
-		let mut ui = window(
-			Preferences::new(Settings::default(), answer),
-			preferences::SIZE,
-			theme,
-			locale,
-		);
-		assert_shown(&mut ui, &format!("dialogs/preferences-{name}"), &[1.0]);
-	}
+fn the_dialogs_draw_in_light() {
+	// The pseudo-locales and large text are `locales.rs`.
+	let (theme, locale) = (ThemeId::AfterglowLight, "en-CA");
+	let (_, answer) = sink::<Option<add_shortcut::Request>>();
+	let mut ui = window(AddShortcut::new(answer), add_shortcut::SIZE, theme, locale);
+	assert_shown(&mut ui, "dialogs/add-shortcut-light", &[1.0]);
+	let (_, answer) = sink::<Option<Settings>>();
+	let mut ui = window(
+		Preferences::new(Settings::default(), answer),
+		preferences::SIZE,
+		theme,
+		locale,
+	);
+	assert_shown(&mut ui, "dialogs/preferences-light", &[1.0]);
 	i18n::set_locale("en-CA");
 	let _ = goldens;
 }

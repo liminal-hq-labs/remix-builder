@@ -154,6 +154,23 @@ pub fn shown_tall<A: App>(app: A, theme: ThemeId, locale: &str, height: f64) -> 
 	ui
 }
 
+/// As [`shown`] in a window of another width and height: large text wants a wider window than the default.
+pub fn shown_sized<A: App>(
+	app: A,
+	theme: ThemeId,
+	locale: &str,
+	width: f64,
+	height: f64,
+) -> Harness<A> {
+	let ui = Harness::builder()
+		.size(width, height)
+		.theme(theme)
+		.locale(locale)
+		.build(app);
+	i18n::set_locale(locale);
+	ui
+}
+
 /// This crate's goldens.
 pub fn goldens() -> Goldens {
 	let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
@@ -181,4 +198,200 @@ pub fn assert_shown<A: App>(ui: &mut Harness<A>, name: &str, scales: &[f32]) {
 		"focusable nodes with no name: {unnamed:?}"
 	);
 	goldens.assert_text(name, &a11y::dump(&update));
+}
+
+/// The active locale is process-wide, so the tests of one binary that change it take turns.
+pub static LOCALE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Holds the locale for one test.
+pub fn locale_turn() -> std::sync::MutexGuard<'static, ()> {
+	LOCALE.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// An app that records every message it is sent and answers the ones that would leave the process (a file chooser, a
+/// child process, quitting) with nothing, so a test can press a key and see which message it was.
+pub struct Spy {
+	pub inner: RemixBuilder,
+	pub heard: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+}
+
+impl Spy {
+	pub fn new(inner: RemixBuilder) -> Spy {
+		Spy {
+			inner,
+			heard: std::sync::Arc::default(),
+		}
+	}
+}
+
+impl App for Spy {
+	type Msg = remix_app::Msg;
+
+	fn update(&mut self, message: remix_app::Msg) -> lintel_core::task::Task<remix_app::Msg> {
+		use remix_app::Msg;
+		self.heard.lock().unwrap().push(format!("{message:?}"));
+		match message {
+			Msg::OpenFolder | Msg::StartBuild(_) | Msg::AskCancel | Msg::Quit => {
+				lintel_core::task::Task::none()
+			}
+			other => self.inner.update(other),
+		}
+	}
+
+	fn view(&self) -> lintel_core::element::Element<remix_app::Msg> {
+		self.inner.view()
+	}
+
+	fn title(&self) -> lintel_i18n::UiText {
+		self.inner.title()
+	}
+}
+
+/// The role and name of each node a keyboard reaches, in the order Tab reaches them: Tab is pressed until the focus comes
+/// back to where it began.
+pub fn tab_stops<A: App>(ui: &mut Harness<A>) -> Vec<String> {
+	let mut stops = Vec::new();
+	let mut first = None;
+	for _ in 0..400 {
+		ui.tab();
+		let Some(focused) = ui.runtime().focused() else {
+			break;
+		};
+		if first == Some(focused) {
+			return stops;
+		}
+		first.get_or_insert(focused);
+		let update = ui.runtime().accessibility();
+		let node = a11y::node_id(focused);
+		let label = update
+			.nodes
+			.iter()
+			.find(|(id, _)| *id == node)
+			.map(|(_, node)| format!("{:?}: {}", node.role(), node.label().unwrap_or("(no name)")))
+			.unwrap_or_else(|| "(not in the tree)".to_string());
+		stops.push(label);
+	}
+	panic!("Tab never came back to the first stop: {stops:?}");
+}
+
+/// Text that spills past the box it is drawn in: past the window, past a clip, or past the box of the accessibility
+/// node it belongs to, in logical pixels, to within a pixel. A run's right edge is its last glyph's origin, a lower bound
+/// on where the run ends, so a run is never blamed for room it has; what it reports spills by at least a glyph.
+pub fn overflow<A: App>(ui: &mut Harness<A>) -> Vec<String> {
+	use lintel_scene::list::Item;
+	use lintel_scene::shape::Rect;
+	let size = ui.size();
+	let window = Rect::new(0.0, 0.0, size.width, size.height);
+	let update = ui.runtime().accessibility();
+	let boxes: Vec<(String, Rect)> = update
+		.nodes
+		.iter()
+		.filter(|(_, node)| {
+			use accesskit::Role::{Button, CheckBox, Label, MenuItem, RadioButton, Tab};
+			matches!(
+				node.role(),
+				Button | CheckBox | Label | MenuItem | RadioButton | Tab
+			)
+		})
+		.filter_map(|(_, node)| {
+			let bounds = node.bounds()?;
+			// Controls the content scrolled under the status bar are not on show, so no run belongs to them.
+			if bounds.y1 > size.height - 28.0 {
+				return None;
+			}
+			Some((
+				node.label().unwrap_or_default().to_string(),
+				Rect::new(bounds.x0, bounds.y0, bounds.x1, bounds.y1),
+			))
+		})
+		.collect();
+	let list = ui.display_list();
+	let mut clips: Vec<Rect> = Vec::new();
+	let mut found = Vec::new();
+	for item in list.items() {
+		match item {
+			Item::PushClip(shape) => clips.push(shape.bounding_box()),
+			Item::PopClip => {
+				clips.pop();
+			}
+			Item::Glyphs(run) if !run.glyphs.is_empty() => {
+				let left = run.origin.x
+					+ f64::from(run.glyphs.iter().map(|g| g.x).fold(f32::MAX, f32::min));
+				let right = run.origin.x
+					+ f64::from(run.glyphs.iter().map(|g| g.x).fold(f32::MIN, f32::max));
+				let y = run.origin.y;
+				let mut within = vec![("the window", window)];
+				for clip in &clips {
+					if clip.y0 - 1.0 <= y && y <= clip.y1 + 1.0 {
+						within.push(("a clip", *clip));
+					}
+				}
+				// The smallest labelled box that holds the run's start.
+				let owner = boxes
+					.iter()
+					.filter(|(_, rect)| {
+						rect.x0 - 1.0 <= left
+							&& left <= rect.x1 + 1.0
+							&& rect.y0 - 1.0 <= y && y <= rect.y1 + 1.0
+					})
+					.min_by(|a, b| {
+						(a.1.width() * a.1.height()).total_cmp(&(b.1.width() * b.1.height()))
+					});
+				if let Some((name, rect)) = owner {
+					within.push(("its control", *rect));
+					for (what, rect) in within {
+						if left < rect.x0 - 1.0 || right > rect.x1 + 1.0 {
+							found.push(format!(
+								"text at {left:.0}..{right:.0} (y {y:.0}) spills past {what} {:.0}..{:.0} ({name})",
+								rect.x0, rect.x1
+							));
+						}
+					}
+				} else {
+					for (what, rect) in within {
+						if left < rect.x0 - 1.0 || right > rect.x1 + 1.0 {
+							found.push(format!(
+								"text at {left:.0}..{right:.0} (y {y:.0}) spills past {what} {:.0}..{:.0}",
+								rect.x0, rect.x1
+							));
+						}
+					}
+				}
+			}
+			_ => {}
+		}
+	}
+	found.sort();
+	found.dedup();
+	found
+}
+
+/// The names of the interactive nodes in the tree that have no name: a button, box, field, drop-down, link, tab, menu
+/// item or picture a screen reader would meet as "unlabelled".
+pub fn unnamed_interactive<A: App>(ui: &mut Harness<A>) -> Vec<String> {
+	use accesskit::Role::{
+		Button, CheckBox, ComboBox, Image, Link, MenuItem, RadioButton, Slider, SpinButton, Switch,
+		Tab, TextInput,
+	};
+	let update = ui.runtime().accessibility();
+	update
+		.nodes
+		.iter()
+		.filter(|(_, node)| {
+			matches!(
+				node.role(),
+				Button
+					| CheckBox | ComboBox
+					| Image | Link | MenuItem
+					| RadioButton | Slider
+					| SpinButton | Switch
+					| Tab | TextInput
+			)
+		})
+		.filter(|(_, node)| {
+			node.label().is_none_or(|label| label.trim().is_empty())
+				&& node.value().is_none_or(|value| value.trim().is_empty())
+		})
+		.map(|(id, node)| format!("{:?} (node {})", node.role(), id.0))
+		.collect()
 }
