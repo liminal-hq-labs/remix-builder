@@ -30,8 +30,11 @@ remix_engine = ["data/*.toml"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
-markers = ["disc: needs the proxy disc on this machine (REMIX_PROXY_ISO or the scratch folder)"]
-addopts = "-m 'not disc'"
+markers = [
+	"disc: needs the proxy disc on this machine (REMIX_PROXY_ISO or the scratch folder)",
+	"qemu: boots a real QEMU machine with KVM; run by hand with -m qemu (REMIX_TEST_ISO or the scratch folder)",
+]
+addopts = "-m 'not disc and not qemu'"
 
 [tool.ruff]
 line-length = 140

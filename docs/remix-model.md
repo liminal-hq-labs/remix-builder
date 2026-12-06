@@ -91,6 +91,23 @@ Large and regenerable files (the downloaded base ISO and kit, the extracted tree
 
 **The app emits that folder, proved by a test.** The app's edits go through `remix-model` in-process (RMX-8) and append to `.remix/journal.toml`; a CI test drives the app headlessly through a scripted session, replays the journal with the CLI into a fresh folder, and requires the two folders to be byte-identical (excluding `out/`).
 
+## What a test boot proves
+
+`remix-engine remix-verify` (`remix verify`) installs the remix's test install CD onto a blank 4 GiB disk under QEMU with KVM (`pc`, Pentium III, 768 MB, `-vga std`, no network) in three runs on one disk, each ended by the guest itself: text-mode Setup from the CD, the graphical second stage, and the first logon. It then reads the installed FAT32 disk with `mtools` and compares it with the payload manifest. It proves that the fork's unchanged Setup applied what the disc carries, on one machine definition at 1024 × 768. It does not prove the published disc (which differs from the test CD only in its answers), the live environment, VirtualBox, UEFI, real hardware or `v86`.
+
+Facts settled on the proxy disc (fork commit `65534646`, 2026-12-06), each with its evidence frame in `~/Documents/Liminal HQ/Remix builder/WP-RMX-9/` (see `NOTES.md` there):
+
+- **Setup reads a second cabinet and a second hive INF.** `Cabinet = remix.cab` and `AddReg = remixreg.inf,AddReg` are applied: every `install.files` entry is on the installed disk with its SHA-256, and every `install.registry` value is in the Default User hive and in the first user's `NTUSER.DAT` (`full/`, `kitchen/`).
+- **A remix theme takes effect.** With `[Shell] CustomDefaultThemeFile` naming `remix.theme` (the Ember `.theme` with another wallpaper), the first user's hive holds `ThemeManager\ColorName = Ember`, `Wallpaper = ...\WP9Wall.bmp`, and the desktop shows the Ember window colours and the new wallpaper (`full/screenshots/desktop.png`). The Default User hive keeps the stock values; the theme is applied when the user is created. The Appearance page's preselection was not looked at by hand.
+- **A scheme alone works the same way.** `appearance.scheme = "graphite"` names the scheme's own `.theme`; the first user's hive holds `ColorName = Graphite` and the Graphite wallpaper (`dark/`).
+- **`RunOnce` with `%SystemRoot%` works as `REG_EXPAND_SZ`.** `cmd /c %SystemRoot%\Remix\REMIX.CMD` ran at the first logon, in every run, before the desktop; it wrote `remix.log`, `remix.done` and the serial lines. The plain `REG_SZ` form was not tried. The desktop is up for about 20 s after the script's last line (`shutdown -t 20`), which is the window for the desktop frame.
+- **An absolute `\Quill` directory in `remix.inf` is created but its files are not copied.** Setup made `\Quill` and `\Quill\Sub` at the drive root, empty, and reported nothing. So files outside `C:\ReactOS\` stay staged under `Remix\payload\` and are copied at the first logon, which installed `C:\Quill\QUILL.EXE` and `C:\Quill\Sub\hello.txt` correctly (`kitchen/`).
+- **`HideIcons` does not hide the desktop icons.** `desktop.hide_icons = true` writes `HKCU\...\Explorer\Advanced\HideIcons = 1`, which the installed Default User and first-user hives hold, yet the desktop shows every icon (`dark/screenshots/desktop.png`). The fork's `CDesktopBrowser` passes `FWF_NOICONS` and its `CDefView` never reads it. `Policies\Explorer\NoDesktop = 1` (a `.reg` file) did not hide them either (`kitchen/`). The key needs another mechanism, which is for the owner of the delta to choose.
+- **Typography values reach the first user.** `AfterglowFontHinting = 2` and `AfterglowStemDarkening = 0` are in both hives, and the desktop frame draws its text visibly differently from the identity frame's (`kitchen/`).
+- **The stock install shows a "New Hardware Wizard" over the first desktop**, with or without a remix (`control/`, `identity/`). It is part of the base, not the remix.
+
+A first-logon `RunOnce` value is deleted by the guest when it runs, so the check does not expect it; a run is `verified` only when every check passes: the serial log has this build's nonce, every action's `rc` is 0 and `done` is written, `remix.log` and `remix.done` on the disk agree, every file and registry value matches.
+
 ## Preview without a full build
 
 | What | How | Honest about |

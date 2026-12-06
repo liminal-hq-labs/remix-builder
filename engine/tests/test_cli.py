@@ -15,7 +15,6 @@ from remix_engine.errors import EngineError
 from remix_engine.work import DEFAULT_WORK, resolve_work
 
 STUBS = {
-	"remix-verify": "WP-RMX-9",
 	"remix-image": "WP-RMX-15",
 }
 SRC = Path(__file__).resolve().parent.parent / "src"
