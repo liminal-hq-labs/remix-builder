@@ -25,7 +25,7 @@ pub use image::RgbaImage;
 
 pub use ico::ico_frames;
 pub use mock::{encode_png, render_desktop};
-pub use wallpaper::{convert_wallpaper, convert_wallpaper_on, crop_rect};
+pub use wallpaper::{convert_wallpaper, convert_wallpaper_on, crop_rect, image_to_png};
 
 /// The label every preview carries, because it does not draw the visual style's bitmaps.
 pub const LABEL: &str = "Preview, not a screenshot";

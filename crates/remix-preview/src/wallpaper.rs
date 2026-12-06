@@ -12,6 +12,15 @@ use crate::{Fit, PreviewError};
 
 /// The largest picture the preview will open, a side in pixels.
 const MAX_SIDE: u32 = 16_384;
+/// Re-encodes a PNG, JPEG or BMP as a deterministic PNG at its own size, for showing a stored wallpaper
+/// (the BMP the build writes) in a viewer that does not read BMP. Transparency is flattened onto black.
+pub fn image_to_png(image: &[u8]) -> Result<Vec<u8>, PreviewError> {
+	let flat = decode_flat(image, [0, 0, 0])?;
+	Ok(crate::encode_png(
+		&image::DynamicImage::ImageRgb8(flat).into_rgba8(),
+	))
+}
+
 /// The largest size the preview will make.
 const MAX_TARGET: u32 = 8_192;
 
