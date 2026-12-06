@@ -7,10 +7,10 @@
       "words": "Sets appearance.scheme to graphite"
     },
     {
-      "key": "settings.hide_desktop_icons",
+      "key": "desktop.hide_icons",
       "value": "True",
       "where": "i386/unattend.inf [Shell]",
-      "words": "Sets settings.hide_desktop_icons to True"
+      "words": "Sets desktop.hide_icons to True"
     }
   ],
   "refused": [],
@@ -23,15 +23,15 @@
       "iso_sha256": "619060dc85df46c44de9ec1587d8c4ae8291df9b2715e88e0ad119f83f2e85f3",
       "kind": "afterglow-fork"
     },
+    "desktop": {
+      "hide_icons": true
+    },
     "recipe": {
       "extends": "base:afterglow"
     },
     "remix": {
       "pattern": "dark",
       "title": "Sunset"
-    },
-    "settings": {
-      "hide_desktop_icons": true
     }
   },
   "schema": 1,

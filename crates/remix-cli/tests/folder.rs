@@ -31,9 +31,9 @@ fn edits(world: &World) -> Vec<Vec<String>> {
 	vec![
 		s(&["set", "appearance.scheme", "ember"]),
 		s(&["set", "remix.author", "Scott Morris"]),
-		s(&["set", "settings.icon_size", "32"]),
-		s(&["set", "settings.wallpaper_style", "centre"]),
-		s(&["set", "wallpapers.scenes", "dusk,ember"]),
+		s(&["set", "desktop.icon_size", "32"]),
+		s(&["set", "wallpapers.fit", "centre"]),
+		s(&["set", "desktop.remove_links", "Help,Tour"]),
 		s(&["set", "typography.contrast", "1500"]),
 		vec![
 			"add".into(),
@@ -86,7 +86,7 @@ fn edits(world: &World) -> Vec<Vec<String>> {
 			"--fast".into(),
 		],
 		s(&["add", "startup", "Quill", "C:\\Quill\\QUILL32.EXE"]),
-		s(&["unset", "settings.wallpaper_style"]),
+		s(&["unset", "wallpapers.fit"]),
 		s(&["set", "iso.volume", "SUNSET DISC"]),
 		s(&["remove", "file", "Quill/HELPER.DLL"]),
 		s(&["remove", "wallpaper", "Dunes"]),
@@ -202,7 +202,7 @@ fn a_hand_commented_recipe_keeps_every_comment_through_every_edit() {
 	]);
 	let recipe_path = world.root.join("mine/remix.toml");
 	let mut text = std::fs::read_to_string(&recipe_path).unwrap();
-	text = text.replace("[settings]", "# my own note about settings\n[settings]");
+	text = text.replace("[desktop]", "# my own note about settings\n[desktop]");
 	text.push_str("\n# a comment at the very end\n");
 	text = text.replace("title = \"Mine\"", "title = \"Mine\" # what it is called");
 	std::fs::write(&recipe_path, &text).unwrap();
@@ -259,7 +259,7 @@ fn a_hand_commented_recipe_keeps_every_comment_through_every_edit() {
 		"[base]",
 		"[remix]",
 		"[appearance]",
-		"[settings]",
+		"[desktop]",
 		"[iso]",
 	];
 	let found: Vec<usize> = order

@@ -83,6 +83,16 @@ fn scalar(
 			{
 				return Err("it must be a path inside the remix folder".to_string());
 			}
+			if let Some(under) = &spec.under {
+				let inside = text
+					.strip_prefix(under.as_str())
+					.is_some_and(|rest| rest.len() > 1 && rest.starts_with('/'));
+				if !inside || text.contains('\\') {
+					return Err(format!(
+						"it must be a path under {under}/ in the remix folder, written with / (for example {under}/name)"
+					));
+				}
+			}
 			if !exists(text) {
 				return Err(format!("{text} is not in the remix folder"));
 			}
@@ -171,29 +181,31 @@ mod tests {
 
 	#[test]
 	fn ints_are_decimal_and_bounded() {
-		assert_eq!(run("settings.icon_size", "32").unwrap(), "32");
-		assert!(run("settings.icon_size", "15").is_err());
-		assert!(run("settings.icon_size", "49").is_err());
-		assert!(run("settings.icon_size", "0x20").is_err());
-		assert!(run("settings.icon_size", "big").is_err());
+		assert_eq!(run("typography.contrast", "1400").unwrap(), "1400");
+		assert!(run("typography.contrast", "999").is_err());
+		assert!(run("typography.contrast", "2201").is_err());
+		assert!(run("typography.contrast", "0x578").is_err());
+		assert!(run("typography.contrast", "big").is_err());
 	}
 
 	#[test]
 	fn bools_are_exact() {
-		assert_eq!(run("settings.hide_desktop_icons", "true").unwrap(), "true");
-		assert!(run("settings.hide_desktop_icons", "yes").is_err());
+		assert_eq!(run("desktop.hide_icons", "true").unwrap(), "true");
+		assert!(run("desktop.hide_icons", "yes").is_err());
 	}
 
 	#[test]
 	fn strings_fit_their_length_and_pattern() {
 		assert!(run("remix.title", &"x".repeat(64)).is_ok());
 		assert!(run("remix.title", &"x".repeat(65)).is_err());
-		assert!(run("iso.volume", "My_Disc 2").is_ok());
+		assert!(run("iso.volume", &"x".repeat(32)).is_ok());
+		assert!(run("iso.volume", &"x".repeat(33)).is_err());
 		assert!(
-			run("iso.volume", "no-hyphens")
+			run("wallpapers.default", "no/slashes")
 				.unwrap_err()
 				.contains("pattern")
 		);
+		assert!(run("wallpapers.default", "Lake").is_ok());
 		assert!(run("remix.version", "1.2.3").is_ok());
 	}
 
@@ -213,16 +225,30 @@ mod tests {
 
 	#[test]
 	fn paths_stay_inside_and_exist() {
-		assert_eq!(run("iso.logo", "logo.bmp").unwrap(), "logo.bmp");
-		assert!(run("iso.logo", "missing.bmp").is_err());
-		assert!(run("iso.logo", "../logo.bmp").is_err());
-		assert!(run("iso.logo", "/etc/passwd").is_err());
+		assert_eq!(run("base.kit_path", "logo.bmp").unwrap(), "logo.bmp");
+		assert!(run("base.kit_path", "missing.bmp").is_err());
+		assert!(run("base.kit_path", "../logo.bmp").is_err());
+		assert!(run("base.kit_path", "/etc/passwd").is_err());
+	}
+
+	#[test]
+	fn a_path_with_an_under_must_sit_in_that_folder() {
+		let schema = Schema::embedded();
+		let files = schema.key("files").unwrap();
+		let source = files.field("source").unwrap();
+		let there = |_: &str| true;
+		assert!(parse(source, "files/A/B.EXE", &there).is_ok());
+		assert!(parse(source, "wallpapers/a.bmp", &there).is_err());
+		assert!(parse(source, "files", &there).is_err());
+		assert!(parse(source, "files/", &there).is_err());
+		assert!(parse(source, "filesx/a", &there).is_err());
+		assert!(parse(source, "files\\a", &there).is_err());
 	}
 
 	#[test]
 	fn sha256_is_sixty_four_hex_digits() {
 		let good = "AB".repeat(32);
-		assert_eq!(run("iso.checksum", &good).unwrap(), good.to_lowercase());
-		assert!(run("iso.checksum", "abc").is_err());
+		assert_eq!(run("base.iso_sha256", &good).unwrap(), good.to_lowercase());
+		assert!(run("base.iso_sha256", "abc").is_err());
 	}
 }

@@ -774,6 +774,16 @@ impl Tx {
 		let exists = |relative: &str| self.exists(relative);
 		let value = value::parse(&spec, value_text, &exists)
 			.map_err(|reason| ModelError::invalid(key, reason))?;
+		if spec.ty.as_deref() == Some("enum")
+			&& let Some(reason) =
+				self.schema
+					.unsupported_value(&spec, value_text, self.features.as_ref())
+		{
+			return Err(ModelError::KeyUnsupported {
+				key: key.to_string(),
+				reason,
+			});
+		}
 		let before = self.current(&spec);
 		let after = display(&value);
 		tomledit::set(&mut self.doc, &self.order, key, value);
@@ -827,7 +837,7 @@ impl Tx {
 	fn identity_of(&self, key: &str) -> String {
 		self.schema
 			.key(key)
-			.and_then(|spec| spec.identity.clone())
+			.map(KeySpec::identity_field)
 			.unwrap_or_else(|| "name".to_string())
 	}
 
@@ -880,6 +890,8 @@ impl Tx {
 		}
 		let relative = format!("{}/{dest}", layout::FILES);
 		let record = self.record(&relative, src)?;
+		self.pending
+			.insert(relative.clone(), Pending::Copy(src.to_path_buf()));
 		let mut fields = vec![
 			("source", self.check_field("files", "source", &relative)?),
 			(
@@ -893,8 +905,6 @@ impl Tx {
 				self.check_field("files", "component", component)?,
 			));
 		}
-		self.pending
-			.insert(relative, Pending::Copy(src.to_path_buf()));
 		self.push_entry("files", fields);
 		Ok(Change {
 			changes: vec![KeyChange {
@@ -1411,19 +1421,13 @@ mod tests {
 		let env = env();
 		let folder = make(&env, "dark");
 		let text = folder.recipe_text();
-		let positions: Vec<usize> = [
-			"[recipe]",
-			"[base]",
-			"[remix]",
-			"[appearance]",
-			"[settings]",
-		]
-		.iter()
-		.map(|table| {
-			text.find(table)
-				.unwrap_or_else(|| panic!("{table} in\n{text}"))
-		})
-		.collect();
+		let positions: Vec<usize> = ["[recipe]", "[base]", "[remix]", "[appearance]", "[desktop]"]
+			.iter()
+			.map(|table| {
+				text.find(table)
+					.unwrap_or_else(|| panic!("{table} in\n{text}"))
+			})
+			.collect();
 		assert!(positions.windows(2).all(|w| w[0] < w[1]), "{text}");
 		assert!(text.contains("extends = \"base:afterglow\""));
 		assert!(text.contains("kind = \"afterglow-fork\""));
@@ -1512,7 +1516,7 @@ mod tests {
 			})
 			.unwrap();
 		let text = folder.recipe_text().to_string();
-		assert!(text.find("[typography]").unwrap() < text.find("[settings]").unwrap());
+		assert!(text.find("[desktop]").unwrap() < text.find("[typography]").unwrap());
 		let change = folder
 			.transaction(argv(&["unset", "typography.contrast"]), |tx| {
 				tx.unset("typography.contrast")
@@ -1558,15 +1562,27 @@ mod tests {
 				.code()
 		};
 		assert_eq!(run(&mut folder, "no.such.key", "1"), "key.unknown");
-		assert_eq!(run(&mut folder, "legacy.thing", "true"), "key.unsupported");
+		// A value the engine does not offer yet is refused even when the kit is unknown.
+		assert_eq!(
+			run(&mut folder, "typography.ui_face", "adwaita-sans"),
+			"key.unsupported"
+		);
 		assert_eq!(run(&mut folder, "files", "x"), "key.invalid");
 		// Unknown features: the key is left to the engine.
 		folder
-			.transaction(argv(&["set", "porchlight.enabled", "true"]), |tx| {
-				tx.set("porchlight.enabled", "true")
+			.transaction(argv(&["set", "welcome.tour", "menu"]), |tx| {
+				tx.set("welcome.tour", "menu")
 			})
 			.unwrap();
 		folder.set_kit_features(Some(BTreeSet::from(["savers".to_string()])));
+		assert_eq!(
+			run(&mut folder, "remix.distribution", "public"),
+			"key.unsupported"
+		);
+		assert_eq!(
+			run(&mut folder, "welcome.tour", "autostart"),
+			"key.unsupported"
+		);
 		assert_eq!(
 			run(&mut folder, "typography.contrast", "1500"),
 			"key.unsupported"

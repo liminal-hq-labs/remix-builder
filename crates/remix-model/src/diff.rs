@@ -49,11 +49,11 @@ pub fn recipe_diff(schema: &Schema, doc: &DocumentMut, other: Option<&DocumentMu
 				}
 			}
 			KeyKind::ArrayTable => {
-				let identity = spec.identity.as_deref().unwrap_or("name");
+				let identity = spec.identity_field();
 				let names = |doc: &DocumentMut| -> Vec<String> {
 					crate::tomledit::entries(doc, &spec.key)
 						.iter()
-						.filter_map(|entry| entry.get(identity).and_then(Item::as_str))
+						.filter_map(|entry| entry.get(&identity).and_then(Item::as_str))
 						.map(str::to_string)
 						.collect()
 				};
