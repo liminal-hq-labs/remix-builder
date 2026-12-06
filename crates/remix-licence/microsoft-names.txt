@@ -1,0 +1,38 @@
+# Microsoft redistributable file names (RMX-13). One lower-case name or pattern per line; "*" matches any run of
+# characters; a name is matched without regard to case against the last part of a user file's path.
+# A user file with one of these names only earns WARN-MICROSOFT; it is never a failure.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+# The Visual C++ runtime
+msvcr*.dll
+msvcp*.dll
+vcruntime*.dll
+vcomp*.dll
+concrt*.dll
+vccorlib*.dll
+ucrtbase.dll
+api-ms-win-*.dll
+
+# MFC and ATL
+mfc*.dll
+mfcm*.dll
+atl*.dll
+
+# DirectX redistributables
+d3dx9_*.dll
+d3dx10_*.dll
+d3dx11_*.dll
+d3dcompiler_*.dll
+xinput*.dll
+xaudio2_*.dll
+x3daudio*.dll
+
+# Visual Basic 6 and old controls
+msvbvm60.dll
+msvbvm50.dll
+comctl32.ocx
+comdlg32.ocx
+mscomctl.ocx
+mscomm32.ocx

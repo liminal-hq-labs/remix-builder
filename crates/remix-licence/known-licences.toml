@@ -1,0 +1,72 @@
+# The SPDX identifiers the tool has texts for, and which of them are copyleft (RMX-12).
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[[licence]]
+id = "GPL-2.0"
+copyleft = true
+
+[[licence]]
+id = "GPL-2.0-or-later"
+copyleft = true
+
+[[licence]]
+id = "GPL-3.0"
+copyleft = true
+
+[[licence]]
+id = "LGPL-2.1"
+copyleft = true
+
+[[licence]]
+id = "LGPL-2.1-or-later"
+copyleft = true
+
+[[licence]]
+id = "LGPL-3.0"
+copyleft = true
+
+[[licence]]
+id = "MIT"
+copyleft = false
+
+[[licence]]
+id = "Apache-2.0"
+copyleft = false
+
+[[licence]]
+id = "BSD-2-Clause"
+copyleft = false
+
+[[licence]]
+id = "BSD-3-Clause"
+copyleft = false
+
+[[licence]]
+id = "ISC"
+copyleft = false
+
+[[licence]]
+id = "Zlib"
+copyleft = false
+
+[[licence]]
+id = "MPL-2.0"
+copyleft = true
+
+[[licence]]
+id = "OFL-1.1"
+copyleft = false
+
+[[licence]]
+id = "CC0-1.0"
+copyleft = false
+
+[[licence]]
+id = "CC-BY-4.0"
+copyleft = false
+
+[[licence]]
+id = "CC-BY-SA-4.0"
+copyleft = true

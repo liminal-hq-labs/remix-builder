@@ -8,7 +8,27 @@
 //! It checks the package and the disc that `rl` wrote without sharing `rl`'s code, so the
 //! generator cannot mark its own homework (RMX-35). A [`Check`] fails the build and always means
 //! the tool's own part is incomplete; a [`Warning`] is the user's to read and ignore (owner,
-//! 2026-12-03). The checks themselves are WP-RMX-4b's; this scaffold holds their codes.
+//! 2026-12-03). It depends on no other workspace crate and reads only the files it is given.
+//!
+//! [`check`] runs the `LIC-*` checks over a package folder; [`warnings`] gives the `WARN-*` set from
+//! the recipe's facts and an [`inventory::Inventory`], and works before a build.
+
+mod checks;
+pub mod facts;
+pub mod inventory;
+pub mod licence;
+pub mod pe;
+mod warn;
+
+use std::fmt;
+use std::fs;
+use std::path::PathBuf;
+
+use serde::Serialize;
+
+pub use facts::{Distribution, PackageInput, RecipeFacts, UserComponent, UserFile};
+pub use inventory::Inventory;
+pub use warn::{is_microsoft_name, warnings};
 
 /// The line every licence surface carries (RMX-42).
 pub const NOT_LEGAL_ADVICE: &str =
@@ -97,6 +117,91 @@ impl Warning {
 			Warning::LicenceUnknown => "WARN-LICENCE-UNKNOWN",
 			Warning::Microsoft => "WARN-MICROSOFT",
 		}
+	}
+}
+
+/// One failure or warning: a stable code, what it is about, and a sentence for people.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Finding {
+	/// `LIC-*` or `WARN-*`.
+	pub code: &'static str,
+	/// The file, component or key it names.
+	pub subject: String,
+	/// What is wrong, for people.
+	pub text: String,
+}
+
+/// What a check found: failures stop a build, warnings never do.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Report {
+	/// The `LIC-*` findings.
+	pub failures: Vec<Finding>,
+	/// The `WARN-*` findings.
+	pub warnings: Vec<Finding>,
+}
+
+impl Report {
+	/// Whether nothing failed (warnings do not count).
+	pub fn is_ok(&self) -> bool {
+		self.failures.is_empty()
+	}
+}
+
+/// The folder is not a licence package.
+#[derive(Debug)]
+pub struct NotAPackage {
+	/// The folder.
+	pub path: PathBuf,
+	/// Why.
+	pub reason: String,
+}
+
+impl fmt::Display for NotAPackage {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+		write!(
+			f,
+			"{} is not a licence package: {}",
+			self.path.display(),
+			self.reason
+		)
+	}
+}
+
+impl std::error::Error for NotAPackage {}
+
+/// Reads the package's `inventory.json`, or says it is not a package (the CLI's `licence.package`).
+pub fn read_inventory(package: &std::path::Path) -> Result<Inventory, NotAPackage> {
+	let not = |reason: String| NotAPackage {
+		path: package.to_path_buf(),
+		reason,
+	};
+	let text = fs::read_to_string(package.join("inventory.json"))
+		.map_err(|error| not(format!("inventory.json cannot be read ({error})")))?;
+	Inventory::from_json(&text).map_err(|error| not(error.to_string()))
+}
+
+/// Runs the `LIC-*` checks and the `WARN-*` set, or says the folder is not a package.
+pub fn try_check(input: &PackageInput<'_>) -> Result<Report, NotAPackage> {
+	let inventory = read_inventory(input.package)?;
+	Ok(Report {
+		failures: checks::run(input, &inventory),
+		warnings: warnings(input.facts, &inventory),
+	})
+}
+
+/// The `LIC-*` checks over a package folder. A folder with no readable `inventory.json` fails
+/// `LIC-UNKNOWN` naming it; [`try_check`] tells that apart as [`NotAPackage`].
+pub fn check(input: &PackageInput<'_>) -> Report {
+	match try_check(input) {
+		Ok(report) => report,
+		Err(error) => Report {
+			failures: vec![Finding {
+				code: Check::Unknown.code(),
+				subject: "inventory.json".to_string(),
+				text: error.to_string(),
+			}],
+			warnings: Vec::new(),
+		},
 	}
 }
 
