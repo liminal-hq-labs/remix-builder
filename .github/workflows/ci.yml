@@ -146,7 +146,7 @@ jobs:
           persist-credentials: false
 
       - name: Run shellcheck
-        run: docker run --rm -v "${GITHUB_WORKSPACE}:/mnt" -w /mnt koalaman/shellcheck:v0.10.0 --severity=warning scripts/*.sh
+        run: docker run --rm -v "${GITHUB_WORKSPACE}:/mnt" -w /mnt koalaman/shellcheck:v0.10.0 --severity=warning scripts/*.sh packaging/*.sh packaging/*/*.sh
 
   actionlint:
     name: Workflows
@@ -283,6 +283,55 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # The CLI bundle Quill fetches (packaging/cli): built, unpacked in a clean folder and run, then built a second time to compare
+  # SHA-256. Nothing is published or released; the tarball is a seven-day artefact.
+  bundle:
+    name: CLI bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/liminal-hq/ci-rust@sha256:f12097be8cc22eb5145a46bc9f75b38a67fedd5833add4392e11ce85023e64df
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # The engine's zipapp and the bundle's `doctor` run need Python 3.12 or later and git in the image.
+      - name: Check the image's tools
+        run: |
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          if ! command -v python3 >/dev/null; then
+            apt-get update
+            apt-get install -y --no-install-recommends python3
+          fi
+          python3 --version
+          git --version
+
+      - name: Cache Rust build output
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: remix-builder
+
+      - name: Build the bundle
+        run: bash packaging/cli/build.sh 0.0.0-ci "${RUNNER_TEMP}/bundle"
+
+      - name: Unpack it in a clean folder and run it
+        run: bash packaging/cli/test.sh "${RUNNER_TEMP}/bundle/remix-cli-0.0.0-ci-x86_64-linux.tar.gz"
+
+      - name: Build it twice and compare
+        run: bash packaging/cli/test.sh --twice 0.0.0-ci
+
+      - name: Upload the bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: remix-cli
+          path: |
+            ${{ runner.temp }}/bundle/remix-cli-0.0.0-ci-x86_64-linux.tar.gz
+            ${{ runner.temp }}/bundle/SHA256SUMS
+          retention-days: 7
+          if-no-files-found: error
+
   # The one check a ruleset requires. A job skipped by its own `if:` counts as passing, so this fails on anything that is not a
   # success. Every gating job above must be listed in `needs`; a test enforces it.
   ci-result:
@@ -302,6 +351,7 @@ jobs:
       - engine-lint
       - engine-tests
       - engine-package
+      - bundle
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

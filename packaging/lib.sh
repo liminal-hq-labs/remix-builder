@@ -38,7 +38,7 @@ pkg_tarball() {
 	TZ=UTC find "$stage/$name" -exec touch -h -d "@${epoch}" {} +
 	rm -f "$out"
 	(
-		cd "$stage"
+		cd "$stage" || exit 1
 		LC_ALL=C tar --create --format=gnu --sort=name --mtime="@${epoch}" --owner=0 --group=0 --numeric-owner "$name" | gzip -n -9 >"$out"
 	)
 }
