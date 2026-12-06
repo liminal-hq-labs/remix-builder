@@ -1,0 +1,3 @@
+Changes from ReactOS (synthetic test disc)
+
+- Nothing: this text exists so the disc looks like the fork's.

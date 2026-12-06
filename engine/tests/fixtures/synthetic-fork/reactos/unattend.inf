@@ -1,0 +1,11 @@
+[Unattend]
+Signature = "$ReactOS$"
+
+; yes - unattend setup enabled
+; no - unattend setup disabled
+UnattendSetupEnabled = no
+LocaleID = 1009
+
+[Shell]
+DefaultThemesOff = no
+CustomDefaultThemeFile = "%WINDIR%\Resources\Themes\Afterglow\afterglow.msstyles"

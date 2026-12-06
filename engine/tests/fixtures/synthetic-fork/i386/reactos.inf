@@ -1,0 +1,12 @@
+[Version]
+Signature = "$Windows NT$"
+
+[Directories]
+1 = "\"
+2 = system32
+4 = Fonts
+82 = Resources\Themes\Afterglow
+
+[SourceFiles]
+hello.txt=1
+world.txt=1

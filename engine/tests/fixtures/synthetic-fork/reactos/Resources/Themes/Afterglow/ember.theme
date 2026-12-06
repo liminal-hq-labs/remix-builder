@@ -1,0 +1,8 @@
+[Theme]
+DisplayName=Afterglow Ember
+
+[Control Panel\Desktop]
+Wallpaper=%SystemRoot%\Web\Wallpaper\Ember.bmp
+
+[VisualStyles]
+ColorStyle=Ember
