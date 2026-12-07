@@ -26,6 +26,8 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 static SPAWNED: Mutex<Vec<u32>> = Mutex::new(Vec::new());
+/// The sleepers themselves, kept so the engine is their parent until it ends.
+static CHILDREN: Mutex<Vec<std::process::Child>> = Mutex::new(Vec::new());
 
 fn emit(event: &Value, stamp: bool) {
 	let mut map: Map<String, Value> = event.as_object().cloned().unwrap_or_default();
@@ -388,6 +390,7 @@ fn run_steps(
 					.expect("the sleeper starts");
 				SPAWNED.lock().expect("lock").push(child.id());
 				std::fs::write(text("pidfile"), child.id().to_string()).expect("write");
+				CHILDREN.lock().expect("lock").push(child);
 			}
 			"touch" => std::fs::write(text("path"), "ready").expect("write"),
 			"stderr" => eprintln!("{}", text("text")),
@@ -500,6 +503,16 @@ fn explain(folder: &Path) -> String {
 
 fn main() -> ExitCode {
 	let mut args: Vec<String> = std::env::args().skip(1).collect();
+	// `FAKE_ENGINE_ENV_DUMP` names a file that gets the names of the `PYTHON*` variables this run was given, so a test can check a
+	// native engine is started without them.
+	if let Some(dump) = std::env::var_os("FAKE_ENGINE_ENV_DUMP") {
+		let mut names: Vec<String> = std::env::vars_os()
+			.map(|(name, _)| name.to_string_lossy().into_owned())
+			.filter(|name| name.to_ascii_uppercase().starts_with("PYTHON"))
+			.collect();
+		names.sort();
+		let _ = std::fs::write(dump, names.join("\n"));
+	}
 	if args == ["--version"] {
 		println!("remix-engine 0.1.0 (fa4e000)");
 		return ExitCode::SUCCESS;

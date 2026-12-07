@@ -3,8 +3,11 @@
 // (c) Copyright 2026 Liminal HQ, Scott Morris
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-//! `remix build` end to end against the fake engine (`tests/fake-engine`).
-#![cfg(unix)]
+//! `remix build` end to end against the fake engine (`remix-engine-testkit`'s `fake-engine`). It runs on every host. The two
+//! tests that cancel a build by sending `remix` SIGTERM are Unix tests: Windows has no such signal, its default Ctrl+C ends the
+//! process without the engine being asked, and what ends the engine's tree there (`taskkill /T /F`) is run by the test that refuses
+//! a newer protocol (the engine is hung and must be ended). Asserted per host, that one exits 1 everywhere; a cancelled run's 130
+//! is asserted on Unix only.
 
 mod common;
 mod support;
@@ -13,7 +16,9 @@ use std::io::{BufRead, BufReader};
 use std::process::Stdio;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+#[cfg(unix)]
 use nix::sys::signal::{Signal, kill};
+#[cfg(unix)]
 use nix::unistd::Pid;
 use serde_json::{Value, json};
 use support::{Fixture, error_codes, events, last, stage_ids};
@@ -459,6 +464,7 @@ fn events_without_json_is_the_same_stream() {
 	assert!(String::from_utf8_lossy(&output.stderr).trim().is_empty());
 }
 
+#[cfg(unix)]
 fn wait_for(path: &std::path::Path) {
 	assert!(
 		support::wait_until(Duration::from_secs(20), || path.exists()),
@@ -467,6 +473,7 @@ fn wait_for(path: &std::path::Path) {
 	);
 }
 
+#[cfg(unix)]
 fn pid_of(path: &std::path::Path) -> u32 {
 	std::fs::read_to_string(path)
 		.unwrap()
@@ -475,6 +482,7 @@ fn pid_of(path: &std::path::Path) -> u32 {
 		.unwrap()
 }
 
+#[cfg(unix)]
 /// Starts `remix build --events`, waits for the engine to say it is mid-stage, and signals `remix` (the test's own
 /// child) with SIGTERM. Returns the events, the exit code and how long the cancel took.
 fn cancel_a_build(
@@ -527,6 +535,7 @@ fn cancel_a_build(
 	(status.code(), events, took, grandchild, bystander_pid)
 }
 
+#[cfg(unix)]
 #[test]
 fn a_cancel_during_a_stage_ends_the_run_cancelled_and_keeps_the_stage() {
 	let fixture = Fixture::new();
@@ -568,6 +577,7 @@ fn a_cancel_during_a_stage_ends_the_run_cancelled_and_keeps_the_stage() {
 	);
 }
 
+#[cfg(unix)]
 #[test]
 fn an_engine_that_ignores_sigterm_is_ended_with_its_group_after_the_grace_period() {
 	let fixture = Fixture::new();

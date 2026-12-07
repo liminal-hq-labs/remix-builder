@@ -10,6 +10,17 @@ use std::process::{Command, Output};
 
 use serde_json::Value;
 
+/// The engine the tests run `remix` against: the Rust fake (`remix-engine-testkit`'s `fake-engine`, which `remix` finds as a native
+/// engine) unless `REMIX_FAKE_ENGINE=python` asks for the Python fake in `tests/fake-engine/`, which stays until the Python engine
+/// goes (WP-RMX-R9) and answers the same scenarios.
+pub fn fake_engine() -> PathBuf {
+	if std::env::var("REMIX_FAKE_ENGINE").is_ok_and(|value| value == "python") {
+		manifest().join("tests/fake-engine")
+	} else {
+		remix_engine_testkit::fake_engine_as_remix_engine()
+	}
+}
+
 /// A temporary home, work folder and base disc, with the fake engine and test patterns wired in.
 pub struct World {
 	pub tmp: tempfile::TempDir,
@@ -40,7 +51,7 @@ impl World {
 		command
 			.env("HOME", self.root.join("home"))
 			.env("REMIX_WORK", self.root.join("work"))
-			.env("REMIX_ENGINE", manifest().join("tests/fake-engine"))
+			.env("REMIX_ENGINE", fake_engine())
 			.env(
 				"REMIX_PATTERNS",
 				manifest().join("../remix-model/tests/fixtures/patterns"),

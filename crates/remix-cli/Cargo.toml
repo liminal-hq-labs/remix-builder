@@ -45,5 +45,7 @@ signal-hook.workspace = true
 fs4.workspace = true
 
 [dev-dependencies]
+# The fake engine and the fixtures the tests build (WP-RMX-R2).
+remix-engine-testkit = { path = "../remix-engine-testkit" }
 # Makes the pictures the wallpaper and preview tests convert; the same features as remix-preview.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp"] }

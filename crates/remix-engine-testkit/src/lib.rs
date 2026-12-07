@@ -75,13 +75,27 @@ pub fn bin_path(name: &str) -> PathBuf {
 	found
 }
 
-/// A copy of a fake program named `remix-engine[.exe]` in `dir`, the name `remix` expects of a native engine.
-pub fn fake_engine_as_remix_engine(dir: &Path) -> PathBuf {
-	std::fs::create_dir_all(dir).expect("the folder can be made");
-	let target = dir.join(format!("remix-engine{}", std::env::consts::EXE_SUFFIX));
-	if !target.is_file() {
-		std::fs::copy(bin_path("fake-engine"), &target).expect("the fake engine can be copied");
+/// The fake engine under the name `remix` expects of a native engine, `remix-engine[.exe]`, in a folder beside the fake programs
+/// that every test shares (a copy is made when the fake was built after it).
+pub fn fake_engine_as_remix_engine() -> PathBuf {
+	let source = bin_path("fake-engine");
+	let folder = source.parent().expect("a folder").join("fake-native");
+	std::fs::create_dir_all(&folder).expect("the folder can be made");
+	let target = folder.join(format!("remix-engine{}", std::env::consts::EXE_SUFFIX));
+	let modified = |path: &Path| {
+		std::fs::metadata(path)
+			.and_then(|meta| meta.modified())
+			.ok()
+	};
+	if modified(&target) < modified(&source) || !target.is_file() {
+		let scratch = folder.join(format!("remix-engine.{}.tmp", std::process::id()));
+		std::fs::copy(&source, &scratch).expect("the fake engine can be copied");
+		// Another test may have put it there first (and on Windows be running it), which is as good.
+		if std::fs::rename(&scratch, &target).is_err() {
+			let _ = std::fs::remove_file(&scratch);
+		}
 	}
+	assert!(target.is_file(), "{} was not made", target.display());
 	target
 }
 
