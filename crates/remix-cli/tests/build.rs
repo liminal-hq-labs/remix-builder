@@ -9,17 +9,6 @@
 //! a newer protocol (the engine is hung and must be ended). Asserted per host, that one exits 1 everywhere; a cancelled run's 130
 //! is asserted on Unix only.
 
-/// `remix build` ends by renaming the stage folder to `out/`, and on Windows that rename is refused ("Access is denied", os error 5)
-/// in CI. Until that is fixed in `remix-model`'s `StagedOut::promote`, a test that completes a build says so and stops there.
-macro_rules! skip_on_windows {
-	() => {
-		if cfg!(windows) {
-			println!("SKIPPED on Windows: promoting the stage folder to out/ is refused there (see docs/briefs/rust-engine/R2-DECISION-ROWS.md)");
-			return;
-		}
-	};
-}
-
 mod common;
 mod support;
 
@@ -54,7 +43,6 @@ fn out_state(fixture: &Fixture) -> Option<Vec<String>> {
 
 #[test]
 fn a_clean_build_promotes_out_and_matches_its_goldens() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	let output = fixture.run(&["--json", "build"]);
 	support::evidence("build-json-transcript.jsonl", &output.stdout);
@@ -154,7 +142,6 @@ fn a_clean_build_promotes_out_and_matches_its_goldens() {
 
 #[test]
 fn the_same_build_twice_has_the_same_sums() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	assert_eq!(build(&fixture, &[]).0, Some(0));
 	let first = std::fs::read(fixture.out().join("SHA256SUMS")).unwrap();
@@ -167,7 +154,6 @@ fn the_same_build_twice_has_the_same_sums() {
 
 #[test]
 fn a_v86_build_promotes_the_image_and_names_its_artefacts() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	fixture.set("remix.target", "v86");
 	let (code, events, stderr) = build(&fixture, &[]);
@@ -220,7 +206,6 @@ fn a_v86_build_promotes_the_image_and_names_its_artefacts() {
 
 #[test]
 fn a_build_with_a_test_boot_runs_the_engine_twice_and_is_verified() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	let (code, events, stderr) = build(&fixture, &["--test-boot"]);
 	assert_eq!(code, Some(0), "{events:#?}\n{stderr}");
@@ -238,7 +223,6 @@ fn a_build_with_a_test_boot_runs_the_engine_twice_and_is_verified() {
 
 #[test]
 fn an_engine_error_is_relayed_and_leaves_out_alone() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	assert_eq!(build(&fixture, &[]).0, Some(0));
 	let before = std::fs::read(fixture.out().join("receipt.json")).unwrap();
@@ -317,7 +301,6 @@ fn an_engine_killed_by_its_cap_is_memory_cap() {
 
 #[test]
 fn a_line_that_is_not_an_event_is_logged_and_the_run_goes_on() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	fixture.write_scenario(json!({"commands": {"remix-iso": [
 		{"op": "raw", "text": "this is not JSON"},
@@ -358,7 +341,6 @@ fn a_larger_protocol_version_is_refused_and_the_engine_is_ended() {
 
 #[test]
 fn a_broken_licence_package_is_licence_failed_and_out_is_not_touched() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	assert_eq!(build(&fixture, &[]).0, Some(0));
 	let before = std::fs::read(fixture.out().join("SHA256SUMS")).unwrap();
@@ -420,7 +402,6 @@ fn an_included_source_that_is_not_fetched_stops_the_build() {
 
 #[test]
 fn a_fetched_source_is_packaged_with_a_manifest() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	// A cached file is named by its SHA-256: this is the digest of "source".
 	let sha = "41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d";
@@ -447,7 +428,6 @@ fn a_fetched_source_is_packaged_with_a_manifest() {
 
 #[test]
 fn a_missing_kit_is_made_with_the_engine_and_kept() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	let kit = fixture
 		.world
@@ -464,7 +444,6 @@ fn a_missing_kit_is_made_with_the_engine_and_kept() {
 
 #[test]
 fn a_build_in_words_prints_plain_text_on_standard_error_and_one_line_on_standard_output() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	let output = fixture.run(&["build"]);
 	assert_eq!(output.status.code(), Some(0));
@@ -477,7 +456,6 @@ fn a_build_in_words_prints_plain_text_on_standard_error_and_one_line_on_standard
 
 #[test]
 fn events_without_json_is_the_same_stream() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	let output = fixture.run(&["build", "--events"]);
 	assert_eq!(output.status.code(), Some(0));
@@ -636,7 +614,6 @@ fn an_engine_that_ignores_sigterm_is_ended_with_its_group_after_the_grace_period
 
 #[test]
 fn every_line_is_relayed_within_a_hundred_milliseconds() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	let mut steps = vec![
 		json!({"op": "event", "event": {"kind": "stage", "id": "folder", "n": 1, "of": 7, "title": "Read the remix folder"}}),

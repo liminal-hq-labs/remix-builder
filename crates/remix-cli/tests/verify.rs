@@ -5,17 +5,6 @@
 
 //! `remix verify` against the fake engine. It runs on every host; the cancel test sends `remix` SIGTERM, which only Unix has.
 
-/// `remix build` ends by renaming the stage folder to `out/`, and on Windows that rename is refused ("Access is denied", os error 5)
-/// in CI. Until that is fixed in `remix-model`'s `StagedOut::promote`, a test that completes a build says so and stops there.
-macro_rules! skip_on_windows {
-	() => {
-		if cfg!(windows) {
-			println!("SKIPPED on Windows: promoting the stage folder to out/ is refused there (see docs/briefs/rust-engine/R2-DECISION-ROWS.md)");
-			return;
-		}
-	};
-}
-
 mod common;
 mod support;
 
@@ -59,7 +48,6 @@ fn verify_needs_a_build_in_out() {
 
 #[test]
 fn a_passed_test_boot_moves_into_out_and_the_receipt_says_verified() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	built(&fixture);
 	assert_eq!(receipt(&fixture)["outcome"], "built");
@@ -111,7 +99,6 @@ fn a_passed_test_boot_moves_into_out_and_the_receipt_says_verified() {
 
 #[test]
 fn the_install_cd_is_made_by_the_engine_not_taken_from_out() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	built(&fixture);
 	assert!(
@@ -128,7 +115,6 @@ fn the_install_cd_is_made_by_the_engine_not_taken_from_out() {
 
 #[test]
 fn a_boot_that_fails_keeps_its_evidence_and_the_receipt_says_failed() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	built(&fixture);
 	fixture.write_scenario(json!({"commands": {"remix-verify": [
@@ -154,7 +140,6 @@ fn a_boot_that_fails_keeps_its_evidence_and_the_receipt_says_failed() {
 
 #[test]
 fn an_engine_that_dies_leaves_the_build_and_its_receipt_alone() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	built(&fixture);
 	let before = std::fs::read(fixture.out().join("receipt.json")).unwrap();
@@ -171,7 +156,6 @@ fn an_engine_that_dies_leaves_the_build_and_its_receipt_alone() {
 
 #[test]
 fn no_kvm_stops_verify_before_the_engine_runs() {
-	skip_on_windows!();
 	let fixture = Fixture::new();
 	built(&fixture);
 	fixture.write_scenario(json!({"doctor": {"kvm": false}}));

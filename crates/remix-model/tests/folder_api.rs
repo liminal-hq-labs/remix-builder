@@ -6,7 +6,9 @@
 //! Integration tests for `remix_model::stage` and `remix_model::lockfile`.
 
 use std::fs;
+use std::io::Write;
 use std::path::Path;
+use std::time::Duration;
 
 use remix_model::lockfile::BuildLock;
 use remix_model::stage::{StagedOut, recover};
@@ -170,4 +172,44 @@ fn a_second_build_lock_is_refused_with_the_first_pid() {
 	assert_eq!(error.args()["pid"], std::process::id().to_string());
 	drop(first);
 	BuildLock::acquire(&folder).unwrap();
+}
+
+#[test]
+fn promotion_waits_out_a_file_held_open_in_the_stage_for_a_moment() {
+	// Windows refuses to rename a folder while a file in it is open (os error 5). A scanner or a
+	// slow writer lets go within a moment, so the rename is tried again for a short while.
+	let dir = tempfile::tempdir().unwrap();
+	let folder = folder(&dir.path().canonicalize().unwrap());
+	let stage = StagedOut::begin(&folder).unwrap();
+	let mut held = fs::File::create(stage.path().join("build.log")).unwrap();
+	held.write_all(b"line\n").unwrap();
+	let release = std::thread::spawn(move || {
+		std::thread::sleep(Duration::from_millis(200));
+		drop(held);
+	});
+	stage.promote().unwrap();
+	release.join().unwrap();
+	assert_eq!(
+		fs::read(folder.root().join("out/build.log")).unwrap(),
+		b"line\n"
+	);
+}
+
+#[test]
+fn promotion_waits_out_a_file_held_open_in_the_old_out() {
+	let dir = tempfile::tempdir().unwrap();
+	let folder = folder(&dir.path().canonicalize().unwrap());
+	let out = folder.root().join("out");
+	fs::create_dir(&out).unwrap();
+	let held = fs::File::create(out.join("old.log")).unwrap();
+	let stage = StagedOut::begin(&folder).unwrap();
+	fs::write(stage.path().join("new.iso"), "new").unwrap();
+	let release = std::thread::spawn(move || {
+		std::thread::sleep(Duration::from_millis(200));
+		drop(held);
+	});
+	stage.promote().unwrap();
+	release.join().unwrap();
+	assert!(out.join("new.iso").exists() && !out.join("old.log").exists());
+	assert!(!folder.root().join(".out.rmx-previous").exists());
 }
