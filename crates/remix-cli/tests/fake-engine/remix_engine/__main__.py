@@ -155,6 +155,10 @@ def run_steps(steps: list[dict], out: Path, command: str, flags: list[str], name
 			for item in ("inventory.json", "REMIX-README.txt", "REMIX-CHANGES.txt", "SOURCE.txt", "CREDITS.txt"):
 				if (package / item).is_file() and item not in step.get("omit", []):
 					shutil.copyfile(package / item, out / item)
+					if item == "SOURCE.txt" and not step.get("source_names"):
+						# The fixture's SOURCE.txt names a packaged source; a build that packages none must not.
+						text = (out / item).read_bytes().replace(b"source/reactos-synthetic.tar", b"the base repository")
+						(out / item).write_bytes(text)
 			if "LICENSES" not in step.get("omit", []):
 				shutil.copytree(package / "LICENSES", out / "LICENSES", dirs_exist_ok=True)
 		elif op == "artefact":

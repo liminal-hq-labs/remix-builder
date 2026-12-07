@@ -52,7 +52,7 @@ Source packaged with this remix
 
 Some of the sources are packaged, in the source folder beside the disc (not on
 the disc):
-  * ReactOS 0.4.16: source/reactos-822e8647.tar
+  * ReactOS 0.4.16: source/reactos-abababab.tar
     SHA-256: abababababababababababababababababababababababababababababababab
     (100 bytes)
 

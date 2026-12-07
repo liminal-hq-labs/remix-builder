@@ -232,6 +232,25 @@ fn a_cabinet_file_outside_every_glob_fails_lic_unknown() {
 }
 
 #[test]
+fn a_source_file_that_source_txt_names_and_the_package_lacks_fails_lic_source() {
+	let dir = tempfile::tempdir().unwrap();
+	let report = run_in(dir.path(), "good", |fixture| {
+		fs::write(
+			fixture.package().join("SOURCE.txt"),
+			"Source pointers: ReactOS is in source/reactos-3f2a9c41.tar.\nThe Labs' written offer follows.\n",
+		)
+		.unwrap();
+	});
+	assert_eq!(
+		codes(&report.failures),
+		["LIC-SOURCE"],
+		"{:#?}",
+		report.failures
+	);
+	assert_eq!(report.failures[0].subject, "source/reactos-3f2a9c41.tar");
+}
+
+#[test]
 fn a_changed_sum_or_an_unlisted_file_fails_lic_match() {
 	let dir = tempfile::tempdir().unwrap();
 	let fixture = Fixture::copied("good", dir.path());
