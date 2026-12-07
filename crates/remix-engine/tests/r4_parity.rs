@@ -888,3 +888,31 @@ fn the_proxy_disc_makes_the_same_kit_in_both_engines() {
 		}
 	}
 }
+
+#[test]
+fn blanking_the_device_fields_turns_a_python_3_12_tar_into_the_engines() {
+	let mut files: BTreeMap<String, Vec<u8>> = BTreeMap::new();
+	files.insert("kit.json".into(), b"{}\n".to_vec());
+	files.insert("notices/LICENSES/COPYING".into(), vec![b'x'; 700]);
+	let ours = remix_engine::kit::kit::tar_bytes(&files).unwrap();
+	// What Python 3.12 writes: `0000000` and a NUL in each device field, and the checksum that follows.
+	let mut theirs = ours.clone();
+	let mut at = 0;
+	while at + 512 <= theirs.len() && theirs[at..at + 512].iter().any(|byte| *byte != 0) {
+		theirs[at + 329..at + 337].copy_from_slice(b"0000000\0");
+		theirs[at + 337..at + 345].copy_from_slice(b"0000000\0");
+		theirs[at + 148..at + 156].fill(b' ');
+		let sum: u32 = theirs[at..at + 512]
+			.iter()
+			.map(|byte| u32::from(*byte))
+			.sum();
+		theirs[at + 148..at + 155].copy_from_slice(format!("{sum:06o}\0").as_bytes());
+		let size =
+			usize::from_str_radix(std::str::from_utf8(&theirs[at + 124..at + 135]).unwrap(), 8)
+				.unwrap();
+		at += 512 + size.div_ceil(512) * 512;
+	}
+	assert!(theirs != ours);
+	assert!(blank_devices(&theirs) == ours);
+	assert!(blank_devices(&ours) == ours);
+}

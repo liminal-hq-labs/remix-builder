@@ -436,8 +436,10 @@ fn inf_lines(data: &[u8]) -> Result<Vec<String>, String> {
 			return Err("the UTF-16 file ends in the middle of a character".into());
 		}
 		let units: Vec<u16> = body
-			.chunks_exact(2)
-			.map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+			.as_chunks::<2>()
+			.0
+			.iter()
+			.map(|pair| u16::from_le_bytes(*pair))
 			.collect();
 		String::from_utf16(&units)
 			.map_err(|_| "the UTF-16 file holds an unpaired surrogate".to_string())?

@@ -119,9 +119,10 @@ fn disc_with(folder: &Path, add: &[(&str, &[u8])], name: &str) -> PathBuf {
 
 #[test]
 fn the_kit_holds_every_file_the_interface_names() {
-	let Some(root) = Some(folder()).filter(|_| disc_tools()) else {
+	if !disc_tools() {
 		return;
-	};
+	}
+	let root = folder();
 	let iso = synthetic(root.path()).unwrap();
 	let out = root.path().join("kit.tar");
 	build(&root.path().join("work"), &iso, &out, &Options::default()).unwrap();
@@ -145,9 +146,10 @@ fn the_kit_holds_every_file_the_interface_names() {
 
 #[test]
 fn two_runs_give_the_same_bytes_and_the_tar_is_reproducible() {
-	let Some(root) = Some(folder()).filter(|_| disc_tools()) else {
+	if !disc_tools() {
 		return;
-	};
+	}
+	let root = folder();
 	let iso = synthetic(root.path()).unwrap();
 	let one = root.path().join("one.tar");
 	let two = root.path().join("two.tar");
@@ -200,9 +202,10 @@ fn two_runs_give_the_same_bytes_and_the_tar_is_reproducible() {
 
 #[test]
 fn sha256sums_match_the_files() {
-	let Some(root) = Some(folder()).filter(|_| disc_tools()) else {
+	if !disc_tools() {
 		return;
-	};
+	}
+	let root = folder();
 	let iso = synthetic(root.path()).unwrap();
 	let out = root.path().join("kit.tar");
 	build(&root.path().join("work"), &iso, &out, &Options::default()).unwrap();
