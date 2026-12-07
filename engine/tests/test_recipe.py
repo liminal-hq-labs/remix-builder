@@ -37,6 +37,10 @@ SCALARS = {
 	"trim.keep": (["droid"], ["droid", ["nothing"], ["charmap"], [3]]),
 	"trim.files": (["C:\\ReactOS\\system32\\telnet.exe"], ["telnet.exe", ["D:\\x.exe"], ["C:\\Windows\\x.exe"], "C:\\ReactOS\\a.exe"]),
 	"registry.files": (["reg/a.reg"], [["reg/missing.reg"], ["a.reg"], ["../reg/a.reg"], ["reg\\a.reg"], "reg/a.reg"]),
+	"registry.logon_files": (
+		["reg/a.reg"],
+		[["reg/missing.reg"], ["a.reg"], ["../reg/a.reg"], ["reg\\a.reg"], "reg/a.reg", ["reg/a.reg", "reg/a.reg"]],
+	),
 	"sources.include": (["reactos"], [[3], "reactos"]),
 	"boot.media_title": ("ReactOS (Sunset) Boot Media", ["Sunset", 'ReactOS ("x")', "ReactOS (\u00e9)", "x" * 65]),
 	"boot.setup_name": ("ReactOS (Sunset) Setup", ["Setup"]),
@@ -80,6 +84,12 @@ def refusal(tmp_path, sets=None, tables=None, kit="all", files=None, name="remix
 	with pytest.raises(EngineError) as refused:
 		recipe.load(folder, resolved_kit)
 	return refused.value
+
+
+@pytest.mark.parametrize("key", ["registry.files", "registry.logon_files"])
+def test_a_registry_file_must_be_a_reg_file_inside_the_folder(tmp_path, key):
+	error = refusal(tmp_path, {key: ["reg/a.txt"]}, files={"reg/a.txt": b"x"})
+	assert error.subject == key and ".reg file" in error.message
 
 
 def test_the_schema_has_every_key_of_the_brief():

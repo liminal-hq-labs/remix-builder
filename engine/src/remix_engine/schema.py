@@ -402,6 +402,19 @@ SCALARS: tuple[Spec, ...] = (
 		words=lambda v: f"{_plural(len(v), 'registry file')} applied at install: {', '.join(v)}",
 	),
 	Spec(
+		"registry.logon_files",
+		"list",
+		[],
+		"Your own .reg files, applied again at the first logon",
+		of="path",
+		under="reg",
+		lock="reg_files",
+		where="first logon",
+		words=lambda v: (
+			f"{_plural(len(v), 'registry file')} applied at the first logon, for values Setup writes after the install: {', '.join(v)}"
+		),
+	),
+	Spec(
 		"sources.include",
 		"list",
 		[],
