@@ -45,10 +45,10 @@ if [ "$HOST" = build-cdrtools ]; then # build-cdrtools PREFIX: the same 3.02a09 
 fi
 
 mkdir -p "$OUT/logs" "$OUT/files"
-OUT="$(cd "$OUT" && pwd)"
+mixed() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
+OUT="$(mixed "$(cd "$OUT" && pwd)")"
 : >"$OUT/probes.tsv"
 
-mixed() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 W="$(mixed "$(mktemp -d)")"
 HELPER="$(mixed "$REPO/scripts/tool-survey-helper.py")"
 FIXTURE="$(mixed "$REPO/engine/tests/fixtures/synthetic-fork")"
@@ -344,17 +344,18 @@ if want qemu && have qemu-system-i386; then
 	run qemu-machine qemu-system-i386 -machine help; run qemu-cpu qemu-system-i386 -cpu help
 	rec qemu machine-and-cpu "rc=$RC" "pc: $(grep -m1 '^pc ' "$OUT/logs/qemu-machine.out"); pentium3 lines: $(grep -c pentium3 "$OUT/logs/qemu-cpu.out")"
 	case "$(uname -s)" in Darwin) fast=hvf ;; Linux) fast=kvm ;; *) fast=whpx ;; esac
-	for variant in unix:tcg tcp:tcg chardev:tcg "unix:$fast"; do
+	for variant in unix:tcg tcp:tcg chardev:tcg "unix:$fast" "x86_64:$fast"; do
 		kind="${variant%%:*}"
 		accel="${variant#*:}"
 		folder="$(mixed "$(py tempdir)")"
 		winqemu="$(mixed "$qemu")"
+		if [ "$kind" = x86_64 ]; then have qemu-system-x86_64 || continue; winqemu="$(mixed "$(command -v qemu-system-x86_64)")"; kind=unix; fi
 		[ -f "$winqemu.exe" ] && winqemu="$winqemu.exe"
 		if [ "$kind" != tcp ] && ! "$PY" -c 'import socket,sys; sys.exit(0 if hasattr(socket, "AF_UNIX") else 1)' 2>/dev/null && have pwsh; then
-			result="$(pwsh -NoProfile -File "$(mixed "$REPO/scripts/tool-survey-monitor.ps1")" "$winqemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-$kind-$accel.err" | tr -d '\r')"
-		else result="$(py monitor "$winqemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-$kind-$accel.err")"; fi
-		printf '%s\n' "$result" >"$OUT/files/monitor-$kind-$accel.json"
-		rec qemu-monitor "$kind/$accel" "result" "$(printf '%s' "$result" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); d.pop("argv",None); print(d)' 2>&1)"
+			result="$(pwsh -NoProfile -File "$(mixed "$REPO/scripts/tool-survey-monitor.ps1")" "$winqemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-${variant/:/-}.err" | tr -d '\r')"
+		else result="$(py monitor "$winqemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-${variant/:/-}.err")"; fi
+		printf '%s\n' "$result" >"$OUT/files/monitor-${variant/:/-}.json"
+		rec qemu-monitor "$variant" "result" "$(printf '%s' "$result" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); d.pop("argv",None); print(d)' 2>&1)"
 	done
 fi
 
