@@ -1,4 +1,4 @@
-// The Python engine as an oracle for WP-RMX-R3's commands: every case in `tests/diff/r3-*.toml` runs on both engines and the results
+// The Python engine as an oracle for WP-RMX-R3's commands: every case in `tests/r3-cases/*.toml` runs on both engines and the results
 // are compared. This is the package's own runner; WP-RMX-R2's shared harness takes the case files over when it lands.
 //
 // (c) Copyright 2026 Liminal HQ, Scott Morris
@@ -616,14 +616,12 @@ fn every_case_gives_the_python_engines_bytes() {
 	};
 	let mut cases: Vec<(String, toml::Table)> = Vec::new();
 	let mut files: Vec<PathBuf> =
-		std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/diff"))
+		std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/r3-cases"))
 			.unwrap()
 			.map(|entry| entry.unwrap().path())
 			.filter(|path| {
-				path.file_name().is_some_and(|name| {
-					name.to_string_lossy().starts_with("r3-")
-						&& name.to_string_lossy().ends_with(".toml")
-				})
+				path.file_name()
+					.is_some_and(|name| name.to_string_lossy().ends_with(".toml"))
 			})
 			.collect();
 	files.sort();
