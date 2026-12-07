@@ -280,7 +280,12 @@ impl Build<'_> {
 		)?;
 		let receipt_sum = receipt.write(&stage_dir.join("receipt.json"))?;
 		sums::write(&stage_dir, &NOT_SUMMED)?;
-		self.stage.take().expect("a stage was made").promote()?;
+		// No file may be open in the stage while it is renamed; the log carries on in out/.
+		self.rep.release_files();
+		let stage = self.stage.take().expect("a stage was made");
+		let out = self.folder.root().join(remix_model::layout::OUT);
+		stage.promote()?;
+		self.rep.resume_files(&out, "build")?;
 		self.rep
 			.artefact(ArtefactKind::Receipt, "receipt.json", Some(receipt_sum));
 		Ok(outcome)

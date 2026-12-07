@@ -17,6 +17,33 @@ use crate::error::ModelError;
 use crate::folder::RemixFolder;
 use crate::layout;
 
+/// How many times a rename that Windows refuses is tried, and the pause before the second try
+/// (it grows by the same amount each time: about 1.4 s in all). Windows refuses to rename a
+/// folder while anything holds a file inside it open, or a process has it as its working
+/// folder, and a scanner or indexer can hold one for a few milliseconds after a write. Other
+/// hosts try once.
+const RENAME_TRIES: u32 = if cfg!(windows) { 8 } else { 1 };
+const RENAME_PAUSE: Duration = Duration::from_millis(50);
+
+/// Renames `from` to `to`, trying again on Windows when the rename is refused for a sharing
+/// reason (`ERROR_ACCESS_DENIED` 5, `ERROR_SHARING_VIOLATION` 32, `ERROR_LOCK_VIOLATION` 33).
+fn rename_retrying(from: &Path, to: &Path) -> std::io::Result<()> {
+	let mut attempt = 1;
+	loop {
+		match fs::rename(from, to) {
+			Err(error) if attempt < RENAME_TRIES && is_transient(&error) => {
+				std::thread::sleep(RENAME_PAUSE * attempt);
+				attempt += 1;
+			}
+			other => return other,
+		}
+	}
+}
+
+fn is_transient(error: &std::io::Error) -> bool {
+	cfg!(windows) && matches!(error.raw_os_error(), Some(5 | 32 | 33))
+}
+
 /// A stage folder waiting to become `out/`.
 #[derive(Debug)]
 pub struct StagedOut {
@@ -58,17 +85,19 @@ impl StagedOut {
 		&self.stage
 	}
 
-	/// Replaces `out/` with the stage, whole. When the second rename fails the previous `out/` is
+	/// Replaces `out/` with the stage, whole. Nothing may hold a file in the stage open, or have
+	/// it as a working folder, when this is called: Windows refuses the rename then (the retries
+	/// only cover a hold that ends by itself). When the second rename fails the previous `out/` is
 	/// put back.
 	pub fn promote(self) -> Result<(), ModelError> {
 		let had_previous = self.out.exists();
 		if had_previous {
-			fs::rename(&self.out, &self.previous)
+			rename_retrying(&self.out, &self.previous)
 				.map_err(|error| ModelError::io(&self.out, error))?;
 		}
-		if let Err(error) = fs::rename(&self.stage, &self.out) {
+		if let Err(error) = rename_retrying(&self.stage, &self.out) {
 			if had_previous {
-				let _ = fs::rename(&self.previous, &self.out);
+				let _ = rename_retrying(&self.previous, &self.out);
 			}
 			return Err(ModelError::io(&self.stage, error));
 		}
@@ -94,7 +123,7 @@ pub fn recover(folder: &RemixFolder) -> Result<(), ModelError> {
 		if out.exists() {
 			let _ = fs::remove_dir_all(&previous);
 		} else {
-			fs::rename(&previous, &out).map_err(|error| ModelError::io(&previous, error))?;
+			rename_retrying(&previous, &out).map_err(|error| ModelError::io(&previous, error))?;
 		}
 	}
 	let day = Duration::from_secs(24 * 60 * 60);
