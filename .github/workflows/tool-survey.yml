@@ -17,6 +17,7 @@ on:
       - .github/workflows/tool-survey.yml
       - scripts/tool-survey.sh
       - scripts/tool-survey-helper.py
+      - scripts/tool-survey-monitor.ps1
 
 permissions:
   contents: read

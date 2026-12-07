@@ -41,7 +41,7 @@ if [ "$HOST" = build-cdrtools ]; then # build-cdrtools PREFIX: the same 3.02a09 
 		sed -i 's/-mwin32//' RULES/*cygwin32_nt-gcc.rul ;;
 	esac
 	make -s CCOM=gcc COPTX="-std=gnu89 -w" INS_BASE="$OUT" DEFINSUSR="$(id -un)" DEFINSGRP="$(id -gn)" "${extra[@]+"${extra[@]}"}" install >"$OUT/build.log" 2>&1
-	ls "$OUT"/bin/mkisofs* >/dev/null 2>&1 || { tail -30 "$OUT/build.log" >&2; exit 1; }
+	ls "$OUT"/bin/mkisofs* >/dev/null 2>&1 || { tail -30 "$OUT/build.log" >&2; tail -40 incs/*/config.log >>"$OUT/build.log" 2>&1; exit 1; }
 	exit 0
 fi
 
@@ -60,7 +60,7 @@ if [ -z "$PY" ]; then
 		if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import socket' >/dev/null 2>&1; then PY="$candidate" && break; fi
 	done
 fi
-if [ -n "$PY" ] && have cygpath && [ "${PY#*\\}" != "$PY" ]; then PY="$(cygpath -u "$PY")"; fi
+if [ -n "$PY" ] && command -v cygpath >/dev/null 2>&1 && [ "${PY#*\\}" != "$PY" ]; then PY="$(cygpath -u "$PY")"; fi
 py() { "$PY" "$HELPER" "$@" | tr -d '\r'; }
 
 want() { case "$ONLY" in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
@@ -76,6 +76,13 @@ run() {
 	shift
 	"$@" >"$OUT/logs/$name.out" 2>"$OUT/logs/$name.err" </dev/null
 	RC=$?
+}
+in_dir() { # DIR NAME CMD...: run in a folder without a subshell, so RC survives
+	local folder="$1"
+	shift
+	pushd "$folder" >/dev/null || return 1
+	run "$@"
+	popd >/dev/null || return 1
 }
 tail_of() { cat "$OUT/logs/$1.err" "$OUT/logs/$1.out" 2>/dev/null | tail -c "${2:-300}"; }
 # Path spellings the engine could write on this host: C:/x, /c/x (MSYS2, Git Bash) and /cygdrive/c/x (Cygwin).
@@ -98,8 +105,15 @@ closure() { # EXE: the non-system libraries it loads, as "N bytes"
 	while [ -n "$queue" ]; do
 		next=""
 		for f in $queue; do
-			if [ "$(uname -s)" = Darwin ]; then libs="$(otool -L "$f" 2>/dev/null | awk 'NR>1{print $1}')"
-			else libs="$(ldd "$f" 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="=>") print $(i+1)}')"; fi
+			case "$(uname -s)" in
+			Darwin) libs="$(otool -L "$f" 2>/dev/null | awk 'NR>1{print $1}')" ;;
+			Linux) libs="$(ldd "$f" 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="=>") print $(i+1)}')" ;;
+			*) # Windows: never `ldd`, which starts the program; read the import table and look beside the file
+				libs=""
+				for lib in $(objdump -p "$f" 2>/dev/null | awk '/DLL Name:/{print $3}'); do
+					for dir in "$(dirname "$f")" /usr/bin; do [ -f "$dir/$lib" ] && { libs="$libs $dir/$lib"; break; }; done
+				done ;;
+			esac
 			for lib in $libs; do
 				case "$lib" in /System/*|@*|not|\(*|*[Ww]indows/*|*WINDOWS/*) continue ;; /usr/lib/*) [ "$(uname -s)" = Darwin ] && continue ;; esac
 				[ -f "$lib" ] || continue
@@ -147,8 +161,6 @@ if want inventory; then
 	done
 fi
 
-# ---- the disc ------------------------------------------------------------------------------------------------------------------------
-
 writer_kind() { # PATH
 	local text
 	text="$("$1" -version 2>&1 | head -1)"
@@ -168,11 +180,14 @@ wcmd() { # KIND PATH OUT SORT LIST: the engine's writer_command (isowrite.py)
 	WCMD+=(-no-cache-inodes -graft-points -path-list "$list")
 }
 
-disc_reads() { # LABEL ISO: the engine's xorriso reads (isoread.py, probe.py)
-	local label="$1" iso="$2" tree="$W/extract-$1"
+disc_reads() { # LABEL ISO: the engine's xorriso reads (isoread.py, probe.py), the paths spelled each way
+	local label="$1" iso="$2" tree="$W/extract-$1" style
 	if have xorriso; then
+		for style in $STYLES; do
+			run "extract-$label-$style" xorriso -osirrox on -indev "$(spell "$iso" "$style")" -extract / "$(spell "$W/extract-$style-$label" "$style")"
+			rec iso-read "$label/$style" "extract rc=$RC" "files=$(find "$W/extract-$style-$label" -type f 2>/dev/null | wc -l | tr -d ' ')$([ "$RC" = 0 ] || tail_of "extract-$label-$style" 200)"
+		done
 		run "extract-$label" xorriso -osirrox on -indev "$iso" -extract / "$tree"
-		rec iso-read "$label" "extract rc=$RC" "files=$(find "$tree" -type f 2>/dev/null | wc -l | tr -d ' ')$([ "$RC" = 0 ] || tail_of "extract-$label" 200)"
 		[ -d "$tree" ] && (cd "$tree" && find . -type f | LC_ALL=C sort | while read -r f; do echo "$(sha "$f")  $f"; done) >"$OUT/files/tree-$label.sha256"
 		run "pvd-$label" xorriso -indev "$iso" -pvd_info -report_el_torito plain -find / -type f
 		rec iso-read "$label" "pvd rc=$RC" "volume=$(grep -m1 'Volume Id' "$OUT/logs/pvd-$label.out") boot=$(grep -c -i 'El Torito' "$OUT/logs/pvd-$label.out") $(grep -m1 -i 'boot img' "$OUT/logs/pvd-$label.out")"
@@ -200,19 +215,23 @@ if want iso; then
 		fake+=(-quiet -iso-level 4 -publisher "$PUBLISHER" -preparer "$PUBLISHER" -volid Afterglow -volset Afterglow)
 		if [ "$kind" = cdrtools ]; then fake+=(-eltorito-platform x86 -eltorito-boot loader/isoboot.bin -eltorito-catalog boot.catalog -duplicates-once)
 		else fake+=(-b loader/isoboot.bin -c boot.catalog); fi
-		fake+=(-no-emul-boot -boot-load-size 4 -hide boot.catalog -no-cache-inodes -o "$W/fake-$label.iso" "$TREE")
+		if [ "$kind" = xorriso ]; then fake+=(-no-emul-boot -boot-load-size 4 -hide boot.catalog -no-cache-inodes -o "$(spell "$W/fake-$label.iso" posix)" "$(spell "$TREE" posix)")
+		else fake+=(-no-emul-boot -boot-load-size 4 -hide boot.catalog -no-cache-inodes -o "$W/fake-$label.iso" "$TREE"); fi
 		run "fakedisc-$label" "${fake[@]}"
 		rec iso-fakedisc "$label" "rc=$RC" "$( [ "$RC" = 0 ] && echo "sha256=$(sha "$W/fake-$label.iso") normalised=$(py normalise "$W/fake-$label.iso" "$W/fake-$label.norm" "$EPOCH")" || tail_of "fakedisc-$label")"
 		[ "$RC" = 0 ] && disc_reads "$label" "$W/fake-$label.iso"
 		# isowrite.py: -path-list and -sort, paths spelled each way the engine could write them
 		for style in $STYLES; do
 			spelled="$(spell "$TREE" "$style")"
+			[ "$kind" = xorriso ] && spelled="$(spell "$TREE" posix)"
 			lists="$W/lists-$label-$style"
 			mkdir -p "$lists"
 			py lists "$TREE" "$spelled" "$lists"
 			rcs=(0 0 0)
 			for round in 1 2; do
-				wcmd "$kind" "$path" "$W/iso-$label-$style-$round.iso" "$lists/bootfiles.sort" "$lists/files.list"
+				if [ "$kind" = xorriso ]; then # an MSYS or Cygwin program wants the paths of its own world
+					wcmd "$kind" "$path" "$(spell "$W/iso-$label-$style-$round.iso" posix)" "" "$(spell "$lists/files.list" posix)"
+				else wcmd "$kind" "$path" "$W/iso-$label-$style-$round.iso" "$lists/bootfiles.sort" "$lists/files.list"; fi
 				run "isowrite-$label-$style-$round" "${WCMD[@]}"
 				rcs[round]=$RC
 			done
@@ -227,7 +246,8 @@ if want iso; then
 			rec iso-sort "$label/$style" "written" "tree spelled $spelled; two writes identical after the engine's date fix=$same; sha256=$(sha "$one"); normalised=$norm; sort check=$check"
 		done
 		# the same without -sort, to show the sort check can fail
-		wcmd "$kind" "$path" "$W/iso-$label-nosort.iso" "" "$W/lists-$label-mixed/files.list"
+		if [ "$kind" = xorriso ]; then wcmd "$kind" "$path" "$(spell "$W/iso-$label-nosort.iso" posix)" "" "$(spell "$W/lists-$label-mixed/files.list" posix)"
+		else wcmd "$kind" "$path" "$W/iso-$label-nosort.iso" "" "$W/lists-$label-mixed/files.list"; fi
 		run "nosort-$label" "${WCMD[@]}"
 		if [ "$RC" = 0 ]; then
 			run "lba-$label-nosort" xorriso -indev "$W/iso-$label-nosort.iso" -find / -type f -exec report_lba
@@ -237,8 +257,6 @@ if want iso; then
 	done
 fi
 
-# ---- cabinets ------------------------------------------------------------------------------------------------------------------------
-
 if want cab; then
 	CAB="$W/cabsrc"
 	mkdir -p "$CAB"
@@ -247,12 +265,12 @@ if want cab; then
 	py fixtimes "$CAB" "$EPOCH"
 	if have gcab; then
 		# cab.py build_cabinet: cwd is the folder, names after `--`, TZ=UTC
-		(cd "$CAB" && run gcab-engine gcab -c -z "$W/remix.cab" -- hello.txt world.txt)
+		in_dir "$CAB" gcab-engine gcab -c -z "$W/remix.cab" -- hello.txt world.txt
 		rec cab-write gcab "engine form rc=$RC" "$( [ "$RC" = 0 ] && echo "bytes=$(wc -c <"$W/remix.cab") sha256=$(sha "$W/remix.cab")" || tail_of gcab-engine)"
 		# fakedisc.py make_cabinet: -n and full paths
 		run gcab-fakedisc gcab -c -z -n "$W/fake.cab" "$CAB/hello.txt" "$CAB/world.txt"
 		rec cab-write gcab "fakedisc form rc=$RC" "$( [ "$RC" = 0 ] && echo "bytes=$(wc -c <"$W/fake.cab") sha256=$(sha "$W/fake.cab")" || tail_of gcab-fakedisc)"
-		(cd "$CAB" && run gcab-nodashes gcab -c -z "$W/nodashes.cab" hello.txt world.txt)
+		in_dir "$CAB" gcab-nodashes gcab -c -z "$W/nodashes.cab" hello.txt world.txt
 		rec cab-write gcab "engine form without -- rc=$RC" "$( [ "$RC" = 0 ] && echo "sha256=$(sha "$W/nodashes.cab")" || tail_of gcab-nodashes)"
 		cp "$W/fake.cab" "$OUT/files/remix.cab" 2>/dev/null
 	fi
@@ -269,8 +287,6 @@ if want cab; then
 		rec cab-read cabextract "-q -d DIR rc=$RC" "hello.txt sha256=$(sha "$W/cabout/hello.txt" 2>/dev/null) (expected $(sha "$W/exp1.txt"))"
 	fi
 fi
-
-# ---- mtools --------------------------------------------------------------------------------------------------------------------------
 
 if want mtools && have mformat; then
 	for style in $STYLES; do
@@ -292,13 +308,11 @@ if want mtools && have mformat; then
 		run "mcopy-out-$style" mcopy -n -i "$spec" ::/a/b/hello.txt "$W/out-$style.txt"
 		rout=$RC
 		mkdir -p "$W/rel-$style"
-		(cd "$W/rel-$style" && run "mcopy-rel-$style" mcopy -n -i "$spec" ::/a/b/hello.txt hello.txt)
+		in_dir "$W/rel-$style" "mcopy-rel-$style" mcopy -n -i "$spec" ::/a/b/hello.txt hello.txt
 		rec mtools "mcopy-relative-destination/$style" "rc=$RC" "copied=$([ -f "$W/rel-$style/hello.txt" ] && echo yes || echo no) $([ "$RC" = 0 ] || tail_of "mcopy-rel-$style" 200)"
 		rec mtools "ops/$style" "mmd=ok mcopy-in rc=$rin mdir rc=$rdir mtype rc=$rtype mcopy-out(absolute destination) rc=$rout" "mdir=[$(tr -d '\r' <"$OUT/logs/mdir-$style.out" | tr '\n' ' ')] mtype sha256=$(sha "$OUT/logs/mtype-$style.out") copy-out sha256=$(sha "$W/out-$style.txt" 2>/dev/null)"
 	done
 fi
-
-# ---- zstd ----------------------------------------------------------------------------------------------------------------------------
 
 if want zstd && have zstd; then
 	py chunk "$W/chunk.bin" $((8 * 1048576))
@@ -307,8 +321,6 @@ if want zstd && have zstd; then
 	zstd -d -q -c <"$W/chunk.zst" 2>>"$OUT/logs/zstd.err" | cmp -s - "$W/chunk.bin" && round="round trip ok" || round="round trip FAILED"
 	rec zstd zstd "rc=$rc" "input sha256=$(sha "$W/chunk.bin") output bytes=$(wc -c <"$W/chunk.zst") sha256=$(sha "$W/chunk.zst") $round"
 fi
-
-# ---- QEMU ----------------------------------------------------------------------------------------------------------------------------
 
 if want qemu && have qemu-system-i386; then
 	qemu="$(command -v qemu-system-i386)"
@@ -329,13 +341,15 @@ if want qemu && have qemu-system-i386; then
 		kind="${variant%%:*}"
 		accel="${variant#*:}"
 		folder="$(mixed "$(py tempdir)")"
-		result="$(py monitor "$qemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-$kind-$accel.err")"
+		if [ "$kind" != tcp ] && ! "$PY" -c 'import socket,sys; sys.exit(0 if hasattr(socket, "AF_UNIX") else 1)' 2>/dev/null && have pwsh; then
+			winqemu="$(mixed "$qemu")"
+			[ -f "$winqemu.exe" ] && winqemu="$winqemu.exe"
+			result="$(pwsh -NoProfile -File "$(mixed "$REPO/scripts/tool-survey-monitor.ps1")" "$winqemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-$kind-$accel.err" | tr -d '\r')"
+		else result="$(py monitor "$qemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-$kind-$accel.err")"; fi
 		printf '%s\n' "$result" >"$OUT/files/monitor-$kind-$accel.json"
 		rec qemu-monitor "$kind/$accel" "result" "$(printf '%s' "$result" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); d.pop("argv",None); print(d)' 2>&1)"
 	done
 fi
-
-# ---- the longest stage path ----------------------------------------------------------------------------------------------------------
 
 if want path; then
 	deep="$W"
@@ -359,14 +373,14 @@ if want path; then
 		fi
 	done
 	if have gcab && have cabextract; then
-		(cd "$deep/tree/$(dirname "$LONG")" && run deep-gcab gcab -c -z "$deep/deep.cab" -- "$(basename "$LONG")")
+		in_dir "$deep/tree/$(dirname "$LONG")" deep-gcab gcab -c -z "$deep/deep.cab" -- "$(basename "$LONG")"
 		rec path-cab gcab "rc=$RC" "$(tail_of deep-gcab 200)"
 		run deep-cabextract cabextract -q -p "$deep/deep.cab"
 		rec path-cab cabextract "rc=$RC" "$(head -c 20 "$OUT/logs/deep-cabextract.out")"
 	fi
 	if have mcopy && [ -n "${spec:-}" ]; then
 		mkdir -p "$deep/mcopy"
-		(cd "$deep/mcopy" && run deep-mcopy mcopy -n -i "$spec" ::/a/b/hello.txt hello.txt)
+		in_dir "$deep/mcopy" deep-mcopy mcopy -n -i "$spec" ::/a/b/hello.txt hello.txt
 		rec path-mtools mcopy "rc=$RC" "copied=$([ -f "$deep/mcopy/hello.txt" ] && echo yes || echo no) $(tail_of deep-mcopy 200)"
 	fi
 fi
