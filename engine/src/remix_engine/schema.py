@@ -583,12 +583,12 @@ SCALARS: tuple[Spec, ...] = (
 		"image.memory_mb",
 		"int",
 		256,
-		"Memory the v86 image installs with, in MiB",
+		"Memory of the machine the v86 image runs on, which its cold boot uses, in MiB; the install itself uses 768 MiB",
 		min=64,
 		max=2048,
 		when={"remix.target": "v86"},
 		where="remix-image",
-		words=lambda v: f"The v86 image is installed with {v} MiB of memory",
+		words=lambda v: f"The v86 image's machine has {v} MiB of memory",
 	),
 )
 
