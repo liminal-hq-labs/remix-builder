@@ -1,0 +1,224 @@
+[
+ {
+  "value": {},
+  "pretty": "{}\n",
+  "ascii": "{}\n",
+  "compact": "{}"
+ },
+ {
+  "value": [],
+  "pretty": "[]\n",
+  "ascii": "[]\n",
+  "compact": "[]"
+ },
+ {
+  "value": {
+   "a": {}
+  },
+  "pretty": "{\n  \"a\": {}\n}\n",
+  "ascii": "{\n  \"a\": {}\n}\n",
+  "compact": "{\"a\":{}}"
+ },
+ {
+  "value": {
+   "a": []
+  },
+  "pretty": "{\n  \"a\": []\n}\n",
+  "ascii": "{\n  \"a\": []\n}\n",
+  "compact": "{\"a\":[]}"
+ },
+ {
+  "value": [
+   [],
+   {}
+  ],
+  "pretty": "[\n  [],\n  {}\n]\n",
+  "ascii": "[\n  [],\n  {}\n]\n",
+  "compact": "[[],{}]"
+ },
+ {
+  "value": null,
+  "pretty": "null\n",
+  "ascii": "null\n",
+  "compact": "null"
+ },
+ {
+  "value": true,
+  "pretty": "true\n",
+  "ascii": "true\n",
+  "compact": "true"
+ },
+ {
+  "value": false,
+  "pretty": "false\n",
+  "ascii": "false\n",
+  "compact": "false"
+ },
+ {
+  "value": 0,
+  "pretty": "0\n",
+  "ascii": "0\n",
+  "compact": "0"
+ },
+ {
+  "value": -1,
+  "pretty": "-1\n",
+  "ascii": "-1\n",
+  "compact": "-1"
+ },
+ {
+  "value": 12345678901234,
+  "pretty": "12345678901234\n",
+  "ascii": "12345678901234\n",
+  "compact": "12345678901234"
+ },
+ {
+  "value": "",
+  "pretty": "\"\"\n",
+  "ascii": "\"\"\n",
+  "compact": "\"\""
+ },
+ {
+  "value": "plain",
+  "pretty": "\"plain\"\n",
+  "ascii": "\"plain\"\n",
+  "compact": "\"plain\""
+ },
+ {
+  "value": "\u00e9\u2014",
+  "pretty": "\"\u00e9\u2014\"\n",
+  "ascii": "\"\\u00e9\\u2014\"\n",
+  "compact": "\"\u00e9\u2014\""
+ },
+ {
+  "value": "tab\there",
+  "pretty": "\"tab\\there\"\n",
+  "ascii": "\"tab\\there\"\n",
+  "compact": "\"tab\\there\""
+ },
+ {
+  "value": "nl\nline",
+  "pretty": "\"nl\\nline\"\n",
+  "ascii": "\"nl\\nline\"\n",
+  "compact": "\"nl\\nline\""
+ },
+ {
+  "value": "cr\r",
+  "pretty": "\"cr\\r\"\n",
+  "ascii": "\"cr\\r\"\n",
+  "compact": "\"cr\\r\""
+ },
+ {
+  "value": "quote\"back\\slash/",
+  "pretty": "\"quote\\\"back\\\\slash/\"\n",
+  "ascii": "\"quote\\\"back\\\\slash/\"\n",
+  "compact": "\"quote\\\"back\\\\slash/\""
+ },
+ {
+  "value": "\u0000\u0001\u001f\u007f\u0080\u009f",
+  "pretty": "\"\\u0000\\u0001\\u001f\u007f\u0080\u009f\"\n",
+  "ascii": "\"\\u0000\\u0001\\u001f\\u007f\\u0080\\u009f\"\n",
+  "compact": "\"\\u0000\\u0001\\u001f\u007f\u0080\u009f\""
+ },
+ {
+  "value": "\u2028\u2029",
+  "pretty": "\"\u2028\u2029\"\n",
+  "ascii": "\"\\u2028\\u2029\"\n",
+  "compact": "\"\u2028\u2029\""
+ },
+ {
+  "value": "emoji \ud83d\ude00 and \ud834\udd1e",
+  "pretty": "\"emoji \ud83d\ude00 and \ud834\udd1e\"\n",
+  "ascii": "\"emoji \\ud83d\\ude00 and \\ud834\\udd1e\"\n",
+  "compact": "\"emoji \ud83d\ude00 and \ud834\udd1e\""
+ },
+ {
+  "value": "\ufeffbom",
+  "pretty": "\"\ufeffbom\"\n",
+  "ascii": "\"\\ufeffbom\"\n",
+  "compact": "\"\ufeffbom\""
+ },
+ {
+  "value": "\uffff\ufffe",
+  "pretty": "\"\uffff\ufffe\"\n",
+  "ascii": "\"\\uffff\\ufffe\"\n",
+  "compact": "\"\uffff\ufffe\""
+ },
+ {
+  "value": {
+   "b": 1,
+   "a": 2,
+   "B": 3,
+   "\u00e9": 4,
+   "z": 5,
+   "\uff5e": 6,
+   "\ud83d\ude00": 7,
+   "\ue000": 8,
+   "": 9
+  },
+  "pretty": "{\n  \"\": 9,\n  \"B\": 3,\n  \"a\": 2,\n  \"b\": 1,\n  \"z\": 5,\n  \"\u00e9\": 4,\n  \"\ue000\": 8,\n  \"\uff5e\": 6,\n  \"\ud83d\ude00\": 7\n}\n",
+  "ascii": "{\n  \"\": 9,\n  \"B\": 3,\n  \"a\": 2,\n  \"b\": 1,\n  \"z\": 5,\n  \"\\u00e9\": 4,\n  \"\\ue000\": 8,\n  \"\\uff5e\": 6,\n  \"\\ud83d\\ude00\": 7\n}\n",
+  "compact": "{\"\":9,\"B\":3,\"a\":2,\"b\":1,\"z\":5,\"\u00e9\":4,\"\ue000\":8,\"\uff5e\":6,\"\ud83d\ude00\":7}"
+ },
+ {
+  "value": {
+   "k": [
+    1,
+    [
+     2,
+     [
+      3,
+      {
+       "x": null,
+       "w": []
+      }
+     ]
+    ]
+   ],
+   "j": {
+    "i": {
+     "h": {}
+    }
+   }
+  },
+  "pretty": "{\n  \"j\": {\n    \"i\": {\n      \"h\": {}\n    }\n  },\n  \"k\": [\n    1,\n    [\n      2,\n      [\n        3,\n        {\n          \"w\": [],\n          \"x\": null\n        }\n      ]\n    ]\n  ]\n}\n",
+  "ascii": "{\n  \"j\": {\n    \"i\": {\n      \"h\": {}\n    }\n  },\n  \"k\": [\n    1,\n    [\n      2,\n      [\n        3,\n        {\n          \"w\": [],\n          \"x\": null\n        }\n      ]\n    ]\n  ]\n}\n",
+  "compact": "{\"j\":{\"i\":{\"h\":{}}},\"k\":[1,[2,[3,{\"w\":[],\"x\":null}]]]}"
+ },
+ {
+  "value": {
+   "\u00e9\u2014": "\u00e9\u2014",
+   "\u0001": "\u007f"
+  },
+  "pretty": "{\n  \"\\u0001\": \"\u007f\",\n  \"\u00e9\u2014\": \"\u00e9\u2014\"\n}\n",
+  "ascii": "{\n  \"\\u0001\": \"\\u007f\",\n  \"\\u00e9\\u2014\": \"\\u00e9\\u2014\"\n}\n",
+  "compact": "{\"\\u0001\":\"\u007f\",\"\u00e9\u2014\":\"\u00e9\u2014\"}"
+ },
+ {
+  "value": [
+   1,
+   2
+  ],
+  "pretty": "[\n  1,\n  2\n]\n",
+  "ascii": "[\n  1,\n  2\n]\n",
+  "compact": "[1,2]"
+ },
+ {
+  "value": {
+   "engine": {
+    "name": "remix-engine",
+    "version": "0.1.0"
+   },
+   "files": [
+    {
+     "path": "i386/txtsetup.sif",
+     "size": 19997,
+     "sha256": "abababababababababababababababababababababababababababababababab"
+    }
+   ]
+  },
+  "pretty": "{\n  \"engine\": {\n    \"name\": \"remix-engine\",\n    \"version\": \"0.1.0\"\n  },\n  \"files\": [\n    {\n      \"path\": \"i386/txtsetup.sif\",\n      \"sha256\": \"abababababababababababababababababababababababababababababababab\",\n      \"size\": 19997\n    }\n  ]\n}\n",
+  "ascii": "{\n  \"engine\": {\n    \"name\": \"remix-engine\",\n    \"version\": \"0.1.0\"\n  },\n  \"files\": [\n    {\n      \"path\": \"i386/txtsetup.sif\",\n      \"sha256\": \"abababababababababababababababababababababababababababababababab\",\n      \"size\": 19997\n    }\n  ]\n}\n",
+  "compact": "{\"engine\":{\"name\":\"remix-engine\",\"version\":\"0.1.0\"},\"files\":[{\"path\":\"i386/txtsetup.sif\",\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"size\":19997}]}"
+ }
+]
