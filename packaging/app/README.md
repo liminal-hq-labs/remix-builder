@@ -13,6 +13,8 @@ needs the repository beside a Lintel clone, `rsvg-convert` and the Rust toolchai
 - `SHA256SUMS` for both.
 - `Remix_Builder-VERSION-x86_64.AppDir` — the same files under `usr/`, with `AppRun`, the desktop file and the icon at the root (the plain AppDir; the AppImage is made by `build-appimage.sh`, below).
 
+The window's application id is `hq.liminal.RemixBuilder`, the desktop file's name without `.desktop`: Wayland compositors match the window to the file (and so to its icon) by it, and `StartupWMClass` in the file carries the same id for X11 and the AppImage. The window also sets its own 128 pixel icon (`scripts/make-window-icon.sh` renders it from `remix-builder.svg`).
+
 `bin/remix-builder` is a short script: the app runs `remix` from `$REMIX_BIN` or the path, so the script points `REMIX_BIN` at the `remix` beside it, then starts the real binary. `remix` finds `share/remix-builder/remix-engine.pyz` relative to itself.
 
 ## The AppImage

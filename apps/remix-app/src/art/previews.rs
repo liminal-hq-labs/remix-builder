@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! A pattern's picture is `remix-preview`'s `render_desktop` at 1x for the scheme and fit the pattern sets, exactly
-//! what `remix preview` draws for a remix made from it, shrunk to the card (a box average, so the mock's text stays a
-//! smudge of the right colour, not speckle). The disc's own wallpapers are in a cabinet the kit lists by name but
+//! what `remix preview` draws for a remix made from it, kept at twice the card's size (a box average, so the mock's text
+//! stays a smudge of the right colour, not speckle; Lintel averages the rest when it draws). The disc's own wallpapers are in a cabinet the kit lists by name but
 //! does not hold, so a pattern that names one (Kiosk's `Graphite`) shows the scheme's plain desktop colour; the
 //! picture says so only in its alt text, which is the pattern's name.
 //!
@@ -22,12 +22,20 @@ use remix_preview::{DesktopSpec, render_desktop};
 use crate::preview::fit_of;
 use crate::widgets::image::Picture;
 
-/// The size a card's picture is kept at, in logical pixels: the card's width less its padding, in the mock's 4:3.
-pub const CARD_PICTURE: (u32, u32) = (165, 124);
+/// The size a card shows its picture at, in logical pixels: the card's width less its padding, in the mock's 4:3.
+pub const CARD_SHOWN: (u32, u32) = (165, 124);
 
-/// The neutral picture a card shows while its own is drawn, and when it cannot be.
+/// The size a card's picture is kept at: twice [`CARD_SHOWN`], so a 2x display is sharp and a 1x one is averaged down by
+/// Lintel, while three kept pictures stay under a megabyte (the full 1024 by 768 mock is 3 MB each).
+pub const CARD_PICTURE: (u32, u32) = (CARD_SHOWN.0 * 2, CARD_SHOWN.1 * 2);
+
+/// The neutral picture a card shows while its own is drawn, and when it cannot be. Made once: the renderer keeps what it
+/// prepares from a picture by the address of its pixels, so a new picture every view would be prepared again every frame.
 pub fn placeholder() -> Picture {
-	Picture::solid(CARD_PICTURE.0, CARD_PICTURE.1, [58, 58, 66])
+	static NEUTRAL: OnceLock<Picture> = OnceLock::new();
+	NEUTRAL
+		.get_or_init(|| Picture::solid(CARD_SHOWN.0, CARD_SHOWN.1, [58, 58, 66]))
+		.clone()
 }
 
 /// The scheme a pattern sets, or the base's default.
@@ -67,7 +75,7 @@ pub fn pattern_picture(pattern: &Pattern) -> Option<Picture> {
 		return Some(picture.clone());
 	}
 	let image = render_desktop(&spec, 1).ok()?;
-	let full = Picture::new(image.width(), image.height(), image.into_raw())?;
+	let full = Picture::new(image.width(), image.height(), image.as_raw())?;
 	let small = full.shrunk(CARD_PICTURE.0, CARD_PICTURE.1);
 	kept().lock().ok()?.insert(key, small.clone());
 	Some(small)
