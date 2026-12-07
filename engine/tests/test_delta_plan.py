@@ -13,6 +13,7 @@ import pytest
 import fakedisc
 from remix_engine import cab
 from remix_engine.commands import remix_iso
+from remix_engine.delta import firstlogon
 from remix_engine.errors import EngineError
 from test_delta_support import Base, disc_files
 from test_recipe_support import bmp
@@ -354,3 +355,10 @@ def test_a_logon_value_the_first_logon_cannot_write_is_refused(base, body, words
 	with pytest.raises(EngineError) as refused:
 		remix_iso.build(folder, base.kit, base.stage(), work=base.work)
 	assert refused.value.code in {"key.unsupported", "key.invalid"} and words in refused.value.message
+
+
+def test_the_test_boot_holds_the_run_key_programs_until_the_machine_is_down():
+	lines = firstlogon.render("0" * 16, []).decode().split("\r\n")
+	off = lines.index('if "%REMIX_TESTBOOT%"=="1" shutdown -s -t 20')
+	assert lines[off + 1] == 'if "%REMIX_TESTBOOT%"=="1" timeout /t 120 /nobreak > nul'
+	assert lines[off + 2] == "exit"

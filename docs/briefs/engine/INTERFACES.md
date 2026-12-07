@@ -224,7 +224,7 @@ Who writes which file (RMX-74). The engine's `remix-iso` writes into `STAGE` (WP
 
 ## The first-logon log (`C:\ReactOS\Remix\remix.log`)
 
-ASCII lines, CRLF: `remix: start NONCE`, `remix: status ACTION NONCE RC` (one per action, `RC` the decimal exit code), `remix: done NONCE`. `remix.done` beside it holds `NONCE` alone. On the test install CD (`[Env] REMIX_TESTBOOT=1`) each line is also written to `COM1`, and the script ends with `shutdown -s -t 20`.
+ASCII lines, CRLF: `remix: start NONCE`, `remix: status ACTION NONCE RC` (one per action, `RC` the decimal exit code), `remix: done NONCE`. `remix.done` beside it holds `NONCE` alone. On the test install CD (`[Env] REMIX_TESTBOOT=1`) each line is also written to `COM1`, and the script ends with `shutdown -s -t 20` followed by `timeout /t 120 /nobreak`, which holds the explorer in `RunOnce` so the `Run` programs (the host link) start only at the next boot, not during the shutdown.
 
 ## The test-boot report (`test-boot/report.json`, WP-RMX-9)
 

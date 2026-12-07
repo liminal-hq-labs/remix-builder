@@ -46,4 +46,5 @@ if not defined FAILED echo @NONCE@ > "%RX%\remix.done"
 if not defined FAILED if "%REMIX_TESTBOOT%"=="1" echo remix: done @NONCE@ >> COM1
 if "%REMIX_TESTBOOT%"=="1" reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v REMIX_TESTBOOT /f
 if "%REMIX_TESTBOOT%"=="1" shutdown -s -t 20
+if "%REMIX_TESTBOOT%"=="1" timeout /t 120 /nobreak > nul
 exit
