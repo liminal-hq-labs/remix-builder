@@ -131,8 +131,10 @@ fn init_twenty_edits_then_the_journal_replayed_gives_the_same_folder() {
 	}
 	let elapsed = started.elapsed();
 	eprintln!("init plus 20 edits took {elapsed:?}");
+	// The budget is a Linux figure; the macOS and Windows runners spawn processes several times slower, so they only guard against a hang.
+	let budget = if cfg!(target_os = "linux") { 3.0 } else { 20.0 };
 	assert!(
-		elapsed.as_secs_f64() < 3.0,
+		elapsed.as_secs_f64() < budget,
 		"init plus 20 edits took {elapsed:?}"
 	);
 
