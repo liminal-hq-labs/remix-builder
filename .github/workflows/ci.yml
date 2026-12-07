@@ -608,6 +608,7 @@ jobs:
           python -m pytest -q \
             --ignore=tests/test_build.py \
             --ignore=tests/test_delta_build.py \
+            --ignore=tests/test_addons_switch_build.py \
             --ignore=tests/test_delta_plan.py \
             --ignore=tests/test_trim_build.py \
             --ignore=tests/test_trim_verify.py \
