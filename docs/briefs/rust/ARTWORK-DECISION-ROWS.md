@@ -1,6 +1,8 @@
 # Artwork — decision rows and the SPEC text to land
 
-Not yet integrated into `docs/decisions.md`. The work did not touch `SPEC.md` or `docs/decisions.md`. Reserve ids with `scripts/next-id.sh RMX 8 ARTWORK`; the rows are written as `RMX-ARTa` to `RMX-ARTh` until then. The Lintel request is at `~/Documents/Liminal HQ/Remix builder/Lintel request - draw pictures.md`; evidence is in `~/Documents/Liminal HQ/Remix builder/WP-RMX-10/artwork/`.
+Integrated into docs/decisions.md as RMX-271 to RMX-278 (RMX-ARTa to RMX-ARTh, in order); the two owner decisions are folded into RMX-273 and RMX-277, and the SPEC text is in `SPEC.md`, "The app".
+
+The work did not touch `SPEC.md` or `docs/decisions.md`. Reserve ids with `scripts/next-id.sh RMX 8 ARTWORK`; the rows are written as `RMX-ARTa` to `RMX-ARTh` until then. The Lintel request is at `~/Documents/Liminal HQ/Remix builder/Lintel request - draw pictures.md`; evidence is in `~/Documents/Liminal HQ/Remix builder/WP-RMX-10/artwork/`.
 
 ## Rows for `docs/decisions.md`
 

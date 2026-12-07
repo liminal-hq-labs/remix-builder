@@ -1,5 +1,7 @@
 # APPIMAGE — decision rows to land
 
+Integrated into docs/decisions.md as RMX-267 to RMX-270 (RMX-AI-A to RMX-AI-D, in order); the SPEC wording is in `SPEC.md`, "Hosts" and "Status".
+
 The AppImage change did not touch `SPEC.md`, `docs/decisions.md`, `docs/work-packages.md` or `docs/progress.md`. Reserve ids with `scripts/next-id.sh RMX 4 APPIMAGE`; they are written as `RMX-AI-A` to `RMX-AI-D` until then. RMX-234 ("AppImage and MSI") is refined by these rows: the AppImage is no longer made only when `appimagetool` is on the path.
 
 ## Rows for `docs/decisions.md`

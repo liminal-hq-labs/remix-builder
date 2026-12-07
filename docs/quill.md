@@ -254,7 +254,7 @@ What dominates the parts (compressed with zstd level 19 per group on the install
 | Fonts | 16.5 MiB | about 6.0 MB | |
 | The rest (`system32`, drivers, hives, event logs) | about 250 MiB | about 43 MB | |
 
-Without the fork changed, dropping the `.msi`, Gecko and the unused wallpapers would cut about 57 MB, to about 52 MB of parts, under the budget. All three are trim on the disc (WP-RMX-14), which the base cannot apply yet.
+Without the fork changed, dropping the `.msi`, Gecko and the unused wallpapers would cut about 57 MB, to about 52 MB of parts, under the budget. All three are trim on the disc; [Measured, trim](#measured-trim) has what the `compact` trim did (53.1 MB).
 
 ## Measured, trim
 

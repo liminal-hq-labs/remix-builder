@@ -30,10 +30,24 @@ Packaging (WP-RMX-13), ready for Quill: Quill's Try ReactOS page runs a remix of
 | WP-RMX-12 | Accessibility, keyboard and locales pass | Rust (app) | [WP-RMX-12](briefs/rust/WP-RMX-12.md) | 2 days | **done** (RMX-222 to RMX-230) | WP-RMX-10 and WP-RMX-11 |
 | WP-RMX-20 | Engine packaging | engine | [WP-RMX-20](briefs/engine/WP-RMX-20.md) | 1 day | **done** (RMX-189 to RMX-197) | WP-RMX-15 |
 | WP-RMX-13 | Packaging | Rust | [WP-RMX-13](briefs/rust/WP-RMX-13.md) | 2.5 days | **done**, no AppImage or MSI built (RMX-231 to RMX-234) | WP-RMX-7 and WP-RMX-20 (CLI bundle); WP-RMX-11 (app packages) |
-| WP-RMX-14 | Trim on the fork disc | engine | none yet | — | **later**: the way to bring the `v86` parts from about 110 MB under 80 MB (RMX-75, RMX-176) | the owner's go |
-| WP-RMX-16 | WSL 2 and container engines | both | none yet | — | later (RMX-16) | — |
+| WP-RMX-14a | Trim on the fork disc, the engine | engine | [WP-RMX-14](briefs/engine/WP-RMX-14.md) | 5 days | **done**: `[trim]`, the groups and profiles, the audit, boots of `minimal`, every group and `quill-tryme` (RMX-236 to RMX-249) | the owner's go |
+| WP-RMX-14b | Trim on the fork disc, Rust and S5 | Rust (app) | [WP-RMX-14](briefs/engine/WP-RMX-14.md) | 2 days | **done**: `trim-on-disc` an engine capability, `remix init --pattern minimal`, S5 System trim (RMX-279 to RMX-285) | WP-RMX-14a |
+| WP-RMX-16 | WSL 2 and container engines | both | none yet | — | **later**: Build on Windows and macOS (RMX-16) | the owner's go |
 
-About 19 builder-days of engine work and 28 of Rust, plus about half a day of lead review per package. WP-RMX-14 would cut the try-me image's size (about 110 MB of parts, of which the installer `.msi`, Wine Gecko and unused wallpapers are about 57 MB) by trimming through the fork's sibling `reactos.inf` without changing `reactos.cab`; its brief is written when the owner wants it.
+About 19 builder-days of engine work and 28 of Rust in the plan, plus about half a day of lead review per package, and about 7 more for the trim. Its brief, [briefs/engine/WP-RMX-14.md](briefs/engine/WP-RMX-14.md), was written on the owner's go and split in two; the measurements are [briefs/engine/WP-RMX-14A-MEASURED.md](briefs/engine/WP-RMX-14A-MEASURED.md).
+
+## Work outside the plan
+
+Packages the owner asked for after the plan, each with one branch and one merge; their rows files are in `docs/briefs/`.
+
+| Work | Side | Status |
+|---|---|---|
+| First CI run fixes | engine, CI | **done**: the fixture disc with either ISO writer, `python3` for the Rust tests, the address-space limit test (RMX-258 to RMX-260) |
+| CI image | CI | **done**: `docker/ci/Dockerfile`, `ci-image.yml`, every container job pinned to its digest through a pull request (RMX-261 to RMX-266, [ci-image.md](ci-image.md)) |
+| AppImage | Rust (packaging) | **done** locally: `packaging/app/build-appimage.sh` with Docker, and the dispatch-only `appimage.yml`, never run on GitHub (RMX-267 to RMX-270) |
+| App artwork | Rust (app) | **done**: the pattern cards' desktop pictures, the logo, the About window; the Lintel request written, not yet handed over (RMX-271 to RMX-278) |
+| Quill state size | engine (patterns, scripts) | **done**: the ordered-dither wallpaper, services and the quick launch bar off; first visit 17.68 to 16.31 MB (RMX-250 to RMX-254, [quill.md](quill.md), "State size") |
+| Logon registry | engine | **done**: `[registry] logon_files`; first visit 15.94 MB, inside the owner's 14 to 16 MB (RMX-255 to RMX-257, RMX-288) |
 
 ## Order and waves
 
@@ -50,6 +64,7 @@ At most three builders at once; packages that write the same file never run toge
 | 7 | **done**: WP-RMX-15, WP-RMX-12 | `image/`; the app's focus, shortcut and catalogue checks |
 | 8 | **done**: WP-RMX-20, WP-RMX-19 (part B) | `scripts/build-engine.sh`, `engine.toml`, the `Engine package` job; `scripts/build-v86.sh` and the end-to-end evidence with Quill |
 | 9 | **done**: WP-RMX-13 | `packaging/`, the `bundle` job |
+| 10 | **done**: WP-RMX-14a, then WP-RMX-14b with the state size, then the logon registry | `engine/src/remix_engine/trim/`, `delta/`; `crates/remix-model`, the app's S5; `patterns/quill-tryme*`, `scripts/quill-wallpaper.py`; `schema.py`, `delta/plan.py` |
 
 Never together: WP-RMX-10 with WP-RMX-11 or WP-RMX-12 (one app); two packages that both add crates to the root `Cargo.toml`; two engine packages that change `pyproject.toml`, `errors.py`, `events.py` or `canonical.py` (WP-RMX-18's; a new error code is a one-line change the lead merges); two packages that edit `.github/workflows/ci.yml` (WP-RMX-18, WP-RMX-20 and WP-RMX-13 each add jobs, in different waves). WP-RMX-7's real-engine evidence runs after WP-RMX-3 (an `iso` build) and WP-RMX-15 (a `v86` build).
 

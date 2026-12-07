@@ -1,5 +1,7 @@
 # WP-RMX-14b: changes the lead or the engine still has to make
 
+Integrated: `SPEC.md`'s `minimal` line, RMX-14 and RMX-136 are amended and the rows are in docs/decisions.md; the two engine items are follow-ups in docs/progress.md.
+
 ## For the lead (files this package did not touch)
 
 - `SPEC.md` line 62 still says `minimal` "needs a trimmed disc, so `init` refuses it with `pattern.needs` today". It is now made by `init`.

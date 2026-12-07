@@ -1,5 +1,7 @@
 # Quill state size: changes the lead or the engine's owner still has to make
 
+Integrated: the `logon_files` change is applied (RMX-255 to RMX-257) and the rows are in docs/decisions.md; the two `HKCU` `Run` values and the ordered dither for Quill's `quillify.py` are follow-ups in docs/progress.md.
+
 The state work ([docs/quill.md](../../quill.md), "State size") shrank the first visit from 17.68 MB to 16.31 MB with files in the pattern and a script. The last 0.35 MB needs one engine change, written and tested here but not applied: `engine/src` was not touched.
 
 ## The engine change: `[registry] logon_files`

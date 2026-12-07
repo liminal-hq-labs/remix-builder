@@ -1,5 +1,7 @@
 # `[registry] logon_files`: decision rows for `docs/decisions.md`
 
+Integrated into docs/decisions.md as RMX-255 to RMX-257, in order.
+
 Rows for the lead to append at the end of `docs/decisions.md` (`docs/ids/RMX-255-257-logon-registry.toml` reserves the block; flip it to "in use" when they are appended). RMX-253 of [STATE-SIZE-DECISION-ROWS.md](STATE-SIZE-DECISION-ROWS.md) asked whether to accept the key; this lands it, so its swap is now "remove the key and its `.reg` file". `SPEC.md`'s list of keys (the line that names `[registry] files`) should also name `[registry] logon_files`.
 
 | # | Decision | Choice | Why |

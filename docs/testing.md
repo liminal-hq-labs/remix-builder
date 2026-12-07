@@ -1,6 +1,6 @@
 # CI gates and tests
 
-The gates the plan sets, and where each runs today. CI runs the checks in `AGENTS.md` on the root workspace and the engine; nothing has run on GitHub yet, only locally. The app's tests run locally only, because CI has no Lintel (RMX-1.2), and nothing that needs the proxy disc or KVM runs in CI (RMX-94). Written from the remix builder plan of 2026-12-03 (`PLAN.md` in `~/Documents/Liminal HQ/Remix builder/`, which stays outside the repository); numbers such as 3.3 or §2.1 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
+The gates the plan sets, and where each runs today. CI runs the checks in `AGENTS.md` on the root workspace and the engine on GitHub, most jobs in the repository's own image ([ci-image.md](ci-image.md)); `CI result` gathers them. The AppImage workflow runs on dispatch only and has never run. The app's tests run locally only, because CI has no Lintel (RMX-1.2), and nothing that needs the proxy disc or KVM runs in CI (RMX-94). Written from the remix builder plan of 2026-12-03 (`PLAN.md` in `~/Documents/Liminal HQ/Remix builder/`, which stays outside the repository); numbers such as 3.3 or §2.1 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
 
 | Gate | What it proves | Where |
 |---|---|---|
@@ -14,4 +14,4 @@ The gates the plan sets, and where each runs today. CI runs the checks in `AGENT
 | Screenshot goldens | every screen at 100% and 200%, light and dark, `en-CA`, `en-XA` and `ar-XB`, through the toolkit's headless harness; plus the accessibility tree text dump | the app's goldens, locally; 200 per cent drawn at 1920 px (RMX-226) |
 | Keyboard walk | tab order and every shortcut in 4.5 reach their targets | the app's keyboard tests, locally |
 | Test boot | `remix verify` on the `dark` pattern: installs, the first logon reports every action 0, the payload check passes, screenshots kept as artefacts (7 days, as RL-11.2) | locally with KVM (`remix verify`, the engine's `qemu` tests by hand); no build lane yet |
-| Python suite | the engine's own suite (514 tests) passes and none is removed | every pull request, with the `disc` and `qemu` markers deselected |
+| Python suite | the engine's own suite (652 tests) passes and none is removed | every pull request, with the `disc` and `qemu` markers deselected |

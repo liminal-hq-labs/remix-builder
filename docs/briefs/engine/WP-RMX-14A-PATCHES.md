@@ -1,5 +1,7 @@
 # WP-RMX-14a: changes the lead or WP-RMX-14b still has to make
 
+Integrated: the items for WP-RMX-14b are applied by it (RMX-279 to RMX-285) apart from S9's report reader (RMX-285); the rows are in docs/decisions.md and `SPEC.md` has a trim section.
+
 ## Applied here, in `crates/`, because they were trivial
 
 - `crates/remix-events/src/catalogue.rs`: the test's `CODES` list gains `trim.unknown`, `trim.protected`, `trim.needed` and `trim.dangling`, because `errors/catalogue.toml` has four new entries and the test counts them.

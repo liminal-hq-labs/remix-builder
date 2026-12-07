@@ -14,7 +14,7 @@ Pick a pattern, change the colours, wallpapers, shortcuts and programs, and get 
 
 Remix Builder is unofficial: it is not made, endorsed or supported by the ReactOS Project, and the licence package it writes is not legal advice.
 
-> **Status:** experimental. On a Linux machine with KVM, the `remix` command line builds a remix disc of the Afterglow Remaster, test-boots it in QEMU, and builds the `v86` disk image that Quill's Try ReactOS page boots. The app has every screen but runs only from a local build beside the Lintel toolkit. Nothing has been released or run on GitHub CI yet, and the base is a locally built fork disc until the fork publishes one.
+> **Status:** experimental. On a Linux machine with KVM, the `remix` command line builds a remix disc of the Afterglow Remaster, test-boots it in QEMU, and builds the `v86` disk image that Quill's Try ReactOS page boots. A remix can leave programs off the installed system (trim on the disc), and Quill's page boots its trimmed remix with a first visit of about 16 MB. The app has every screen but builds only beside a local clone of the Lintel toolkit; an AppImage can be made from that build with Docker. CI runs on GitHub; nothing has been released, and the base is a locally built fork disc until the fork publishes one.
 
 ## What it's for
 

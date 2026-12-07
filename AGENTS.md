@@ -18,7 +18,7 @@
 
 ## Project status
 
-Remix Builder is a [Liminal HQ Labs](https://github.com/liminal-hq-labs) experiment: the `remix` command line, a small native app on the Lintel toolkit, and the Python engine `remix-engine` behind them, for making your own remix of Afterglow for ReactOS from the Afterglow Remaster's disc. It is **experimental**, so interfaces, file formats and behaviour may change between any two commits. `SPEC.md` is the source of truth for behaviour, and `docs/decisions.md` records why. The [Labs charter](https://github.com/liminal-hq-labs/.github/blob/main/docs/labs-charter.md) covers what that status means and how a project graduates.
+Remix Builder is a [Liminal HQ Labs](https://github.com/liminal-hq-labs) experiment: the `remix` command line, a small native app on the Lintel toolkit, and the Python engine `remix-engine` behind them, for making your own remix of Afterglow for ReactOS from the Afterglow Remaster's disc. It is **experimental**, so interfaces, file formats and behaviour may change between any two commits. The repository is **public** (RMX-286): write nothing into it, its history or its docs that should not be read by anyone. `SPEC.md` is the source of truth for behaviour, and `docs/decisions.md` records why. The [Labs charter](https://github.com/liminal-hq-labs/.github/blob/main/docs/labs-charter.md) covers what that status means and how a project graduates.
 
 The repository is the memory: `SPEC.md` (behaviour), `docs/decisions.md` (`RMX-n`, reserved in `docs/ids`), `docs/progress.md` (phase log, newest first), `docs/work-packages.md` (who owns what, in what order), `docs/briefs/` (each package's whole brief, and `engine/INTERFACES.md`, the contract between the engine and Rust) and one doc per topic. A fresh agent resumes from these alone. The plan they were written from lives outside the repository, in `~/Documents/Liminal HQ/Remix builder/` (`PLAN.md`, `OWNER DECISIONS.md`, `SCREENS.md`); those files are read-only inputs, and the repository's copies win.
 
@@ -72,9 +72,10 @@ The repository is the memory: `SPEC.md` (behaviour), `docs/decisions.md` (`RMX-n
 - **Editor settings:** `.editorconfig` is authoritative: tabs everywhere except YAML, which uses spaces.
 - **Rust**, if the project uses it, is formatted with rustfmt using hard tabs (`rustfmt.toml`). Strictness comes from CI: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` and the test suite.
 - **Shared CI images** come from [`liminal-hq/.github`](https://github.com/liminal-hq/.github) (`ci-rust`, `ci-web`, `tauri-ci-desktop` and others). Pick the leanest tier that fits and pin it by digest. A project image belongs here only when no shared tier covers it, and this repository's is the one: `ghcr.io/liminal-hq-labs/remix-builder-ci`, built from `docker/ci/Dockerfile` on the pinned `ci-rust` image and published by `.github/workflows/ci-image.yml` (see [docs/ci-image.md](docs/ci-image.md)).
+- **CI changes go through a pull request**, so GitHub proves the jobs before they merge; a pin bump is two changes, publish then pin (RMX-262, RMX-287).
 - **Dependabot** is off. Add `.github/dependabot.yml` only when the project opts in (see `docs/new-project.md`).
 
-- **Toolchain:** Rust 1.98.0 (`rust-toolchain.toml`), edition 2024, the same pin as Lintel. CI runs the Rust jobs in the shared `ci-rust` image, pinned by digest. The engine needs Python 3.12 or later and nothing outside the standard library; `ruff` (tabs, line length 140) and `pytest` are its dev tools, and its CI jobs run on `ubuntu-24.04` with the disc tools from apt.
+- **Toolchain:** Rust 1.98.0 (`rust-toolchain.toml`), edition 2024, the same pin as Lintel. CI runs the Rust, engine, shell and bundle jobs in the repository's own image, pinned by digest (RMX-261). The engine needs Python 3.12 or later and nothing outside the standard library; `ruff` (tabs, line length 140) and `pytest` are its dev tools, pinned in the image.
 - **Two workspaces.** The root workspace (`crates/*`) is what CI builds. The app, `apps/remix-app`, is its own workspace, excluded from the root, because it depends on Lintel by a local path (`../../../lintel`) that CI does not have, and Lintel's winit patch only applies at a workspace root (RMX-1.2). Build it with `cargo check --manifest-path apps/remix-app/Cargo.toml` on a machine with Lintel cloned beside this repository.
 - **One target folder.** Both workspaces build into `target/` at the repository root (`apps/remix-app/.cargo/config.toml` points there), so a local build of the app does not make a second copy of the shared dependencies. When several builders work at once, each worktree gets its own `CARGO_TARGET_DIR` under `/mnt/games/scratch/remix-builder/`, never shared between worktree paths, deleted when the branch merges (RMX-67, RMX-235). App builds use `CARGO_PROFILE_DEV_DEBUG=0` and `CARGO_INCREMENTAL=0` and check `df` first: with debug info an app target folder grows to tens of gigabytes. `rustc` runs without `ulimit -v`; tests run under it. Prefer `cargo check` to `cargo build`; disk is tight on the build machines.
 - **Scratch.** The engine's work folder is `$REMIX_WORK` (default `~/.cache/remix-builder`); on this machine heavy scratch, the proxy base disc and kits go under `/mnt/games/scratch/remix-builder`, never `/tmp` or `/home` (RMX-67).
@@ -142,9 +143,10 @@ crates/
   remix-sources/   the source catalogue, fetcher and packager
 apps/remix-app/    the Lintel app, its own workspace (not built by CI)
 patterns/          the configuration patterns remix init copies
-packaging/         the CLI bundle, the Linux app packages, the Windows installer descriptor
+packaging/         the CLI bundle, the Linux app packages and the AppImage, the Windows installer descriptor
+docker/ci/         the repository's CI image
 assets/            hero banner
 docs/              specification topics, decisions, ids, progress, work packages; briefs/ holds each package's brief
 scripts/           header, banner and id checks, the CI gate, the engine zipapp, build-v86.sh and the Quill fill script
-.github/           CI workflow, issue and pull request templates, release notes configuration
+.github/           the CI, CI image and AppImage workflows, issue and pull request templates, release notes configuration
 ```

@@ -7,5 +7,5 @@ prefix = "RMX"
 first = 236
 last = 249
 owner = "wp-rmx-14a"
-status = "reserved"
+status = "in use"
 source = "docs/decisions.md"

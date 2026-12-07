@@ -1,5 +1,7 @@
 # First CI run fixes — decision rows for the lead
 
+Integrated into docs/decisions.md as RMX-258 and RMX-259, in order; RMX-260 adds the third fix (the address-space limit test) and RMX-261 supersedes the second.
+
 Rows to append to `docs/decisions.md` once ids are reserved.
 
 | Id | Decision | Choice and why |

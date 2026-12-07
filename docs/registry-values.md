@@ -50,10 +50,10 @@ The fork's welcome tour, Porchlight (`AGPORCH.EXE`), starts at each user's logon
 
 | Key | Values (default first) | What a delta remix writes |
 |---|---|---|
-| `welcome.tour` | `autostart`, `menu`, `off` | `autostart`: nothing. `menu`: `HKLM\Software\Liminal HQ\Afterglow Porchlight` `Autostart` = 0 (`REG_DWORD`), which the program honours with `/startup` and leaves without a window (SHELL-121). `off`: the same value, plus removing the Start menu entry and the program folder from the disc; the engine refuses it |
+| `welcome.tour` | `autostart`, `menu`, `off` | `autostart`: nothing. `menu`: `HKLM\Software\Liminal HQ\Afterglow Porchlight` `Autostart` = 0 (`REG_DWORD`), which the program honours with `/startup` and leaves without a window (SHELL-121). `off`: the same value, plus leaving Porchlight's program, images, Start menu entry and `Run` value off the installed system through the trim's internal `porchlight` group ([trim.md](trim.md), RMX-244) |
 
 - **`AFTERGLOW_PORCHLIGHT` is a CMake switch**, so only a source build can set it. A remix is a delta on a built disc, so it reaches the same outcome through the machine value the fork documents for exactly this purpose ("A remix's unattended answer file that does not want the tour sets that machine value"). The `Run` value stays in the default user's hive and is harmless with `Autostart` 0.
-- **`off` is the weak case.** Removing files from the fork's disc needs trimming, which is not available yet (WP-RMX-14), so the schema lists `off` as unavailable and refuses it with the reason; `menu` is the closest a remix can do. `menu` and `off` need the kit feature `porchlight`.
+- **`off` uses the trim.** It adds the internal `porchlight` group, so the program is never installed (RMX-244). `menu` and `off` need the kit feature `porchlight`.
 - **Not verified:** any of it on a built fork disc; the fork has no release yet.
 
 ## What is not proposed here
