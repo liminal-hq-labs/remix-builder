@@ -5,13 +5,14 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 #
 # The lines, in order: the keys of the schema that write values (desktop, mouse, typography, the welcome tour; a key at its default writes
-# none), each `[[startup]]` row's `Run` value, every `[registry] files` `.reg` converted, and, when the plan has a first-logon action, the
-# `RunOnce` value that starts `REMIX.CMD`. `HKCU` lines reach `.DEFAULT`, which Setup saves as the Default User hive, so every new user
-# starts with them.
+# none), each `[[startup]]` row's `Run` value, the `OfferAddons` switch when the trim leaves an add-on group off and the kit has the fork's
+# `addons-switch`, every `[registry] files` `.reg` converted, and, when the plan has a first-logon action, the `RunOnce` value that starts
+# `REMIX.CMD`. `HKCU` lines reach `.DEFAULT`, which Setup saves as the Default User hive, so every new user starts with them.
 from dataclasses import replace
 from pathlib import Path
 
 from .. import schema
+from ..trim import resolve as trimresolve
 from .regtoinf import REG_DWORD, REG_EXPAND_SZ, REG_SZ, RegOp, addreg_line, decode_reg, reg_ops
 
 RUN_ONCE_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce"
@@ -19,6 +20,7 @@ RUN_ONCE_NAME = "RemixSetup"
 # `cmd /c` as the old pipeline's proven RunOnce did; REG_EXPAND_SZ and a single `%` as the disc's own `registry.inf` stores such a path.
 RUN_ONCE_COMMAND = "cmd /c %SystemRoot%\\Remix\\REMIX.CMD"
 BOM = b"\xff\xfe"
+ADDONS_SOURCE = "trim.addons"
 
 
 def _op(write: dict) -> RegOp:
@@ -57,9 +59,20 @@ def run_once_op() -> RegOp:
 	return RegOp("HKLM", RUN_ONCE_KEY, RUN_ONCE_NAME, REG_EXPAND_SZ, RUN_ONCE_COMMAND, "first-logon")
 
 
-def operations(resolved, first_logon: bool) -> list[RegOp]:
-	"""Every operation `remixreg.inf` holds, in order."""
-	return [*key_ops(resolved), *file_ops(resolved), *logon_ops(resolved), *([run_once_op()] if first_logon else [])]
+def addons_op() -> RegOp:
+	"""`OfferAddons = 0`: the fork's Setup then skips an add-on whose installer the remix left off, without asking (SETUP-57, SETUP-58)."""
+	return RegOp("HKLM", trimresolve.ADDONS_KEY, trimresolve.ADDONS_VALUE, REG_DWORD, 0, ADDONS_SOURCE)
+
+
+def operations(resolved, first_logon: bool, addons_off: bool = False) -> list[RegOp]:
+	"""Every operation `remixreg.inf` holds, in order. `addons_off` adds the `OfferAddons` switch after the keys' values."""
+	return [
+		*key_ops(resolved),
+		*([addons_op()] if addons_off else []),
+		*file_ops(resolved),
+		*logon_ops(resolved),
+		*([run_once_op()] if first_logon else []),
+	]
 
 
 def render(ops: list[RegOp]) -> bytes:

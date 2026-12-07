@@ -262,10 +262,9 @@ def _logon_registry(resolved, actions: list[firstlogon.Action]) -> None:
 		actions.append(firstlogon.Action(f"registry-{number:02d}", what, (line,)))
 
 
-def _trim(resolved, kit, tree: Path, plan: Plan) -> None:
+def _trim(resolved, kit, tree: Path, plan: Plan, selection: trimresolve.Selection) -> None:
 	"""The trim: refuse what the remix uses, filter the INFs, put the filtered copies of the cabinet's own INFs into `remix.cab` under the
 	same name and directory id (their lines are out of `reactos.inf`), and audit what is left."""
-	selection = trimresolve.selection_of(resolved)
 	if not selection:
 		return
 	for key, reason in trimresolve.needed(resolved, selection):
@@ -323,8 +322,9 @@ def build(resolved, kit, tree: Path, notices: dict[str, bytes], token: str, forc
 				f"{INSTALL_ROOT}/{firstlogon.FOLDER}/{firstlogon.SCRIPT}",
 				f"{INSTALL_ROOT}/{firstlogon.FOLDER}/{firstlogon.NONCE_FILE}",
 			]
-	plan.ops = hiveinf.operations(resolved, bool(plan.script))
-	_trim(resolved, kit, tree, plan)
+	selection = trimresolve.selection_of(resolved)
+	plan.ops = hiveinf.operations(resolved, bool(plan.script), trimresolve.switch_wanted(selection, trimresolve.features_of(resolved.kit)))
+	_trim(resolved, kit, tree, plan, selection)
 	_cabinet_collisions(plan, kit)
 	return plan
 
