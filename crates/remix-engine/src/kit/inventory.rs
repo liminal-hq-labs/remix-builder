@@ -290,39 +290,82 @@ impl Glob {
 
 	/// Whether the glob covers the whole path.
 	pub fn matches(&self, path: &str) -> bool {
-		let chars: Vec<char> = path.chars().collect();
-		let mut row = vec![false; chars.len() + 1];
-		row[0] = true;
-		for token in &self.tokens {
-			let mut next = vec![false; chars.len() + 1];
-			match token {
-				Token::Literal(want) => {
-					for at in 0..chars.len() {
-						next[at + 1] = row[at] && fold(chars[at]) == *want;
-					}
-				}
-				Token::One => {
-					for at in 0..chars.len() {
-						next[at + 1] = row[at] && chars[at] != '/';
-					}
-				}
-				Token::Star => {
-					for at in 0..=chars.len() {
-						next[at] = row[at] || (at > 0 && next[at - 1] && chars[at - 1] != '/');
-					}
-				}
-				Token::Deep => {
-					let mut open = false;
-					for at in 0..=chars.len() {
-						open = open || row[at];
-						next[at] = open;
-					}
+		// The literal text at each end settles most paths without the wildcards being looked at.
+		let lead = self
+			.tokens
+			.iter()
+			.take_while(|token| matches!(token, Token::Literal(_)))
+			.count();
+		let mut chars = path.chars();
+		for token in &self.tokens[..lead] {
+			let Token::Literal(want) = token else {
+				return false;
+			};
+			if chars.next().is_none_or(|c| fold(c) != *want) {
+				return false;
+			}
+		}
+		let middle = &self.tokens[lead..];
+		let rest: Vec<char> = chars.collect();
+		if middle.is_empty() {
+			return rest.is_empty();
+		}
+		let tail = middle
+			.iter()
+			.rev()
+			.take_while(|token| matches!(token, Token::Literal(_)))
+			.count();
+		if rest.len() < tail {
+			return false;
+		}
+		let split = rest.len() - tail;
+		for (token, c) in middle[middle.len() - tail..].iter().zip(&rest[split..]) {
+			let Token::Literal(want) = token else {
+				return false;
+			};
+			if fold(*c) != *want {
+				return false;
+			}
+		}
+		wildcards(&middle[..middle.len() - tail], &rest[..split])
+	}
+}
+
+/// Whether the tokens cover all the characters.
+fn wildcards(tokens: &[Token], chars: &[char]) -> bool {
+	let mut row = vec![false; chars.len() + 1];
+	let mut next = vec![false; chars.len() + 1];
+	row[0] = true;
+	for token in tokens {
+		match token {
+			Token::Literal(want) => {
+				next[0] = false;
+				for at in 0..chars.len() {
+					next[at + 1] = row[at] && fold(chars[at]) == *want;
 				}
 			}
-			row = next;
+			Token::One => {
+				next[0] = false;
+				for at in 0..chars.len() {
+					next[at + 1] = row[at] && chars[at] != '/';
+				}
+			}
+			Token::Star => {
+				for at in 0..=chars.len() {
+					next[at] = row[at] || (at > 0 && next[at - 1] && chars[at - 1] != '/');
+				}
+			}
+			Token::Deep => {
+				let mut open = false;
+				for at in 0..=chars.len() {
+					open = open || row[at];
+					next[at] = open;
+				}
+			}
 		}
-		row[chars.len()]
+		std::mem::swap(&mut row, &mut next);
 	}
+	row[chars.len()]
 }
 
 /// Whether a glob covers a path: `*` stays inside a folder, `**` crosses folders, case is ignored.

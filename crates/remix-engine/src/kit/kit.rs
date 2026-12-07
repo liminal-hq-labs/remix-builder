@@ -31,7 +31,7 @@ use crate::core::log::log;
 use crate::core::work::ensure;
 use crate::disc::cab::{self, PathFlavour, Reader as CabReader};
 use crate::disc::disctree;
-use crate::disc::inf::{InfFile, lstrip, py_path, py_repr_value, strip};
+use crate::disc::inf::{BOM, InfFile, lstrip, py_path, py_repr_value, strip};
 use crate::disc::isoread;
 use crate::disc::probe::{self, Reader as ProbeReader, splitlines};
 use crate::recipe::schema::registry_targets;
@@ -427,6 +427,39 @@ pub fn py_int(text: &str) -> Option<i128> {
 	Some(if negative { -value } else { value })
 }
 
+/// The lines of an INF file, without their line ends: UTF-16LE after a BOM, else Latin-1, as `InfFile` reads them. A large file is read
+/// here in one pass, because `InfFile` also works out the file's commonest line end, which takes a while on `registry.inf`.
+fn inf_lines(data: &[u8]) -> Result<Vec<String>, String> {
+	let text: String = if data.starts_with(&BOM) {
+		let body = &data[BOM.len()..];
+		if !body.len().is_multiple_of(2) {
+			return Err("the UTF-16 file ends in the middle of a character".into());
+		}
+		let units: Vec<u16> = body
+			.chunks_exact(2)
+			.map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+			.collect();
+		String::from_utf16(&units)
+			.map_err(|_| "the UTF-16 file holds an unpaired surrogate".to_string())?
+	} else {
+		data.iter().map(|&byte| char::from(byte)).collect()
+	};
+	let mut lines = Vec::new();
+	let mut rest = text.as_str();
+	while !rest.is_empty() {
+		let end = rest.find(['\r', '\n']).unwrap_or(rest.len());
+		let (line, tail) = rest.split_at(end);
+		lines.push(line.to_string());
+		let eol = if tail.starts_with("\r\n") {
+			2
+		} else {
+			usize::from(!tail.is_empty())
+		};
+		rest = &tail[eol..];
+	}
+	Ok(lines)
+}
+
 /// From `registry.inf`'s `[AddReg]` sections, every value the schema's keys own, in the schema's order and spelling.
 fn registry(data: &[u8]) -> Result<Vec<Value>, EngineError> {
 	type Target = (String, String, String);
@@ -440,11 +473,11 @@ fn registry(data: &[u8]) -> Result<Vec<Value>, EngineError> {
 		wanted.insert(target, (root, key, name));
 	}
 	let mut found: HashMap<Target, Value> = HashMap::new();
-	let inf = InfFile::new(data)
+	let lines = inf_lines(data)
 		.map_err(|error| mismatch(format!("i386/registry.inf: {error}"), "i386/registry.inf"))?;
 	let mut inside = false;
-	for line in &inf.lines {
-		let text = strip(&line.text);
+	for line in &lines {
+		let text = strip(line);
 		if text.starts_with('[') {
 			inside = text.to_lowercase().starts_with("[addreg]");
 			continue;
