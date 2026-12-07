@@ -201,8 +201,14 @@ fn git(repository: &Path, args: &[&str]) -> String {
 		.env("GIT_COMMITTER_EMAIL", "t@example.invalid")
 		.env("GIT_AUTHOR_DATE", "2023-11-14T22:13:20+0000")
 		.env("GIT_COMMITTER_DATE", "2023-11-14T22:13:20+0000")
-		.env("GIT_CONFIG_GLOBAL", "/dev/null")
-		.env("GIT_CONFIG_SYSTEM", "/dev/null")
+		.env(
+			"GIT_CONFIG_GLOBAL",
+			if cfg!(windows) { "NUL" } else { "/dev/null" },
+		)
+		.env(
+			"GIT_CONFIG_SYSTEM",
+			if cfg!(windows) { "NUL" } else { "/dev/null" },
+		)
 		.output()
 		.expect("git runs");
 	assert!(

@@ -857,9 +857,34 @@ fn the_proxy_disc_makes_the_same_kit_in_both_engines() {
 		rs_seconds <= py_seconds * 1.1 + 1.0,
 		"the Rust kit took {rs_seconds:.1} s against Python's {py_seconds:.1} s"
 	);
-	if let Some(reference) = std::env::var_os("REMIX_PROXY_KIT_REFERENCE").map(PathBuf::from) {
+	// The reference kit of this machine was made with the fork's checkout and the commit named by `REMIX_PROXY_FORK_COMMIT`.
+	if let (Some(reference), Some(fork), Some(commit)) = (
+		std::env::var_os("REMIX_PROXY_KIT_REFERENCE").map(PathBuf::from),
+		std::env::var_os("REMIX_FORK_CHECKOUT"),
+		std::env::var("REMIX_PROXY_FORK_COMMIT").ok(),
+	) {
 		let wanted = remix_engine::core::hashing::sha256_file(&reference).unwrap();
-		eprintln!("reference {}: {wanted}", reference.display());
-		assert_eq!(rs_sha, wanted, "the Rust kit is not the reference kit");
+		for (label, run) in [("py-fork", true), ("rs-fork", false)] {
+			let out = folder.path().join(format!("{label}.tar"));
+			let mut argv = args(&out);
+			argv.extend([
+				"--fork".into(),
+				fork.to_string_lossy().into_owned(),
+				"--fork-commit".into(),
+				commit.clone(),
+			]);
+			let ran = if run {
+				run_python(&python, &source, &work, &argv)
+			} else {
+				run_rust(&work, &argv)
+			};
+			assert_eq!(ran.code, Some(0), "{label}: {}", ran.stderr);
+			let sha = remix_engine::core::hashing::sha256_file(&out).unwrap();
+			eprintln!(
+				"{label}: {sha}; reference {}: {wanted}",
+				reference.display()
+			);
+			assert_eq!(sha, wanted, "{label} is not the reference kit");
+		}
 	}
 }

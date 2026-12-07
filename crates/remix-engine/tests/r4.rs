@@ -1823,3 +1823,126 @@ fn the_tar_of_the_kit_min_files_is_the_one_python_wrote() {
 		golden.display()
 	);
 }
+
+// ---- the proxy disc (local only) ---------------------------------------------------------------------------------------------------
+
+/// The kit of the 65534646 proxy disc (`REMIX_PROXY_KIT`), whose trees the goldens were made from.
+fn proxy_kit() -> PathBuf {
+	std::env::var_os("REMIX_PROXY_KIT")
+		.map(PathBuf::from)
+		.filter(|path| path.is_file())
+		.expect("REMIX_PROXY_KIT names the kit of the proxy disc")
+}
+
+#[test]
+#[ignore = "needs the proxy disc's kit (REMIX_PROXY_KIT)"]
+fn the_proxy_inventory_has_empty_coverage_problems() {
+	let opened = Kit::open(&proxy_kit()).unwrap();
+	let started = std::time::Instant::now();
+	let result = base_with(&opened.path, None, None, None, None).unwrap();
+	assert!(started.elapsed().as_secs() < 30);
+	assert!(inventory::coverage(&result, &opened.disc_tree, &opened.cab_tree).is_empty());
+	assert!(inventory::missing_texts(&result, &opened.disc_tree).is_empty());
+	assert_eq!(result["from"], "table");
+	let listed = ids(&result);
+	for id in [
+		"reactos",
+		"afterglow-fork",
+		"afterglow-themes",
+		"afterglow-savers",
+		"afterglow-ui-font",
+		"wine-gecko",
+		"winevdm",
+		"droid",
+	] {
+		assert!(listed.contains(&id.to_string()), "{id}");
+	}
+	for id in ["afterglow-porchlight", "afterfetch"] {
+		assert!(!listed.contains(&id.to_string()), "{id}");
+	}
+	assert_eq!(opened.disc_tree["files"].as_array().unwrap().len(), 1320);
+	assert_eq!(opened.cab_tree["files"].as_array().unwrap().len(), 1108);
+	let by_id: BTreeMap<String, &Value> = result["components"]
+		.as_array()
+		.unwrap()
+		.iter()
+		.map(|c| (text(&c["id"]), c))
+		.collect();
+	let has = |id: &str, path: &str| list_has(&by_id[id]["paths"], path);
+	assert!(has("winevdm", "C:/ReactOS/winevdm_setup.exe"));
+	assert!(has("wine-gecko", "C:/ReactOS/wine_gecko-2.40-x86.msi"));
+	assert_eq!(
+		by_id["afterglow-ui-font"]["licence_texts"],
+		json!(["OFL.txt"])
+	);
+	assert_eq!(
+		by_id["afterglow-themes"]["version"],
+		"e87157bfa56d8283baca9d34903506257d372501"
+	);
+	assert!(by_id["afterglow-themes"]["paths"].as_array().unwrap().len() > 100);
+}
+
+fn list_has(list: &Value, item: &str) -> bool {
+	list.as_array().unwrap().iter().any(|entry| entry == item)
+}
+
+#[test]
+#[ignore = "needs the proxy disc's kit (REMIX_PROXY_KIT)"]
+fn the_notices_for_the_proxy_kit() {
+	let root = folder();
+	let kit = proxy_kit();
+	let opened = Kit::open(&kit).unwrap();
+	let target = remix(root.path(), "sunset");
+	let resolved = resolve(&kit, &target);
+	let mut stems: Vec<String> = opened.disc_tree["files"]
+		.as_array()
+		.unwrap()
+		.iter()
+		.map(|entry| text(&entry["path"]))
+		.filter(|path| path.starts_with("reactos/Web/Wallpaper/"))
+		.map(|path| {
+			let leaf = path.rsplit('/').next().unwrap().to_string();
+			leaf.rsplit_once('.')
+				.map_or(leaf.clone(), |(stem, _)| stem.to_string())
+		})
+		.collect();
+	stems.sort();
+	let names: Vec<Value> = stems.iter().map(|name| json!({"name": name})).collect();
+	assert_eq!(names.len(), 20);
+	let result =
+		inventory::with_remix(&base_with(&kit, None, None, None, None).unwrap(), &resolved)
+			.unwrap();
+	assert!(canonical::dumps_bytes(&result, false) == golden("inventory-proxy.json"));
+	let credits = notices::render_credits(&resolved, &result, Some(&json!({"wallpapers": names})));
+	assert!(credits == golden("credits-proxy.txt"));
+	// The golden was made with the fixture's `kit.json`, which names the fork's commit.
+	let info: Value =
+		serde_json::from_slice(&std::fs::read(fixtures().join("kit-min/kit.json")).unwrap())
+			.unwrap();
+	let source = notices::render_source(&resolved, &info, &result, &catalogue());
+	assert!(source == golden("source-none-proxy.txt"));
+}
+
+#[test]
+#[ignore = "needs the proxy disc's kit (REMIX_PROXY_KIT) and the fork's clone (REMIX_FORK_CHECKOUT)"]
+fn the_checkout_and_the_table_agree_on_the_proxy_disc() {
+	let kit = proxy_kit();
+	let fork = PathBuf::from(std::env::var_os("REMIX_FORK_CHECKOUT").expect("REMIX_FORK_CHECKOUT"));
+	let commit = "65534646eb6cc9f537c4d5b64d4a4278086bc17d";
+	let root = folder();
+	// A kit folder with the same trees whose fork commit is the disc's.
+	let folder_kit = root.path().join("kit");
+	std::fs::create_dir_all(&folder_kit).unwrap();
+	for (name, data) in tar_files(&kit) {
+		if ["kit.json", "disc-tree.json", "cab-tree.json", "base.json"].contains(&name.as_str()) {
+			std::fs::write(folder_kit.join(name), data).unwrap();
+		}
+	}
+	with_commit(&folder_kit, Some(commit));
+	let from_table = base_with(&kit, None, None, None, None).unwrap();
+	let from_checkout = base_with(&folder_kit, Some(&fork), None, None, None).unwrap();
+	assert_eq!(from_checkout["from"], "checkout");
+	let mut same = from_checkout.clone();
+	same["from"] = json!("table");
+	assert_eq!(same, from_table);
+}
