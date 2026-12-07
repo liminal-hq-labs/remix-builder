@@ -3,16 +3,14 @@
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-
 # Every probe is the engine's own command line, copied from engine/src/remix_engine (isowrite.py, cab.py, isoread.py, probe.py, vm/mtools.py, vm/vm.py,
 # image/parts.py) and engine/tests (fakedisc.py, vm_support.py). Nothing here is engine code, and it is CI-only: GitHub's hosted runners.
 #
-# Usage: bash scripts/tool-survey.sh HOST OUTDIR, or bash scripts/tool-survey.sh build-cdrtools PREFIX to build the cdrtools source
-# Environment: SURVEY_SOURCE (where the tools came from, free text), SURVEY_ONLY (groups to run: inventory iso cab mtools zstd qemu
-# path), SURVEY_CDRTOOLS (a cdrtools mkisofs built from source), SURVEY_PY (the Python for the helper).
+# Usage: bash scripts/tool-survey.sh HOST OUTDIR, or bash scripts/tool-survey.sh build-cdrtools PREFIX to build the cdrtools source.
+# Environment: SURVEY_SOURCE (where the tools came from), SURVEY_ONLY (groups: inventory iso cab mtools zstd qemu path),
+# SURVEY_CDRTOOLS (a cdrtools mkisofs built from source), SURVEY_PY (the Python for the helper).
 
-# `A && B || C` below is meant: C describes the failure when A's step did not succeed.
-# shellcheck disable=SC2015
+# shellcheck disable=SC2015  # `A && B || C` is meant: C describes the failure
 set -uo pipefail
 
 HOST="${1:?usage: tool-survey.sh HOST OUTDIR}"
@@ -24,7 +22,7 @@ PUBLISHER="Liminal HQ Labs (unofficial ReactOS remaster)"
 # The longest path in the proxy kit's disc-tree.json (117 characters, six folders deep).
 LONG="reactos/winsxs/manifests/x86_microsoft.windows.common-controls_6595b64144ccf1df_5.82.2600.2982_none_deadbeef.manifest"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export TZ=UTC MTOOLS_SKIP_CHECK=1
+export TZ=UTC MTOOLS_SKIP_CHECK=1 MSYS2_ARG_CONV_EXCL='*' # no path rewriting between a Git Bash or MSYS2 shell and native programs, as the engine will not have it
 
 if [ "$HOST" = build-cdrtools ]; then # build-cdrtools PREFIX: the same 3.02a09 source on every host, so the ISOs can be compared
 	url=https://downloads.sourceforge.net/project/cdrtools/alpha/cdrtools-3.02a09.tar.bz2
@@ -34,7 +32,8 @@ if [ "$HOST" = build-cdrtools ]; then # build-cdrtools PREFIX: the same 3.02a09 
 	{ echo "$url"; if command -v sha256sum >/dev/null; then sha256sum "$src/cdrtools.tar.bz2"; else shasum -a 256 "$src/cdrtools.tar.bz2"; fi; } >"$OUT/source.txt"
 	tar -xjf "$src/cdrtools.tar.bz2" -C "$src" && cd "$src/cdrtools-3.02" || exit 1
 	extra=()
-	case "$(uname -s)" in # the rules know "cygwin32_nt", not the version-suffixed uname, and no x86_64 flavour of it
+	export CC="gcc -std=gnu89 -w"
+	case "$(uname -s)" in # the rules know "cygwin32_nt", not the versioned uname, and have no x86_64 flavour of it
 	CYGWIN* | MSYS* | MINGW*)
 		extra=(OSNAME=cygwin32_nt)
 		for kind in gcc cc; do cp "RULES/i686-cygwin32_nt-$kind.rul" "RULES/x86_64-cygwin32_nt-$kind.rul"; done
@@ -70,12 +69,32 @@ rec() { printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$(printf '%s' "$4" | clean)" |
 sha() {
 	if have sha256sum; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
+# timed SECONDS CMD...: a command with its output where the caller sent it; killed after SECONDS (RC 124)
+timed() {
+	local seconds="$1" pid watcher
+	shift
+	"$@" </dev/null &
+	pid=$!
+	( sleep "$seconds"; kill -9 "$pid" ) >/dev/null 2>&1 &
+	watcher=$!
+	wait "$pid"
+	RC=$?
+	kill "$watcher" >/dev/null 2>&1
+	[ "$RC" = 137 ] && RC=124
+	return 0
+}
 # run NAME CMD...: output to logs/NAME.out and .err, status in RC
 run() {
 	local name="$1"
 	shift
-	"$@" >"$OUT/logs/$name.out" 2>"$OUT/logs/$name.err" </dev/null
-	RC=$?
+	timed 120 "$@" >"$OUT/logs/$name.out" 2>"$OUT/logs/$name.err"
+}
+# sp TOOL PATH: PATH as TOOL wants it. A program built for MSYS or Cygwin wants /c/x or /cygdrive/c/x, a native one wants C:/x.
+sp() {
+	local exe
+	exe="$(command -v "$1")"
+	[ -f "$exe.exe" ] && exe="$exe.exe"
+	if have cygpath && grep -qaE 'cygwin1\.dll|msys-2\.0\.dll' "$exe" 2>/dev/null; then spell "$2" posix; else printf '%s' "$2"; fi
 }
 in_dir() { # DIR NAME CMD...: run in a folder without a subshell, so RC survives
 	local folder="$1"
@@ -141,7 +160,7 @@ provenance() { # EXE
 version_of() { # the first line, read from a file: a pipe closed early can hang QEMU on Windows
 	local flag=--version file="$W/version.txt"
 	case "$1" in xorriso | mkisofs | genisoimage | qemu-system-*) flag=-version ;; mformat | mdir) flag=-V ;; esac
-	"$1" "$flag" >"$file" 2>&1 </dev/null
+	timed 60 "$1" "$flag" >"$file" 2>&1
 	head -1 "$file"
 }
 
@@ -215,23 +234,19 @@ if want iso; then
 		fake+=(-quiet -iso-level 4 -publisher "$PUBLISHER" -preparer "$PUBLISHER" -volid Afterglow -volset Afterglow)
 		if [ "$kind" = cdrtools ]; then fake+=(-eltorito-platform x86 -eltorito-boot loader/isoboot.bin -eltorito-catalog boot.catalog -duplicates-once)
 		else fake+=(-b loader/isoboot.bin -c boot.catalog); fi
-		if [ "$kind" = xorriso ]; then fake+=(-no-emul-boot -boot-load-size 4 -hide boot.catalog -no-cache-inodes -o "$(spell "$W/fake-$label.iso" posix)" "$(spell "$TREE" posix)")
-		else fake+=(-no-emul-boot -boot-load-size 4 -hide boot.catalog -no-cache-inodes -o "$W/fake-$label.iso" "$TREE"); fi
+		fake+=(-no-emul-boot -boot-load-size 4 -hide boot.catalog -no-cache-inodes -o "$(sp "$path" "$W/fake-$label.iso")" "$(sp "$path" "$TREE")")
 		run "fakedisc-$label" "${fake[@]}"
 		rec iso-fakedisc "$label" "rc=$RC" "$( [ "$RC" = 0 ] && echo "sha256=$(sha "$W/fake-$label.iso") normalised=$(py normalise "$W/fake-$label.iso" "$W/fake-$label.norm" "$EPOCH")" || tail_of "fakedisc-$label")"
 		[ "$RC" = 0 ] && disc_reads "$label" "$W/fake-$label.iso"
 		# isowrite.py: -path-list and -sort, paths spelled each way the engine could write them
 		for style in $STYLES; do
 			spelled="$(spell "$TREE" "$style")"
-			[ "$kind" = xorriso ] && spelled="$(spell "$TREE" posix)"
 			lists="$W/lists-$label-$style"
 			mkdir -p "$lists"
 			py lists "$TREE" "$spelled" "$lists"
 			rcs=(0 0 0)
 			for round in 1 2; do
-				if [ "$kind" = xorriso ]; then # an MSYS or Cygwin program wants the paths of its own world
-					wcmd "$kind" "$path" "$(spell "$W/iso-$label-$style-$round.iso" posix)" "" "$(spell "$lists/files.list" posix)"
-				else wcmd "$kind" "$path" "$W/iso-$label-$style-$round.iso" "$lists/bootfiles.sort" "$lists/files.list"; fi
+				wcmd "$kind" "$path" "$(sp "$path" "$W/iso-$label-$style-$round.iso")" "$(sp "$path" "$lists/bootfiles.sort")" "$(sp "$path" "$lists/files.list")"
 				run "isowrite-$label-$style-$round" "${WCMD[@]}"
 				rcs[round]=$RC
 			done
@@ -240,17 +255,16 @@ if want iso; then
 			same="no"
 			norm="$(py normalise "$one" "$W/n-$label-$style.iso" "$EPOCH")"
 			[ "${rcs[2]}" = 0 ] && [ "$norm" = "$(py normalise "$W/iso-$label-$style-2.iso" "$W/n2-$label-$style.iso" "$EPOCH")" ] && same="yes"
-			run "lba-$label-$style" xorriso -indev "$one" -find / -type f -exec report_lba
+			run "lba-$label-$style" xorriso -indev "$(sp xorriso "$one")" -find / -type f -exec report_lba
 			grep '^File data' "$OUT/logs/lba-$label-$style.out" >"$OUT/files/lba-$label-$style.txt"
 			check="$(py sortcheck "$OUT/files/lba-$label-$style.txt" "$TREE")"
 			rec iso-sort "$label/$style" "written" "tree spelled $spelled; two writes identical after the engine's date fix=$same; sha256=$(sha "$one"); normalised=$norm; sort check=$check"
 		done
 		# the same without -sort, to show the sort check can fail
-		if [ "$kind" = xorriso ]; then wcmd "$kind" "$path" "$(spell "$W/iso-$label-nosort.iso" posix)" "" "$(spell "$W/lists-$label-mixed/files.list" posix)"
-		else wcmd "$kind" "$path" "$W/iso-$label-nosort.iso" "" "$W/lists-$label-mixed/files.list"; fi
+		wcmd "$kind" "$path" "$(sp "$path" "$W/iso-$label-nosort.iso")" "" "$(sp "$path" "$W/lists-$label-mixed/files.list")"
 		run "nosort-$label" "${WCMD[@]}"
 		if [ "$RC" = 0 ]; then
-			run "lba-$label-nosort" xorriso -indev "$W/iso-$label-nosort.iso" -find / -type f -exec report_lba
+			run "lba-$label-nosort" xorriso -indev "$(sp xorriso "$W/iso-$label-nosort.iso")" -find / -type f -exec report_lba
 			grep '^File data' "$OUT/logs/lba-$label-nosort.out" >"$OUT/files/lba-$label-nosort.txt"
 			rec iso-sort "$label/no-sort-file" "written" "baseline sort check=$(py sortcheck "$OUT/files/lba-$label-nosort.txt" "$TREE")"
 		fi
@@ -259,23 +273,21 @@ fi
 
 if want cab; then
 	CAB="$W/cabsrc"
-	mkdir -p "$CAB"
-	printf 'hello\n' >"$CAB/hello.txt"
-	printf 'world\n' >"$CAB/world.txt"
+	mkdir -p "$CAB"; printf 'hello\n' >"$CAB/hello.txt"; printf 'world\n' >"$CAB/world.txt"
 	py fixtimes "$CAB" "$EPOCH"
 	if have gcab; then
 		# cab.py build_cabinet: cwd is the folder, names after `--`, TZ=UTC
-		in_dir "$CAB" gcab-engine gcab -c -z "$W/remix.cab" -- hello.txt world.txt
+		in_dir "$CAB" gcab-engine gcab -c -z "$(sp gcab "$W/remix.cab")" -- hello.txt world.txt
 		rec cab-write gcab "engine form rc=$RC" "$( [ "$RC" = 0 ] && echo "bytes=$(wc -c <"$W/remix.cab") sha256=$(sha "$W/remix.cab")" || tail_of gcab-engine)"
 		# fakedisc.py make_cabinet: -n and full paths
-		run gcab-fakedisc gcab -c -z -n "$W/fake.cab" "$CAB/hello.txt" "$CAB/world.txt"
+		run gcab-fakedisc gcab -c -z -n "$(sp gcab "$W/fake.cab")" "$(sp gcab "$CAB/hello.txt")" "$(sp gcab "$CAB/world.txt")"
 		rec cab-write gcab "fakedisc form rc=$RC" "$( [ "$RC" = 0 ] && echo "bytes=$(wc -c <"$W/fake.cab") sha256=$(sha "$W/fake.cab")" || tail_of gcab-fakedisc)"
-		in_dir "$CAB" gcab-nodashes gcab -c -z "$W/nodashes.cab" hello.txt world.txt
+		in_dir "$CAB" gcab-nodashes gcab -c -z "$(sp gcab "$W/nodashes.cab")" hello.txt world.txt
 		rec cab-write gcab "engine form without -- rc=$RC" "$( [ "$RC" = 0 ] && echo "sha256=$(sha "$W/nodashes.cab")" || tail_of gcab-nodashes)"
 		cp "$W/fake.cab" "$OUT/files/remix.cab" 2>/dev/null
 	fi
 	if have cabextract; then
-		cab="$W/fake.cab"
+		cab="$(sp cabextract "$W/fake.cab")"
 		run cabextract-l cabextract -l "$cab"
 		rec cab-read cabextract "-l rc=$RC" "$(grep -c '|' "$OUT/logs/cabextract-l.out") lines: $(grep -m2 'hello\|world' "$OUT/logs/cabextract-l.out")"
 		run cabextract-p cabextract -q -p "$cab"
@@ -283,7 +295,7 @@ if want cab; then
 		run cabextract-f cabextract -q -p -F hello.txt "$cab"
 		rec cab-read cabextract "-q -p -F rc=$RC" "sha256=$(sha "$OUT/logs/cabextract-f.out") (expected $(printf 'hello\n' >"$W/exp1.txt"; sha "$W/exp1.txt"))"
 		mkdir -p "$W/cabout"
-		run cabextract-d cabextract -q -d "$W/cabout" "$cab"
+		run cabextract-d cabextract -q -d "$(sp cabextract "$W/cabout")" "$cab"
 		rec cab-read cabextract "-q -d DIR rc=$RC" "hello.txt sha256=$(sha "$W/cabout/hello.txt" 2>/dev/null) (expected $(sha "$W/exp1.txt"))"
 	fi
 fi
@@ -299,16 +311,11 @@ if want mtools && have mformat; then
 		py mbr "$img"
 		run "mmd-$style" mmd -i "$spec" ::/a
 		run "mmd2-$style" mmd -i "$spec" ::/a/b
-		run "mcopy-in-$style" mcopy -o -i "$spec" "$CAB/hello.txt" ::/a/b/hello.txt
-		rin=$RC
-		run "mdir-$style" mdir -i "$spec" -s -b ::/
-		rdir=$RC
-		run "mtype-$style" mtype -i "$spec" ::/a/b/hello.txt
-		rtype=$RC
-		run "mcopy-out-$style" mcopy -n -i "$spec" ::/a/b/hello.txt "$W/out-$style.txt"
-		rout=$RC
-		mkdir -p "$W/rel-$style"
-		in_dir "$W/rel-$style" "mcopy-rel-$style" mcopy -n -i "$spec" ::/a/b/hello.txt hello.txt
+		run "mcopy-in-$style" mcopy -o -i "$spec" "$(sp mcopy "$CAB/hello.txt")" ::/a/b/hello.txt; rin=$RC
+		run "mdir-$style" mdir -i "$spec" -s -b ::/; rdir=$RC
+		run "mtype-$style" mtype -i "$spec" ::/a/b/hello.txt; rtype=$RC
+		run "mcopy-out-$style" mcopy -n -i "$spec" ::/a/b/hello.txt "$(sp mcopy "$W/out-$style.txt")"; rout=$RC
+		mkdir -p "$W/rel-$style"; in_dir "$W/rel-$style" "mcopy-rel-$style" mcopy -n -i "$spec" ::/a/b/hello.txt hello.txt
 		rec mtools "mcopy-relative-destination/$style" "rc=$RC" "copied=$([ -f "$W/rel-$style/hello.txt" ] && echo yes || echo no) $([ "$RC" = 0 ] || tail_of "mcopy-rel-$style" 200)"
 		rec mtools "ops/$style" "mmd=ok mcopy-in rc=$rin mdir rc=$rdir mtype rc=$rtype mcopy-out(absolute destination) rc=$rout" "mdir=[$(tr -d '\r' <"$OUT/logs/mdir-$style.out" | tr '\n' ' ')] mtype sha256=$(sha "$OUT/logs/mtype-$style.out") copy-out sha256=$(sha "$W/out-$style.txt" 2>/dev/null)"
 	done
@@ -317,8 +324,7 @@ fi
 if want zstd && have zstd; then
 	py chunk "$W/chunk.bin" $((8 * 1048576))
 	zstd -19 -T1 -q -c <"$W/chunk.bin" >"$W/chunk.zst" 2>"$OUT/logs/zstd.err"
-	rc=$?
-	zstd -d -q -c <"$W/chunk.zst" 2>>"$OUT/logs/zstd.err" | cmp -s - "$W/chunk.bin" && round="round trip ok" || round="round trip FAILED"
+	rc=$?; zstd -d -q -c <"$W/chunk.zst" 2>>"$OUT/logs/zstd.err" | cmp -s - "$W/chunk.bin" && round="round trip ok" || round="round trip FAILED"
 	rec zstd zstd "rc=$rc" "input sha256=$(sha "$W/chunk.bin") output bytes=$(wc -c <"$W/chunk.zst") sha256=$(sha "$W/chunk.zst") $round"
 fi
 
@@ -332,10 +338,8 @@ if want qemu && have qemu-system-i386; then
 		run qemu-accel64 qemu-system-x86_64 -accel help
 		rec qemu accel-help-x86_64 "rc=$RC" "$(tr '\n' ' ' <"$OUT/logs/qemu-accel64.out")"
 	fi
-	run qemu-machine qemu-system-i386 -machine help
-	rec qemu machine-pc "rc=$RC" "$(grep -c '^pc ' "$OUT/logs/qemu-machine.out") pc lines; $(grep -m1 '^pc ' "$OUT/logs/qemu-machine.out")"
-	run qemu-cpu qemu-system-i386 -cpu help
-	rec qemu cpu-pentium3 "rc=$RC" "$(grep -c pentium3 "$OUT/logs/qemu-cpu.out") lines"
+	run qemu-machine qemu-system-i386 -machine help; run qemu-cpu qemu-system-i386 -cpu help
+	rec qemu machine-and-cpu "rc=$RC" "pc: $(grep -m1 '^pc ' "$OUT/logs/qemu-machine.out"); pentium3 lines: $(grep -c pentium3 "$OUT/logs/qemu-cpu.out")"
 	case "$(uname -s)" in Darwin) fast=hvf ;; Linux) fast=kvm ;; *) fast=whpx ;; esac
 	for variant in unix:tcg tcp:tcg chardev:tcg "unix:$fast"; do
 		kind="${variant%%:*}"
@@ -364,7 +368,7 @@ if want path; then
 		kind="$(writer_kind "$path")"
 		[ "$kind" = xorriso ] && continue
 		printf 'loader/isoboot.bin=%s\n%s=%s\n' "$deep/tree/loader/isoboot.bin" "$LONG" "$deep/tree/$LONG" >"$W/deep-$label.list"
-		wcmd "$kind" "$path" "$W/deep-$label.iso" "" "$W/deep-$label.list"
+		wcmd "$kind" "$path" "$(sp "$path" "$W/deep-$label.iso")" "" "$(sp "$path" "$W/deep-$label.list")"
 		run "deep-write-$label" "${WCMD[@]}"
 		rec path-iso "$label" "write rc=$RC" "$(tail_of "deep-write-$label" 250)"
 		if [ "$RC" = 0 ] && have xorriso; then
@@ -373,9 +377,9 @@ if want path; then
 		fi
 	done
 	if have gcab && have cabextract; then
-		in_dir "$deep/tree/$(dirname "$LONG")" deep-gcab gcab -c -z "$deep/deep.cab" -- "$(basename "$LONG")"
+		in_dir "$deep/tree/$(dirname "$LONG")" deep-gcab gcab -c -z "$(sp gcab "$deep/deep.cab")" -- "$(basename "$LONG")"
 		rec path-cab gcab "rc=$RC" "$(tail_of deep-gcab 200)"
-		run deep-cabextract cabextract -q -p "$deep/deep.cab"
+		run deep-cabextract cabextract -q -p "$(sp cabextract "$deep/deep.cab")"
 		rec path-cab cabextract "rc=$RC" "$(head -c 20 "$OUT/logs/deep-cabextract.out")"
 	fi
 	if have mcopy && [ -n "${spec:-}" ]; then

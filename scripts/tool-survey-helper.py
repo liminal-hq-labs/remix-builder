@@ -140,6 +140,8 @@ def ask(connection, command, wait=5.0):
 			if text.rstrip().endswith(b"(qemu)"):
 				break
 			continue
+		except OSError:  # QEMU closed the monitor on `quit`
+			break
 		if not part:
 			break
 		text += part
@@ -167,7 +169,7 @@ def monitor(qemu, folder, kind, accel):
 			port = probe.getsockname()[1]
 		option = f"tcp:127.0.0.1:{port},server=on,wait=off"
 	elif kind == "chardev":
-		option = ""
+		option = ""  # the chardev form has its own arguments below
 	else:
 		option = f"unix:{sock},server,nowait"
 	argv = [qemu, "-accel", accel, "-machine", "pc", "-cpu", "pentium3,vendor=GenuineIntel", "-m", "64", "-vga", "std", "-nic", "none"]

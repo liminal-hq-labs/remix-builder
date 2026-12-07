@@ -279,6 +279,19 @@ jobs:
         shell: pwsh
         run: '"SURVEY_PY=$((Get-Command python).Source)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV'
 
+      - name: Run the installed QEMU directly, with a time limit
+        shell: pwsh
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          foreach ($arguments in @('-version'), @('-accel', 'help'), @('-machine', 'help')) {
+            $process = Start-Process -FilePath C:\qemu-official\qemu-system-i386.exe -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+            $finished = $process.WaitForExit(30000)
+            if (-not $finished) { Stop-Process -Id $process.Id -Force }
+            "qemu-system-i386 $arguments : finished=$finished exit=$($process.ExitCode)" | Out-File -Append survey-out/direct.txt
+            (Get-Content out.txt -TotalCount 3) | Out-File -Append survey-out/direct.txt
+          }
+
       - name: Survey the installed QEMU
         timeout-minutes: 8
         run: |
