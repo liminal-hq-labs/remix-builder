@@ -176,7 +176,7 @@ pub fn run_engine(
 				}
 				status = running.child.wait().ok();
 				// Take what the readers still hold, then stop.
-				while let Ok(line) = running.lines.recv_timeout(Duration::from_millis(40)) {
+				while let Ok(line) = running.lines.recv_timeout(Duration::from_millis(250)) {
 					match line {
 						Line::Out(line) if mode == Mode::Events => {
 							if let Ok(envelope) = parse_line(&line) {
@@ -189,7 +189,15 @@ pub fn run_engine(
 							}
 						}
 						Line::Out(line) => reporter.log(&line),
-						Line::Err(line) => reporter.engine_stderr(&line),
+						Line::Err(line) => {
+							if !line.trim().is_empty() {
+								reporter.engine_stderr(&line);
+								stderr_tail.push(line);
+								if stderr_tail.len() > 12 {
+									stderr_tail.remove(0);
+								}
+							}
+						}
 					}
 				}
 				break;
