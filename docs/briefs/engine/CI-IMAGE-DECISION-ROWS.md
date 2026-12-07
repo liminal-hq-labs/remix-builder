@@ -1,5 +1,7 @@
 # The repository's own CI image — decision rows for the lead
 
+Integrated into docs/decisions.md as RMX-261 to RMX-266, in order; the last row is rewritten because the package came out public with the repository (RMX-266, RMX-286).
+
 Rows to append to `docs/decisions.md` once ids are reserved.
 
 | Id | Decision | Choice and why |

@@ -7,5 +7,5 @@ prefix = "RMX"
 first = 255
 last = 257
 owner = "logon-registry"
-status = "reserved"
+status = "in use"
 source = "docs/decisions.md"

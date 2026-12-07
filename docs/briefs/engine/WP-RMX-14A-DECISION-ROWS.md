@@ -1,5 +1,7 @@
 # WP-RMX-14a: decision rows for `docs/decisions.md`
 
+Integrated into docs/decisions.md as RMX-236 to RMX-249, in order.
+
 Rows for the lead to append at the end of `docs/decisions.md` (`docs/ids/RMX-236-249-wp-rmx-14a.toml` reserves the block; flip it to "in use" when they are appended). Each owner call below took the default of [WP-RMX-14-OPEN-QUESTIONS.md](WP-RMX-14-OPEN-QUESTIONS.md) except the three the owner ruled on when the package was handed over, which are marked.
 
 | # | Decision | Choice | Why |

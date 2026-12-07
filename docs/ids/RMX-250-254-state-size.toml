@@ -7,5 +7,5 @@ prefix = "RMX"
 first = 250
 last = 254
 owner = "state-size"
-status = "reserved"
+status = "in use"
 source = "docs/decisions.md"

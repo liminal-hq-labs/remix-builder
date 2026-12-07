@@ -1,5 +1,7 @@
 # Quill state size: decision rows for `docs/decisions.md`
 
+Integrated into docs/decisions.md as RMX-250 to RMX-254, in order; RMX-253 is superseded by RMX-255.
+
 Rows for the lead to append at the end of `docs/decisions.md` (`docs/ids/RMX-250-254-state-size.toml` reserves the block; flip it to "in use" when they are appended).
 
 | # | Decision | Choice | Why |

@@ -1,6 +1,6 @@
 # WP-RMX-14b — decision rows
 
-Not yet integrated into `docs/decisions.md`; this package did not touch it or `SPEC.md`. Reserve ids with `scripts/next-id.sh RMX 7 WP-RMX-14B` (fetch first); until then the rows are `RMX-14Ba` to `RMX-14Bg`.
+Integrated into docs/decisions.md as RMX-279 to RMX-285 (RMX-14Ba to RMX-14Bg, in order).
 
 ## Rows for `docs/decisions.md`
 
