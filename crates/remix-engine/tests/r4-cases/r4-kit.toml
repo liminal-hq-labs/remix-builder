@@ -1,0 +1,120 @@
+# WP-RMX-R4: `kit` on the synthetic disc, with and without a fork checkout, and on what is not a fork disc.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r4_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared, the kit's bytes
+# included. The format is documented at the top of that file.
+
+[[case]]
+name = 'kit-synthetic'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar']
+disc = 'fork'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-in-a-new-folder'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/one/two/kit.tar']
+disc = 'fork'
+compare = ['exit', 'stdout', 'stderr', 'file:one/two/kit.tar']
+
+[[case]]
+name = 'kit-fork-commit-recorded-without-a-checkout'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar', '--fork-commit', 'abababababababababababababababababababab']
+disc = 'fork'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-fork-readme-equal'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar', '--fork', '{fork}', '--fork-commit', '{commit}']
+disc = 'fork'
+fork = 'readme'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-fork-readme-different'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar', '--fork', '{fork}', '--fork-commit', '{commit}']
+disc = 'fork'
+fork = 'readme-other'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-fork-bad-commit'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar', '--fork', '{fork}', '--fork-commit', '{commit}']
+disc = 'fork'
+fork = 'readme'
+commit = '0000000000000000000000000000000000000000'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-fork-is-not-a-checkout'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar', '--fork', '{out}', '--fork-commit', 'abababababababababababababababababababab']
+disc = 'fork'
+compare = ['exit', 'stdout', 'code', 'file:kit.tar']
+
+[[case]]
+name = 'kit-fork-without-a-commit'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar', '--fork', '{fork}']
+disc = 'fork'
+fork = 'readme'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-yes-without-measure'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar', '--yes']
+disc = 'fork'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-measure-without-consent-or-a-terminal'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar', '--measure-sources']
+disc = 'fork'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-an-rl-disc-is-refused'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar']
+disc = 'rl'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-not-a-disc'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar']
+disc = 'text'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-no-such-disc'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar']
+disc = 'missing'
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-a-listed-file-the-cabinet-lacks'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar']
+disc = { add = { 'i386/reactos.inf' = "[Version]\r\nSignature=\"$Windows NT$\"\r\n[Directories]\r\n1=\"\\\"\r\n[SourceFiles]\r\nhello.txt=1\r\nworld.txt=1\r\nghost.txt=1\r\n" } }
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-a-cabinet-file-the-inf-does-not-list'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar']
+disc = { add = { 'i386/reactos.inf' = "[Version]\r\nSignature=\"$Windows NT$\"\r\n[Directories]\r\n1=\"\\\"\r\n[SourceFiles]\r\nhello.txt=1\r\n" } }
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-debug-boot-entries-and-desktop-links'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar']
+disc = { add = { 'freeldr.ini' = "[Display]\r\nTitleText=T\r\n\r\n[Operating Systems]\r\nSetup=\"S\"\r\n==\r\n;; debug\r\nSetup_Debug=\"D\"\r\n", 'Profiles/All Users/Desktop/Command Prompt.lnk' = 'lnk', 'Profiles/All Users/Desktop/notes.txt' = 'x', 'reactos/Resources/Themes/Afterglow/dusk.theme' = "[Control Panel\\Desktop]\r\nWallpaper=%SystemRoot%\\Web\\Wallpaper\\Dusk.bmp\r\n[VisualStyles]\r\nPath=%WINDIR%\\x.msstyles\r\nColorStyle=Dusk\r\n" } }
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-themes-with-no-section-and-odd-wallpapers'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar']
+disc = { add = { 'reactos/Resources/Themes/Afterglow/plain.theme' = "[Other]\r\nA=1\r\n", 'reactos/Resources/Themes/Afterglow/second.theme' = "[Control Panel\\Desktop]\r\nWallpaper=\r\n[VisualStyles]\r\nPath=%WINDIR%\\y.msstyles\r\n", 'reactos/Resources/Themes/Afterglow/third.theme' = "[VisualStyles]\r\nPath=%WINDIR%\\y.msstyles\r\n", 'reactos/Web/Wallpaper/sub/inner.bmp' = 'x', 'reactos/Web/Wallpaper/Second.bmp' = 'y' } }
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']
+
+[[case]]
+name = 'kit-registry-flags-and-quoting'
+argv = ['kit', '--iso', '{disc}', '--out', '{out}/kit.tar']
+disc = { add_utf16 = { 'i386/registry.inf' = "[Strings]\r\nx=1\r\n[AddReg]\r\nHKCU, \"Control Panel\\Desktop\" , \"FontSmoothingGamma\", 0x00010001, 0x578\r\nHKCU,\"Control Panel\\Desktop\",\"FontSmoothing\",0x00000002,\"3\"\r\nHKCU,\"Control Panel\\Desktop\",\"FontSmoothing\",0,\"4\"\r\n; a comment\r\nHKCU,short\r\nHKCU,\"Control Panel\\Desktop\",\"FontSmoothingType\",bad,1\r\n" } }
+compare = ['exit', 'stdout', 'stderr', 'file:kit.tar']

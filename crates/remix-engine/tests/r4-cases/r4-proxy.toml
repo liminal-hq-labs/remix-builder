@@ -1,0 +1,17 @@
+# WP-RMX-R4: the proxy disc, local only (`REMIX_PROXY_ISO`, `REMIX_PROXY_KIT`, `REMIX_FORK_CHECKOUT`); each case is skipped without its input.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[[case]]
+name = 'proxy-inventory-of-the-reference-kit'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+kit = 'proxy'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'proxy-inventory-of-the-reference-kit-from-the-checkout'
+argv = ['inventory', '--kit', '{kit}', '--fork', '{fork}', '--out', '{out}/inventory.json']
+kit = 'proxy'
+fork = 'proxy'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
