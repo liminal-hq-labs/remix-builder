@@ -86,6 +86,34 @@ def normalise(iso, out, epoch):
 	return hashlib.sha256(data).hexdigest()
 
 
+def lbas(iso):
+	"""The file layout in xorriso's `report_lba` form, read from the primary descriptor's tree, for a host with no xorriso."""
+	data = Path(iso).read_bytes()
+	lines = []
+
+	def walk(extent, size, prefix):
+		position = 0
+		while position < size:
+			start = extent * SECTOR + position
+			length = data[start]
+			if length == 0:
+				position = (position // SECTOR + 1) * SECTOR
+				continue
+			name = bytes(data[start + 33 : start + 33 + data[start + 32]])
+			first, count = struct.unpack_from("<II", data, start + 2)[0], struct.unpack_from("<I", data, start + 10)[0]
+			if name not in (b"\0", b"\x01"):
+				path = prefix + "/" + name.decode("latin-1")
+				if data[start + 25] & 2:
+					walk(first, count, path)
+				else:
+					lines.append(f"File data lba:  0 , {first} , {(count + SECTOR - 1) // SECTOR} , {count} , '{path}'")
+			position += length
+
+	root = 16 * SECTOR + 156
+	walk(struct.unpack_from("<I", data, root + 2)[0], struct.unpack_from("<I", data, root + 10)[0], "")
+	return "\n".join(lines)
+
+
 def sortcheck(report, tree):
 	"""Does the layout follow the sort file? `report` is `xorriso -find / -type f -exec report_lba` output. The boot image is weight 3
 	and every other file gets 1, 0, -1 … in byte order of its path, so the files' data must start in exactly that order."""
@@ -236,6 +264,8 @@ def main(argv):
 		lists(*args)
 	elif command == "normalise":
 		print(normalise(args[0], args[1], int(args[2])))
+	elif command == "lbas":
+		print(lbas(args[0]))
 	elif command == "sortcheck":
 		print(json.dumps(sortcheck(*args)))
 	elif command == "chunk":

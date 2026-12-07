@@ -96,6 +96,9 @@ sp() {
 	[ -f "$exe.exe" ] && exe="$exe.exe"
 	if have cygpath && grep -qaE 'cygwin1\.dll|msys-2\.0\.dll' "$exe" 2>/dev/null; then spell "$2" posix; else printf '%s' "$2"; fi
 }
+lba() { # ISO FILE: where each file's data starts, from xorriso, or from the helper where there is no xorriso
+	if have xorriso; then xorriso -indev "$(sp xorriso "$1")" -find / -type f -exec report_lba 2>/dev/null | grep '^File data' >"$2"; else py lbas "$1" >"$2"; fi
+}
 in_dir() { # DIR NAME CMD...: run in a folder without a subshell, so RC survives
 	local folder="$1"
 	shift
@@ -146,14 +149,13 @@ closure() { # EXE: the non-system libraries it loads, as "N bytes"
 	echo "$count libraries, $total bytes"
 }
 
-provenance() { # EXE
-	local real owner
-	local file="$1"
+provenance() { # EXE: the package that owns it, where the host can say
+	local file="$1" owner
 	[ -f "$1.exe" ] && file="$1.exe"
 	if have pacman && owner="$(pacman -Qo "$file" 2>/dev/null)"; then echo "pacman: ${owner#* is owned by }"
 	elif have dpkg && owner="$(dpkg -S "$file" 2>/dev/null)"; then echo "dpkg: ${owner%%:*}"
 	elif have cygcheck && owner="$(cygcheck -f "$(cygpath -u "$file")" 2>/dev/null)"; then echo "cygwin: $owner"
-	elif have brew && real="$(readlink -f "$1" 2>/dev/null)" && [ "${real#*/Cellar/}" != "$real" ]; then echo "homebrew: ${real#*/Cellar/}" | cut -d/ -f1-2
+	elif have brew && owner="$(readlink -f "$1" 2>/dev/null)" && [ "${owner#*/Cellar/}" != "$owner" ]; then echo "homebrew: ${owner#*/Cellar/}" | cut -d/ -f1-2
 	else echo "path: $1"; fi
 }
 
@@ -196,6 +198,7 @@ wcmd() { # KIND PATH OUT SORT LIST: the engine's writer_command (isowrite.py)
 	WCMD+=(-no-emul-boot -boot-load-size 4 -hide boot.catalog)
 	[ -n "$sort_file" ] && [ "$kind" != xorriso ] && WCMD+=(-sort "$sort_file")
 	[ "$kind" = cdrtools ] && WCMD+=(-duplicates-once)
+	[ -n "${SYSID:-}" ] && WCMD+=(-sysid "$SYSID")
 	WCMD+=(-no-cache-inodes -graft-points -path-list "$list")
 }
 
@@ -228,7 +231,6 @@ if want iso; then
 		case "$seen" in *"|$kind:$(sha "$path")|"*) rec iso "$label" skipped "same binary as an earlier writer"; continue ;; esac
 		seen="$seen|$kind:$(sha "$path")|"
 		rec iso "$label" kind "$kind version=[$(version_of "$path")]"
-		# fakedisc.py write_iso: the fork's flags, the tree given as an argument
 		fake=("$path")
 		[ "$kind" = xorriso ] && fake+=(-as mkisofs)
 		fake+=(-quiet -iso-level 4 -publisher "$PUBLISHER" -preparer "$PUBLISHER" -volid Afterglow -volset Afterglow)
@@ -238,7 +240,6 @@ if want iso; then
 		run "fakedisc-$label" "${fake[@]}"
 		rec iso-fakedisc "$label" "rc=$RC" "$( [ "$RC" = 0 ] && echo "sha256=$(sha "$W/fake-$label.iso") normalised=$(py normalise "$W/fake-$label.iso" "$W/fake-$label.norm" "$EPOCH")" || tail_of "fakedisc-$label")"
 		[ "$RC" = 0 ] && disc_reads "$label" "$W/fake-$label.iso"
-		# isowrite.py: -path-list and -sort, paths spelled each way the engine could write them
 		for style in $STYLES; do
 			spelled="$(spell "$TREE" "$style")"
 			lists="$W/lists-$label-$style"
@@ -255,17 +256,21 @@ if want iso; then
 			same="no"
 			norm="$(py normalise "$one" "$W/n-$label-$style.iso" "$EPOCH")"
 			[ "${rcs[2]}" = 0 ] && [ "$norm" = "$(py normalise "$W/iso-$label-$style-2.iso" "$W/n2-$label-$style.iso" "$EPOCH")" ] && same="yes"
-			run "lba-$label-$style" xorriso -indev "$(sp xorriso "$one")" -find / -type f -exec report_lba
-			grep '^File data' "$OUT/logs/lba-$label-$style.out" >"$OUT/files/lba-$label-$style.txt"
+			lba "$one" "$OUT/files/lba-$label-$style.txt"
 			check="$(py sortcheck "$OUT/files/lba-$label-$style.txt" "$TREE")"
 			rec iso-sort "$label/$style" "written" "tree spelled $spelled; two writes identical after the engine's date fix=$same; sha256=$(sha "$one"); normalised=$norm; sort check=$check"
 		done
+		# the same with the system identifier Linux's writer gives, to see whether it is the only byte that differs by host
+		if [ "$kind" != xorriso ]; then
+			SYSID=LINUX wcmd "$kind" "$path" "$(sp "$path" "$W/iso-$label-sysid.iso")" "$(sp "$path" "$W/lists-$label-mixed/bootfiles.sort")" "$(sp "$path" "$W/lists-$label-mixed/files.list")"
+			run "sysid-$label" "${WCMD[@]}"
+			rec iso-sysid "$label" "rc=$RC" "-sysid LINUX normalised=$(py normalise "$W/iso-$label-sysid.iso" "$W/n-$label-sysid.iso" "$EPOCH")"
+		fi
 		# the same without -sort, to show the sort check can fail
 		wcmd "$kind" "$path" "$(sp "$path" "$W/iso-$label-nosort.iso")" "" "$(sp "$path" "$W/lists-$label-mixed/files.list")"
 		run "nosort-$label" "${WCMD[@]}"
 		if [ "$RC" = 0 ]; then
-			run "lba-$label-nosort" xorriso -indev "$(sp xorriso "$W/iso-$label-nosort.iso")" -find / -type f -exec report_lba
-			grep '^File data' "$OUT/logs/lba-$label-nosort.out" >"$OUT/files/lba-$label-nosort.txt"
+			lba "$W/iso-$label-nosort.iso" "$OUT/files/lba-$label-nosort.txt"
 			rec iso-sort "$label/no-sort-file" "written" "baseline sort check=$(py sortcheck "$OUT/files/lba-$label-nosort.txt" "$TREE")"
 		fi
 	done
@@ -276,10 +281,8 @@ if want cab; then
 	mkdir -p "$CAB"; printf 'hello\n' >"$CAB/hello.txt"; printf 'world\n' >"$CAB/world.txt"
 	py fixtimes "$CAB" "$EPOCH"
 	if have gcab; then
-		# cab.py build_cabinet: cwd is the folder, names after `--`, TZ=UTC
 		in_dir "$CAB" gcab-engine gcab -c -z "$(sp gcab "$W/remix.cab")" -- hello.txt world.txt
 		rec cab-write gcab "engine form rc=$RC" "$( [ "$RC" = 0 ] && echo "bytes=$(wc -c <"$W/remix.cab") sha256=$(sha "$W/remix.cab")" || tail_of gcab-engine)"
-		# fakedisc.py make_cabinet: -n and full paths
 		run gcab-fakedisc gcab -c -z -n "$(sp gcab "$W/fake.cab")" "$(sp gcab "$CAB/hello.txt")" "$(sp gcab "$CAB/world.txt")"
 		rec cab-write gcab "fakedisc form rc=$RC" "$( [ "$RC" = 0 ] && echo "bytes=$(wc -c <"$W/fake.cab") sha256=$(sha "$W/fake.cab")" || tail_of gcab-fakedisc)"
 		in_dir "$CAB" gcab-nodashes gcab -c -z "$(sp gcab "$W/nodashes.cab")" hello.txt world.txt
@@ -372,7 +375,7 @@ if want path; then
 		run "deep-write-$label" "${WCMD[@]}"
 		rec path-iso "$label" "write rc=$RC" "$(tail_of "deep-write-$label" 250)"
 		if [ "$RC" = 0 ] && have xorriso; then
-			run "deep-extract-$label" xorriso -osirrox on -indev "$W/deep-$label.iso" -extract / "$deep/out-$label"
+			run "deep-extract-$label" xorriso -osirrox on -indev "$(sp xorriso "$W/deep-$label.iso")" -extract / "$(sp xorriso "$deep/out-$label")"
 			rec path-iso "$label" "xorriso extract rc=$RC" "long file present=$([ -f "$deep/out-$label/$LONG" ] && echo yes || echo no) $(tail_of "deep-extract-$label" 200)"
 		fi
 	done
@@ -390,11 +393,4 @@ if want path; then
 fi
 
 cp "$W"/n-*.iso "$OUT/files/" 2>/dev/null
-{
-	echo "# Tool survey: $HOST ($SOURCE)"
-	echo
-	echo '| Probe | Subject | Result | Detail |'
-	echo '|---|---|---|---|'
-	awk -F'\t' '{gsub(/\|/,"/"); print "| " $1 " | " $2 " | " $3 " | " $4 " |"}' "$OUT/probes.tsv"
-} >"$OUT/report.md"
-echo "survey written to $OUT/report.md" >&2
+echo "survey written to $OUT/probes.tsv" >&2
