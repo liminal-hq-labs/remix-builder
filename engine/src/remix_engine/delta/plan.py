@@ -209,6 +209,7 @@ def _shortcuts(resolved, plan: Plan, actions: list[firstlogon.Action]) -> None:
 
 def _removals(resolved, tree: Path, plan: Plan, actions: list[firstlogon.Action]) -> None:
 	names = list(resolved.value("desktop.remove_links"))
+	listed = len(names)
 	if resolved.value("desktop.hide_icons"):
 		# Hiding the icons is for a desktop with only the remix's own shortcuts, so the stock links go too.
 		names += [name for name in STOCK_LINKS if name.casefold() not in {n.casefold() for n in names}]
@@ -228,7 +229,8 @@ def _removals(resolved, tree: Path, plan: Plan, actions: list[firstlogon.Action]
 		live = LIVE_DESKTOP + f"{name}.lnk"
 		if (tree / live).is_file():
 			plan.live_removed.append(live)
-		else:
+		elif number <= listed:
+			# Only a link the recipe names is worth a note; the stock links `hide_icons` adds itself may not be on the live desktop.
 			plan.notes.append(f"the live desktop has no link called {name}")
 
 
