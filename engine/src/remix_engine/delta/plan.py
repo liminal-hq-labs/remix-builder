@@ -14,7 +14,7 @@ from ..cab import Member
 from ..errors import EngineError
 from ..trim import apply as trimapply
 from ..trim import resolve as trimresolve
-from . import edits, firstlogon, hiveinf, theme
+from . import edits, firstlogon, hiveinf, regtoinf, theme
 from .lnk import make_lnk
 from .regtoinf import RegOp
 
@@ -232,6 +232,34 @@ def _removals(resolved, tree: Path, plan: Plan, actions: list[firstlogon.Action]
 			plan.notes.append(f"the live desktop has no link called {name}")
 
 
+def _logon_registry(resolved, actions: list[firstlogon.Action]) -> None:
+	"""`[registry] logon_files`: each write or value deletion as one `reg` command of the first-logon script."""
+	for number, op in enumerate(hiveinf.logon_ops(resolved), 1):
+		firstlogon.check_text(op.key, "the registry key")
+		if op.name:
+			firstlogon.check_text(op.name, "the registry value name")
+		key = f'"{op.root}\\{op.key}"'
+		name = f'/v "{op.name}"' if op.name else "/ve"
+		if op.type == regtoinf.DELETE:
+			line = f"reg delete {key} {name} /f > nul"
+			what = f"delete {op.name or '(default)'} from {op.root}\\{op.key}"
+		elif op.type == regtoinf.REG_DWORD:
+			line = f"reg add {key} {name} /t REG_DWORD /d {op.value} /f > nul"
+			what = f"set {op.name or '(default)'} in {op.root}\\{op.key}"
+		elif op.type == regtoinf.REG_SZ:
+			firstlogon.check_text(str(op.value), "the registry value")
+			line = f'reg add {key} {name} /t REG_SZ /d "{op.value}" /f > nul'
+			what = f"set {op.name or '(default)'} in {op.root}\\{op.key}"
+		else:
+			raise _fail(
+				"registry.logon_files",
+				f"{op.name or '(default)'} in {op.key} is a {op.type} value; "
+				"the first logon writes only DWORD and string values and deletions",
+				op.source,
+			)
+		actions.append(firstlogon.Action(f"registry-{number:02d}", what, (line,)))
+
+
 def _trim(resolved, kit, tree: Path, plan: Plan) -> None:
 	"""The trim: refuse what the remix uses, filter the INFs, put the filtered copies of the cabinet's own INFs into `remix.cab` under the
 	same name and directory id (their lines are out of `reactos.inf`), and audit what is left."""
@@ -280,6 +308,7 @@ def build(resolved, kit, tree: Path, notices: dict[str, bytes], token: str, forc
 	_files(resolved, folder, plan, actions)
 	_shortcuts(resolved, plan, actions)
 	_removals(resolved, tree, plan, actions)
+	_logon_registry(resolved, actions)
 	needs_script = bool(actions)
 	if needs_script or force_script:
 		plan.actions = actions

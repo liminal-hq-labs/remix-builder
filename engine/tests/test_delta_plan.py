@@ -270,3 +270,60 @@ def test_a_file_name_too_long_for_a_folder_freeloader_searches_is_refused(tmp_pa
 	with pytest.raises(EngineError) as refused:
 		isowrite.check_tree_names(tree)
 	assert refused.value.code == "key.unsupported" and refused.value.subject == "i386/" + "x" * 32
+
+
+LOGON_REG = (
+	b"Windows Registry Editor Version 5.00\r\n\r\n"
+	b"[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DHCP]\r\n"
+	b'"Start"=dword:00000004\r\n\r\n'
+	b"[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts]\r\n"
+	b'"Source Sans Pro (TrueType)"=-\r\n'
+	b'"Mode"="Quiet"\r\n'
+)
+
+
+def test_logon_files_reach_the_inf_the_first_logon_script_the_manifest_and_the_lock(base):
+	sets = {"typography.smoothing": "standard", "desktop.hide_icons": False, "mouse.linear": False, "registry.logon_files": ["reg/l.reg"]}
+	folder = base.remix(sets, files={"reg/l.reg": LOGON_REG})
+	result = remix_iso.build(folder, base.kit, base.stage(), work=base.work)
+	inf = disc_files(result.iso)["i386/remixreg.inf"][2:].decode("utf-16-le")
+	assert 'HKLM,"SYSTEM\\CurrentControlSet\\Services\\DHCP","Start",0x00010001,0x00000004' in inf
+	document = json.loads(result.payload.read_text())
+	actions = document["install"]["first_logon"]["actions"]
+	assert [action["id"] for action in actions] == ["registry-01", "registry-02", "registry-03"]
+	assert actions[0]["what"] == "set Start in HKLM\\SYSTEM\\CurrentControlSet\\Services\\DHCP"
+	assert actions[1]["what"].startswith("delete Source Sans Pro (TrueType) from HKLM\\")
+	assert any(row.get("name") == "Start" and row["key"].endswith("\\DHCP") for row in document["install"]["registry"])
+	lock = json.loads((folder / "remix.lock.json").read_text())
+	assert [row["source"] for row in lock["reg_files"]] == ["reg/l.reg"]
+
+
+def test_the_first_logon_script_runs_reg_for_each_logon_operation(base, tmp_path):
+	sets = {"registry.logon_files": ["reg/l.reg"]}
+	folder = base.remix(sets, files={"reg/l.reg": LOGON_REG})
+	result = remix_iso.build(folder, base.kit, base.stage(), work=base.work)
+	out = tmp_path / "cab"
+	out.mkdir()
+	(out / "remix.cab").write_bytes(disc_files(result.iso)["i386/remix.cab"])
+	subprocess.run(["cabextract", "-q", "-d", str(out), str(out / "remix.cab")], check=True)
+	script = (out / "REMIX.CMD").read_text()
+	assert 'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Services\\DHCP" /v "Start" /t REG_DWORD /d 4 /f > nul' in script
+	assert 'reg delete "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "Source Sans Pro (TrueType)" /f > nul' in script
+	assert 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "Mode" /t REG_SZ /d "Quiet" /f > nul' in script
+
+
+@pytest.mark.parametrize(
+	("body", "words"),
+	[
+		(b'[HKEY_LOCAL_MACHINE\\SOFTWARE\\Q]\r\n"Blob"=hex:01,02\r\n', "Blob"),
+		(b'[HKEY_LOCAL_MACHINE\\SOFTWARE\\Q]\r\n"Path"="%SystemRoot%"\r\n', "%"),
+		(b'[HKEY_LOCAL_MACHINE\\SOFTWARE\\Q]\r\n"Say \\"hi\\""=dword:00000001\r\n', "name"),
+	],
+)
+def test_a_logon_value_the_first_logon_cannot_write_is_refused(base, body, words):
+	folder = base.remix(
+		{"registry.logon_files": ["reg/l.reg"]}, files={"reg/l.reg": b"Windows Registry Editor Version 5.00\r\n\r\n" + body}
+	)
+	with pytest.raises(EngineError) as refused:
+		remix_iso.build(folder, base.kit, base.stage(), work=base.work)
+	assert refused.value.code in {"key.unsupported", "key.invalid"} and words in refused.value.message

@@ -43,13 +43,22 @@ def file_ops(resolved) -> list[RegOp]:
 	return reg_ops(texts)
 
 
+def logon_ops(resolved) -> list[RegOp]:
+	"""The operations of `[registry] logon_files`: written into the INF like the others and done again by the first-logon script, for the
+	values and Run entries Setup writes after text-mode Setup has applied the INF."""
+	texts = {}
+	for name in resolved.value("registry.logon_files"):
+		texts[name] = decode_reg((Path(resolved.folder) / name).read_bytes(), name)
+	return reg_ops(texts)
+
+
 def run_once_op() -> RegOp:
 	return RegOp("HKLM", RUN_ONCE_KEY, RUN_ONCE_NAME, REG_EXPAND_SZ, RUN_ONCE_COMMAND, "first-logon")
 
 
 def operations(resolved, first_logon: bool) -> list[RegOp]:
 	"""Every operation `remixreg.inf` holds, in order."""
-	return [*key_ops(resolved), *file_ops(resolved), *([run_once_op()] if first_logon else [])]
+	return [*key_ops(resolved), *file_ops(resolved), *logon_ops(resolved), *([run_once_op()] if first_logon else [])]
 
 
 def render(ops: list[RegOp]) -> bytes:

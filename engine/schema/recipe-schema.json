@@ -506,6 +506,22 @@
         "afterglow-fork"
       ],
       "default": [],
+      "key": "registry.logon_files",
+      "kind": "value",
+      "lock": "reg_files",
+      "needs": [],
+      "of": "path",
+      "required": false,
+      "summary": "Your own .reg files, applied again at the first logon",
+      "test_only": false,
+      "type": "list",
+      "under": "reg"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
+      "default": [],
       "key": "sources.include",
       "kind": "value",
       "lock": "sources",

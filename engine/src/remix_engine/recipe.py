@@ -141,6 +141,8 @@ def _check_path(spec: Spec, value, folder: Path) -> str:
 			raise _Bad(f"{value} leads outside the remix folder")
 	else:
 		target = Path(value) if Path(value).is_absolute() else folder / value
+	if spec.key.startswith("registry.") and not value.lower().endswith(".reg"):
+		raise _Bad(f"must name a .reg file, not {value}")
 	if not target.is_file():
 		raise _Bad(f"names {value}, which is not a file", "file.missing")
 	return value

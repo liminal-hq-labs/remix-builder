@@ -85,7 +85,10 @@ def _document(resolved: recipe.Resolved, folder: Path, kit) -> dict:
 			}
 			for row in resolved.tables("wallpapers.extra")
 		],
-		"reg_files": [{"source": source, "sha256": hashing.sha256_file(folder / source)} for source in resolved.value("registry.files")],
+		"reg_files": [
+			{"source": source, "sha256": hashing.sha256_file(folder / source)}
+			for source in [*resolved.value("registry.files"), *resolved.value("registry.logon_files")]
+		],
 		"shortcuts": resolved.tables("shortcuts"),
 		"components": [
 			{

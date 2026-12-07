@@ -82,6 +82,8 @@ profile = "compact"
 
 [registry]
 files = ["reg/quill-errors.reg", "reg/quill-state-size.reg"]
+# Setup writes these after the registry INF, so the first logon applies them again.
+logon_files = ["reg/quill-state-size-logon.reg"]
 
 [wallpapers]
 default = "Quill Afterglow"
