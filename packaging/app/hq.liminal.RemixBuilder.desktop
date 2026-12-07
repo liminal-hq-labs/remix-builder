@@ -13,4 +13,4 @@ Icon=remix-builder
 Terminal=false
 Categories=Utility;
 Keywords=ReactOS;Afterglow;remix;
-StartupWMClass=remix-builder
+StartupWMClass=hq.liminal.RemixBuilder

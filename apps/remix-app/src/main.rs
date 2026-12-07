@@ -19,6 +19,8 @@ use remix_app::i18n;
 use remix_app::text::ShellText;
 
 const NAME: &str = "remix-builder";
+/// The application id: the Wayland `app_id` and the X11 class, the desktop file's name without `.desktop`.
+const APP_ID: &str = "hq.liminal.RemixBuilder";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// The window's logical size: the 220 px sidebar and 960 px of content the screens are drawn for.
@@ -117,7 +119,8 @@ fn main() -> ExitCode {
 	let shell_options = ShellOptions {
 		window: WindowConfig {
 			title: i18n::s(i18n::msg::APP_TITLE),
-			app_id: NAME.to_string(),
+			app_id: APP_ID.to_string(),
+			icon: remix_app::art::logo::window_icon(),
 			size: SIZE,
 			..WindowConfig::default()
 		},
