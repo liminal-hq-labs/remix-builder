@@ -10,7 +10,7 @@ Native, on the Liminal HQ Rust UI toolkit, in the Liminal HQ style the toolkit r
 2. **Appearance**: colour scheme, visual style on or off, display size, icon size, the desktop preview.
 3. **Wallpapers and icons**: Afterglow scenes as a checklist with thumbnails, the user's own wallpapers, the default, the fit; shortcut icons.
 4. **Apps and files**: components, files by destination, shortcuts, programs started at logon.
-5. **System trim**: the profiles and extra lists, disabled on the ISO target with the reason (RL-85.2).
+5. **System trim**: the profile (Full or Compact), the groups to leave off on top of it and the groups of the profile to keep, with what the choice is worth on the target (WP-RMX-14).
 6. **Boot and branding**: remix title, author, contact, version, volume label, boot entry names, regional formats.
 7. **Licences and sources** (the licence manager, 3.5): components, the user's files and their optional declarations, packageable sources with sizes and fetch state, the checks and the warnings, credits and the source statement, and "not legal advice".
 8. **Check and build**: the preflight list, the build with stages and a live log, cancel, the test boot.
@@ -166,7 +166,7 @@ Wireframes are 100 columns wide; `(•)` is a selected radio, `[x]` a ticked box
 | `pattern.quill_style.summary` | An app folder, its shortcuts and a wallpaper of its own |
 | `pattern.minimal.title` | Minimal |
 | `pattern.minimal.summary` | A smaller system with fewer programs |
-| `pattern.unavailable` | Needs a trimmed disc — not available yet |
+| `pattern.unavailable` | Needs something this base cannot apply |
 | `start.name` | Name |
 | `start.folder` | Folder |
 | `start.choose` | Choose… |
@@ -352,31 +352,61 @@ Wireframes are 100 columns wide; `(•)` is a selected radio, `[x]` a ticked box
 ```text
 │  System trim                                                                                │
 │                                                                                             │
-│  ⓘ Trimming is not available on a disc yet. The published Afterglow disc installs the       │
-│    full ReactOS; a trimmed disc is planned. Your choice is kept in the recipe and applies   │
-│    when it lands.                                                                           │
+│  Leave programs, games and fonts off the installed system. They are never installed, so     │
+│  every output starts clean. The disc keeps its size: the programs stay in its cabinet.      │
 │                                                                                             │
-│  Profile   (•) Full — every program, game, screensaver and font                             │
-│            ( ) Compact — no browser engine, games or extra fonts        (not available yet) │
+│  Profile                                                                                    │
+│  ( ) Full — every program, game, screensaver and font                                       │
+│  (•) Compact — no games, extra fonts, DirectX helpers, extra wallpapers or unused styles    │
+│  Disc: same size · Installed: about 74.6 MB smaller                                         │
+│  Staying on this disc: Browser engine (Wine Gecko)                                          │
 │                                                                                             │
-│  Extra removals                                                     [ Add list… ]           │
-│  (none)                                                                                     │
+│  Also remove                              Keep                                              │
+│  Groups the profile leaves on, to         Groups the profile leaves off, to keep on the     │
+│  leave off as well.                       installed system. A ticked group stays.           │
+│  [ ] Accessories                          [x] Browser engine (Wine Gecko)    (off)          │
+│      Paint, WordPad… About 3.8 MB             … Stays on this disc: without it, Setup would │
+│  [x] Character Map                            ask to download it when someone installs by   │
+│      …                                        hand. A remix for the v86 target can leave it │
+│  [ ] Windows 3.x support (off)                off.                                          │
+│      … Stays on this disc: …              [ ] Droid Sans Fallback font                      │
+│                                           [x] Games                                         │
 │                                                                                             │
-│  Files on the disc: 1,301 · Installed size: about {size}                                    │
+│  Paths set in remix.toml: 2     (shown only when trim.files is not empty)                   │
 ```
+
+The profiles and groups are the schema's top-level `trim` object (`profiles`, and `groups` with `title`, `summary`, `needs`, `addon`, `installed_bytes`, `parts_bytes`), so a new group appears with no change to the app. A group's title and summary are the engine's words and are shown as they come (English). Every control is one `remix-model` transaction with the command line's argv.
+
+- **Profile.** `trim.profile`: `remix set trim.profile compact`. Going back to Full first unsets `trim.keep` (Full has nothing to keep and the engine refuses a `keep` the profile does not need), so that is two commands, `remix unset trim.keep` then `remix set trim.profile full`, and two steps to undo.
+- **Also remove.** The groups the chosen profile does not take off; a tick is `trim.remove`: `remix set trim.remove charmap,net-tools`, and clearing the last tick is `remix unset trim.remove`.
+- **Keep.** The groups the profile takes off; a tick is `trim.keep`, the same way. In Full the list says there is nothing to keep.
+- **Off with the reason.** A group whose `needs` the kit lacks (only when a kit is cached; without one the screen says they are checked at build), and an `addon` group (Gecko, WineVDM) on the `iso` target while the kit lacks `addons-switch`: the check box is off and the reason is under it. A group already in `trim.remove` can still be cleared. In Keep an add-on that stays on the disc shows ticked and off.
+- **`trim.files`** is not edited here: "Paths set in remix.toml: N" when it is not empty.
+- **The summary line**, from the groups' sizes: `iso` "Disc: same size · Installed: about {installed} smaller"; `v86` "Image parts: about {parts} smaller"; "Nothing is left off." for none; and "Staying on this disc: …" for add-ons the profile names that the `iso` target keeps. The `porchlight` group (from `welcome.tour = "off"`) is not a user group and is not counted.
 
 | Key | String |
 |---|---|
 | `trim.heading` | System trim |
-| `trim.unavailable` | Trimming is not available on a disc yet. The published Afterglow disc installs the full ReactOS; a trimmed disc is planned. Your choice is kept in the recipe and applies when it lands. |
+| `trim.intro` | Leave programs, games and fonts off the installed system. They are never installed, so every output starts clean. The disc keeps its size: the programs stay in its cabinet. |
 | `trim.profile` | Profile |
 | `trim.full` | Full — every program, game, screensaver and font |
-| `trim.compact` | Compact — no browser engine, games or extra fonts |
-| `trim.not_yet` | not available yet |
-| `trim.extra` | Extra removals |
-| `trim.add_list` | Add list… |
-| `trim.none` | (none) |
-| `trim.summary` | Files on the disc: {files} · Installed size: about {size} |
+| `trim.compact` | Compact — no games, extra fonts, DirectX helpers, extra wallpapers or unused styles |
+| `trim.also_remove` | Also remove |
+| `trim.also_remove_note` | Groups the profile leaves on, to leave off as well. |
+| `trim.keep` | Keep |
+| `trim.keep_note` | Groups the profile leaves off, to keep on the installed system. A ticked group stays. |
+| `trim.keep_none` | Full leaves nothing off, so there is nothing to keep. |
+| `trim.group_note` | {summary}. About {size} installed. |
+| `trim.checked_at_build` | Some groups need the kit's optional parts. No kit is cached, so they are checked when you build. |
+| `trim.kit_lacks` | Not available: the kit lacks {feature}. |
+| `trim.kit_skips` | Not left off: the kit lacks {feature}, so the profile skips this group. |
+| `trim.addon_stays` | Stays on this disc: without it, Setup would ask to download it when someone installs by hand. A remix for the v86 target can leave it off. |
+| `trim.files_set` | Paths set in remix.toml: {count} |
+| `trim.files_note` | Expert paths are edited in remix.toml; this screen does not change them. |
+| `trim.summary_iso` | Disc: same size · Installed: about {installed} smaller |
+| `trim.summary_v86` | Image parts: about {parts} smaller |
+| `trim.summary_none` | Nothing is left off. |
+| `trim.summary_stays` | Staying on this disc: {groups} |
 
 ### S6 Boot and branding
 
@@ -919,7 +949,7 @@ What `apps/remix-app` draws today, where it is not the wireframe above.
 - **S2.** The schemes are the schema's ten, in two columns (dark, then light). The display size is shown, not edited: the recipe has no key for it. Open full size is not built. Icon size, hide icons and linear mouse appear when the schema has the key (`desktop.*`, RMX-207).
 - **S3.** The disc's own wallpapers cannot be listed without a kit, so the screen says so and the default is chosen by name; select all and none, replace stock and the live-environment switch are keys the recipe no longer has. Your wallpapers are listed with a thumbnail. A PNG, JPEG or BMP can be added; the app converts it with `remix-preview` exactly as `remix add wallpaper` does (1024 × 768, placed by `wallpapers.fit` on the scheme's desktop colour), so the folder is the command line's byte for byte. Shortcut icons are listed, not changed: `remix-model` has no edit for an icon.
 - **S4.** Files go below the system drive (`Sunset\TOOL.EXE`), as `remix add file` takes them, so D1's "Put them in" is the folder after `C:\`. Add folder… adds every file under a folder, keeping its layout. Programs at logon are two fields and a button on the tab, not a dialog. Add component… is D1 with no files.
-- **S5.** There is no trim key, so nothing here edits the recipe; the screen shows the profile and Add list off, with the reason.
+- **S5.** Built as the section above describes, from the schema's `trim` object. Two columns, Also remove and Keep, each group with the engine's summary and installed size. The sizes in the summary line are decimal (`74.6 MB`), not the engine's rounded `75 MB`. "Add list…" is gone. The verify report's `trim` object is not shown on S9 (the app reads only the receipt and the payload manifest). A group with a missing kit feature is not drawn in a screenshot yet (no kit in the runs): the logic is in `remix-model`'s tests and the app's edit tests.
 - **S6.** The boot menu is one name inside `ReactOS (…)` (`boot.media_title`); regional formats are a note, because the recipe has no key. Time zone is a text field.
 - **D1 to D3.** D3 has no Description or Window: the recipe's shortcut has no place for them yet. D2 lists what `remix --json check` says a build would download and starts the build on its yes.
 - **S7.** Four tabs, read in-process from the recipe, the kit (`inventory.json`, `sources.json`) and the cache; the kit is found in the work folder (`kits/<disc sha256>.tar`) or named by the folder, and without one the tabs say the base's components and the sources are listed once a build has made it. "Declare…" opens D1 and is journalled as `remix licences declare PATH --component ID` (and `remix add component` for a new one); ticking a source is `remix licences include ID` or `exclude ID`. "Fetch chosen…" opens D6 (each file, its size and host, the total, where they are kept) and, on a yes, runs `remix --json licences fetch --yes ID…`; the progress bar and Cancel fetch show on the Sources tab, not in D6, and the free space after is not shown because the app cannot ask for it (`remix` refuses with `disk.space` first). Credits and source statement previews, "Hide" and "Add contact" on a warning are not built; a warning shows its subject and the checker's sentence.
