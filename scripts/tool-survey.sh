@@ -33,7 +33,14 @@ if [ "$HOST" = build-cdrtools ]; then # build-cdrtools PREFIX: the same 3.02a09 
 	curl -fsSL --retry 3 -o "$src/cdrtools.tar.bz2" "$url" || exit 1
 	{ echo "$url"; if command -v sha256sum >/dev/null; then sha256sum "$src/cdrtools.tar.bz2"; else shasum -a 256 "$src/cdrtools.tar.bz2"; fi; } >"$OUT/source.txt"
 	tar -xjf "$src/cdrtools.tar.bz2" -C "$src" && cd "$src/cdrtools-3.02" || exit 1
-	make -s CCOM=gcc COPTX="-std=gnu89 -w" INS_BASE="$OUT" DEFINSUSR="$(id -un)" DEFINSGRP="$(id -gn)" install >"$OUT/build.log" 2>&1
+	extra=()
+	case "$(uname -s)" in # the rules know "cygwin32_nt", not the version-suffixed uname, and no x86_64 flavour of it
+	CYGWIN* | MSYS* | MINGW*)
+		extra=(OSNAME=cygwin32_nt)
+		for kind in gcc cc; do cp "RULES/i686-cygwin32_nt-$kind.rul" "RULES/x86_64-cygwin32_nt-$kind.rul"; done
+		sed -i 's/-mwin32//' RULES/*cygwin32_nt-gcc.rul ;;
+	esac
+	make -s CCOM=gcc COPTX="-std=gnu89 -w" INS_BASE="$OUT" DEFINSUSR="$(id -un)" DEFINSGRP="$(id -gn)" "${extra[@]+"${extra[@]}"}" install >"$OUT/build.log" 2>&1
 	ls "$OUT"/bin/mkisofs* >/dev/null 2>&1 || { tail -30 "$OUT/build.log" >&2; exit 1; }
 	exit 0
 fi
@@ -53,6 +60,7 @@ if [ -z "$PY" ]; then
 		if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import socket' >/dev/null 2>&1; then PY="$candidate" && break; fi
 	done
 fi
+if [ -n "$PY" ] && have cygpath && [ "${PY#*\\}" != "$PY" ]; then PY="$(cygpath -u "$PY")"; fi
 py() { "$PY" "$HELPER" "$@" | tr -d '\r'; }
 
 want() { case "$ONLY" in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
@@ -107,18 +115,20 @@ closure() { # EXE: the non-system libraries it loads, as "N bytes"
 
 provenance() { # EXE
 	local real owner
-	if have pacman && owner="$(pacman -Qo "$1" 2>/dev/null)"; then echo "pacman: ${owner#* is owned by }"
-	elif have cygcheck && owner="$(cygcheck -f "$(cygpath -u "$1")" 2>/dev/null)"; then echo "cygwin: $owner"
+	local file="$1"
+	[ -f "$1.exe" ] && file="$1.exe"
+	if have pacman && owner="$(pacman -Qo "$file" 2>/dev/null)"; then echo "pacman: ${owner#* is owned by }"
+	elif have dpkg && owner="$(dpkg -S "$file" 2>/dev/null)"; then echo "dpkg: ${owner%%:*}"
+	elif have cygcheck && owner="$(cygcheck -f "$(cygpath -u "$file")" 2>/dev/null)"; then echo "cygwin: $owner"
 	elif have brew && real="$(readlink -f "$1" 2>/dev/null)" && [ "${real#*/Cellar/}" != "$real" ]; then echo "homebrew: ${real#*/Cellar/}" | cut -d/ -f1-2
 	else echo "path: $1"; fi
 }
 
-version_of() {
-	case "$1" in
-	xorriso | mkisofs | qemu-system-i386) "$1" -version 2>&1 | head -1 ;;
-	mformat | mdir) "$1" -V 2>&1 | head -1 ;;
-	*) "$1" --version 2>&1 | head -1 ;;
-	esac
+version_of() { # the first line, read from a file: a pipe closed early can hang QEMU on Windows
+	local flag=--version file="$W/version.txt"
+	case "$1" in xorriso | mkisofs | genisoimage | qemu-system-*) flag=-version ;; mformat | mdir) flag=-V ;; esac
+	"$1" "$flag" >"$file" 2>&1 </dev/null
+	head -1 "$file"
 }
 
 # Fixture tree: the synthetic fork, with a fixed stand-in for reactos.cab, every time set to the epoch.
@@ -127,7 +137,7 @@ cp -R "$FIXTURE" "$TREE"
 printf 'MSCF stand-in for the cabinet\n' >"$TREE/i386/reactos.cab"
 py fixtimes "$TREE" "$EPOCH"
 
-rec host "$HOST" info "source=$SOURCE uname=$(uname -srm) bash=$BASH_VERSION python=${PY:-none} cygpath=$(have cygpath && echo yes || echo no)"
+rec host "$HOST" info "source=$SOURCE uname=$(uname -srm) bash=$BASH_VERSION python=${PY:-none} cygpath=$(have cygpath && echo yes || echo no) python-af-unix=$("$PY" -c 'import socket; print(hasattr(socket, "AF_UNIX"))' 2>&1 | tr -d '\r')"
 
 if want inventory; then
 	for name in xorriso mkisofs genisoimage gcab cabextract mformat mmd mcopy mdir mtype zstd qemu-system-i386 qemu-img; do
@@ -142,7 +152,7 @@ fi
 writer_kind() { # PATH
 	local text
 	text="$("$1" -version 2>&1 | head -1)"
-	case "$text" in xorriso*) echo xorriso ;; mkisofs\ 3.*) echo cdrtools ;; *) echo cdrkit ;; esac
+	case "$text" in *xorriso*) echo xorriso ;; mkisofs\ 3.*) echo cdrtools ;; *) echo cdrkit ;; esac
 }
 
 wcmd() { # KIND PATH OUT SORT LIST: the engine's writer_command (isowrite.py)
@@ -162,7 +172,7 @@ disc_reads() { # LABEL ISO: the engine's xorriso reads (isoread.py, probe.py)
 	local label="$1" iso="$2" tree="$W/extract-$1"
 	if have xorriso; then
 		run "extract-$label" xorriso -osirrox on -indev "$iso" -extract / "$tree"
-		rec iso-read "$label" "extract rc=$RC" "files=$(find "$tree" -type f 2>/dev/null | wc -l | tr -d ' ') $(tail_of "extract-$label" 200)"
+		rec iso-read "$label" "extract rc=$RC" "files=$(find "$tree" -type f 2>/dev/null | wc -l | tr -d ' ')$([ "$RC" = 0 ] || tail_of "extract-$label" 200)"
 		[ -d "$tree" ] && (cd "$tree" && find . -type f | LC_ALL=C sort | while read -r f; do echo "$(sha "$f")  $f"; done) >"$OUT/files/tree-$label.sha256"
 		run "pvd-$label" xorriso -indev "$iso" -pvd_info -report_el_torito plain -find / -type f
 		rec iso-read "$label" "pvd rc=$RC" "volume=$(grep -m1 'Volume Id' "$OUT/logs/pvd-$label.out") boot=$(grep -c -i 'El Torito' "$OUT/logs/pvd-$label.out") $(grep -m1 -i 'boot img' "$OUT/logs/pvd-$label.out")"
@@ -242,17 +252,21 @@ if want cab; then
 		# fakedisc.py make_cabinet: -n and full paths
 		run gcab-fakedisc gcab -c -z -n "$W/fake.cab" "$CAB/hello.txt" "$CAB/world.txt"
 		rec cab-write gcab "fakedisc form rc=$RC" "$( [ "$RC" = 0 ] && echo "bytes=$(wc -c <"$W/fake.cab") sha256=$(sha "$W/fake.cab")" || tail_of gcab-fakedisc)"
-		cp "$W/remix.cab" "$OUT/files/remix.cab" 2>/dev/null
+		(cd "$CAB" && run gcab-nodashes gcab -c -z "$W/nodashes.cab" hello.txt world.txt)
+		rec cab-write gcab "engine form without -- rc=$RC" "$( [ "$RC" = 0 ] && echo "sha256=$(sha "$W/nodashes.cab")" || tail_of gcab-nodashes)"
+		cp "$W/fake.cab" "$OUT/files/remix.cab" 2>/dev/null
 	fi
 	if have cabextract; then
-		cab="${REFERENCE_CAB:-$W/remix.cab}"
-		[ -f "$cab" ] || cab="$OUT/files/remix.cab"
+		cab="$W/fake.cab"
 		run cabextract-l cabextract -l "$cab"
 		rec cab-read cabextract "-l rc=$RC" "$(grep -c '|' "$OUT/logs/cabextract-l.out") lines: $(grep -m2 'hello\|world' "$OUT/logs/cabextract-l.out")"
 		run cabextract-p cabextract -q -p "$cab"
 		rec cab-read cabextract "-q -p rc=$RC" "sha256=$(sha "$OUT/logs/cabextract-p.out") (expected $(printf 'hello\nworld\n' >"$W/exp.txt"; sha "$W/exp.txt"))"
 		run cabextract-f cabextract -q -p -F hello.txt "$cab"
-		rec cab-read cabextract "-q -p -F rc=$RC" "$(tr -d '\r' <"$OUT/logs/cabextract-f.out" | head -c 40)"
+		rec cab-read cabextract "-q -p -F rc=$RC" "sha256=$(sha "$OUT/logs/cabextract-f.out") (expected $(printf 'hello\n' >"$W/exp1.txt"; sha "$W/exp1.txt"))"
+		mkdir -p "$W/cabout"
+		run cabextract-d cabextract -q -d "$W/cabout" "$cab"
+		rec cab-read cabextract "-q -d DIR rc=$RC" "hello.txt sha256=$(sha "$W/cabout/hello.txt" 2>/dev/null) (expected $(sha "$W/exp1.txt"))"
 	fi
 fi
 
@@ -276,7 +290,11 @@ if want mtools && have mformat; then
 		run "mtype-$style" mtype -i "$spec" ::/a/b/hello.txt
 		rtype=$RC
 		run "mcopy-out-$style" mcopy -n -i "$spec" ::/a/b/hello.txt "$W/out-$style.txt"
-		rec mtools "ops/$style" "mmd=ok mcopy-in rc=$rin mdir rc=$rdir mtype rc=$rtype mcopy-out rc=$RC" "mdir=[$(tr -d '\r' <"$OUT/logs/mdir-$style.out" | tr '\n' ' ')] mtype sha256=$(sha "$OUT/logs/mtype-$style.out") copy-out sha256=$(sha "$W/out-$style.txt" 2>/dev/null)"
+		rout=$RC
+		mkdir -p "$W/rel-$style"
+		(cd "$W/rel-$style" && run "mcopy-rel-$style" mcopy -n -i "$spec" ::/a/b/hello.txt hello.txt)
+		rec mtools "mcopy-relative-destination/$style" "rc=$RC" "copied=$([ -f "$W/rel-$style/hello.txt" ] && echo yes || echo no) $([ "$RC" = 0 ] || tail_of "mcopy-rel-$style" 200)"
+		rec mtools "ops/$style" "mmd=ok mcopy-in rc=$rin mdir rc=$rdir mtype rc=$rtype mcopy-out(absolute destination) rc=$rout" "mdir=[$(tr -d '\r' <"$OUT/logs/mdir-$style.out" | tr '\n' ' ')] mtype sha256=$(sha "$OUT/logs/mtype-$style.out") copy-out sha256=$(sha "$W/out-$style.txt" 2>/dev/null)"
 	done
 fi
 
@@ -298,6 +316,10 @@ if want qemu && have qemu-system-i386; then
 	rec qemu version "rc=$RC" "$(head -1 "$OUT/logs/qemu-version.out")"
 	run qemu-accel qemu-system-i386 -accel help
 	rec qemu accel-help "rc=$RC" "$(tr '\n' ' ' <"$OUT/logs/qemu-accel.out")"
+	if have qemu-system-x86_64; then
+		run qemu-accel64 qemu-system-x86_64 -accel help
+		rec qemu accel-help-x86_64 "rc=$RC" "$(tr '\n' ' ' <"$OUT/logs/qemu-accel64.out")"
+	fi
 	run qemu-machine qemu-system-i386 -machine help
 	rec qemu machine-pc "rc=$RC" "$(grep -c '^pc ' "$OUT/logs/qemu-machine.out") pc lines; $(grep -m1 '^pc ' "$OUT/logs/qemu-machine.out")"
 	run qemu-cpu qemu-system-i386 -cpu help
@@ -344,7 +366,7 @@ if want path; then
 	fi
 	if have mcopy && [ -n "${spec:-}" ]; then
 		mkdir -p "$deep/mcopy"
-		run deep-mcopy mcopy -n -i "$spec" ::/a/b/hello.txt "$deep/mcopy/hello.txt"
+		(cd "$deep/mcopy" && run deep-mcopy mcopy -n -i "$spec" ::/a/b/hello.txt hello.txt)
 		rec path-mtools mcopy "rc=$RC" "copied=$([ -f "$deep/mcopy/hello.txt" ] && echo yes || echo no) $(tail_of deep-mcopy 200)"
 	fi
 fi

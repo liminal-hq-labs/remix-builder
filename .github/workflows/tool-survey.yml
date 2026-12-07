@@ -90,6 +90,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Find the runner's own Python (the MinGW one has no AF_UNIX sockets)
+        shell: pwsh
+        run: '"SURVEY_PY=$((Get-Command python).Source)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV'
+
       - name: Set up MSYS2
         uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
         with:
@@ -102,7 +106,7 @@ jobs:
         shell: msys2 {0}
         run: |
           mkdir -p survey-out
-          pacman -Ss xorriso libisoburn cdrtools cdrkit genisoimage mtools cabextract gcab zstd qemu | grep -E '^[a-z]' >survey-out/pacman-search.txt || true
+          for term in xorriso libisoburn cdrtools cdrkit genisoimage mtools cabextract gcab zstd qemu; do pacman -Ss "$term" || true; done | grep -E '^[a-z]' >survey-out/pacman-search.txt || true
           for pkg in xorriso libisoburn mtools cabextract gcab zstd cdrtools cdrkit genisoimage libgcab qemu; do
             for name in "$pkg" "mingw-w64-ucrt-x86_64-$pkg"; do
               if pacman -S --noconfirm --needed "$name" >>survey-out/pacman-install.log 2>&1; then echo "installed $name"; else echo "not installed: $name"; fi
@@ -115,7 +119,7 @@ jobs:
         continue-on-error: true
         shell: msys2 {0}
         run: |
-          PATH="/usr/bin:$PATH" bash scripts/tool-survey.sh build-cdrtools /tmp/cdrtools-msys || { mkdir -p survey-out; cp /tmp/cdrtools-msys/build.log survey-out/cdrtools-msys-build.log; exit 1; }
+          MSYSTEM=MSYS PATH="/usr/bin:$PATH" bash scripts/tool-survey.sh build-cdrtools /tmp/cdrtools-msys || { mkdir -p survey-out; cp /tmp/cdrtools-msys/build.log survey-out/cdrtools-msys-build.log; exit 1; }
           cp /tmp/cdrtools-msys/source.txt survey-out/cdrtools-source.txt
 
       - name: Download the upstream zstd build
@@ -166,6 +170,10 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+
+      - name: Find the runner's own Python (the MinGW one has no AF_UNIX sockets)
+        shell: pwsh
+        run: '"SURVEY_PY=$((Get-Command python).Source)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV'
 
       - name: Set up Cygwin, the build tools
         uses: cygwin/cygwin-install-action@5a1b0cd107181fa6bb6bf3f90d500f4fb3132f18 # v7.0.0
@@ -266,7 +274,12 @@ jobs:
           "--- shortcuts" | Out-File -Append survey-out/install.txt
           Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter '*QEMU*' -ErrorAction SilentlyContinue | Select-Object FullName | Out-File -Append survey-out/install.txt
 
+      - name: Find the runner's own Python
+        shell: pwsh
+        run: '"SURVEY_PY=$((Get-Command python).Source)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV'
+
       - name: Survey the installed QEMU
+        timeout-minutes: 8
         run: |
           SURVEY_SOURCE="Stefan Weil installer, /S /D=C:\\qemu-official" SURVEY_ONLY="inventory qemu" PATH="/c/qemu-official:$PATH" \
             bash scripts/tool-survey.sh windows survey-out/qemu-installer
@@ -326,16 +339,11 @@ jobs:
           done
           true
 
-      - name: Build cdrtools 3.02a09 from source
-        continue-on-error: true
-        run: bash scripts/tool-survey.sh build-cdrtools "$RUNNER_TEMP/cdrtools"
-
       - name: Survey
         env:
           SURVEY_SOURCE: Homebrew bottles
           SURVEY_HOST: macos-${{ matrix.name }}
         run: |
-          if [ -x "$RUNNER_TEMP/cdrtools/bin/mkisofs" ]; then export SURVEY_CDRTOOLS="$RUNNER_TEMP/cdrtools/bin/mkisofs"; cp "$RUNNER_TEMP/cdrtools/source.txt" survey-out/cdrtools-source.txt; fi
           bash scripts/tool-survey.sh "$SURVEY_HOST" survey-out/macos
 
       - name: Upload the report
