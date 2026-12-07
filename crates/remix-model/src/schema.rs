@@ -142,6 +142,58 @@ pub fn split_key(key: &str) -> (Vec<&str>, &str) {
 	(parts, last)
 }
 
+/// A trim profile of the schema's top-level `trim` object.
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct TrimProfile {
+	/// `full` or `compact`.
+	pub id: String,
+	/// Its name.
+	#[serde(default)]
+	pub title: String,
+	/// One line for people.
+	#[serde(default)]
+	pub summary: String,
+	/// The groups it leaves off.
+	#[serde(default)]
+	pub groups: Vec<String>,
+}
+
+/// A user group of the schema's top-level `trim` object.
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct TrimGroup {
+	/// `games`, `gecko` and so on.
+	pub id: String,
+	/// Its name.
+	#[serde(default)]
+	pub title: String,
+	/// What it is, one line.
+	#[serde(default)]
+	pub summary: String,
+	/// The kit features it needs; a kit that lacks one cannot leave the group off.
+	#[serde(default)]
+	pub needs: Vec<String>,
+	/// An add-on Setup installs from its own installer (Gecko, WineVDM): see `docs/trim.md`.
+	#[serde(default)]
+	pub addon: bool,
+	/// What the group is worth on the installed system, in bytes.
+	#[serde(default)]
+	pub installed_bytes: u64,
+	/// What it is worth in the `v86` image's parts, in bytes.
+	#[serde(default)]
+	pub parts_bytes: u64,
+}
+
+/// The schema's top-level `trim` object (WP-RMX-14a): what the app lists.
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct TrimData {
+	/// The profiles, `full` first.
+	#[serde(default)]
+	pub profiles: Vec<TrimProfile>,
+	/// The user groups.
+	#[serde(default)]
+	pub groups: Vec<TrimGroup>,
+}
+
 #[derive(Deserialize)]
 struct Document {
 	schema: u32,
@@ -150,6 +202,8 @@ struct Document {
 	#[serde(default)]
 	base_kinds: Vec<String>,
 	keys: Vec<KeySpec>,
+	#[serde(default)]
+	trim: TrimData,
 }
 
 /// The recipe schema.
@@ -163,6 +217,8 @@ pub struct Schema {
 	pub base_kinds: Vec<String>,
 	/// Every key, in the canonical table order.
 	pub keys: Vec<KeySpec>,
+	/// The trim profiles and groups (empty for a schema from before WP-RMX-14a).
+	pub trim: TrimData,
 	sha256: String,
 }
 
@@ -193,6 +249,7 @@ impl Schema {
 			engine: document.engine,
 			base_kinds: document.base_kinds,
 			keys: document.keys,
+			trim: document.trim,
 			sha256: hex::encode(Sha256::digest(text.as_bytes())),
 		})
 	}
