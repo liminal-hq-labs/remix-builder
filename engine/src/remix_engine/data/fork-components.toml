@@ -1,5 +1,6 @@
 # The fork disc's licence components as a table, for a kit made without the fork's checkout: valid for the proxy disc (fork commit
-# 65534646eb6cc9f537c4d5b64d4a4278086bc17d). With a checkout, `inventory.py` reads the pins, licences and file lists from the fork
+# 65534646eb6cc9f537c4d5b64d4a4278086bc17d) and for the CI disc `afterglow-2db526c.iso` (fork PR #126; its Porchlight images are matched
+# by name). With a checkout, `inventory.py` reads the pins, licences and file lists from the fork
 # instead and says `"from": "checkout"`; this table says `"from": "table"`.
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
@@ -317,7 +318,22 @@ copyright = "2026 Liminal HQ, Scott Morris"
 repository = "liminal-hq-labs/afterglow-porchlight"
 commit = "75bb0765497700413e46c20589881c8ae9e91c74"
 paths = []
-match_names = ["AGPORCH.EXE", "afterglow-pointer-default.bmp", "afterglow-pointer-large.bmp", "afterglow-pointer-outline.bmp"]
+match_names = [
+	"AGPORCH.EXE",
+	"afterglow-pointer-default.bmp",
+	"afterglow-pointer-large.bmp",
+	"afterglow-pointer-outline.bmp",
+	"afterglow-preview-aurora.bmp",
+	"afterglow-preview-aurora-light.bmp",
+	"afterglow-preview-dusk.bmp",
+	"afterglow-preview-dusk-light.bmp",
+	"afterglow-preview-ember.bmp",
+	"afterglow-preview-ember-light.bmp",
+	"afterglow-preview-graphite.bmp",
+	"afterglow-preview-graphite-light.bmp",
+	"afterglow-preview-indigo.bmp",
+	"afterglow-preview-indigo-light.bmp",
+]
 credits = ["A separate program on the same disc; it contains no ReactOS code."]
 
 [[component]]
