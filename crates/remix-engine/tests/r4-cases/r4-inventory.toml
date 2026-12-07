@@ -1,0 +1,166 @@
+# WP-RMX-R4: `inventory` on the kit folder of the synthetic fork, on a kit the oracle made, with and without a remix and a fork checkout,
+# and on damaged kits.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r4_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared, `inventory.json`
+# included. The format is documented at the top of that file.
+
+[[case]]
+name = 'inventory-kit-alone'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+kit = 'folder'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-kit-and-sunset'
+argv = ['inventory', '--kit', '{kit}', '--dir', '{remix}', '--out', '{out}/inventory.json']
+kit = 'folder'
+remix = 'sunset'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-kit-and-minimal'
+argv = ['inventory', '--kit', '{kit}', '--dir', '{remix}', '--out', '{out}/inventory.json']
+kit = 'folder'
+remix = 'minimal'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-sunset-with-an-undeclared-file-and-a-destination-to-normalise'
+argv = ['inventory', '--kit', '{kit}', '--dir', '{remix}', '--out', '{out}/inventory.json']
+kit = 'folder'
+remix = 'sunset'
+append = '''
+[[files]]
+source = "files/Quill/QUILL32.EXE"
+destination = "C:\\Notes\\notes.exe"
+'''
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-a-remix-component-reuses-a-base-id'
+argv = ['inventory', '--kit', '{kit}', '--dir', '{remix}', '--out', '{out}/inventory.json']
+kit = 'folder'
+remix = 'minimal'
+append = '''
+[[components]]
+id = "reactos"
+licence = "MIT"
+'''
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-fork-checkout'
+argv = ['inventory', '--kit', '{kit}', '--fork', '{fork}', '--out', '{out}/inventory.json']
+kit = 'folder-fork'
+fork = 'inventory'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-fork-checkout-and-sunset'
+argv = ['inventory', '--kit', '{kit}', '--fork', '{fork}', '--dir', '{remix}', '--out', '{out}/inventory.json']
+kit = 'folder-fork'
+fork = 'inventory'
+remix = 'sunset'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-fork-checkout-without-the-commit'
+argv = ['inventory', '--kit', '{kit}', '--fork', '{fork}', '--out', '{out}/inventory.json']
+kit = 'folder-fork'
+fork = 'inventory'
+commit = '0000000000000000000000000000000000000000'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-fork-is-not-a-checkout'
+argv = ['inventory', '--kit', '{kit}', '--fork', '{out}', '--out', '{out}/inventory.json']
+kit = 'folder'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-of-a-kit-the-oracle-made'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+disc = 'fork'
+kit = 'built'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-of-a-kit-made-with-a-checkout'
+argv = ['inventory', '--kit', '{kit}', '--fork', '{fork}', '--out', '{out}/inventory.json']
+disc = 'fork'
+fork = 'readme'
+kit = 'built'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-a-kit-and-a-remix-for-another-disc'
+argv = ['inventory', '--kit', '{kit}', '--dir', '{remix}', '--out', '{out}/inventory.json']
+disc = 'fork'
+kit = 'built'
+remix = 'minimal'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-reads-the-trees-from-the-disc'
+argv = ['inventory', '--kit', '{kit}', '--iso', '{disc}', '--out', '{out}/inventory.json']
+disc = 'fork'
+kit = 'min'
+compare = ['exit', 'stdout', 'code', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-a-kit-with-no-trees-and-no-disc'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+kit = 'min'
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-no-such-kit'
+argv = ['inventory', '--kit', '{out}/gone.tar', '--out', '{out}/inventory.json']
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-damaged-kit-one-byte-changed'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+disc = 'fork'
+kit = { mode = 'byte' }
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-damaged-kit-without-sums'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+disc = 'fork'
+kit = { mode = 'no-sums' }
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-damaged-kit-wrong-schema'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+disc = 'fork'
+kit = { mode = 'schema' }
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-damaged-kit-not-a-tar'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+disc = 'fork'
+kit = { mode = 'text' }
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+[[case]]
+name = 'inventory-damaged-kit-empty-file'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+disc = 'fork'
+kit = { mode = 'empty' }
+compare = ['exit', 'stdout', 'stderr', 'file:inventory.json']
+
+# A tar cut short makes the oracle raise `tarfile.ReadError` with a traceback, which is not an engine error: only the exit status is
+# compared.
+[[case]]
+name = 'inventory-damaged-kit-cut-short'
+argv = ['inventory', '--kit', '{kit}', '--out', '{out}/inventory.json']
+disc = 'fork'
+kit = { mode = 'truncated' }
+compare = ['exit']

@@ -559,7 +559,9 @@ impl PrivateVm {
 			if !self.running()? {
 				// A machine that made its monitor and ended at once did start (the guest's own quick exit is the caller's to
 				// judge); one that never made it did not.
-				if self.socket_path.exists() {
+				// (`Path::exists` does not see an `AF_UNIX` socket file on Windows, so a machine that ended without a word counts
+				// as started there too; one that said why it could not start did not.)
+				if self.socket_path.exists() || self.error_text() == "no output" {
 					break;
 				}
 				return Err(failed(format!("QEMU did not start: {}", self.error_text())));

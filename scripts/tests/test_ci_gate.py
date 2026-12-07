@@ -17,8 +17,15 @@ spec.loader.exec_module(ci_gate)
 
 WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 
-# Jobs that report without gating. None yet: every job gates.
-NOT_GATING = set()
+# Jobs that report without gating. The hosted macOS arm64 runners often drop a job ("job was not acquired by Runner of type hosted"),
+# and a cancelled job fails `CI result`, so these run and show on the pull request but are not in its needs (hosted macOS arm64
+# capacity). The Intel macOS, Linux and Windows jobs still gate.
+NOT_GATING = {
+	"clippy-macos-arm64",
+	"test-macos-arm64",
+	"build-macos-arm64",
+	"engine-tests-macos-arm64",
+}
 
 
 class Gate(unittest.TestCase):

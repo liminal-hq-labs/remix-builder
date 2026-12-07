@@ -181,6 +181,12 @@ fn quill_tryme_copies_its_placeholder_files_and_targets_v86() {
 	for path in named {
 		assert!(folder.join(path).is_file(), "{path} was not copied");
 	}
+	// The first-logon file drops the language indicator and Porchlight's autostart helper from the first user's `Run` key.
+	let logon = std::fs::read_to_string(folder.join("reg/quill-state-size-logon.reg")).unwrap();
+	assert!(
+		logon.contains("[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]")
+	);
+	assert!(logon.contains("\"kbswitch.exe\"=-") && logon.contains("\"AfterglowPorchlight\"=-"));
 }
 
 /// Every dotted key (and array-table field) in `value`, with the array tables as one key.
