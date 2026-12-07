@@ -1,6 +1,6 @@
 # Quill state size: changes the lead or the engine's owner still has to make
 
-Integrated: the `logon_files` change is applied (RMX-255 to RMX-257) and the rows are in docs/decisions.md; the two `HKCU` `Run` values and the ordered dither for Quill's `quillify.py` are follow-ups in docs/progress.md.
+Integrated: the `logon_files` change is applied (RMX-255 to RMX-257) and the rows are in docs/decisions.md; the two `HKCU` `Run` values are a follow-up in docs/progress. The ordered dither for Quill's `quillify.py` is superseded: the owner chose Quill's own wallpaper ([FULL-QUALITY-WALLPAPER-DECISION-ROWS.md](FULL-QUALITY-WALLPAPER-DECISION-ROWS.md)), and Quill reverted its copy.
 
 The state work ([docs/quill.md](../../quill.md), "State size") shrank the first visit from 17.68 MB to 16.31 MB with files in the pattern and a script. The last 0.35 MB needs one engine change, written and tested here but not applied: `engine/src` was not touched.
 
@@ -47,7 +47,7 @@ Not in the patch, and why: deleting the two `HKCU` `Run` values (`kbswitch.exe`,
 
 ## For Quill
 
-- `site/try-reactos/guest/quillify.py` could take `--dither ordered` (the 8 x 8 Bayer matrix on the 16-bit scaled picture, `scripts/quill-wallpaper.py` here is the working code), and `qagrr/build-with-rl.sh` could use it: the random dither of one level is 1.0 MB of every first visit, twice over in the guest's memory, and the ordered one looks the same on screen.
+- Superseded: an ordered dither for `site/try-reactos/guest/quillify.py` (measured at -1.0 MB, not adopted: owner decision). `scripts/quill-wallpaper.py` is gone and the wallpaper is Quill's own.
 - Nothing else: `build-state.sh` already uses `zstd -22 --ultra`, and the memory-fill step and `ram=` gave nothing on this image.
 
 ## For the lead

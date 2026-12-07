@@ -54,7 +54,7 @@ Quill's own script fills three folders from its build before each build:
 |---|---|---|
 | `files/Quill/` | The 11 Quill files and 7 host-link files above, under exactly these names | `files` entries, destination `C:\Quill\NAME` |
 | `files/system32/` | `AGQUILL.SCR` | `files` entry, destination `C:\ReactOS\system32\AGQUILL.SCR` |
-| `wallpapers/` | `quill-afterglow.bmp`, an uncompressed 24-bit BMP, with an ordered dither (`scripts/quill-wallpaper.py`; [State size](#state-size)) | `[[wallpapers.extra]]` "Quill Afterglow", also `wallpapers.default` |
+| `wallpapers/` | `quill-afterglow.bmp`, an uncompressed 24-bit BMP, made by Quill's own `quillify.py --dither 1` (`build-with-remix.sh`; [State size](#state-size)) | `[[wallpapers.extra]]` "Quill Afterglow", also `wallpapers.default` |
 | `reg/` | `quill-errors.reg`, which turns error reporting off (`quill-state-size.reg` and `quill-state-size-logon.reg` ship in the pattern itself) | `[registry] files` and `[registry] logon_files` |
 | `licences/<id>/` | `LICENSE-APACHE` and `LICENSE-MIT` for `quill`, `v86-host-link` and `ghostwriter` | `[[components]]` |
 
@@ -277,7 +277,7 @@ The brief's budget for the first visit (under 20 MB) holds, and the parts are we
 
 Run on 2026-12-06 with the same disc, kit, Quill commit (`52874c2c`, programs built from a clone) and harness as the trim measurement, on the trimmed image, to find what shrinks the saved state. The state is a snapshot of the guest's memory: it stores 22,660 pages (92.9 MB, the pages that are not zero) of the 256 MB, 104 MB with the devices, and `zstd -22` takes that to 14.9 MB. Matching every page of a variant state to the files on the installed disk shows where the bytes are: pages that hold file content (the code of DLLs, programs and drivers, the registry hives, fonts), 47 MB, cost about 10.6 MB compressed; the rest (heaps, pools, bitmaps), 35 MB, costs 2.6 MB. So the floor is the code the desktop has loaded; the levers below trim what is loaded and what is noise.
 
-Each row is a state built from the same parts (or from the same installed disk with one change made to a copy of it) and compressed the way Quill's `build-state.sh` does, `zstd -22 --ultra`. Two builds of the same parts differ by 4 KB, and the unchanged control built with the changed ones was 14,912,721, 14,916,721 and 14,935,940 bytes, so a change under about 0.05 MB is noise.
+The rows measured with the ordered dither are history: the owner chose Quill's own wallpaper (RMX-290), so those rows are not adopted and their baselines (13.2 to 13.9 MB) are 1.02 MB below the landed image's. Each row is a state built from the same parts (or from the same installed disk with one change made to a copy of it) and compressed the way Quill's `build-state.sh` does, `zstd -22 --ultra`. Two builds of the same parts differ by 4 KB, and the unchanged control built with the changed ones was 14,912,721, 14,916,721 and 14,935,940 bytes, so a change under about 0.05 MB is noise.
 
 | Lever | State (bytes) | Change | Landed |
 |---|---:|---:|---|
@@ -285,9 +285,9 @@ Each row is a state built from the same parts (or from the same installed disk w
 | (a) compression: `-19` / `-3` instead of `-22 --ultra` | 17,481,648 / 23,917,515 | +2.6 / +9.0 MB | No: `build-state.sh` already uses `-22 --ultra`, as the old remix did. `--long=27` and the `hlog`, `clog`, `slog`, `mml` settings give the same size (within 0.001 MB) |
 | (b) memory-fill step (`--zero`, `MEMFILL.EXE` run before the save) | 15,044,181 | +0.13 MB | No: it makes it larger. Free pages are not the cost |
 | (c) guest memory `ram=192` / `ram=128` | 14,865,959 / 14,870,565 | -0.05 MB | No: noise, and the page's default would have to change with it. `vga=4` is the same (-0.03 MB) |
-| (d) wallpaper with an ordered dither instead of Quill's random one | 13,912,601 | **-1.02 MB** | Yes |
-| (d) wallpaper with no dither (it bands) | 13,814,103 | -1.10 MB | No: the gradient bands |
-| (d) twelve services off (on top of the wallpaper) | 13,495,308 against 13,912,601 | -0.42 MB | Yes: nine by `.reg` under `files`, the other three (`DHCP`, `Dnscache`, `W32Time`) under `logon_files` |
+| (d) wallpaper with an ordered dither instead of Quill's random one | 13,912,601 | **-1.02 MB** | No: measured, not adopted: owner decision. The wallpaper is Quill's own, with its seeded random dither |
+| (d) wallpaper with no dither (it bands) | 13,814,103 | -1.10 MB | No: measured, not adopted: the gradient bands |
+| (d) twelve services off (on top of the ordered wallpaper) | 13,495,308 against 13,912,601 | -0.42 MB | Yes: nine by `.reg` under `files`, the other three (`DHCP`, `Dnscache`, `W32Time`) under `logon_files` |
 | (d) `kbswitch.exe` and `AfterglowPorchlight` `Run` values deleted | 13,766,124 against 13,912,601 | -0.15 MB | No: Setup writes them after the install, and the first-logon check looks at the Default User hive (`logon_files` would write the Administrator's hive instead) |
 | (e) quick launch bar off (`ShowQuickLaunch` = 0; the target has none) | 13,195,574 against 13,371,402 | -0.18 MB | Yes |
 | (d) Source Sans Pro (four fonts, nothing names them) not registered | 13,000,913 against 13,195,574 | -0.20 MB | Yes, under `logon_files` |
@@ -300,15 +300,18 @@ Each row is a state built from the same parts (or from the same installed disk w
 | (d) no sound card at all (the page already supports a state made without it) | 13,344,553 against 13,536,659 | -0.19 MB | No: sound stays; not worth losing it |
 | (f) pagefile, `PagedPoolSize` | not tried | | There is no paging at 256 MB and the state holds RAM, not the pagefile |
 
-Landed, in `patterns/quill-tryme/reg/quill-state-size.reg`, `patterns/quill-tryme/reg/quill-state-size-logon.reg` and `scripts/quill-wallpaper.py`: the ordered dither, nine services (`Browser`, `Schedule`, `Seclogon`, `Spooler`, `WlanSvc`, `lanmanserver`, `lanmanworkstation`, `winmgmt`, `wuauserv`), the quick launch bar, and, under `[registry] logon_files` (Setup rewrites these after the registry INF: `DHCP`, `Dnscache` and `W32Time` come back as 2, and the fonts' registry values are written later, so the first logon sets them again), those three services and the four Source Sans Pro fonts. `build-with-remix.sh --wallpaper-dither random` makes Quill's own wallpaper again.
+Landed, in `patterns/quill-tryme/reg/quill-state-size.reg` and `patterns/quill-tryme/reg/quill-state-size-logon.reg`: nine services (`Browser`, `Schedule`, `Seclogon`, `Spooler`, `WlanSvc`, `lanmanserver`, `lanmanworkstation`, `winmgmt`, `wuauserv`), the quick launch bar, and, under `[registry] logon_files` (Setup rewrites these after the registry INF: `DHCP`, `Dnscache` and `W32Time` come back as 2, and the fonts' registry values are written later, so the first logon sets them again), those three services and the four Source Sans Pro fonts. The wallpaper is Quill's own, from `quillify.py --dither 1` as Quill's `prepare-afterglow.sh` makes it: the ordered dither was measured and not adopted (owner decision, RMX-290), and `build-with-remix.sh` has no dither option (its `--wallpaper-dither` flag and `scripts/quill-wallpaper.py` are gone; a breaking change to that script's command line).
 
 | Final configuration | State | First visit to a live desktop (three runs, identical) | Quill's checks |
 |---|---:|---:|---|
 | Before (trimmed image, Quill's wallpaper) | 14,912,721 | 17,681,780 (17 requests) | `check-state.sh` pass |
-| Before `logon_files` (ordered wallpaper, nine services, no quick launch) | 13,536,533 | 16,305,592 | `check-state.sh` pass, `check-clean.ts` pass, `check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30 (as on the untrimmed image), `stage-web.py --check` pass |
-| **With `logon_files`** (three more services, Source Sans Pro), built and measured | **13,167,461** | **15,936,462** | `check-state.sh` pass (three runs), `check-clean.ts` pass, `check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30 (the same failures as before), `stage-web.py --check` pass |
+| Ordered wallpaper, nine services, no quick launch (measured, not adopted) | 13,536,533 | 16,305,592 | `check-state.sh` pass, `check-clean.ts` pass, `check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30 (as on the untrimmed image), `stage-web.py --check` pass |
+| Ordered wallpaper with `logon_files` (measured, not adopted) | 13,167,461 | 15,936,462 | the same checks, `check-state.sh` three runs |
+| **Quill's own wallpaper with `logon_files`** (landed), built and measured on Quill `fa30e237` | **14,191,407** | **16,960,408** (28 requests) | `check-state.sh` pass (three runs, `failures: []`), `check-clean.ts` pass, `check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30 (the same failures as before), `stage-web.py --check` pass |
 
-The page, the emulator and the BIOS are 2,769,001 bytes of every first visit and are not the state's. The parts a session fetches after the desktop are unchanged (13.4 MB). The first visit moved from 17.68 MB to 16.31 MB with the `.reg` file and the wallpaper, and to 15.94 MB with `logon_files`, which puts it inside the owner's 14 to 16 MB. Taking every row above that was measured and not landed (the two other fonts, `EventLog`, the network drivers) would reach about 12.7 MB of state and 15.4 MB, which is the floor found: the rest is the code the desktop has loaded. What it does not show: a real network (the harness is local and unthrottled, and a host that compresses the emulator's files would lower the 2.77 MB), and Quill's print path beyond the dialog opening with the spooler off.
+The page, the emulator and the BIOS are 2,769,001 bytes of every first visit and are not the state's. The parts a session fetches after the desktop are unchanged (13.4 MB). The first visit moved from 17.68 MB to 16.96 MB with the `.reg` file, the quick launch bar and `logon_files`. That is 0.96 MB over the owner's 14 to 16 MB, and 1.02 MB more than with the ordered wallpaper, which is what the dither was worth: the owner chose Quill's own wallpaper, so the gap is open (RMX-292).
+
+Levers measured above and not used, none touching the wallpaper: the two `Run` values (-0.15 MB, needs a `reg load` of the Default User hive at the first logon), FreeSans and `Fixedsys Excelsior` unregistered (about -0.17 MB, but FreeSans is the `System` font substitute), `EventLog` off (-0.06 MB), `Tcpip`, `Afd`, `Netio` and `Ndisuio` off (-0.08 MB, untested without a network stack), and no sound card (-0.19 MB). Together they are at most about 0.65 MB, which gives about 16.3 MB: not enough on their own. The 2.77 MB of the page, the emulator and the BIOS is the other place to look (a host that compresses the emulator's files would lower it). What it does not show: a real network (the harness is local and unthrottled), and Quill's print path beyond the dialog opening with the spooler off.
 
 ## What the v86 target still needs
 
@@ -319,7 +322,7 @@ Still owed:
 1. **`[install]` answers on a `public` remix** (the computer name `QUILLDEMO`, the owner "Quill demo"): the pattern still leaves them out, and the guest shows `MYCOMPUTERNAME` as its domain. A WP-RMX-1 change or an owner decision.
 2. **`welcome.tour = "menu"`** is still refused by a kit without Porchlight; on the fork's kit (which has it) the tour does not open, as the cold-boot picture shows.
 3. **The sound card's registry values** (`ac97-record-mic`, `ac97-volume-control`): not added; the state's sound card registered and no sound was played.
-4. **Size.** Done by the trim (WP-RMX-14a) and the [state size](#state-size) work: parts 53.1 MB against 80 MB, first visit 15.94 MB with `[registry] logon_files` (evidence in `~/Documents/Liminal HQ/Remix builder/Quill state size/final/`).
+4. **Size.** Done by the trim (WP-RMX-14a) and the [state size](#state-size) work: parts 53.1 MB against 80 MB, first visit 16.96 MB with `[registry] logon_files` and Quill's own wallpaper (evidence in `~/Documents/Liminal HQ/Remix builder/Quill state size/full-quality/`; 15.94 MB with the ordered dither, not adopted).
 5. **Quill's own pull requests** ([What Quill changes](#what-quill-changes-to-adopt-it)).
 6. **The logon stage's time** with the real programs (393 s), and the four quick-launch icons the fork's taskbar shows, which the old QAGRR desktop did not.
 
