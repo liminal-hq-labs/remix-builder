@@ -46,6 +46,8 @@ def test_it_resolves_cleanly_and_its_keys_reach_the_lock(folder, tmp_path):
 	assert lock["keys"]["wallpapers.default"] == "Quill Afterglow"
 	assert [item["id"] for item in lock["components"]] == ["quill", "v86-host-link", "ghostwriter"]
 	assert len(lock["files"]) == 19 and lock["reg_files"][0]["source"] == "reg/quill-errors.reg"
+	assert [row["source"] for row in lock["reg_files"]][-1] == "reg/quill-state-size-logon.reg"
+	assert resolved.value("registry.logon_files") == ["reg/quill-state-size-logon.reg"]
 	assert [row["name"] for row in resolved.tables("startup")] == ["Quill", "HostLink", "HostLinkTray"]
 	assert resolved.value("image.size_mib") == 4096 and resolved.value("image.audio") == "ac97"
 	# The old Quill remix's look: two Quill shortcuts, stock links gone, the demo letter opened from `Run`.
