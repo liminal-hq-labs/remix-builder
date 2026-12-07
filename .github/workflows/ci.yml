@@ -126,6 +126,9 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    # The image has every tool, so a test that needs one fails here instead of skipping.
+    env:
+      REMIX_REQUIRE_TOOLS: '1'
     container:
       image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
     steps:
