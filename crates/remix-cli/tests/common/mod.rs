@@ -103,7 +103,8 @@ impl World {
 					// Windows paths use backslashes; the goldens use slashes.
 					*text = text.replace(root, "<ROOT>");
 					if cfg!(windows) {
-						*text = text.replace('\\', "/");
+						// Also the quotes a journal line puts round a path with backslashes.
+						*text = unquote_root(&text.replace('\\', "/"));
 					}
 				}
 				Value::Array(items) => items.iter_mut().for_each(|item| walk(item, root)),
@@ -115,6 +116,28 @@ impl World {
 		walk(&mut value, self.root.to_str().unwrap());
 		value
 	}
+}
+
+/// `'<ROOT>/a b'` as `<ROOT>/a b`: the shell quoting a Windows path needed and the goldens do not show.
+fn unquote_root(text: &str) -> String {
+	let mut out = String::new();
+	let mut rest = text;
+	while let Some(start) = rest.find("'<ROOT>") {
+		out.push_str(&rest[..start]);
+		let after = &rest[start + 1..];
+		match after.find('\'') {
+			Some(end) => {
+				out.push_str(&after[..end]);
+				rest = &after[end + 1..];
+			}
+			None => {
+				out.push_str(&rest[start..]);
+				return out;
+			}
+		}
+	}
+	out.push_str(rest);
+	out
 }
 
 /// The `data` of the `result` line on standard output.
@@ -156,7 +179,7 @@ pub fn tree(root: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
 				.strip_prefix(root)
 				.unwrap()
 				.to_string_lossy()
-				.to_string();
+				.replace('\\', "/");
 			if relative == "out" {
 				continue;
 			}
