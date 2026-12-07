@@ -626,6 +626,7 @@ dependencies = [
  "hex",
  "image",
  "nix",
+ "remix-engine-testkit",
  "remix-events",
  "remix-licence",
  "remix-model",
