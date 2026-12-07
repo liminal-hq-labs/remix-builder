@@ -667,6 +667,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "remix-engine-testkit"
+version = "0.1.0"
+dependencies = [
+ "filetime",
+ "hex",
+ "nix",
+ "serde_json",
+ "sha2",
+ "signal-hook",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
+ "toml_edit",
+ "uds_windows",
+]
+
+[[package]]
 name = "remix-events"
 version = "0.1.0"
 dependencies = [
