@@ -1,0 +1,11 @@
+# Decision-id block RMX-255 to RMX-257. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+prefix = "RMX"
+first = 255
+last = 257
+owner = "logon-registry"
+status = "reserved"
+source = "docs/decisions.md"
