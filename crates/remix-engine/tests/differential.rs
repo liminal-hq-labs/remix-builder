@@ -63,7 +63,7 @@
 //! | `outputs` | the whole tree, file by file, byte for byte, after the masks |
 //!
 //! On a difference the first differing path and byte offset are printed, and both run folders are kept under the target folder
-//! (`target/tmp/diff/<case>/{py,rs}`).
+//! (`target/tmp/diff/<case>/{py,rs}`, or under the system temporary folder when the target folder is inside a git checkout, which the engine would refuse as a work folder).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -378,7 +378,14 @@ fn tree(root: &Path, relative: &str, out: &mut BTreeMap<String, Vec<u8>>) {
 }
 
 fn tmp_root() -> PathBuf {
-	Path::new(env!("CARGO_TARGET_TMPDIR")).join("diff")
+	// The engine refuses a work folder inside a git checkout, and CI's target folder is inside one; there the runs go under the
+	// system's temporary folder.
+	let target = Path::new(env!("CARGO_TARGET_TMPDIR"));
+	if target.ancestors().any(|dir| dir.join(".git").exists()) {
+		std::env::temp_dir().join("remix-engine-diff")
+	} else {
+		target.join("diff")
+	}
 }
 
 /// The synthetic discs, built once per run, or `None` (printed) when this host cannot build them.
