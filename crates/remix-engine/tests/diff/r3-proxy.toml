@@ -1,0 +1,422 @@
+# WP-RMX-R3: local only (`REMIX_PROXY_ISO` and `REMIX_PROXY_KIT`): the proxy disc and its kit, `quill-tryme` and the trim against the real cabinet tree.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r3_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared. The format is
+# documented at the top of that file.
+
+[[case]]
+name = 'probe-proxy-disc'
+argv = ['probe', '{disc}', '--json']
+disc = 'proxy'
+
+[[case]]
+name = 'probe-proxy-disc-text'
+argv = ['probe', '{disc}']
+disc = 'proxy'
+
+[[case]]
+name = 'explain-proxy-kit-plain'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = ''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-plain'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = ''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-compact'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+[remix]
+target = "v86"
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-compact'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+[remix]
+target = "v86"
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-compact-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-compact-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-tour-off'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = "off"
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-tour-off'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[welcome]
+tour = "off"
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-files'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+files = ["C:\\ReactOS\\system32\\telnet.exe", "C:\\ReactOS\\system32\\sol.exe"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-files'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+files = ["C:\\ReactOS\\system32\\telnet.exe", "C:\\ReactOS\\system32\\sol.exe"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-gecko'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["gecko"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-gecko'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["gecko"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-winevdm'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["winevdm"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-winevdm'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["winevdm"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-droid'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["droid"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-droid'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["droid"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-games'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["games"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-games'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["games"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-directx-helpers'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["directx-helpers"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-directx-helpers'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["directx-helpers"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-fonts-extra'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["fonts-extra"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-fonts-extra'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["fonts-extra"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-wallpapers-stepped'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["wallpapers-stepped"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-wallpapers-stepped'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["wallpapers-stepped"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-styles-other'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["styles-other"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-styles-other'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["styles-other"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-charmap'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["charmap"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-charmap'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["charmap"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-accessories'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["accessories"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-accessories'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["accessories"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-net-tools'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["net-tools"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-net-tools'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["net-tools"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-fs-extra'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["fs-extra"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-fs-extra'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["fs-extra"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-trim-remove-porchlight'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["porchlight"]
+'''
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-trim-remove-porchlight'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["porchlight"]
+'''
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-proxy-kit-quill-tryme'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'quill-tryme'
+kit = 'proxy'
+
+[[case]]
+name = 'lock-proxy-kit-quill-tryme'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+pattern = 'quill-tryme'
+kit = 'proxy'
+compare = ['exit', 'stderr', 'file:remix.lock.json']

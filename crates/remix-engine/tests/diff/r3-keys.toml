@@ -1,0 +1,3042 @@
+# WP-RMX-R3: every scalar key with a good value and with each bad value of `test_recipe.py`, through `explain` and `lock`.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r3_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared. The format is
+# documented at the top of that file.
+
+[[case]]
+name = 'explain-good-remix.title-sunset'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+title = "Sunset"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-remix.title-sunset'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+title = "Sunset"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.title-5'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+title = 5
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.title-5'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+title = 5
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.title-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+title = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.title-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+title = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.title-bad-ncontrol'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+title = "bad\ncontrol"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.title-bad-ncontrol'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+title = "bad\ncontrol"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-remix.author-scott'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+author = "Scott"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-remix.author-scott'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+author = "Scott"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.author-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+author = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.author-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+author = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.author-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+author = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.author-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+author = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-remix.contact-scott-example-invalid'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+contact = "scott@example.invalid"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-remix.contact-scott-example-invalid'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+contact = "scott@example.invalid"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.contact-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+contact = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.contact-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+contact = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-remix.version-1-0'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+version = "1.0"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-remix.version-1-0'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+version = "1.0"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.version-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+version = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.version-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+version = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-remix.pattern-dark'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+pattern = "dark"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-remix.pattern-dark'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+pattern = "dark"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.pattern-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+pattern = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.pattern-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+pattern = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-remix.distribution-public'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "public"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-remix.distribution-public'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+distribution = "public"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.distribution-free'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "free"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.distribution-free'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+distribution = "free"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.distribution-1'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.distribution-1'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+distribution = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-remix.target-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-remix.target-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.target-floppy'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "floppy"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.target-floppy'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "floppy"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-remix.target-true'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-remix.target-true'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-appearance.scheme-ember-light'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "ember-light"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-appearance.scheme-ember-light'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[appearance]
+scheme = "ember-light"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-appearance.scheme-mauve'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "mauve"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-appearance.scheme-mauve'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[appearance]
+scheme = "mauve"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-appearance.scheme-dusk'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "Dusk"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-appearance.scheme-dusk'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[appearance]
+scheme = "Dusk"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-appearance.scheme-4'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = 4
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-appearance.scheme-4'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[appearance]
+scheme = 4
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-wallpapers.default-ember'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "Ember"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-wallpapers.default-ember'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = "Ember"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-wallpapers.default-a-b'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "a/b"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-wallpapers.default-a-b'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = "a/b"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-wallpapers.default-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-wallpapers.default-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-wallpapers.default-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-wallpapers.default-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-wallpapers.fit-tile'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+fit = "tile"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-wallpapers.fit-tile'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+fit = "tile"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-wallpapers.fit-zoom'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+fit = "zoom"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-wallpapers.fit-zoom'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+fit = "zoom"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-wallpapers.fit-1'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+fit = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-wallpapers.fit-1'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+fit = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-desktop.hide_icons-true'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+hide_icons = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-desktop.hide_icons-true'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+hide_icons = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.hide_icons-yes'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+hide_icons = "yes"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.hide_icons-yes'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+hide_icons = "yes"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.hide_icons-1'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+hide_icons = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.hide_icons-1'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+hide_icons = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-desktop.icon_size-48'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+icon_size = 48
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-desktop.icon_size-48'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+icon_size = 48
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.icon_size-15'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+icon_size = 15
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.icon_size-15'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+icon_size = 15
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.icon_size-49'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+icon_size = 49
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.icon_size-49'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+icon_size = 49
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.icon_size-true'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+icon_size = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.icon_size-true'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+icon_size = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.icon_size-32-5'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+icon_size = 32.5
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.icon_size-32-5'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+icon_size = 32.5
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.icon_size-32'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+icon_size = "32"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.icon_size-32'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+icon_size = "32"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-desktop.remove_links-command-prompt'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = ["Command Prompt"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-desktop.remove_links-command-prompt'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+remove_links = ["Command Prompt"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.remove_links-command-prompt'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = "Command Prompt"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.remove_links-command-prompt'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+remove_links = "Command Prompt"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.remove_links-a-b'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = ["a/b"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.remove_links-a-b'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+remove_links = ["a/b"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.remove_links-a-a'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = ["a", "a"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.remove_links-a-a'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+remove_links = ["a", "a"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-desktop.remove_links-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-desktop.remove_links-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+remove_links = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-mouse.linear-true'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[mouse]
+linear = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-mouse.linear-true'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[mouse]
+linear = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-mouse.linear-on'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[mouse]
+linear = "on"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-mouse.linear-on'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[mouse]
+linear = "on"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-mouse.linear-1'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[mouse]
+linear = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-mouse.linear-1'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[mouse]
+linear = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.ui_face-comic'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+ui_face = "comic"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.ui_face-comic'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+ui_face = "comic"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.ui_face-adwaita-sans'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+ui_face = "adwaita-sans"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.ui_face-adwaita-sans'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+ui_face = "adwaita-sans"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-typography.smoothing-cleartype'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+smoothing = "cleartype"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-typography.smoothing-cleartype'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+smoothing = "cleartype"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.smoothing-lcd'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+smoothing = "lcd"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.smoothing-lcd'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+smoothing = "lcd"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.smoothing-2'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+smoothing = 2
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.smoothing-2'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+smoothing = 2
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-typography.orientation-bgr'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+orientation = "bgr"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-typography.orientation-bgr'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+orientation = "bgr"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.orientation-vrgb'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+orientation = "vrgb"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.orientation-vrgb'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+orientation = "vrgb"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-typography.hinting-full'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+hinting = "full"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-typography.hinting-full'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+hinting = "full"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.hinting-heavy'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+hinting = "heavy"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.hinting-heavy'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+hinting = "heavy"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.hinting-1'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+hinting = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.hinting-1'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+hinting = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-typography.stem_darkening-false'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+stem_darkening = false
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-typography.stem_darkening-false'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+stem_darkening = false
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.stem_darkening-no'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+stem_darkening = "no"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.stem_darkening-no'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+stem_darkening = "no"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.stem_darkening-0'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+stem_darkening = 0
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.stem_darkening-0'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+stem_darkening = 0
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-typography.contrast-2200'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+contrast = 2200
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-typography.contrast-2200'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+contrast = 2200
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.contrast-999'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+contrast = 999
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.contrast-999'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+contrast = 999
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.contrast-2201'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+contrast = 2201
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.contrast-2201'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+contrast = 2201
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.contrast-1400'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+contrast = "1400"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.contrast-1400'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+contrast = "1400"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-typography.contrast-false'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+contrast = false
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-typography.contrast-false'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+contrast = false
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-welcome.tour-off'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = "off"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-welcome.tour-off'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[welcome]
+tour = "off"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-welcome.tour-never'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = "never"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-welcome.tour-never'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[welcome]
+tour = "never"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-welcome.tour-1'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-welcome.tour-1'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[welcome]
+tour = 1
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-trim.profile-compact'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-trim.profile-compact'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.profile-base'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "base"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.profile-base'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "base"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.profile-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.profile-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.profile-compact'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "Compact"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.profile-compact'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "Compact"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-trim.remove-charmap'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+remove = ["charmap"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-trim.remove-charmap'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+remove = ["charmap"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.remove-charmap'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+remove = "charmap"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.remove-charmap'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+remove = "charmap"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.remove-nothing'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+remove = ["nothing"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.remove-nothing'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+remove = ["nothing"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.remove-charmap-charmap'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+remove = ["charmap", "charmap"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.remove-charmap-charmap'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+remove = ["charmap", "charmap"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.remove-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+remove = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.remove-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+remove = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-trim.keep-droid'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["droid"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-trim.keep-droid'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["droid"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.keep-droid'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+keep = "droid"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.keep-droid'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+keep = "droid"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.keep-nothing'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["nothing"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.keep-nothing'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["nothing"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.keep-charmap'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["charmap"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.keep-charmap'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["charmap"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.keep-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+keep = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.keep-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+keep = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-trim.files-c-reactos-system32-teln'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+files = ["C:\\ReactOS\\system32\\telnet.exe"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-trim.files-c-reactos-system32-teln'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+files = ["C:\\ReactOS\\system32\\telnet.exe"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.files-telnet-exe'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+files = "telnet.exe"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.files-telnet-exe'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+files = "telnet.exe"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.files-d-x-exe'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+files = ["D:\\x.exe"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.files-d-x-exe'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+files = ["D:\\x.exe"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.files-c-windows-x-exe'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+files = ["C:\\Windows\\x.exe"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.files-c-windows-x-exe'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+files = ["C:\\Windows\\x.exe"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-trim.files-c-reactos-a-exe'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+files = "C:\\ReactOS\\a.exe"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-trim.files-c-reactos-a-exe'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+files = "C:\\ReactOS\\a.exe"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-registry.files-reg-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+files = ["reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-registry.files-reg-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+files = ["reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.files-reg-missing-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+files = ["reg/missing.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.files-reg-missing-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+files = ["reg/missing.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.files-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+files = ["a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.files-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+files = ["a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.files-reg-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+files = ["../reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.files-reg-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+files = ["../reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.files-reg-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+files = ["reg\\a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.files-reg-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+files = ["reg\\a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.files-reg-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+files = "reg/a.reg"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.files-reg-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+files = "reg/a.reg"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-registry.logon_files-reg-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+logon_files = ["reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-registry.logon_files-reg-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+logon_files = ["reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.logon_files-reg-missing-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+logon_files = ["reg/missing.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.logon_files-reg-missing-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+logon_files = ["reg/missing.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.logon_files-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+logon_files = ["a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.logon_files-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+logon_files = ["a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.logon_files-reg-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+logon_files = ["../reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.logon_files-reg-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+logon_files = ["../reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.logon_files-reg-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+logon_files = ["reg\\a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.logon_files-reg-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+logon_files = ["reg\\a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.logon_files-reg-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+logon_files = "reg/a.reg"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.logon_files-reg-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+logon_files = "reg/a.reg"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-registry.logon_files-reg-a-reg-reg-a-reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[registry]
+logon_files = ["reg/a.reg", "reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-registry.logon_files-reg-a-reg-reg-a-reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[registry]
+logon_files = ["reg/a.reg", "reg/a.reg"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-sources.include-reactos'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[sources]
+include = ["reactos"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'sources'
+
+[[case]]
+name = 'lock-good-sources.include-reactos'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[sources]
+include = ["reactos"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'sources'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-sources.include-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[sources]
+include = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'sources'
+
+[[case]]
+name = 'lock-bad-sources.include-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[sources]
+include = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'sources'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-sources.include-reactos'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[sources]
+include = "reactos"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'sources'
+
+[[case]]
+name = 'lock-bad-sources.include-reactos'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[sources]
+include = "reactos"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'sources'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-boot.media_title-reactos-sunset-boot-med'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+media_title = "ReactOS (Sunset) Boot Media"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-boot.media_title-reactos-sunset-boot-med'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+media_title = "ReactOS (Sunset) Boot Media"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-boot.media_title-sunset'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+media_title = "Sunset"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-boot.media_title-sunset'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+media_title = "Sunset"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-boot.media_title-reactos-x'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+media_title = "ReactOS (\"x\")"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-boot.media_title-reactos-x'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+media_title = "ReactOS (\"x\")"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-boot.media_title-reactos-u00e9'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+media_title = "ReactOS (\u00e9)"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-boot.media_title-reactos-u00e9'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+media_title = "ReactOS (\u00e9)"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-boot.media_title-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+media_title = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-boot.media_title-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+media_title = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-boot.setup_name-reactos-sunset-setup'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+setup_name = "ReactOS (Sunset) Setup"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-boot.setup_name-reactos-sunset-setup'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+setup_name = "ReactOS (Sunset) Setup"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-boot.setup_name-setup'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+setup_name = "Setup"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-boot.setup_name-setup'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+setup_name = "Setup"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-boot.live_name-reactos-sunset-live'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+live_name = "ReactOS (Sunset) Live"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-boot.live_name-reactos-sunset-live'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+live_name = "ReactOS (Sunset) Live"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-boot.live_name-live'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+live_name = "Live"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-boot.live_name-live'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+live_name = "Live"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-iso.volume-sunset-1'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[iso]
+volume = "Sunset_1"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-iso.volume-sunset-1'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[iso]
+volume = "Sunset_1"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-iso.volume-bad-name'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[iso]
+volume = "bad/name"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-iso.volume-bad-name'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[iso]
+volume = "bad/name"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-iso.volume-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[iso]
+volume = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-iso.volume-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[iso]
+volume = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-iso.volume-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[iso]
+volume = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-iso.volume-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[iso]
+volume = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-install.computer_name-sunset'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+computer_name = "SUNSET"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-install.computer_name-sunset'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+computer_name = "SUNSET"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-install.computer_name-bad-name'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+computer_name = "bad name!"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-install.computer_name-bad-name'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+computer_name = "bad name!"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-install.computer_name-aaaaaaaaaaaaaaaa'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+computer_name = "AAAAAAAAAAAAAAAA"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-install.computer_name-aaaaaaaaaaaaaaaa'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+computer_name = "AAAAAAAAAAAAAAAA"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-install.owner_name-scott'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+owner_name = "Scott"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-install.owner_name-scott'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+owner_name = "Scott"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-install.owner_name-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+owner_name = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-install.owner_name-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+owner_name = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-install.locale-en-ca'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+locale = "en-CA"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-install.locale-en-ca'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+locale = "en-CA"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-install.locale-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+locale = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-install.locale-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+locale = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-install.time_zone-eastern'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+time_zone = "Eastern"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-install.time_zone-eastern'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+time_zone = "Eastern"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-install.time_zone-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+time_zone = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-install.time_zone-xxxxxxxxxxxxxxxxxxxxxxx'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+time_zone = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-image.size_mib-2048'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 2048
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-image.size_mib-2048'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 2048
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.size_mib-100'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 100
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.size_mib-100'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 100
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.size_mib-20000'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 20000
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.size_mib-20000'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 20000
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.size_mib-true'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.size_mib-true'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = true
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-image.chunk-4194304'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+chunk = 4194304
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-image.chunk-4194304'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+chunk = 4194304
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.chunk-100'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+chunk = 100
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.chunk-100'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+chunk = 100
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.chunk-134217728'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+chunk = 134217728
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.chunk-134217728'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+chunk = 134217728
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.chunk-big'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+chunk = "big"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.chunk-big'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+chunk = "big"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-image.level-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+level = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-image.level-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+level = 3
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.level-0'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+level = 0
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.level-0'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+level = 0
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.level-23'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+level = 23
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.level-23'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+level = 23
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-image.audio-none'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+audio = "none"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-image.audio-none'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+audio = "none"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.audio-hdmi'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+audio = "hdmi"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.audio-hdmi'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+audio = "hdmi"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-image.memory_mb-512'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+memory_mb = 512
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-image.memory_mb-512'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+memory_mb = 512
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.memory_mb-63'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+memory_mb = 63
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.memory_mb-63'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+memory_mb = 63
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-image.memory_mb-4096'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+memory_mb = 4096
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-image.memory_mb-4096'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+memory_mb = 4096
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']

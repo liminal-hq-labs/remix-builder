@@ -10,11 +10,7 @@ mod common;
 use common::{binary, engine, have_any_tool, have_tools, run};
 use serde_json::Value;
 
-const STUBS: [(&str, &str, &[&str]); 9] = [
-	("probe", "WP-RMX-R3", &["probe", "a.iso", "--json"]),
-	("schema", "WP-RMX-R3", &["schema", "--json"]),
-	("explain", "WP-RMX-R3", &["explain", "--dir", "x", "--json"]),
-	("lock", "WP-RMX-R3", &["lock", "--dir", "x"]),
+const STUBS: [(&str, &str, &[&str]); 5] = [
 	(
 		"inventory",
 		"WP-RMX-R4",
@@ -80,7 +76,10 @@ fn every_stub_exits_1_naming_its_package() {
 fn a_stub_does_not_need_a_usable_work_folder() {
 	let folder = work();
 	std::fs::create_dir(folder.path().join(".git")).unwrap();
-	let output = run(&folder.path().join("inside"), &["schema", "--json"]);
+	let output = run(
+		&folder.path().join("inside"),
+		&["kit", "--iso", "i", "--out", "y"],
+	);
 	assert_eq!(output.status.code(), Some(1));
 	assert!(String::from_utf8_lossy(&output.stderr).contains("not built yet"));
 }

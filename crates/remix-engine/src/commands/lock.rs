@@ -7,8 +7,11 @@
 
 use std::path::PathBuf;
 
-use super::{Context, not_built};
+use super::Context;
 use crate::core::errors::Failure;
+use crate::core::log::log;
+use crate::disc::inf::py_path;
+use crate::recipe::{lockfile, recipe};
 
 /// The command's name on the command line.
 pub const NAME: &str = "lock";
@@ -18,7 +21,7 @@ pub const HELP: &str =
 /// The package that builds it.
 pub const PACKAGE: &str = "WP-RMX-R3";
 /// Whether it still answers "not built yet".
-pub const STUB: bool = true;
+pub const STUB: bool = false;
 
 /// The command's arguments.
 #[derive(Debug, Clone, clap::Args)]
@@ -35,6 +38,21 @@ pub struct Args {
 }
 
 /// Runs the command.
-pub fn run(_args: &Args, _context: &Context) -> Result<i32, Failure> {
-	not_built(NAME, PACKAGE)
+pub fn run(args: &Args, context: &Context) -> Result<i32, Failure> {
+	let kit = args.kit.as_deref().map(recipe::load_kit).transpose()?;
+	if args.check {
+		lockfile::check(&args.dir, kit.as_ref())?;
+		log(
+			"lock",
+			&format!(
+				"{} in {} matches the remix",
+				lockfile::NAME,
+				py_path(&args.dir)
+			),
+		);
+		return Ok(0);
+	}
+	let path = lockfile::write(&args.dir, kit.as_ref(), &context.work, &context.policy)?;
+	log("lock", &format!("wrote {}", py_path(&path)));
+	Ok(0)
 }
