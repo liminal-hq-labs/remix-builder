@@ -1,0 +1,11 @@
+# Decision-id block RMX-313 to RMX-316. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+prefix = "RMX"
+first = 313
+last = 316
+owner = "rust-engine-r1"
+status = "reserved"
+source = "docs/briefs/rust-engine/R1-DECISION-ROWS.md"

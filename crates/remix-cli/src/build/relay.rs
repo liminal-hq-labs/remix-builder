@@ -8,7 +8,7 @@
 //! `build.log` as text, and without `--events` to standard error as plain text. Stage events are
 //! renumbered so a whole run counts from 1.
 
-use std::fs::File;
+use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::path::Path;
 use std::time::Instant;
@@ -116,6 +116,28 @@ impl Reporter {
 		let open = |file: String| {
 			let path = dir.join(file);
 			File::create(&path).map_err(|error| remix_model::ModelError::io(&path, error))
+		};
+		self.log_file = Some(open(format!("{name}.log"))?);
+		self.events_file = Some(open(format!("{name}.events.jsonl"))?);
+		Ok(())
+	}
+
+	/// Lets go of the log and events files, so the folder they are in can be renamed (Windows
+	/// refuses to rename a folder with a file open in it). Lines are dropped from the files until
+	/// [`Reporter::resume_files`].
+	pub fn release_files(&mut self) {
+		self.log_file = None;
+		self.events_file = None;
+	}
+
+	/// Opens the files [`Reporter::attach`] made again, in `dir`, to add to them.
+	pub fn resume_files(&mut self, dir: &Path, name: &str) -> Result<(), CliError> {
+		let open = |file: String| {
+			let path = dir.join(file);
+			OpenOptions::new()
+				.append(true)
+				.open(&path)
+				.map_err(|error| remix_model::ModelError::io(&path, error))
 		};
 		self.log_file = Some(open(format!("{name}.log"))?);
 		self.events_file = Some(open(format!("{name}.events.jsonl"))?);

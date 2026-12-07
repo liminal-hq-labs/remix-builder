@@ -3,17 +3,21 @@
 // (c) Copyright 2026 Liminal HQ, Scott Morris
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-//! `remix verify` against the fake engine.
-#![cfg(unix)]
+//! `remix verify` against the fake engine. It runs on every host; the cancel test sends `remix` SIGTERM, which only Unix has.
 
 mod common;
 mod support;
 
+#[cfg(unix)]
 use std::io::{BufRead, BufReader};
+#[cfg(unix)]
 use std::process::Stdio;
+#[cfg(unix)]
 use std::time::Duration;
 
+#[cfg(unix)]
 use nix::sys::signal::{Signal, kill};
+#[cfg(unix)]
 use nix::unistd::Pid;
 use serde_json::{Value, json};
 use support::{Fixture, error_codes, events, last, stage_ids};
@@ -160,6 +164,7 @@ fn no_kvm_stops_verify_before_the_engine_runs() {
 	assert_eq!(error_codes(&events), ["kvm.absent"]);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_cancelled_verify_is_130_and_leaves_out_alone() {
 	let fixture = Fixture::new();

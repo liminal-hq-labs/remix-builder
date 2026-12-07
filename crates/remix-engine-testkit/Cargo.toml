@@ -1,0 +1,45 @@
+# The Rust engine's test kit: the synthetic disc, the registry hive writer, FAT images and the fake QEMU and fake engine programs.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[package]
+name = "remix-engine-testkit"
+description = "Fixtures and fakes for the Remix Builder engine's tests: a synthetic disc, hives, FAT images, fake QEMU and a fake engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "remix_engine_testkit"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fake-qemu"
+path = "src/bin/fake_qemu.rs"
+
+[[bin]]
+name = "fake-engine"
+path = "src/bin/fake_engine.rs"
+
+[dependencies]
+filetime.workspace = true
+hex.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+toml.workspace = true
+toml_edit.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+nix.workspace = true
+signal-hook.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+uds_windows.workspace = true

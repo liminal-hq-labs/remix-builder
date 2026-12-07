@@ -130,6 +130,8 @@ impl Verify<'_> {
 			Err(stop) => return Err(stop),
 		};
 		self.rep.close();
+		// The log files move into out/ and are not open while they do.
+		self.rep.release_files();
 		self.keep(&stage_dir, &out, &receipt_path, outcome)?;
 		match failure {
 			Some(stop) => Err(stop),
@@ -161,6 +163,7 @@ impl Verify<'_> {
 				std::fs::rename(&source, &target).map_err(|error| io(&source, error))?;
 			}
 		}
+		self.rep.resume_files(out, "verify")?;
 		let mut receipt = Receipt::read(receipt_path)?;
 		receipt.outcome = outcome.to_string();
 		receipt.finished = rfc3339(crate::build::now_secs());

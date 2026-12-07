@@ -1,0 +1,199 @@
+# WP-RMX-R3: `explain` on the fixture remixes and every pattern, with no kit, the fixture kit and a kit with every feature.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r3_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared. The format is
+# documented at the top of that file.
+
+[[case]]
+name = 'explain-fixture-minimal-kit-none'
+argv = ['explain', '--dir', '{remix}', '--json']
+fixture = 'minimal'
+kit = 'none'
+
+[[case]]
+name = 'explain-fixture-sunset-kit-none'
+argv = ['explain', '--dir', '{remix}', '--json']
+fixture = 'sunset'
+kit = 'none'
+
+[[case]]
+name = 'explain-pattern-afterglow-kit-none'
+argv = ['explain', '--dir', '{remix}', '--json']
+pattern = 'afterglow'
+kit = 'none'
+
+[[case]]
+name = 'explain-pattern-dark-kit-none'
+argv = ['explain', '--dir', '{remix}', '--json']
+pattern = 'dark'
+kit = 'none'
+
+[[case]]
+name = 'explain-pattern-kiosk-kit-none'
+argv = ['explain', '--dir', '{remix}', '--json']
+pattern = 'kiosk'
+kit = 'none'
+
+[[case]]
+name = 'explain-pattern-minimal-kit-none'
+argv = ['explain', '--dir', '{remix}', '--json']
+pattern = 'minimal'
+kit = 'none'
+
+[[case]]
+name = 'explain-pattern-quill-style-kit-none'
+argv = ['explain', '--dir', '{remix}', '--json']
+pattern = 'quill-style'
+kit = 'none'
+
+[[case]]
+name = 'explain-pattern-quill-tryme-kit-none'
+argv = ['explain', '--dir', '{remix}', '--json']
+pattern = 'quill-tryme'
+kit = 'none'
+
+[[case]]
+name = 'explain-pattern-retro-kit-none'
+argv = ['explain', '--dir', '{remix}', '--json']
+pattern = 'retro'
+kit = 'none'
+
+[[case]]
+name = 'explain-fixture-minimal-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+fixture = 'minimal'
+kit = 'min'
+
+[[case]]
+name = 'explain-fixture-sunset-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+fixture = 'sunset'
+kit = 'min'
+
+[[case]]
+name = 'explain-pattern-afterglow-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'afterglow'
+kit = 'min'
+
+[[case]]
+name = 'explain-pattern-dark-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'dark'
+kit = 'min'
+
+[[case]]
+name = 'explain-pattern-kiosk-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'kiosk'
+kit = 'min'
+
+[[case]]
+name = 'explain-pattern-minimal-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'minimal'
+kit = 'min'
+
+[[case]]
+name = 'explain-pattern-quill-style-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'quill-style'
+kit = 'min'
+
+[[case]]
+name = 'explain-pattern-quill-tryme-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'quill-tryme'
+kit = 'min'
+
+[[case]]
+name = 'explain-pattern-retro-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'retro'
+kit = 'min'
+
+[[case]]
+name = 'explain-fixture-minimal-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+fixture = 'minimal'
+kit = 'all'
+
+[[case]]
+name = 'explain-fixture-sunset-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+fixture = 'sunset'
+kit = 'all'
+
+[[case]]
+name = 'explain-pattern-afterglow-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'afterglow'
+kit = 'all'
+
+[[case]]
+name = 'explain-pattern-dark-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'dark'
+kit = 'all'
+
+[[case]]
+name = 'explain-pattern-kiosk-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'kiosk'
+kit = 'all'
+
+[[case]]
+name = 'explain-pattern-minimal-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'minimal'
+kit = 'all'
+
+[[case]]
+name = 'explain-pattern-quill-style-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'quill-style'
+kit = 'all'
+
+[[case]]
+name = 'explain-pattern-quill-tryme-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'quill-tryme'
+kit = 'all'
+
+[[case]]
+name = 'explain-pattern-retro-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+pattern = 'retro'
+kit = 'all'
+
+[[case]]
+name = 'explain-text-fixture-sunset-kit-none'
+argv = ['explain', '--dir', '{remix}']
+fixture = 'sunset'
+kit = 'none'
+
+[[case]]
+name = 'explain-text-fixture-minimal-kit-none'
+argv = ['explain', '--dir', '{remix}']
+fixture = 'minimal'
+kit = 'none'
+
+[[case]]
+name = 'explain-text-fixture-sunset-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}']
+fixture = 'sunset'
+kit = 'all'
+
+[[case]]
+name = 'explain-text-fixture-minimal-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}']
+fixture = 'minimal'
+kit = 'all'
+
+[[case]]
+name = 'explain-text-pattern-quill-tryme-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}']
+pattern = 'quill-tryme'
+kit = 'all'

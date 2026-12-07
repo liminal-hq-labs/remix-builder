@@ -7,6 +7,8 @@
 resolver = "3"
 members = [
 	"crates/remix-cli",
+	"crates/remix-engine",
+	"crates/remix-engine-testkit",
 	"crates/remix-events",
 	"crates/remix-licence",
 	"crates/remix-model",
@@ -25,14 +27,18 @@ publish = false
 rust-version = "1.98"
 repository = "https://github.com/liminal-hq-labs/remix-builder"
 
-# Every dependency the Rust packages share, listed once so a later package adds none to this file. No HTTP or image
-# crates: their packages bring those.
+# Every dependency the Rust packages share, listed once so a later package adds none to this file. `remix-engine` takes the
+# whole set it needs from here (the Rust engine port, docs/briefs/rust-engine).
 [workspace.dependencies]
 clap = { version = "4", features = ["derive"] }
+crc32fast = "1"
+filetime = "0.2"
+flate2 = "1"
 hex = "0.4"
 fs4 = { version = "0.13", default-features = false, features = ["sync"] }
-nix = { version = "0.30", default-features = false, features = ["signal", "process", "fs"] }
+nix = { version = "0.30", default-features = false, features = ["signal", "process", "fs", "resource"] }
 regex-lite = "0.1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
@@ -43,6 +49,11 @@ tempfile = "3"
 thiserror = "2"
 toml = "0.9"
 toml_edit = { version = "0.25", features = ["serde"] }
+# Windows only: `AF_UNIX` sockets for the QEMU monitor.
+uds_windows = "1.2"
+unicode-normalization = "0.1"
+# The one HTTP client, as `remix-sources` configures it: rustls with the `ring` provider and the bundled web roots.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
