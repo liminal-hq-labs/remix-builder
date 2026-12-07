@@ -15,3 +15,10 @@ pub mod procinfo;
 pub mod serial;
 pub mod stages;
 pub mod verify;
+
+#[cfg(test)]
+mod driver_tests;
+#[cfg(test)]
+mod stages_tests;
+#[cfg(test)]
+mod verify_tests;
