@@ -1,0 +1,2573 @@
+# WP-RMX-R3: refused keys, kits that do not fit, the array tables and Unicode, through `explain` and `lock`.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r3_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared. The format is
+# documented at the top of that file.
+
+[[case]]
+name = 'explain-base-keys-good'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[base]
+iso_path = "disc.iso"
+kit_path = "disc.iso"
+kit_sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-base-keys-good'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[base]
+iso_path = "disc.iso"
+kit_path = "disc.iso"
+kit_sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-base-keys-good-no-kit'
+argv = ['explain', '--dir', '{remix}', '--json']
+recipe = '''
+[base]
+iso_path = "disc.iso"
+kit_path = "disc.iso"
+'''
+kit = 'none'
+
+[[case]]
+name = 'lock-base-keys-good-no-kit'
+argv = ['lock', '--dir', '{remix}']
+recipe = '''
+[base]
+iso_path = "disc.iso"
+kit_path = "disc.iso"
+'''
+kit = 'none'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-base-bad-base.iso_path-nope-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[base]
+iso_path = "nope.iso"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-base-bad-base.iso_path-nope-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[base]
+iso_path = "nope.iso"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-base-bad-base.kit_path-nope-tar'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[base]
+kit_path = "nope.tar"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-base-bad-base.kit_path-nope-tar'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[base]
+kit_path = "nope.tar"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-base-bad-base.iso_sha256-832958e5f0b917b63de18b9'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[base]
+iso_sha256 = "832958E5F0B917B63DE18B9D5F959289258383D7228111BCED09C40B7080BDDE"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-base-bad-base.iso_sha256-832958e5f0b917b63de18b9'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[base]
+iso_sha256 = "832958E5F0B917B63DE18B9D5F959289258383D7228111BCED09C40B7080BDDE"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-base-bad-base.kit_sha256-ab'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[base]
+kit_sha256 = "ab"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-base-bad-base.kit_sha256-ab'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[base]
+kit_sha256 = "ab"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-base-bad-base.kind-rl-disc'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[base]
+kind = "rl-disc"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-base-bad-base.kind-rl-disc'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[base]
+kind = "rl-disc"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-base-bad-recipe.extends-base-other'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[recipe]
+extends = "base:other"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-base-bad-recipe.extends-base-other'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[recipe]
+extends = "base:other"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-base-bad-base.iso_path-5'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[base]
+iso_path = 5
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-base-bad-base.iso_path-5'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[base]
+iso_path = 5
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-base-bad-base.iso_path-'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[base]
+iso_path = ""
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-base-bad-base.iso_path-'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[base]
+iso_path = ""
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-required-recipe.extends'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+toml = '''
+[base]
+kind = "afterglow-fork"
+[base]
+iso_sha256 = "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde"
+[remix]
+title = "Test"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-required-recipe.extends'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+toml = '''
+[base]
+kind = "afterglow-fork"
+[base]
+iso_sha256 = "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde"
+[remix]
+title = "Test"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-required-base.kind'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+iso_sha256 = "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde"
+[remix]
+title = "Test"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-required-base.kind'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+iso_sha256 = "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde"
+[remix]
+title = "Test"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-required-base.iso_sha256'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+[remix]
+title = "Test"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-required-base.iso_sha256'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+[remix]
+title = "Test"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-required-remix.title'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+[base]
+iso_sha256 = "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-required-remix.title'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+[base]
+iso_sha256 = "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-iso.setup_theme'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[iso]
+setup_theme = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-iso.setup_theme'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[iso]
+setup_theme = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-wallpapers.scenes'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+scenes = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-wallpapers.scenes'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+scenes = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-wallpapers.replace_stock'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+replace_stock = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-wallpapers.replace_stock'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+replace_stock = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-settings.wallpaper'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[settings]
+wallpaper = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-settings.wallpaper'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[settings]
+wallpaper = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-settings.reg_switches.hide-desktop-icons'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[settings.reg_switches]
+hide-desktop-icons = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-settings.reg_switches.hide-desktop-icons'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[settings.reg_switches]
+hide-desktop-icons = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-sounds.scheme'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[sounds]
+scheme = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-sounds.scheme'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[sounds]
+scheme = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-trim.extra'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+extra = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-trim.extra'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+extra = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-iso.live_wallpapers'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[iso]
+live_wallpapers = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-iso.live_wallpapers'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[iso]
+live_wallpapers = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-iso.exclude_reg'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[iso]
+exclude_reg = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-iso.exclude_reg'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[iso]
+exclude_reg = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-regional.formats'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[regional]
+formats = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-regional.formats'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[regional]
+formats = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-boot.entry_name'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[boot]
+entry_name = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-boot.entry_name'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[boot]
+entry_name = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-appearance.mood'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+mood = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-appearance.mood'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[appearance]
+mood = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-elsewhere.thing'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[elsewhere]
+thing = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-elsewhere.thing'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[elsewhere]
+thing = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unsupported-or-unknown-a.b.c.d'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[a.b.c]
+d = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unsupported-or-unknown-a.b.c.d'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[a.b.c]
+d = "x"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unknown-nested-tables'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[zzz.deep]
+a = 1
+b = { c = 2, d = {} }
+[appearance]
+mood = "x"
+sub = { x = 1 }
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unknown-nested-tables'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[zzz.deep]
+a = 1
+b = { c = 2, d = {} }
+[appearance]
+mood = "x"
+sub = { x = 1 }
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-the-strict-error-lists-the-others'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+contrast = 5
+[desktop]
+icon_size = 99
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-the-strict-error-lists-the-others'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+contrast = 5
+[desktop]
+icon_size = 99
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-kit-lacking-porchlight-and-droid-tour-menu'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = "menu"
+'''
+kit = 'themes-typography'
+
+[[case]]
+name = 'explain-kit-lacking-porchlight-and-droid-defaults-only'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "dusk"
+[typography]
+contrast = 1400
+'''
+kit = 'themes-typography'
+
+[[case]]
+name = 'explain-kit-lacking-porchlight-and-droid-scheme'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "ember"
+'''
+kit = 'themes-typography'
+
+[[case]]
+name = 'explain-kit-lacking-porchlight-and-droid-contrast'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+contrast = 1500
+'''
+kit = 'themes-typography'
+
+[[case]]
+name = 'explain-kit-lacking-porchlight-and-droid-wallpaper'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "Dusk"
+'''
+kit = 'themes-typography'
+
+[[case]]
+name = 'explain-kit-lacking-porchlight-and-droid-public'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "public"
+'''
+kit = 'themes-typography'
+
+[[case]]
+name = 'explain-kit-lacking-porchlight-and-droid-commercial'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "commercial"
+'''
+kit = 'themes-typography'
+
+[[case]]
+name = 'explain-kit-lacking-porchlight-and-droid-private'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "private"
+'''
+kit = 'themes-typography'
+
+[[case]]
+name = 'explain-kit-bare-tour-menu'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = "menu"
+'''
+kit = 'bare'
+
+[[case]]
+name = 'explain-kit-bare-defaults-only'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "dusk"
+[typography]
+contrast = 1400
+'''
+kit = 'bare'
+
+[[case]]
+name = 'explain-kit-bare-scheme'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "ember"
+'''
+kit = 'bare'
+
+[[case]]
+name = 'explain-kit-bare-contrast'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+contrast = 1500
+'''
+kit = 'bare'
+
+[[case]]
+name = 'explain-kit-bare-wallpaper'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "Dusk"
+'''
+kit = 'bare'
+
+[[case]]
+name = 'explain-kit-bare-public'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "public"
+'''
+kit = 'bare'
+
+[[case]]
+name = 'explain-kit-bare-commercial'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "commercial"
+'''
+kit = 'bare'
+
+[[case]]
+name = 'explain-kit-bare-private'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "private"
+'''
+kit = 'bare'
+
+[[case]]
+name = 'explain-kit-nocommit-tour-menu'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = "menu"
+'''
+kit = 'nocommit'
+
+[[case]]
+name = 'explain-kit-nocommit-defaults-only'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "dusk"
+[typography]
+contrast = 1400
+'''
+kit = 'nocommit'
+
+[[case]]
+name = 'explain-kit-nocommit-scheme'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "ember"
+'''
+kit = 'nocommit'
+
+[[case]]
+name = 'explain-kit-nocommit-contrast'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+contrast = 1500
+'''
+kit = 'nocommit'
+
+[[case]]
+name = 'explain-kit-nocommit-wallpaper'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "Dusk"
+'''
+kit = 'nocommit'
+
+[[case]]
+name = 'explain-kit-nocommit-public'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "public"
+'''
+kit = 'nocommit'
+
+[[case]]
+name = 'explain-kit-nocommit-commercial'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "commercial"
+'''
+kit = 'nocommit'
+
+[[case]]
+name = 'explain-kit-nocommit-private'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+distribution = "private"
+'''
+kit = 'nocommit'
+
+[[case]]
+name = 'explain-no-kit-two-needs'
+argv = ['explain', '--dir', '{remix}', '--json']
+recipe = '''
+[welcome]
+tour = "menu"
+[appearance]
+scheme = "ember"
+'''
+kit = 'none'
+
+[[case]]
+name = 'explain-no-kit-public'
+argv = ['explain', '--dir', '{remix}', '--json']
+recipe = '''
+[remix]
+distribution = "public"
+'''
+kit = 'none'
+
+[[case]]
+name = 'explain-no-kit-commercial-hinting'
+argv = ['explain', '--dir', '{remix}', '--json']
+recipe = '''
+[remix]
+distribution = "commercial"
+[typography]
+hinting = "full"
+'''
+kit = 'none'
+
+[[case]]
+name = 'explain-test-only-on-public'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+locale = "en-CA"
+[remix]
+distribution = "public"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-test-only-on-public'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+locale = "en-CA"
+[remix]
+distribution = "public"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-test-only-on-commercial'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+locale = "en-CA"
+[remix]
+distribution = "commercial"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-test-only-on-commercial'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+locale = "en-CA"
+[remix]
+distribution = "commercial"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-test-only-on-private'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[install]
+computer_name = "TEST"
+time_zone = "UTC"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-test-only-on-private'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[install]
+computer_name = "TEST"
+time_zone = "UTC"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-image-key-without-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[image]
+level = 5
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-image-key-without-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[image]
+level = 5
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-image-chunk-must-divide'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 300
+chunk = 33554432
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-image-chunk-must-divide'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 300
+chunk = 33554432
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-image-chunk-divides'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 512
+chunk = 65536
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-image-chunk-divides'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[image]
+size_mib = 512
+chunk = 65536
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-wallpaper-default-nowhere'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "Nowhere"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-wallpaper-default-nowhere'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = "Nowhere"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-wallpaper-default-lower-names-an-extra'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "lake"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "Lake"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-wallpaper-default-lower-names-an-extra'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = "lake"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "Lake"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-wallpaper-default-upper-names-an-extra'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "LAKE"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "Lake"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-wallpaper-default-upper-names-an-extra'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = "LAKE"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "Lake"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-sources-wine'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[sources]
+include = ["wine"]
+'''
+kit = 'sources'
+
+[[case]]
+name = 'lock-sources-wine'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[sources]
+include = ["wine"]
+'''
+kit = 'sources'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-sources-both'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[sources]
+include = ["reactos", "wine"]
+'''
+kit = 'sources'
+
+[[case]]
+name = 'lock-sources-both'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[sources]
+include = ["reactos", "wine"]
+'''
+kit = 'sources'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-sources-gone'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[sources]
+include = ["gone"]
+'''
+kit = 'sources'
+
+[[case]]
+name = 'lock-sources-gone'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[sources]
+include = ["gone"]
+'''
+kit = 'sources'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-kit-of-another-kind'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+kit = 'other-kind'
+
+[[case]]
+name = 'lock-kit-of-another-kind'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+kit = 'other-kind'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-kit-for-another-disc'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+kit = 'other-iso'
+
+[[case]]
+name = 'lock-kit-for-another-disc'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+kit = 'other-iso'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-shortcut-ok'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[shortcuts]]
+name = "Quill"
+target = "C:\\Quill\\Q.EXE"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-shortcut-ok'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[shortcuts]]
+name = "Quill"
+target = "C:\\Quill\\Q.EXE"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-shortcut-no-target'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[shortcuts]]
+name = "Quill"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-shortcut-no-target'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[shortcuts]]
+name = "Quill"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-shortcut-bad-place'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+place = "dock"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-shortcut-bad-place'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+place = "dock"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-shortcut-unknown-field'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+colour = "red"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-shortcut-unknown-field'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+colour = "red"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-shortcut-bad-name'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[shortcuts]]
+name = "a/b"
+target = "x"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-shortcut-bad-name'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[shortcuts]]
+name = "a/b"
+target = "x"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-shortcut-folder-on-desktop'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+folder = "Tools"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-shortcut-folder-on-desktop'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+folder = "Tools"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-shortcut-folder-in-programs'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+folder = "Tools"
+place = "programs"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-shortcut-folder-in-programs'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+folder = "Tools"
+place = "programs"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-shortcuts-repeat'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "q"
+target = "y"
+[[shortcuts]]
+name = "bad"
+[[shortcuts]]
+name = "Q"
+target = "z"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-shortcuts-repeat'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "q"
+target = "y"
+[[shortcuts]]
+name = "bad"
+[[shortcuts]]
+name = "Q"
+target = "z"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-not-on-c'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "D:\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-not-on-c'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "D:\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-dot-dot'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a\\..\\b.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-dot-dot'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a\\..\\b.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-trailing-dot-part'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a\\b. \\c"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-trailing-dot-part'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a\\b. \\c"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-just-the-drive'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-just-the-drive'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-empty-part'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a\\\\b"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-empty-part'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a\\\\b"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-missing-source'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/missing.txt"
+destination = "C:\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-missing-source'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/missing.txt"
+destination = "C:\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-source-leaves-the-folder'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/../disc.iso"
+destination = "C:\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-source-leaves-the-folder'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/../disc.iso"
+destination = "C:\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-absolute-source'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "/etc/passwd"
+destination = "C:\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-absolute-source'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "/etc/passwd"
+destination = "C:\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-source-with-empty-and-dot-parts'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files//a.txt"
+destination = "C:\\a.txt"
+[[files]]
+source = "files/./a.txt"
+destination = "C:\\b.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-source-with-empty-and-dot-parts'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files//a.txt"
+destination = "C:\\a.txt"
+[[files]]
+source = "files/./a.txt"
+destination = "C:\\b.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-file-into-reactos'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\ReactOS\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-into-reactos'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\ReactOS\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-files-repeat'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\A.txt"
+[[files]]
+source = "files/a.txt"
+destination = "c:\\a.TXT"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\b.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-files-repeat'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\A.txt"
+[[files]]
+source = "files/a.txt"
+destination = "c:\\a.TXT"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\b.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-files-both-ways'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\ReactOS\\a.txt"
+[[files]]
+source = "files/b.txt"
+destination = "C:\\Quill\\b.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-files-both-ways'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "C:\\ReactOS\\a.txt"
+[[files]]
+source = "files/b.txt"
+destination = "C:\\Quill\\b.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-startup-no-command'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[startup]]
+name = "Q"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-startup-no-command'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[startup]]
+name = "Q"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-startup-repeat'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[startup]]
+name = "A"
+command = "x"
+[[startup]]
+name = "A"
+command = "y"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-startup-repeat'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[startup]]
+name = "A"
+command = "x"
+[[startup]]
+name = "A"
+command = "y"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-component-bad-id'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[components]]
+id = "Quill Two"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-component-bad-id'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[components]]
+id = "Quill Two"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-component-missing-licence'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[components]]
+id = "q"
+licence_files = ["licences/none"]
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-component-missing-licence'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[components]]
+id = "q"
+licence_files = ["licences/none"]
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-component-plain'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[components]]
+id = "q"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-component-plain'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[components]]
+id = "q"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-components-repeat'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[components]]
+id = "q"
+[[components]]
+id = "Q"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-components-repeat'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[components]]
+id = "q"
+[[components]]
+id = "Q"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-wallpaper-extra-not-a-bmp'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/pic.bmp"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-wallpaper-extra-not-a-bmp'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/pic.bmp"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-wallpaper-extra-bad-name'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/pic.bmp"
+name = "x/y"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-wallpaper-extra-bad-name'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/pic.bmp"
+name = "x/y"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-wallpaper-extra-original-outside'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/pic.bmp"
+original = "files/a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-wallpaper-extra-original-outside'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/pic.bmp"
+original = "files/a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-table-written-as-a-table'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[shortcuts]
+name = "x"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-table-written-as-a-table'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[shortcuts]
+name = "x"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-table-written-as-a-list-of-numbers'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+files = [1, 2]
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-table-written-as-a-list-of-numbers'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+files = [1, 2]
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-wallpaper-extra-not-a-bmp-text'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+'''
+files = { "wallpapers/w.bmp" = 'hello' }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-wallpaper-extra-not-a-bmp-text'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+'''
+files = { "wallpapers/w.bmp" = 'hello' }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-wallpaper-extra-32-bit'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+'''
+bmp = { "wallpapers/w.bmp" = 32 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-wallpaper-extra-32-bit'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+'''
+bmp = { "wallpapers/w.bmp" = 32 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-row-wallpaper-extra-24-bit'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+'''
+bmp = { "wallpapers/w.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-wallpaper-extra-24-bit'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+'''
+bmp = { "wallpapers/w.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-title'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+title = "Café ☕ 😀 Ünï"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-title'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+title = "Café ☕ 😀 Ünï"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-author-64'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+author = "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-author-64'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+author = "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-author-65'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+author = "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-author-65'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+author = "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-astral-64'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+author = "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-astral-64'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+author = "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-astral-65'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+author = "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-astral-65'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+author = "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-wallpaper-names'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "Ünï"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "ÜNÏ"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-wallpaper-names'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = "Ünï"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "ÜNÏ"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-wallpaper-sigma'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "ΟΔΟΣ"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "οδος"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-wallpaper-sigma'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = "ΟΔΟΣ"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "οδος"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-wallpaper-sharp-s'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+default = "STRASSE"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "Straße"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-wallpaper-sharp-s'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[wallpapers]
+default = "STRASSE"
+[[wallpapers.extra]]
+source = "wallpapers/lake.bmp"
+name = "Straße"
+'''
+bmp = { "wallpapers/lake.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-rows-that-repeat'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[startup]]
+name = "É"
+command = "x"
+[[startup]]
+name = "é"
+command = "y"
+[[startup]]
+name = "Ǆ"
+command = "z"
+[[startup]]
+name = "ǅ"
+command = "z"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-rows-that-repeat'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[startup]]
+name = "É"
+command = "x"
+[[startup]]
+name = "é"
+command = "y"
+[[startup]]
+name = "Ǆ"
+command = "z"
+[[startup]]
+name = "ǅ"
+command = "z"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-file-names'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/é.txt"
+destination = "C:\\Café\\é.txt"
+'''
+files = { "files/é.txt" = 'a' }
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-file-names'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/é.txt"
+destination = "C:\\Café\\é.txt"
+'''
+files = { "files/é.txt" = 'a' }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-enum-quotes'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "it's"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-enum-quotes'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[appearance]
+scheme = "it's"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-enum-both-quotes'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "a\"b'c"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-enum-both-quotes'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[appearance]
+scheme = "a\"b'c"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-enum-odd-characters'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = "tab\t\u007f\u00ad\u200b\U0001F600\u0301é"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-enum-odd-characters'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[appearance]
+scheme = "tab\t\u007f\u00ad\u200b\U0001F600\u0301é"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-unicode-enum-a-list'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[appearance]
+scheme = 1
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-unicode-enum-a-list'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[appearance]
+scheme = 1
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-value-float-for-an-enum'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+hinting = 1.5e20
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-value-float-for-an-enum'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+hinting = 1.5e20
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-value-small-float-for-an-enum'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+hinting = 0.1
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-value-small-float-for-an-enum'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+hinting = 0.1
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-value-bool-for-an-enum'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[typography]
+hinting = true
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-value-bool-for-an-enum'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[typography]
+hinting = true
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-not-a-list-int'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = 5
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-not-a-list-str'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = "x"
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-not-a-list-bool'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = true
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-not-a-list-float'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = 1.5
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-not-a-list-table'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop.remove_links]
+a = 1
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-not-a-list-date'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = 1979-05-27
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-not-a-list-datetime'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = 1979-05-27T07:32:00Z
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-not-a-list-time'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+remove_links = 07:32:00
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-enum-given-datetime'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+fit = 1979-05-27T07:32:00Z
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-enum-given-local-time-fraction'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+fit = 07:32:00.5
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-enum-given-offset'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+fit = 1979-05-27T07:32:00-08:30
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-enum-given-local-datetime'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+fit = 1979-05-27 07:32:05.250
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-enum-given-date'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[wallpapers]
+fit = 1979-05-27
+'''
+kit = 'all'
+
+[[case]]
+name = 'explain-crlf-recipe'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+toml = "[recipe]\r\nextends = \"base:afterglow\"\r\n[base]\r\nkind = \"afterglow-fork\"\r\niso_sha256 = \"ISO\"\r\n[remix]\r\ntitle = \"Test\"\r\n"
+kit = 'all'
+
+[[case]]
+name = 'lock-crlf-recipe'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+toml = "[recipe]\r\nextends = \"base:afterglow\"\r\n[base]\r\nkind = \"afterglow-fork\"\r\niso_sha256 = \"ISO\"\r\n[remix]\r\ntitle = \"Test\"\r\n"
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-cr-only-recipe'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+toml = "[recipe]\rextends = \"base:afterglow\"\r[base]\rkind = \"afterglow-fork\"\riso_sha256 = \"ISO\"\r[remix]\rtitle = \"Test\"\r"
+kit = 'all'
+
+[[case]]
+name = 'lock-cr-only-recipe'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+toml = "[recipe]\rextends = \"base:afterglow\"\r[base]\rkind = \"afterglow-fork\"\riso_sha256 = \"ISO\"\r[remix]\rtitle = \"Test\"\r"
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-multi-line-title'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+toml = "[recipe]\nextends = \"base:afterglow\"\n[base]\nkind = \"afterglow-fork\"\niso_sha256 = \"ISO\"\n[remix]\ntitle = \"\"\"a\r\nb\"\"\"\n"
+kit = 'all'
+
+[[case]]
+name = 'lock-multi-line-title'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+toml = "[recipe]\nextends = \"base:afterglow\"\n[base]\nkind = \"afterglow-fork\"\niso_sha256 = \"ISO\"\n[remix]\ntitle = \"\"\"a\r\nb\"\"\"\n"
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']

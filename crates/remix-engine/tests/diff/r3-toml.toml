@@ -1,0 +1,1454 @@
+# WP-RMX-R3: TOML 1.0 as Python's `tomllib` reads it: what is valid, what is TOML 1.1 only (refused), and what is not TOML.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r3_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared. The format is
+# documented at the top of that file.
+
+[[case]]
+name = 'toml-esc-e'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = "\e"
+'''
+
+[[case]]
+name = 'toml-esc-x'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = "\x41"
+'''
+
+[[case]]
+name = 'toml-esc-e-multi-line'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = """\e"""
+'''
+
+[[case]]
+name = 'toml-esc-e-literal-ok'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = '\e'
+'''
+
+[[case]]
+name = 'toml-esc-ok'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = "\t\u00e9\U0001F600\\ \""
+'''
+
+[[case]]
+name = 'toml-esc-bad'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = "\q"
+'''
+
+[[case]]
+name = 'toml-esc-line-continuation'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = """x \
+   y"""
+'''
+
+[[case]]
+name = 'toml-inline-newline'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = {
+ b = 1 }
+'''
+
+[[case]]
+name = 'toml-inline-trailing-comma'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = { b = 1, }
+'''
+
+[[case]]
+name = 'toml-inline-ok'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = { b = 1, c = [1,
+2,
+] }
+'''
+
+[[case]]
+name = 'toml-inline-nested-newline'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = { b = { c = 1,
+ d = 2 } }
+'''
+
+[[case]]
+name = 'toml-array-newlines-in-inline-ok'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = { b = [
+1,
+2
+] }
+'''
+
+[[case]]
+name = 'toml-inline-comment-newline'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = { b = 1 # c
+}
+'''
+
+[[case]]
+name = 'toml-time-without-seconds'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 07:32
+'''
+
+[[case]]
+name = 'toml-time-with-seconds'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 07:32:00
+'''
+
+[[case]]
+name = 'toml-datetime-without-seconds'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1979-05-27T07:32Z
+'''
+
+[[case]]
+name = 'toml-datetime-space-without-seconds'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1979-05-27 07:32
+'''
+
+[[case]]
+name = 'toml-datetime-ok'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1979-05-27T07:32:00Z
+'''
+
+[[case]]
+name = 'toml-date'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1979-05-27
+'''
+
+[[case]]
+name = 'toml-datetime-offset-without-seconds'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1979-05-27T07:32-08:00
+'''
+
+[[case]]
+name = 'toml-datetime-offset-ok'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1979-05-27T07:32:00-08:00
+'''
+
+[[case]]
+name = 'toml-time-in-a-string-ok'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = "07:32"
+'''
+
+[[case]]
+name = 'toml-time-in-a-comment-ok'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1 # 07:32
+'''
+
+[[case]]
+name = 'toml-duplicate-key'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1
+a = 2
+'''
+
+[[case]]
+name = 'toml-dotted-keys'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a.b.c = 1
+a.b.d = 2
+'''
+
+[[case]]
+name = 'toml-hex'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 0xFF
+'''
+
+[[case]]
+name = 'toml-octal'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 0o7
+'''
+
+[[case]]
+name = 'toml-binary'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 0b1
+'''
+
+[[case]]
+name = 'toml-signed-hex'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = +0x1
+'''
+
+[[case]]
+name = 'toml-underscores'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1_000
+'''
+
+[[case]]
+name = 'toml-double-underscore'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1__0
+'''
+
+[[case]]
+name = 'toml-leading-zero'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 01
+'''
+
+[[case]]
+name = 'toml-float'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1.5e3
+'''
+
+[[case]]
+name = 'toml-inf'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = inf
+'''
+
+[[case]]
+name = 'toml-nan'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = nan
+'''
+
+[[case]]
+name = 'toml-float-no-digits-after-dot'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1.
+'''
+
+[[case]]
+name = 'toml-float-no-digits-before-dot'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = .5
+'''
+
+[[case]]
+name = 'toml-non-ascii-bare-key'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+é = 1
+'''
+
+[[case]]
+name = 'toml-bare-key-ok'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a-b_c1 = 1
+'''
+
+[[case]]
+name = 'toml-empty-quoted-key'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+"" = 1
+'''
+
+[[case]]
+name = 'toml-control-in-comment'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = "[recipe]\nextends = \"base:afterglow\"\n[base]\nkind = \"afterglow-fork\"\niso_sha256 = \"ISO\"\n[remix]\ntitle = \"Test\"\n[zzz]\n# \u007F\n"
+
+[[case]]
+name = 'toml-control-in-string'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = "[recipe]\nextends = \"base:afterglow\"\n[base]\nkind = \"afterglow-fork\"\niso_sha256 = \"ISO\"\n[remix]\ntitle = \"Test\"\n[zzz]\na = \"\u0001\"\n"
+
+[[case]]
+name = 'toml-tab-in-string'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = "	"
+'''
+
+[[case]]
+name = 'toml-cr-alone'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = "[recipe]\nextends = \"base:afterglow\"\n[base]\nkind = \"afterglow-fork\"\niso_sha256 = \"ISO\"\n[remix]\ntitle = \"Test\"\n[zzz]\na = 1\rb = 2\n"
+
+[[case]]
+name = 'toml-nul'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = "[recipe]\nextends = \"base:afterglow\"\n[base]\nkind = \"afterglow-fork\"\niso_sha256 = \"ISO\"\n[remix]\ntitle = \"Test\"\n[zzz]\na = 1\u0000\n"
+
+[[case]]
+name = 'toml-multi-line-basic'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = """
+x
+y"""
+'''
+
+[[case]]
+name = 'toml-multi-line-literal'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = "[recipe]\nextends = \"base:afterglow\"\n[base]\nkind = \"afterglow-fork\"\niso_sha256 = \"ISO\"\n[remix]\ntitle = \"Test\"\n[zzz]\na = '''\nx\\y'''\n"
+
+[[case]]
+name = 'toml-multi-line-quotes'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = """x""""
+'''
+
+[[case]]
+name = 'toml-multi-line-two-quotes'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = """x"""""
+'''
+
+[[case]]
+name = 'toml-multi-line-three-quotes'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = """x""""""
+'''
+
+[[case]]
+name = 'toml-literal-with-quote'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 'x"y'
+'''
+
+[[case]]
+name = 'toml-multi-line-backslash-space'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = """x\   
+  y"""
+'''
+
+[[case]]
+name = 'toml-mixed-array'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = [1, 'a', [2]]
+'''
+
+[[case]]
+name = 'toml-array-trailing-comma'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = [1,2,]
+'''
+
+[[case]]
+name = 'toml-array-only-comma'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = [,]
+'''
+
+[[case]]
+name = 'toml-empty-inline'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = {}
+'''
+
+[[case]]
+name = 'toml-array-after-scalar'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = [1]
+[[a]]
+'''
+
+[[case]]
+name = 'toml-key-spaces'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a . b = 1
+'''
+
+[[case]]
+name = 'toml-bool'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = true
+'''
+
+[[case]]
+name = 'toml-capital-bool'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = True
+'''
+
+[[case]]
+name = 'toml-unquoted-string'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = abc
+'''
+
+[[case]]
+name = 'toml-two-on-a-line'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1 b = 2
+'''
+
+[[case]]
+name = 'toml-semicolon'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1;
+'''
+
+[[case]]
+name = 'toml-lone-surrogate-escape'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = "\uD800"
+'''
+
+[[case]]
+name = 'toml-beyond-unicode-escape'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = "\U00110000"
+'''
+
+[[case]]
+name = 'toml-escape-in-a-key'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+"a\tb" = 1
+'''
+
+[[case]]
+name = 'toml-tab-around-equals'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a	=	1
+'''
+
+[[case]]
+name = 'toml-nbsp-as-space'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1
+'''
+
+[[case]]
+name = 'toml-line-separator-in-string'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = " "
+'''
+
+[[case]]
+name = 'toml-delete-in-string'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = "[recipe]\nextends = \"base:afterglow\"\n[base]\nkind = \"afterglow-fork\"\niso_sha256 = \"ISO\"\n[remix]\ntitle = \"Test\"\n[zzz]\na = \"\u007F\"\n"
+
+[[case]]
+name = 'toml-upper-hex'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 0XFF
+'''
+
+[[case]]
+name = 'toml-exponent-integer'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1e3
+'''
+
+[[case]]
+name = 'toml-plus'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = +1
+'''
+
+[[case]]
+name = 'toml-negative-zero'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = -0
+'''
+
+[[case]]
+name = 'toml-lower-t-datetime'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1979-05-27t07:32:00Z
+'''
+
+[[case]]
+name = 'toml-bad-date'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 1979-13-01
+'''
+
+[[case]]
+name = 'toml-time-fraction'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 07:32:00.999999999
+'''
+
+[[case]]
+name = 'toml-time-fraction-ten-digits'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = 07:32:00.1234567890
+'''
+
+[[case]]
+name = 'toml-inline-duplicate'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = {b=1,b=2}
+'''
+
+[[case]]
+name = 'toml-inline-dotted'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = {b.c=1,b.d=2}
+'''
+
+[[case]]
+name = 'toml-inline-extended-later'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = {b=1}
+a.c = 2
+'''
+
+[[case]]
+name = 'toml-ml-first-newline'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = """
+
+x"""
+'''
+
+[[case]]
+name = 'toml-empty-literal'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = ''
+'''
+
+[[case]]
+name = 'toml-five-quotes'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = "[recipe]\nextends = \"base:afterglow\"\n[base]\nkind = \"afterglow-fork\"\niso_sha256 = \"ISO\"\n[remix]\ntitle = \"Test\"\n[zzz]\na = '''x'''''\n"
+
+[[case]]
+name = 'toml-no-value'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a =
+'''
+
+[[case]]
+name = 'toml-value-on-next-line'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a =
+1
+'''
+
+[[case]]
+name = 'toml-unclosed-string'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[zzz]
+a = "x
+'''
+
+[[case]]
+name = 'toml-byte-order-mark'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+﻿[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+'''
+
+[[case]]
+name = 'toml-duplicate-table'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[a]
+x=1
+[a]
+y=1
+'''
+
+[[case]]
+name = 'toml-table-after-scalar'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+a = 1
+[a]
+x=1
+'''
+
+[[case]]
+name = 'toml-array-of-tables'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[[a]]
+x=1
+[[a]]
+x=2
+'''
+
+[[case]]
+name = 'toml-super-table-after-sub'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[a.b]
+x=1
+[a]
+y=1
+'''
+
+[[case]]
+name = 'toml-table-after-inline'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+a = {b=1}
+[a.c]
+x=1
+'''
+
+[[case]]
+name = 'toml-header-spaces'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[ a . b ]
+x=1
+'''
+
+[[case]]
+name = 'toml-header-quoted-dot'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+["a.b"]
+x=1
+'''
+
+[[case]]
+name = 'toml-header-bracket-in-key'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+["a]b"]
+x=1
+'''
+
+[[case]]
+name = 'toml-header-comment'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[a] # c
+x=1
+'''
+
+[[case]]
+name = 'toml-array-header-comment'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"
+[[a]] # c
+x=1
+'''
+
+[[case]]
+name = 'toml-empty-file'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = ''
+
+[[case]]
+name = 'toml-only-a-comment'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '# x'
+
+[[case]]
+name = 'toml-no-final-newline'
+argv = ['explain', '--dir', '{remix}', '--json']
+toml = '''
+[recipe]
+extends = "base:afterglow"
+[base]
+kind = "afterglow-fork"
+iso_sha256 = "ISO"
+[remix]
+title = "Test"'''

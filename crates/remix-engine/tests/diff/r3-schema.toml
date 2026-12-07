@@ -1,0 +1,15 @@
+# WP-RMX-R3: `schema`, as JSON (which must also equal `engine/schema/recipe-schema.json`) and as a listing.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r3_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared. The format is
+# documented at the top of that file.
+
+[[case]]
+name = 'schema-json'
+argv = ['schema', '--json']
+
+[[case]]
+name = 'schema-listing'
+argv = ['schema']

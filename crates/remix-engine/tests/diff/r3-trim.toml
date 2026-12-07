@@ -1,0 +1,1019 @@
+# WP-RMX-R3: the trim keys: the compact profile and every group on both targets, keep, remove, files, the tour and the kits that cannot do it.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r3_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared. The format is
+# documented at the top of that file.
+
+[[case]]
+name = 'explain-trim-compact-iso-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+profile = "compact"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-compact-iso-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+profile = "compact"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-compact-iso-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+profile = "compact"
+'''
+kit = 'min'
+
+[[case]]
+name = 'lock-trim-compact-iso-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+profile = "compact"
+'''
+kit = 'min'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-compact-iso-kit-bare'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+profile = "compact"
+'''
+kit = 'bare'
+
+[[case]]
+name = 'lock-trim-compact-iso-kit-bare'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+profile = "compact"
+'''
+kit = 'bare'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-gecko-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["gecko"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-gecko-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["gecko"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-winevdm-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["winevdm"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-winevdm-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["winevdm"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-droid-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["droid"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-droid-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["droid"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-games-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["games"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-games-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["games"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-directx-helpers-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["directx-helpers"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-directx-helpers-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["directx-helpers"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-fonts-extra-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["fonts-extra"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-fonts-extra-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["fonts-extra"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-wallpapers-stepped-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["wallpapers-stepped"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-wallpapers-stepped-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["wallpapers-stepped"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-styles-other-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["styles-other"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-styles-other-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["styles-other"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-charmap-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["charmap"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-charmap-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["charmap"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-accessories-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["accessories"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-accessories-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["accessories"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-net-tools-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["net-tools"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-net-tools-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["net-tools"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-fs-extra-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["fs-extra"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-fs-extra-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["fs-extra"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-porchlight-iso'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["porchlight"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-porchlight-iso'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "iso"
+[trim]
+remove = ["porchlight"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-compact-v86-kit-all'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+profile = "compact"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-compact-v86-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+profile = "compact"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-compact-v86-kit-min'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+profile = "compact"
+'''
+kit = 'min'
+
+[[case]]
+name = 'lock-trim-compact-v86-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+profile = "compact"
+'''
+kit = 'min'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-compact-v86-kit-bare'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+profile = "compact"
+'''
+kit = 'bare'
+
+[[case]]
+name = 'lock-trim-compact-v86-kit-bare'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+profile = "compact"
+'''
+kit = 'bare'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-gecko-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["gecko"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-gecko-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["gecko"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-winevdm-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["winevdm"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-winevdm-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["winevdm"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-droid-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["droid"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-droid-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["droid"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-games-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["games"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-games-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["games"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-directx-helpers-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["directx-helpers"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-directx-helpers-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["directx-helpers"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-fonts-extra-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["fonts-extra"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-fonts-extra-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["fonts-extra"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-wallpapers-stepped-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["wallpapers-stepped"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-wallpapers-stepped-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["wallpapers-stepped"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-styles-other-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["styles-other"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-styles-other-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["styles-other"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-charmap-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["charmap"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-charmap-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["charmap"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-accessories-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["accessories"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-accessories-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["accessories"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-net-tools-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["net-tools"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-net-tools-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["net-tools"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-fs-extra-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["fs-extra"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-fs-extra-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["fs-extra"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-porchlight-v86'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["porchlight"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-porchlight-v86'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["porchlight"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-keep-droid'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["droid"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-keep-droid'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["droid"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-keep-without-profile'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+keep = ["droid"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-keep-without-profile'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+keep = ["droid"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-keep-not-in-profile'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["charmap"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-keep-not-in-profile'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["charmap"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-all-four-keys'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["droid"]
+remove = ["charmap"]
+files = ["C:\\ReactOS\\system32\\telnet.exe"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-all-four-keys'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "compact"
+keep = ["droid"]
+remove = ["charmap"]
+files = ["C:\\ReactOS\\system32\\telnet.exe"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-tour-off'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = "off"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-tour-off'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[welcome]
+tour = "off"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-tour-off-and-compact'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = "off"
+[trim]
+profile = "compact"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-tour-off-and-compact'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[welcome]
+tour = "off"
+[trim]
+profile = "compact"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-tour-menu-and-compact'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[welcome]
+tour = "menu"
+[trim]
+profile = "compact"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-tour-menu-and-compact'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[welcome]
+tour = "menu"
+[trim]
+profile = "compact"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-files-with-the-fixture-kit'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+files = ["C:\\ReactOS\\system32\\telnet.exe", "c:\\reactos\\Fonts\\GEORGIA.ttf"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-files-with-the-fixture-kit'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+files = ["C:\\ReactOS\\system32\\telnet.exe", "c:\\reactos\\Fonts\\GEORGIA.ttf"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-twice'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+remove = ["charmap", "charmap"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-twice'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+remove = ["charmap", "charmap"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-remove-unknown'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+remove = ["nothing"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-remove-unknown'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+remove = ["nothing"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-profile-unknown'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+profile = "tiny"
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-profile-unknown'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+profile = "tiny"
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-files-bad-root'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[trim]
+files = ["D:\\x.exe"]
+'''
+kit = 'all'
+
+[[case]]
+name = 'lock-trim-files-bad-root'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[trim]
+files = ["D:\\x.exe"]
+'''
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-trim-without-droid-kit'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+profile = "compact"
+'''
+kit = 'lacking-droid'
+
+[[case]]
+name = 'explain-trim-remove-droid-without-droid-kit'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[remix]
+target = "v86"
+[trim]
+remove = ["droid"]
+'''
+kit = 'lacking-droid'
+
+[[case]]
+name = 'explain-trim-no-kit'
+argv = ['explain', '--dir', '{remix}', '--json']
+recipe = '''
+[trim]
+profile = "compact"
+'''

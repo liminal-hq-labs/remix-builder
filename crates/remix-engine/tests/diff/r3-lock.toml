@@ -1,0 +1,1326 @@
+# WP-RMX-R3: `lock --check` against a lock that has drifted, and a lock that cannot be written.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r3_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared. The format is
+# documented at the top of that file.
+
+[[case]]
+name = 'lock-fixture-minimal-kit-none'
+argv = ['lock', '--dir', '{remix}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+fixture = 'minimal'
+kit = 'none'
+
+[[case]]
+name = 'lock-fixture-sunset-kit-none'
+argv = ['lock', '--dir', '{remix}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+fixture = 'sunset'
+kit = 'none'
+
+[[case]]
+name = 'lock-pattern-afterglow-kit-none'
+argv = ['lock', '--dir', '{remix}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'afterglow'
+kit = 'none'
+
+[[case]]
+name = 'lock-pattern-dark-kit-none'
+argv = ['lock', '--dir', '{remix}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'dark'
+kit = 'none'
+
+[[case]]
+name = 'lock-pattern-kiosk-kit-none'
+argv = ['lock', '--dir', '{remix}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'kiosk'
+kit = 'none'
+
+[[case]]
+name = 'lock-pattern-minimal-kit-none'
+argv = ['lock', '--dir', '{remix}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'minimal'
+kit = 'none'
+
+[[case]]
+name = 'lock-pattern-quill-style-kit-none'
+argv = ['lock', '--dir', '{remix}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'quill-style'
+kit = 'none'
+
+[[case]]
+name = 'lock-pattern-quill-tryme-kit-none'
+argv = ['lock', '--dir', '{remix}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'quill-tryme'
+kit = 'none'
+
+[[case]]
+name = 'lock-pattern-retro-kit-none'
+argv = ['lock', '--dir', '{remix}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'retro'
+kit = 'none'
+
+[[case]]
+name = 'lock-fixture-minimal-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+fixture = 'minimal'
+kit = 'min'
+
+[[case]]
+name = 'lock-fixture-sunset-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+fixture = 'sunset'
+kit = 'min'
+
+[[case]]
+name = 'lock-pattern-afterglow-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'afterglow'
+kit = 'min'
+
+[[case]]
+name = 'lock-pattern-dark-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'dark'
+kit = 'min'
+
+[[case]]
+name = 'lock-pattern-kiosk-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'kiosk'
+kit = 'min'
+
+[[case]]
+name = 'lock-pattern-minimal-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'minimal'
+kit = 'min'
+
+[[case]]
+name = 'lock-pattern-quill-style-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'quill-style'
+kit = 'min'
+
+[[case]]
+name = 'lock-pattern-quill-tryme-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'quill-tryme'
+kit = 'min'
+
+[[case]]
+name = 'lock-pattern-retro-kit-min'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'retro'
+kit = 'min'
+
+[[case]]
+name = 'lock-fixture-minimal-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+fixture = 'minimal'
+kit = 'all'
+
+[[case]]
+name = 'lock-fixture-sunset-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+fixture = 'sunset'
+kit = 'all'
+
+[[case]]
+name = 'lock-pattern-afterglow-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'afterglow'
+kit = 'all'
+
+[[case]]
+name = 'lock-pattern-dark-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'dark'
+kit = 'all'
+
+[[case]]
+name = 'lock-pattern-kiosk-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'kiosk'
+kit = 'all'
+
+[[case]]
+name = 'lock-pattern-minimal-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'minimal'
+kit = 'all'
+
+[[case]]
+name = 'lock-pattern-quill-style-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'quill-style'
+kit = 'all'
+
+[[case]]
+name = 'lock-pattern-quill-tryme-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'quill-tryme'
+kit = 'all'
+
+[[case]]
+name = 'lock-pattern-retro-kit-all'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+pattern = 'retro'
+kit = 'all'
+
+[[case]]
+name = 'check-matches'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+
+[[case]]
+name = 'check-recipe-title'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "replace" = 'remix.toml', "from" = 'title = "Test"', "to" = 'title = "Other"' }]
+
+[[case]]
+name = 'check-scheme'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "replace" = 'remix.toml', "from" = 'scheme = "ember"', "to" = 'scheme = "aurora"' }]
+
+[[case]]
+name = 'check-file-bytes'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "append" = 'files/a.txt', "text" = 'changed' }]
+
+[[case]]
+name = 'check-licence-bytes'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "append" = 'licences/l.txt', "text" = '2' }]
+
+[[case]]
+name = 'check-reg-bytes'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "append" = 'reg/a.reg', "text" = '2' }]
+
+[[case]]
+name = 'check-wallpaper-bytes'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "append" = 'wallpapers/w.bmp', "text" = '2' }]
+
+[[case]]
+name = 'check-wallpaper-original-bytes'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "append" = 'wallpapers/o.bmp', "text" = '2' }]
+
+[[case]]
+name = 'check-lock-key-removed'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_delete" = 'keys/appearance.scheme' }]
+
+[[case]]
+name = 'check-lock-key-added'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'keys/zzz', "value" = '1' }]
+
+[[case]]
+name = 'check-lock-trim-removed'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_delete" = 'trim' }]
+
+[[case]]
+name = 'check-lock-extra-top-key'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'extra', "value" = '[1]' }]
+
+[[case]]
+name = 'check-lock-files-emptied'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'files', "value" = '[]' }]
+
+[[case]]
+name = 'check-lock-file-row-without-a-name'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'files', "value" = '[{"x": 1}]' }]
+
+[[case]]
+name = 'check-lock-scalar-is-a-list'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'base/kind', "value" = '["a"]' }]
+
+[[case]]
+name = 'check-lock-scalar-is-non-ascii'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'base/iso_size', "value" = '"é\u2028\""' }]
+
+[[case]]
+name = 'check-lock-shortcut-target'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'shortcuts/1/target', "value" = '"zzz"' }]
+
+[[case]]
+name = 'check-lock-component-hash'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'components/0/licence_files/0/sha256', "value" = '"0"' }]
+
+[[case]]
+name = 'check-lock-trim-file-gone'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_delete" = 'trim/removed/0' }]
+
+[[case]]
+name = 'check-lock-trim-group-added'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'trim/groups/7', "value" = '"x"' }]
+
+[[case]]
+name = 'check-lock-fork-commit'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'base/fork_commit', "value" = 'null' }]
+
+[[case]]
+name = 'check-lock-engine-version'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'engine/version', "value" = '"9"' }]
+
+[[case]]
+name = 'check-lock-bool'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'keys/desktop.hide_icons', "value" = 'false' }]
+
+[[case]]
+name = 'check-lock-float'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "lock_set" = 'base/iso_size', "value" = '1.5' }]
+
+[[case]]
+name = 'check-lock-not-json'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "write" = 'remix.lock.json', "text" = '{nope' }]
+
+[[case]]
+name = 'check-lock-empty'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "write" = 'remix.lock.json', "text" = '' }]
+
+[[case]]
+name = 'check-lock-gone'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "remove" = 'remix.lock.json' }]
+
+[[case]]
+name = 'check-recipe-broken'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "write" = 'remix.toml', "text" = '''
+[a
+''' }]
+
+[[case]]
+name = 'check-file-removed'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "remove" = 'files/a.txt' }]
+
+[[case]]
+name = 'check-file-row-added'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+recipe = '''
+author = "Scott"
+[desktop]
+hide_icons = true
+[registry]
+files = ["reg/a.reg"]
+[appearance]
+scheme = "ember"
+[trim]
+profile = "compact"
+[[shortcuts]]
+name = "Q"
+target = "x"
+[[shortcuts]]
+name = "R"
+target = "y"
+[[files]]
+source = "files/a.txt"
+destination = "C:\\a.txt"
+[[components]]
+id = "q"
+licence_files = ["licences/l.txt"]
+[[components]]
+id = "z"
+[[wallpapers.extra]]
+source = "wallpapers/w.bmp"
+original = "wallpapers/o.bmp"
+'''
+kit = 'all'
+files = { "files/a.txt" = 'a', "licences/l.txt" = 'lic', "reg/a.reg" = 'r' }
+bmp = { "wallpapers/w.bmp" = 24, "wallpapers/o.bmp" = 24 }
+pre_lock = true
+mutate = [{ "append" = 'remix.toml', "text" = '''
+
+[[files]]
+source = "files/a.txt"
+destination = "C:\\b.txt"
+''' }]
+
+[[case]]
+name = 'check-without-a-lock'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}', '--check']
+fixture = 'sunset'
+kit = 'min'
+
+[[case]]
+name = 'lock-not-owned'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+fixture = 'sunset'
+kit = 'min'
+mutate = [{ "remove" = '.remix/owned' }]
+compare = ['exit', 'stderr', 'file:remix.lock.json']

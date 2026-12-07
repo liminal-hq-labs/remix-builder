@@ -1,0 +1,104 @@
+# WP-RMX-R3: `probe` on the synthetic disc and on what is not a disc.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r3_parity.rs`: each runs on the Python engine and the Rust engine and the results are compared. The format is
+# documented at the top of that file.
+
+[[case]]
+name = 'probe-synthetic-fork'
+argv = ['probe', '{disc}', '--json']
+disc = {}
+
+[[case]]
+name = 'probe-synthetic-fork-text'
+argv = ['probe', '{disc}']
+disc = {}
+
+[[case]]
+name = 'probe-rl-disc'
+argv = ['probe', '{disc}', '--json']
+disc = { "rl" = true }
+
+[[case]]
+name = 'probe-rl-disc-text'
+argv = ['probe', '{disc}']
+disc = { "rl" = true }
+
+[[case]]
+name = 'probe-no-readme'
+argv = ['probe', '{disc}', '--json']
+disc = { "drop" = ['README-AFTERGLOW.txt'] }
+
+[[case]]
+name = 'probe-no-changes-file'
+argv = ['probe', '{disc}', '--json']
+disc = { "drop" = ['AFTERGLOW-CHANGES.txt'] }
+
+[[case]]
+name = 'probe-other-publisher'
+argv = ['probe', '{disc}', '--json']
+disc = { "publisher" = 'Someone else' }
+
+[[case]]
+name = 'probe-no-publisher'
+argv = ['probe', '{disc}', '--json']
+disc = { "publisher" = '' }
+
+[[case]]
+name = 'probe-odd-file-names'
+argv = ['probe', '{disc}', '--json']
+disc = { "add" = { "i386/it's a 'file'.txt" = 'x', "i386/spa ce.txt" = 'y', "i386/café.txt" = 'z', "i386/q\"uote.txt" = 'w' } }
+
+[[case]]
+name = 'probe-savers-fonts-and-porchlight'
+argv = ['probe', '{disc}', '--json']
+disc = { "add" = { "reactos/system32/agstars.scr" = 'x', "reactos/system32/sub/agno.scr" = 'y', "reactos/fonts/AGLUI.TTF" = 'f', "Program Files/Afterglow/Porchlight/AGPORCH.EXE" = 'p', "reactos/system32/winevdm_setup.exe" = 'w' } }
+
+[[case]]
+name = 'probe-ten-themes'
+argv = ['probe', '{disc}', '--json']
+disc = { "add" = { "reactos/Resources/Themes/Afterglow/t0.theme" = 't', "reactos/Resources/Themes/Afterglow/t1.theme" = 't', "reactos/Resources/Themes/Afterglow/t2.theme" = 't', "reactos/Resources/Themes/Afterglow/t3.theme" = 't', "reactos/Resources/Themes/Afterglow/t4.theme" = 't', "reactos/Resources/Themes/Afterglow/t5.theme" = 't', "reactos/Resources/Themes/Afterglow/t6.theme" = 't', "reactos/Resources/Themes/Afterglow/t7.theme" = 't', "reactos/Resources/Themes/Afterglow/t8.theme" = 't', "reactos/Resources/Themes/Afterglow/t9.theme" = 't' } }
+
+[[case]]
+name = 'probe-nine-themes'
+argv = ['probe', '{disc}', '--json']
+disc = { "add" = { "reactos/Resources/Themes/Afterglow/t0.theme" = 't', "reactos/Resources/Themes/Afterglow/t1.theme" = 't', "reactos/Resources/Themes/Afterglow/t2.theme" = 't', "reactos/Resources/Themes/Afterglow/t3.theme" = 't', "reactos/Resources/Themes/Afterglow/t4.theme" = 't', "reactos/Resources/Themes/Afterglow/t5.theme" = 't', "reactos/Resources/Themes/Afterglow/t6.theme" = 't', "reactos/Resources/Themes/Afterglow/t7.theme" = 't', "reactos/Resources/Themes/Afterglow/t8.theme" = 't' } }
+
+[[case]]
+name = 'probe-addons-switch-in-the-readme'
+argv = ['probe', '{disc}', '--json']
+disc = { "add" = { "README-AFTERGLOW.txt" = '''
+OfferAddons is documented here
+''' } }
+
+[[case]]
+name = 'probe-setup-lines-and-unattended'
+argv = ['probe', '{disc}', '--json']
+disc = { "add_latin1" = { "i386/txtsetup.sif" = "[Cabinets]\r\nCabinet = other.cab\r\nCabinet=second.cab\r\n  cabinet =   third.cab extra\r\n[HiveInfs.Install]\r\nAddReg = x.inf,AddReg\r\n  ADDREG=y.inf\r\n", "i386/unattend.inf" = "[Unattend]\r\nUnattendSetupEnabled = YES\r\n" } }
+
+[[case]]
+name = 'probe-unattended-word-end'
+argv = ['probe', '{disc}', '--json']
+disc = { "add_latin1" = { "i386/txtsetup.sif" = "[Version]\r\nx=1\r\n", "i386/unattend.inf" = "[Unattend]\r\nUnattendSetupEnabled = yesé\r\n" } }
+
+[[case]]
+name = 'probe-utf16-infs'
+argv = ['probe', '{disc}', '--json']
+disc = { "add_utf16" = { "i386/txtsetup.sif" = "[Cabinets]\r\nCabinet = reactos.cab\r\n[HiveInfs.Install]\r\nAddReg = a.inf,AddReg\r\n", "i386/unattend.inf" = "[unattend]\r\nUnattendSetupEnabled = yes\r\n", "i386/reactos.inf" = "[x]\r\nagporch.exe=1\r\nWINE_GECKO\r\n" } }
+
+[[case]]
+name = 'probe-text'
+argv = ['probe', '{disc}', '--json']
+disc = 'text'
+
+[[case]]
+name = 'probe-missing'
+argv = ['probe', '{disc}', '--json']
+disc = 'missing'
+
+[[case]]
+name = 'probe-dir'
+argv = ['probe', '{disc}', '--json']
+disc = 'dir'
