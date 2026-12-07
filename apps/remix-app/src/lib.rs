@@ -29,5 +29,5 @@ pub mod text;
 pub mod ui;
 pub mod widgets;
 
-pub use app::{Msg, RemixBuilder, Screen};
+pub use app::{Msg, RemixBuilder, Screen, TrimList};
 pub use text::ShellText;

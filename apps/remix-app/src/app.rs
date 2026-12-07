@@ -185,6 +185,25 @@ pub struct Notice {
 	pub error: bool,
 }
 
+/// The two lists of S5's checklists.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TrimList {
+	/// `trim.remove`: groups left off on top of the profile.
+	Remove,
+	/// `trim.keep`: groups the profile leaves off that this remix keeps.
+	Keep,
+}
+
+impl TrimList {
+	/// The recipe key.
+	pub const fn key(self) -> &'static str {
+		match self {
+			TrimList::Remove => "trim.remove",
+			TrimList::Keep => "trim.keep",
+		}
+	}
+}
+
 /// Everything that happens.
 #[derive(Clone, Debug)]
 pub enum Msg {
@@ -248,6 +267,11 @@ pub enum Msg {
 	RemoveItem(ItemKind, String),
 	/// Toggle a stock shortcut in the removal list.
 	StockLink(&'static str, bool),
+	// System trim.
+	/// A trim profile was chosen.
+	TrimProfile(String),
+	/// A group was ticked or cleared in the list called this.
+	TrimGroup(TrimList, String, bool),
 	// Apps and files.
 	/// Show a tab of S4.
 	AppsTab(usize),
@@ -1027,6 +1051,34 @@ impl App for RemixBuilder {
 					} else {
 						session.set("desktop.remove_links", &links.join(","))
 					}
+				});
+			}
+			Msg::TrimProfile(profile) => {
+				return self.edit(|session| {
+					// `keep` names groups the profile takes off; a profile that does not take them off refuses it
+					// (`key.invalid`), so the groups it no longer takes off leave the list first.
+					let wanted = session.trim_data().profile_groups(&profile);
+					let keep = session.list("trim.keep");
+					let still: Vec<String> = keep
+						.iter()
+						.filter(|id| wanted.iter().any(|group| group.id == **id))
+						.cloned()
+						.collect();
+					if still.len() != keep.len() {
+						session.set_list("trim.keep", &still)?;
+					}
+					session.set("trim.profile", &profile)
+				});
+			}
+			Msg::TrimGroup(list, id, on) => {
+				let key = list.key();
+				return self.edit(|session| {
+					let mut ids = session.list(key);
+					ids.retain(|existing| *existing != id);
+					if on {
+						ids.push(id.clone());
+					}
+					session.set_list(key, &ids)
 				});
 			}
 			Msg::AppsTab(tab) => self.apps_tab = tab,
