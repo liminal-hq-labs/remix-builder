@@ -1879,3 +1879,195 @@ pub mod trimdata {
 		parse(RAW).unwrap_or_else(|error| panic!("the trim data the engine ships is bad: {error}"))
 	}
 }
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	fn committed() -> Vec<u8> {
+		std::fs::read(
+			std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+				.join("../../engine/schema/recipe-schema.json"),
+		)
+		.unwrap()
+	}
+
+	fn entry<'a>(document: &'a Value, key: &str) -> &'a Value {
+		document["keys"]
+			.as_array()
+			.unwrap()
+			.iter()
+			.find(|entry| entry["key"] == key)
+			.unwrap()
+	}
+
+	#[test]
+	fn the_committed_schema_equals_the_document() {
+		let ours = crate::core::canonical::dumps_bytes(&document(), false);
+		assert_eq!(ours, committed());
+	}
+
+	#[test]
+	fn the_schema_has_the_shape_of_interfaces_md() {
+		let document = document();
+		assert_eq!(document["schema"], 1);
+		assert_eq!(document["base_kinds"], json!(["afterglow-fork"]));
+		assert_eq!(
+			document["engine"],
+			json!({"name": "remix-engine", "version": "0.1.0"})
+		);
+		let scheme = entry(&document, "appearance.scheme");
+		assert_eq!(scheme["kind"], "value");
+		assert_eq!(scheme["type"], "enum");
+		assert_eq!(scheme["choices"].as_array().unwrap().len(), 10);
+		assert_eq!(scheme["default"], "dusk");
+		assert_eq!(scheme["needs"], json!(["themes-10"]));
+		assert_eq!(scheme["lock"], "keys");
+		assert_eq!(scheme["test_only"], false);
+		assert_eq!(scheme["bases"], json!(["afterglow-fork"]));
+		let contrast = entry(&document, "typography.contrast");
+		assert_eq!(
+			(
+				&contrast["min"],
+				&contrast["max"],
+				&contrast["default"],
+				&contrast["needs"]
+			),
+			(
+				&json!(1000),
+				&json!(2200),
+				&json!(1400),
+				&json!(["typography"])
+			)
+		);
+		let shortcuts = entry(&document, "shortcuts");
+		assert_eq!(shortcuts["kind"], "array-table");
+		assert_eq!(shortcuts["merge"], "replace");
+		assert_eq!(shortcuts["lock"], "shortcuts");
+		let fields = shortcuts["fields"].as_array().unwrap();
+		let name = fields.iter().find(|field| field["key"] == "name").unwrap();
+		assert_eq!(
+			*name,
+			json!({"key": "name", "type": "string", "required": true, "max": 64, "pattern": NAME_PATTERN})
+		);
+		let place = fields.iter().find(|field| field["key"] == "place").unwrap();
+		assert_eq!(place["choices"], json!(["desktop", "programs"]));
+		assert_eq!(place["default"], "desktop");
+		assert_eq!(entry(&document, "install.computer_name")["test_only"], true);
+		for item in document["keys"].as_array().unwrap() {
+			if item["kind"] == "value" {
+				assert!(
+					["string", "bool", "int", "enum", "path", "list", "sha256"]
+						.contains(&item["type"].as_str().unwrap())
+				);
+			}
+		}
+	}
+
+	#[test]
+	fn the_schema_is_built_fast() {
+		let started = std::time::Instant::now();
+		let _ = document();
+		assert!(started.elapsed().as_secs_f64() < 0.2);
+	}
+
+	#[test]
+	fn registry_targets_and_writes() {
+		let targets = registry_targets();
+		let has = |root: &str, key: &str, name: &str| {
+			targets.contains(&(root.to_string(), key.to_string(), name.to_string()))
+		};
+		assert!(has("HKCU", "Control Panel\\Desktop", "FontSmoothingGamma"));
+		assert!(has(
+			"HKLM",
+			"Software\\Liminal HQ\\Afterglow Porchlight",
+			"Autostart"
+		));
+		let unique: std::collections::BTreeSet<_> = targets.iter().collect();
+		assert_eq!((targets.len(), unique.len()), (22, 22));
+		assert!(registry_writes("typography.contrast", &json!(1400)).is_empty());
+		assert_eq!(
+			registry_writes("typography.contrast", &json!(1600)),
+			[json!({
+				"root": "HKCU",
+				"key": "Control Panel\\Desktop",
+				"name": "FontSmoothingGamma",
+				"type": "REG_DWORD",
+				"data": "1600",
+				"source": "typography.contrast",
+			})]
+		);
+		let data = |key: &str, value: Value| -> Vec<String> {
+			registry_writes(key, &value)
+				.iter()
+				.map(|write| write["data"].as_str().unwrap().to_string())
+				.collect()
+		};
+		assert_eq!(data("mouse.linear", json!(true)), ["0", "0", "0"]);
+		let smoothing = registry_writes("typography.smoothing", &json!("cleartype"));
+		let pairs: Vec<(&str, &str)> = smoothing
+			.iter()
+			.map(|write| {
+				(
+					write["name"].as_str().unwrap(),
+					write["data"].as_str().unwrap(),
+				)
+			})
+			.collect();
+		assert_eq!(pairs, [("FontSmoothing", "2"), ("FontSmoothingType", "2")]);
+		assert_eq!(data("typography.smoothing", json!("off")), ["0"]);
+		assert_eq!(data("welcome.tour", json!("menu")), ["0"]);
+		assert_eq!(data("typography.hinting", json!("none")), ["0"]);
+		assert_eq!(data("typography.stem_darkening", json!(false)), ["0"]);
+		let run = registry_writes("startup", &json!([{"name": "Quill", "command": "q.exe"}]));
+		assert_eq!(
+			(&run[0]["name"], &run[0]["data"]),
+			(&json!("Quill"), &json!("q.exe"))
+		);
+	}
+
+	#[test]
+	fn the_trim_data_loads_and_checks_itself() {
+		let data = trimdata::load();
+		assert_eq!(data.base_kind, "afterglow-fork");
+		assert_eq!(data.sha256.len(), 64);
+		assert!(data.profile("compact").is_some() && data.group("gecko").is_some());
+		assert!(data.is_protected("Explorer.EXE") && data.is_protected("aglui-extra.ttf"));
+		assert!(!data.is_protected("sol.exe"));
+		assert_eq!(
+			trimdata::parse(b"[data]\nbase_kind = \"x\"\n")
+				.unwrap_err()
+				.code,
+			"trim.unknown"
+		);
+	}
+
+	#[test]
+	fn fnmatch_reads_stars_marks_and_sets_without_case_folding() {
+		use trimdata::fnmatchcase;
+		assert!(fnmatchcase("aglui2.ttf", "aglui*.ttf"));
+		assert!(fnmatchcase("a", "?"));
+		assert!(!fnmatchcase("ab", "?"));
+		assert!(
+			fnmatchcase("b", "[a-c]") && !fnmatchcase("d", "[a-c]") && fnmatchcase("d", "[!a-c]")
+		);
+		assert!(!fnmatchcase("A", "a"));
+		assert!(fnmatchcase("a[", "a["));
+	}
+
+	#[test]
+	fn the_rl_keys_say_why() {
+		assert!(
+			rl_reason("settings.wallpaper")
+				.unwrap()
+				.contains("guest/reg/")
+		);
+		assert!(rl_reason("sounds.scheme").is_some() && rl_reason("regional.formats").is_some());
+		assert!(
+			rl_reason("trim.extra")
+				.unwrap()
+				.starts_with("Use trim.files")
+		);
+		assert!(rl_reason("appearance.mood").is_none());
+	}
+}

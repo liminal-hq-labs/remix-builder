@@ -971,16 +971,20 @@ impl<'a> Collector<'a> {
 				ok = false;
 				continue;
 			};
-			let result = check_value(&Check::of(spec), value, self.folder)
-				.and_then(|checked| self.row_rules(table, name, &checked).map(|()| checked));
-			match result {
-				Ok(checked) => {
-					out.insert(name.clone(), checked);
-				}
+			let checked = match check_value(&Check::of(spec), value, self.folder) {
+				Ok(checked) => checked,
 				Err(refusal) => {
 					self.refuse(&label, refusal.code, refusal.reason);
 					ok = false;
+					continue;
 				}
+			};
+			// The value is kept even when a row rule then refuses it, as `row()` in `recipe.py` assigns before it checks.
+			let rule = self.row_rules(table, name, &checked);
+			out.insert(name.clone(), checked);
+			if let Err(refusal) = rule {
+				self.refuse(&label, refusal.code, refusal.reason);
+				ok = false;
 			}
 		}
 		for spec in &table.fields {
@@ -1412,6 +1416,7 @@ pub fn dialect_check(text: &str) -> Option<&'static str> {
 				let word = |i: usize| chars.get(i).copied().unwrap_or(' ');
 				let before = if at == 0 { ' ' } else { chars[at - 1] };
 				if !before.is_ascii_digit()
+					&& !matches!(before, ':' | '+' | '-')
 					&& word(at + 1).is_ascii_digit()
 					&& word(at + 2) == ':'
 					&& word(at + 3).is_ascii_digit()
@@ -1867,5 +1872,1714 @@ pub mod trim {
 			));
 		}
 		text
+	}
+}
+
+/// Helpers the recipe, lock and command tests share: a remix folder written from a few keys and a copy of the fixture kit.
+#[cfg(test)]
+pub(crate) mod testing {
+	use std::path::{Path, PathBuf};
+
+	use serde_json::{Value, json};
+
+	/// The fixtures of the Python engine's tests, read in place until they move.
+	pub fn fixtures() -> PathBuf {
+		Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine/tests/fixtures")
+	}
+
+	/// The SHA-256 of the proxy disc the fixture kit is for.
+	pub const ISO_SHA: &str = "832958e5f0b917b63de18b9d5f959289258383d7228111bced09c40b7080bdde";
+	/// Every feature a full kit has.
+	pub const ALL_FEATURES: [&str; 8] = [
+		"optional-droid",
+		"optional-gecko",
+		"optional-winevdm",
+		"porchlight",
+		"savers",
+		"themes-10",
+		"typography",
+		"ui-font",
+	];
+
+	/// A 24-bit BMP of `width` by `height`.
+	pub fn bmp(width: u32, height: u32, bits: u16) -> Vec<u8> {
+		let row = ((width * 3).div_ceil(4) * 4) as usize;
+		let mut pixels = Vec::new();
+		for _ in 0..height {
+			let mut line = Vec::new();
+			for _ in 0..width {
+				line.extend_from_slice(&[0x10, 0x20, 0x30]);
+			}
+			line.resize(row, 0);
+			pixels.extend(line);
+		}
+		let mut out = b"BM".to_vec();
+		out.extend((54 + pixels.len() as u32).to_le_bytes());
+		out.extend([0u8; 4]);
+		out.extend(54u32.to_le_bytes());
+		out.extend(40u32.to_le_bytes());
+		out.extend((width as i32).to_le_bytes());
+		out.extend((height as i32).to_le_bytes());
+		out.extend(1u16.to_le_bytes());
+		out.extend(bits.to_le_bytes());
+		out.extend(0u32.to_le_bytes());
+		out.extend((pixels.len() as u32).to_le_bytes());
+		out.extend(2835i32.to_le_bytes());
+		out.extend(2835i32.to_le_bytes());
+		out.extend([0u8; 8]);
+		out.extend(pixels);
+		out
+	}
+
+	/// `remix.toml` text from dotted scalar keys and array tables. JSON strings, ints, booleans and lists are valid TOML.
+	pub fn toml_text(sets: &[(&str, Value)], tables: &[(&str, Vec<Value>)]) -> String {
+		let mut sections: Vec<(String, Vec<(String, Value)>)> = Vec::new();
+		for (key, value) in sets {
+			let (section, name) = key.rsplit_once('.').unwrap();
+			match sections.iter_mut().find(|(found, _)| found == section) {
+				Some((_, body)) => body.push((name.to_string(), value.clone())),
+				None => {
+					sections.push((section.to_string(), vec![(name.to_string(), value.clone())]))
+				}
+			}
+		}
+		let mut lines = Vec::new();
+		for (section, body) in sections {
+			lines.push(format!("[{section}]"));
+			for (name, value) in body {
+				lines.push(format!(
+					"{name} = {}",
+					serde_json::to_string(&value).unwrap()
+				));
+			}
+			lines.push(String::new());
+		}
+		for (name, rows) in tables {
+			for row in rows {
+				lines.push(format!("[[{name}]]"));
+				for (field, value) in row.as_object().unwrap() {
+					lines.push(format!(
+						"{field} = {}",
+						serde_json::to_string(value).unwrap()
+					));
+				}
+				lines.push(String::new());
+			}
+		}
+		lines.join("\n")
+	}
+
+	/// A remix folder holding `.remix/owned`, the minimal recipe plus `sets` and `tables`, and `files` (path to bytes).
+	pub fn make_remix(
+		folder: &Path,
+		sets: &[(&str, Value)],
+		tables: &[(&str, Vec<Value>)],
+		files: &[(&str, Vec<u8>)],
+	) -> PathBuf {
+		let base: Vec<(&str, Value)> = vec![
+			("recipe.extends", json!("base:afterglow")),
+			("base.kind", json!("afterglow-fork")),
+			("base.iso_sha256", json!(ISO_SHA)),
+			("remix.title", json!("Test")),
+		];
+		let mut merged: Vec<(&str, Value)> = base
+			.into_iter()
+			.filter(|(key, _)| !sets.iter().any(|(other, _)| other == key))
+			.collect();
+		merged.extend(sets.iter().cloned());
+		std::fs::create_dir_all(folder.join(".remix")).unwrap();
+		std::fs::write(folder.join(".remix/owned"), "owned\n").unwrap();
+		std::fs::write(folder.join("disc.iso"), b"not a disc").unwrap();
+		std::fs::write(folder.join("remix.toml"), toml_text(&merged, tables)).unwrap();
+		for (name, data) in files {
+			let path = folder.join(name);
+			std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+			std::fs::write(path, data).unwrap();
+		}
+		folder.to_path_buf()
+	}
+
+	/// A copy of the fixture kit with the named features (all of them by default) and fork commit.
+	pub fn make_kit(folder: &Path, features: Option<&[&str]>, commit: Option<&str>) -> PathBuf {
+		let source = fixtures().join("kit-min");
+		std::fs::create_dir_all(folder).unwrap();
+		for name in ["kit.json", "base.json"] {
+			std::fs::copy(source.join(name), folder.join(name)).unwrap();
+		}
+		let mut info: Value =
+			serde_json::from_slice(&std::fs::read(folder.join("kit.json")).unwrap()).unwrap();
+		let mut list: Vec<&str> = features.unwrap_or(&ALL_FEATURES).to_vec();
+		list.sort_unstable();
+		info["features"] = json!(list);
+		info["fork"]["commit"] = commit.map_or(Value::Null, |commit| json!(commit));
+		std::fs::write(
+			folder.join("kit.json"),
+			crate::core::canonical::dumps(&info, false),
+		)
+		.unwrap();
+		folder.to_path_buf()
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use serde_json::{Value, json};
+
+	use super::testing::*;
+	use super::*;
+	use crate::disc::inf::casefold;
+
+	type Sets = Vec<(&'static str, Value)>;
+
+	fn files() -> Vec<(&'static str, Vec<u8>)> {
+		vec![
+			(
+				"reg/a.reg",
+				b"Windows Registry Editor Version 5.00\r\n".to_vec(),
+			),
+			("disc.iso", b"x".to_vec()),
+		]
+	}
+
+	struct Setup {
+		root: tempfile::TempDir,
+		count: std::cell::Cell<u32>,
+	}
+
+	impl Setup {
+		fn new() -> Self {
+			Self {
+				root: tempfile::tempdir().unwrap(),
+				count: std::cell::Cell::new(0),
+			}
+		}
+
+		fn next(&self, what: &str) -> std::path::PathBuf {
+			self.count.set(self.count.get() + 1);
+			self.root.path().join(format!("{what}{}", self.count.get()))
+		}
+
+		fn remix(
+			&self,
+			sets: &[(&'static str, Value)],
+			tables: &[(&str, Vec<Value>)],
+			extra: Vec<(&'static str, Vec<u8>)>,
+		) -> PathBuf {
+			let mut all = files();
+			all.extend(extra);
+			make_remix(&self.next("remix"), sets, tables, &all)
+		}
+
+		fn kit(&self) -> Kit {
+			load_kit(&make_kit(&self.next("kit"), None, Some("65534646eb6c"))).unwrap()
+		}
+
+		fn refusal(&self, sets: &[(&'static str, Value)]) -> EngineError {
+			let folder = self.remix(sets, &[], vec![]);
+			load(&folder, Some(&self.kit()), true).unwrap_err()
+		}
+	}
+
+	/// key: (a good value that is not the default, bad values).
+	fn scalars() -> Vec<(&'static str, Option<Value>, Vec<Value>)> {
+		let x = |count: usize| json!("x".repeat(count));
+		vec![
+			(
+				"remix.title",
+				Some(json!("Sunset")),
+				vec![json!(5), x(65), json!("bad\ncontrol")],
+			),
+			("remix.author", Some(json!("Scott")), vec![x(65), json!(3)]),
+			(
+				"remix.contact",
+				Some(json!("scott@example.invalid")),
+				vec![x(129)],
+			),
+			("remix.version", Some(json!("1.0")), vec![x(33)]),
+			("remix.pattern", Some(json!("dark")), vec![x(65)]),
+			(
+				"remix.distribution",
+				Some(json!("public")),
+				vec![json!("free"), json!(1)],
+			),
+			(
+				"remix.target",
+				Some(json!("v86")),
+				vec![json!("floppy"), json!(true)],
+			),
+			(
+				"appearance.scheme",
+				Some(json!("ember-light")),
+				vec![json!("mauve"), json!("Dusk"), json!(4)],
+			),
+			(
+				"wallpapers.default",
+				Some(json!("Ember")),
+				vec![json!("a/b"), x(65), json!(3)],
+			),
+			(
+				"wallpapers.fit",
+				Some(json!("tile")),
+				vec![json!("zoom"), json!(1)],
+			),
+			(
+				"desktop.hide_icons",
+				Some(json!(true)),
+				vec![json!("yes"), json!(1)],
+			),
+			(
+				"desktop.icon_size",
+				Some(json!(48)),
+				vec![json!(15), json!(49), json!(true), json!(32.5), json!("32")],
+			),
+			(
+				"desktop.remove_links",
+				Some(json!(["Command Prompt"])),
+				vec![
+					json!("Command Prompt"),
+					json!(["a/b"]),
+					json!(["a", "a"]),
+					json!([3]),
+				],
+			),
+			(
+				"mouse.linear",
+				Some(json!(true)),
+				vec![json!("on"), json!(1)],
+			),
+			(
+				"typography.ui_face",
+				None,
+				vec![json!("comic"), json!("adwaita-sans")],
+			),
+			(
+				"typography.smoothing",
+				Some(json!("cleartype")),
+				vec![json!("lcd"), json!(2)],
+			),
+			(
+				"typography.orientation",
+				Some(json!("bgr")),
+				vec![json!("vrgb")],
+			),
+			(
+				"typography.hinting",
+				Some(json!("full")),
+				vec![json!("heavy"), json!(1)],
+			),
+			(
+				"typography.stem_darkening",
+				Some(json!(false)),
+				vec![json!("no"), json!(0)],
+			),
+			(
+				"typography.contrast",
+				Some(json!(2200)),
+				vec![json!(999), json!(2201), json!("1400"), json!(false)],
+			),
+			(
+				"welcome.tour",
+				Some(json!("off")),
+				vec![json!("never"), json!(1)],
+			),
+			(
+				"trim.profile",
+				Some(json!("compact")),
+				vec![json!("base"), json!(3), json!("Compact")],
+			),
+			(
+				"trim.remove",
+				Some(json!(["charmap"])),
+				vec![
+					json!("charmap"),
+					json!(["nothing"]),
+					json!(["charmap", "charmap"]),
+					json!([3]),
+				],
+			),
+			(
+				"trim.keep",
+				Some(json!(["droid"])),
+				vec![
+					json!("droid"),
+					json!(["nothing"]),
+					json!(["charmap"]),
+					json!([3]),
+				],
+			),
+			(
+				"trim.files",
+				Some(json!(["C:\\ReactOS\\system32\\telnet.exe"])),
+				vec![
+					json!("telnet.exe"),
+					json!(["D:\\x.exe"]),
+					json!(["C:\\Windows\\x.exe"]),
+					json!("C:\\ReactOS\\a.exe"),
+				],
+			),
+			(
+				"registry.files",
+				Some(json!(["reg/a.reg"])),
+				vec![
+					json!(["reg/missing.reg"]),
+					json!(["a.reg"]),
+					json!(["../reg/a.reg"]),
+					json!(["reg\\a.reg"]),
+					json!("reg/a.reg"),
+				],
+			),
+			(
+				"registry.logon_files",
+				Some(json!(["reg/a.reg"])),
+				vec![
+					json!(["reg/missing.reg"]),
+					json!(["a.reg"]),
+					json!(["../reg/a.reg"]),
+					json!(["reg\\a.reg"]),
+					json!("reg/a.reg"),
+					json!(["reg/a.reg", "reg/a.reg"]),
+				],
+			),
+			(
+				"sources.include",
+				Some(json!(["reactos"])),
+				vec![json!([3]), json!("reactos")],
+			),
+			(
+				"boot.media_title",
+				Some(json!("ReactOS (Sunset) Boot Media")),
+				vec![
+					json!("Sunset"),
+					json!("ReactOS (\"x\")"),
+					json!("ReactOS (\u{e9})"),
+					x(65),
+				],
+			),
+			(
+				"boot.setup_name",
+				Some(json!("ReactOS (Sunset) Setup")),
+				vec![json!("Setup")],
+			),
+			(
+				"boot.live_name",
+				Some(json!("ReactOS (Sunset) Live")),
+				vec![json!("Live")],
+			),
+			(
+				"iso.volume",
+				Some(json!("Sunset_1")),
+				vec![json!("bad/name"), x(33), json!(3)],
+			),
+			(
+				"install.computer_name",
+				Some(json!("SUNSET")),
+				vec![json!("bad name!"), json!("A".repeat(16))],
+			),
+			("install.owner_name", Some(json!("Scott")), vec![x(65)]),
+			("install.locale", Some(json!("en-CA")), vec![x(33)]),
+			("install.time_zone", Some(json!("Eastern")), vec![x(65)]),
+			(
+				"image.size_mib",
+				Some(json!(2048)),
+				vec![json!(100), json!(20000), json!(true)],
+			),
+			(
+				"image.chunk",
+				Some(json!(4_194_304)),
+				vec![json!(100), json!(134_217_728), json!("big")],
+			),
+			("image.level", Some(json!(3)), vec![json!(0), json!(23)]),
+			("image.audio", Some(json!("none")), vec![json!("hdmi")]),
+			(
+				"image.memory_mb",
+				Some(json!(512)),
+				vec![json!(63), json!(4096)],
+			),
+		]
+	}
+
+	/// The keys a recipe sets with `key = value`, plus what that key needs to be accepted.
+	fn sets_for(key: &'static str, value: Value) -> Sets {
+		let mut sets: Sets = Vec::new();
+		if key.starts_with("image.") {
+			sets.push(("remix.target", json!("v86")));
+		}
+		if key == "trim.keep" {
+			sets.push(("trim.profile", json!("compact")));
+		}
+		sets.push((key, value));
+		sets
+	}
+
+	#[test]
+	fn the_schema_has_every_key_of_the_brief() {
+		let schema = schema::schema();
+		let mut keys: Vec<&str> = schema
+			.scalars
+			.iter()
+			.map(|spec| spec.key.as_str())
+			.collect();
+		keys.sort_unstable();
+		let mut wanted: Vec<&str> = vec![
+			"recipe.extends",
+			"base.kind",
+			"base.iso_path",
+			"base.iso_sha256",
+			"base.kit_path",
+			"base.kit_sha256",
+		];
+		wanted.extend(scalars().iter().map(|(key, _, _)| *key));
+		wanted.sort_unstable();
+		assert_eq!(keys, wanted);
+		let tables: Vec<&str> = schema.tables.iter().map(|table| table.key).collect();
+		assert_eq!(
+			tables,
+			[
+				"wallpapers.extra",
+				"shortcuts",
+				"files",
+				"startup",
+				"components"
+			]
+		);
+	}
+
+	#[test]
+	fn a_registry_file_must_be_a_reg_file_inside_the_folder() {
+		for key in ["registry.files", "registry.logon_files"] {
+			let setup = Setup::new();
+			let folder = setup.remix(
+				&[(key, json!(["reg/a.txt"]))],
+				&[],
+				vec![("reg/a.txt", b"x".to_vec())],
+			);
+			let error = load(&folder, Some(&setup.kit()), true).unwrap_err();
+			assert_eq!(error.subject.as_deref(), Some(key));
+			assert!(error.message.contains(".reg file"), "{}", error.message);
+		}
+	}
+
+	#[test]
+	fn a_good_value_resolves_and_is_explained() {
+		for (key, good, _) in scalars() {
+			let Some(good) = good else { continue };
+			let setup = Setup::new();
+			let sets = if key == "wallpapers.default" || key == "sources.include" {
+				vec![(key, good.clone())]
+			} else {
+				sets_for(key, good.clone())
+			};
+			let folder = setup.remix(&sets, &[], vec![]);
+			let kit = if key == "sources.include" {
+				let kit_dir = make_kit(&setup.next("kit"), None, Some("65534646eb6c"));
+				std::fs::write(
+					kit_dir.join("sources.json"),
+					r#"{"schema": 1, "sources": [{"id": "reactos", "url": "u", "sha256": null, "size": null}]}"#,
+				)
+				.unwrap();
+				load_kit(&kit_dir).unwrap()
+			} else {
+				setup.kit()
+			};
+			let resolved = load(&folder, Some(&kit), true).unwrap_or_else(|e| panic!("{key}: {e}"));
+			assert_eq!(resolved.value(key), good, "{key}");
+			assert_ne!(schema::schema().scalar(key).unwrap().default, good, "{key}");
+			let change = resolved
+				.changed()
+				.into_iter()
+				.find(|change| change.key == key);
+			let change = change.unwrap_or_else(|| panic!("{key} is not explained"));
+			assert!(
+				!change.words.is_empty() && !change.where_.is_empty(),
+				"{key}"
+			);
+		}
+	}
+
+	#[test]
+	fn each_bad_value_is_refused_naming_the_key() {
+		for (key, _, bads) in scalars() {
+			for bad in bads {
+				let setup = Setup::new();
+				let error = setup.refusal(&sets_for(key, bad.clone()));
+				assert!(
+					error.message.contains(key),
+					"{key} {bad}: {}",
+					error.message
+				);
+				assert_eq!(error.subject.as_deref(), Some(key), "{key} {bad}");
+				assert!(
+					["key.invalid", "key.unsupported", "file.missing"].contains(&error.code),
+					"{key} {bad}: {}",
+					error.code
+				);
+			}
+		}
+	}
+
+	#[test]
+	fn the_base_keys_resolve_and_are_refused() {
+		let setup = Setup::new();
+		let folder = setup.remix(
+			&[
+				("base.iso_path", json!("disc.iso")),
+				("base.kit_path", json!("disc.iso")),
+				("base.kit_sha256", json!("a".repeat(64))),
+			],
+			&[],
+			vec![],
+		);
+		let drift = load(&folder, Some(&setup.kit()), true).unwrap_err();
+		assert_eq!(drift.code, "kit.mismatch"); // the kit's own sum is not "aaaa"
+		for (key, bad) in [
+			("base.iso_path", json!("nope.iso")),
+			("base.kit_path", json!("nope.tar")),
+			("base.iso_sha256", json!(ISO_SHA.to_uppercase())),
+			("base.kit_sha256", json!("ab")),
+		] {
+			assert!(setup.refusal(&[(key, bad)]).message.contains(key), "{key}");
+		}
+		assert_eq!(
+			setup.refusal(&[("base.kind", json!("rl-disc"))]).code,
+			"key.invalid"
+		);
+		assert_eq!(
+			setup
+				.refusal(&[("recipe.extends", json!("base:other"))])
+				.subject
+				.as_deref(),
+			Some("recipe.extends")
+		);
+	}
+
+	#[test]
+	fn a_required_key_must_be_present() {
+		for key in [
+			"recipe.extends",
+			"base.kind",
+			"base.iso_sha256",
+			"remix.title",
+		] {
+			let setup = Setup::new();
+			let folder = setup.remix(&[], &[], vec![]);
+			let name = key.split('.').nth(1).unwrap();
+			let text: Vec<String> = std::fs::read_to_string(folder.join("remix.toml"))
+				.unwrap()
+				.lines()
+				.filter(|line| !line.starts_with(&format!("{name} =")))
+				.map(str::to_string)
+				.collect();
+			std::fs::write(folder.join("remix.toml"), text.join("\n")).unwrap();
+			let error = load(&folder, Some(&setup.kit()), true).unwrap_err();
+			assert_eq!(error.subject.as_deref(), Some(key));
+			assert!(error.message.contains("required"), "{key}");
+		}
+	}
+
+	#[test]
+	fn the_default_writes_nothing_to_the_lock_keys() {
+		for spec in &schema::schema().scalars {
+			if spec.lock != "keys" || spec.default.is_null() {
+				continue;
+			}
+			let setup = Setup::new();
+			let mut sets = sets_for(
+				schema::schema()
+					.scalar(&spec.key)
+					.map(|spec| spec.key.as_str())
+					.map(|key| Box::leak(key.to_string().into_boxed_str()) as &'static str)
+					.unwrap(),
+				spec.default.clone(),
+			);
+			if spec.key.starts_with("image.") {
+				sets.retain(|(key, _)| *key != "remix.target");
+				sets.push(("remix.target", json!("v86")));
+			}
+			let folder = setup.remix(&sets, &[], vec![]);
+			let resolved = load(&folder, Some(&setup.kit()), true)
+				.unwrap_or_else(|e| panic!("{}: {e}", spec.key));
+			assert!(
+				resolved.scalar_keys().get(&spec.key).is_none(),
+				"{}",
+				spec.key
+			);
+		}
+	}
+
+	#[test]
+	fn a_good_value_reaches_the_lock_keys_and_test_only_does_not() {
+		let setup = Setup::new();
+		let folder = setup.remix(
+			&[
+				("appearance.scheme", json!("ember")),
+				("typography.contrast", json!(1500)),
+				("install.computer_name", json!("TEST")),
+			],
+			&[],
+			vec![],
+		);
+		let resolved = load(&folder, Some(&setup.kit()), true).unwrap();
+		assert_eq!(
+			resolved.scalar_keys(),
+			json!({"appearance.scheme": "ember", "typography.contrast": 1500})
+		);
+	}
+
+	#[test]
+	fn an_rl_key_is_unsupported_with_a_sentence() {
+		for key in [
+			"iso.setup_theme",
+			"wallpapers.scenes",
+			"wallpapers.replace_stock",
+			"settings.wallpaper",
+			"settings.reg_switches.hide-desktop-icons",
+			"sounds.scheme",
+			"trim.extra",
+			"iso.live_wallpapers",
+			"iso.exclude_reg",
+			"regional.formats",
+			"boot.entry_name",
+		] {
+			let setup = Setup::new();
+			let folder = setup.remix(&[], &[], vec![]);
+			let (section, name) = key.rsplit_once('.').unwrap();
+			let mut text = std::fs::read_to_string(folder.join("remix.toml")).unwrap();
+			text.push_str(&format!("\n[{section}]\n{name} = \"x\"\n"));
+			std::fs::write(folder.join("remix.toml"), text).unwrap();
+			let kit = setup.kit();
+			let resolved = load(&folder, Some(&kit), false).unwrap();
+			let found: Vec<_> = resolved
+				.refused
+				.iter()
+				.filter(|item| item.key == key)
+				.collect();
+			assert!(
+				!found.is_empty()
+					&& found[0].code == "key.unsupported"
+					&& found[0].message.len() > 20,
+				"{key}"
+			);
+			let error = load(&folder, Some(&kit), true).unwrap_err();
+			assert_eq!(error.code, "key.unsupported");
+			assert!(error.message.contains(key), "{key}");
+		}
+	}
+
+	#[test]
+	fn the_trim_sentence_says_why() {
+		let setup = Setup::new();
+		let folder = setup.remix(&[], &[], vec![]);
+		let mut text = std::fs::read_to_string(folder.join("remix.toml")).unwrap();
+		text.push_str("\n[trim]\nextra = \"x\"\n");
+		std::fs::write(folder.join("remix.toml"), text).unwrap();
+		let error = load(&folder, Some(&setup.kit()), true).unwrap_err();
+		assert!(error.message.contains("Use trim.files"));
+	}
+
+	#[test]
+	fn an_unknown_key_and_table_are_refused() {
+		let setup = Setup::new();
+		let folder = setup.remix(
+			&[
+				("appearance.mood", json!("calm")),
+				("elsewhere.thing", json!(1)),
+			],
+			&[],
+			vec![],
+		);
+		let resolved = load(&folder, Some(&setup.kit()), false).unwrap();
+		let found: Vec<(&str, &str)> = resolved
+			.refused
+			.iter()
+			.map(|item| (item.key.as_str(), item.code))
+			.collect();
+		assert_eq!(
+			found,
+			[
+				("appearance.mood", "key.invalid"),
+				("elsewhere.thing", "key.invalid")
+			]
+		);
+		assert!(resolved.refused[0].message == "is not a recipe key");
+		assert!(
+			resolved.refused[1]
+				.message
+				.contains("its table is not one of the recipe's")
+		);
+	}
+
+	#[test]
+	fn a_syntax_error_and_a_missing_recipe_are_refused() {
+		let setup = Setup::new();
+		let folder = setup.remix(&[], &[], vec![]);
+		std::fs::write(folder.join("remix.toml"), "[remix\n").unwrap();
+		assert_eq!(load(&folder, None, true).unwrap_err().code, "key.invalid");
+		std::fs::remove_file(folder.join("remix.toml")).unwrap();
+		assert_eq!(load(&folder, None, true).unwrap_err().code, "file.missing");
+	}
+
+	#[test]
+	fn toml_that_is_valid_1_1_but_not_1_0_is_refused() {
+		let setup = Setup::new();
+		let folder = setup.remix(&[], &[], vec![]);
+		let good = std::fs::read_to_string(folder.join("remix.toml")).unwrap();
+		let cases = [
+			("\\e escape", "\n[zzz]\na = \"\\e\"\n"),
+			("\\x escape", "\n[zzz]\na = \"\\x41\"\n"),
+			(
+				"\\e in a multi-line string",
+				"\n[zzz]\na = \"\"\"\\e\"\"\"\n",
+			),
+			("a newline in an inline table", "\n[zzz]\na = {\n b = 1 }\n"),
+			(
+				"a trailing comma in an inline table",
+				"\n[zzz]\na = { b = 1, }\n",
+			),
+			("a time without seconds", "\n[zzz]\na = 07:32\n"),
+			(
+				"a date-time without seconds",
+				"\n[zzz]\na = 1979-05-27T07:32Z\n",
+			),
+		];
+		for (name, extra) in cases {
+			std::fs::write(folder.join("remix.toml"), format!("{good}{extra}")).unwrap();
+			let error = load(&folder, None, false).unwrap_err();
+			assert_eq!(error.code, "key.invalid", "{name}");
+			assert!(error.message.contains("cannot be read"), "{name}");
+		}
+		std::fs::write(folder.join("remix.toml"), format!("\u{feff}{good}")).unwrap();
+		assert_eq!(load(&folder, None, false).unwrap_err().code, "key.invalid");
+		// What 1.0 allows stays allowed.
+		let fine = [
+			"\n[zzz]\na = \"\\t\\u00e9\\\\ \"\nb = { c = [1,\n2,\n] }\nd = 07:32:00\ne = 1979-05-27T07:32:00-08:00\nf = '\\e'\ng = \"07:32\"\nh = 1 # 07:32\n",
+		];
+		for extra in fine {
+			std::fs::write(folder.join("remix.toml"), format!("{good}{extra}")).unwrap();
+			assert!(load(&folder, None, false).is_ok(), "{extra}");
+		}
+	}
+
+	#[test]
+	fn a_carriage_return_alone_ends_a_line_as_python_reads_it() {
+		let setup = Setup::new();
+		let folder = setup.remix(&[], &[], vec![]);
+		let text = std::fs::read_to_string(folder.join("remix.toml")).unwrap();
+		std::fs::write(folder.join("remix.toml"), text.replace('\n', "\r")).unwrap();
+		assert!(load(&folder, None, true).is_ok());
+		std::fs::write(folder.join("remix.toml"), text.replace('\n', "\r\n")).unwrap();
+		assert!(load(&folder, None, true).is_ok());
+	}
+
+	#[test]
+	fn the_strict_error_lists_the_other_refusals() {
+		let setup = Setup::new();
+		let error = setup.refusal(&[
+			("typography.contrast", json!(5)),
+			("desktop.icon_size", json!(99)),
+		]);
+		assert_eq!(error.subject.as_deref(), Some("desktop.icon_size"));
+		assert!(
+			error
+				.detail
+				.unwrap_or_default()
+				.contains("typography.contrast")
+		);
+	}
+
+	#[test]
+	fn needs_a_kit_without_the_feature_refuses_the_key() {
+		let setup = Setup::new();
+		let lacking = load_kit(&make_kit(
+			&setup.next("lacking"),
+			Some(&["themes-10", "typography"]),
+			Some("65534646eb6c"),
+		))
+		.unwrap();
+		let folder = setup.remix(&[("welcome.tour", json!("menu"))], &[], vec![]);
+		let error = load(&folder, Some(&lacking), true).unwrap_err();
+		assert_eq!(error.code, "key.unsupported");
+		assert!(error.message.contains("welcome.tour") && error.message.contains("porchlight"));
+		let accepted = load(&folder, Some(&setup.kit()), true).unwrap();
+		assert_eq!(accepted.value("welcome.tour"), json!("menu"));
+	}
+
+	#[test]
+	fn needs_are_checked_only_for_a_value_that_is_not_the_default() {
+		let setup = Setup::new();
+		let bare = load_kit(&make_kit(
+			&setup.next("bare"),
+			Some(&[]),
+			Some("65534646eb6c"),
+		))
+		.unwrap();
+		let folder = setup.remix(
+			&[
+				("appearance.scheme", json!("dusk")),
+				("typography.contrast", json!(1400)),
+			],
+			&[],
+			vec![],
+		);
+		assert_eq!(
+			load(&folder, Some(&bare), true)
+				.unwrap()
+				.value("appearance.scheme"),
+			json!("dusk")
+		);
+		let message = |key: &'static str, value: Value| {
+			let folder = setup.remix(&[(key, value)], &[], vec![]);
+			load(&folder, Some(&bare), true).unwrap_err().message
+		};
+		assert!(message("appearance.scheme", json!("ember")).contains("themes-10"));
+		assert!(message("typography.contrast", json!(1500)).contains("typography"));
+		assert!(!message("wallpapers.default", json!("Dusk")).contains("ui-font"));
+	}
+
+	#[test]
+	fn without_a_kit_needs_are_unchecked_and_defaults_apply() {
+		let setup = Setup::new();
+		let folder = setup.remix(
+			&[
+				("welcome.tour", json!("menu")),
+				("appearance.scheme", json!("ember")),
+			],
+			&[],
+			vec![],
+		);
+		let resolved = load(&folder, None, true).unwrap();
+		assert_eq!(
+			resolved.unchecked_needs,
+			[
+				json!({"key": "appearance.scheme", "needs": ["themes-10"]}),
+				json!({"key": "welcome.tour", "needs": ["porchlight"]}),
+			]
+		);
+		assert!(resolved.value("boot.media_title").is_null());
+		assert_eq!(resolved.value("iso.volume"), json!("Afterglow"));
+	}
+
+	#[test]
+	fn the_kit_supplies_the_boot_names_and_they_pass_their_own_rule() {
+		let setup = Setup::new();
+		let folder = setup.remix(&[], &[], vec![]);
+		let resolved = load(&folder, Some(&setup.kit()), true).unwrap();
+		assert_eq!(
+			resolved.value("boot.media_title"),
+			json!("ReactOS (Afterglow) Boot Media")
+		);
+		assert_eq!(
+			resolved.value("boot.setup_name"),
+			json!("ReactOS (Afterglow) Setup (Text Mode)")
+		);
+		for key in ["boot.media_title", "boot.setup_name", "boot.live_name"] {
+			let spec = schema::schema().scalar(key).unwrap();
+			let value = resolved.value(key);
+			if let Some(text) = value.as_str() {
+				assert!(
+					check_value(&Check::of(spec), &toml::Value::String(text.into()), &folder)
+						.is_ok(),
+					"{key}"
+				);
+			}
+		}
+		assert_eq!(resolved.changed().len(), 1); // only the title, which has no default
+	}
+
+	#[test]
+	fn public_and_commercial_need_a_fork_commit() {
+		let setup = Setup::new();
+		let private = load_kit(&make_kit(&setup.next("nocommit"), None, None)).unwrap();
+		for distribution in ["public", "commercial"] {
+			let folder = setup.remix(&[("remix.distribution", json!(distribution))], &[], vec![]);
+			let error = load(&folder, Some(&private), true).unwrap_err();
+			assert_eq!(error.code, "key.unsupported");
+			assert!(error.message.contains("fork commit"));
+		}
+		let folder = setup.remix(&[("remix.distribution", json!("commercial"))], &[], vec![]);
+		assert_eq!(
+			load(&folder, Some(&setup.kit()), true)
+				.unwrap()
+				.value("remix.distribution"),
+			json!("commercial")
+		);
+		let folder = setup.remix(&[("remix.distribution", json!("public"))], &[], vec![]);
+		assert_eq!(
+			load(&folder, None, true).unwrap().unchecked_needs,
+			[json!({"key": "remix.distribution", "needs": ["fork-commit"]})]
+		);
+		let plain = setup.remix(&[], &[], vec![]);
+		assert_eq!(
+			load(&plain, Some(&private), true)
+				.unwrap()
+				.value("remix.distribution"),
+			json!("private")
+		);
+	}
+
+	#[test]
+	fn adwaita_is_refused_even_with_the_feature() {
+		let setup = Setup::new();
+		assert!(
+			setup
+				.refusal(&[("typography.ui_face", json!("adwaita-sans"))])
+				.message
+				.contains("Adwaita")
+		);
+	}
+
+	#[test]
+	fn a_test_only_key_is_accepted_on_a_private_iso_remix() {
+		let setup = Setup::new();
+		let folder = setup.remix(
+			&[
+				("install.computer_name", json!("TEST")),
+				("install.time_zone", json!("UTC")),
+			],
+			&[],
+			vec![],
+		);
+		let resolved = load(&folder, Some(&setup.kit()), true).unwrap();
+		let words = resolved
+			.changed()
+			.into_iter()
+			.find(|change| change.key == "install.computer_name")
+			.unwrap()
+			.words;
+		assert!(words.starts_with("Test boot only"));
+		assert_eq!(resolved.value("remix.target"), json!("iso"));
+	}
+
+	#[test]
+	fn a_test_only_key_on_a_published_remix_is_refused() {
+		for distribution in ["public", "commercial"] {
+			let setup = Setup::new();
+			let error = setup.refusal(&[
+				("install.locale", json!("en-CA")),
+				("remix.distribution", json!(distribution)),
+			]);
+			assert_eq!(error.subject.as_deref(), Some("install.locale"));
+			assert_eq!(error.code, "key.unsupported");
+			assert!(error.message.contains("test install"));
+		}
+	}
+
+	#[test]
+	fn image_keys_need_the_v86_target() {
+		let setup = Setup::new();
+		let error = setup.refusal(&[("image.level", json!(5))]);
+		assert_eq!(error.code, "key.unsupported");
+		assert!(error.message.contains("remix.target = \"v86\""));
+		let folder = setup.remix(
+			&[("remix.target", json!("v86")), ("image.level", json!(5))],
+			&[],
+			vec![],
+		);
+		assert_eq!(
+			load(&folder, Some(&setup.kit()), true)
+				.unwrap()
+				.value("image.level"),
+			json!(5)
+		);
+		assert!(
+			setup
+				.refusal(&[
+					("remix.target", json!("v86")),
+					("image.size_mib", json!(300)),
+					("image.chunk", json!(8_388_608 * 4)),
+				])
+				.message
+				.contains("divide")
+		);
+	}
+
+	#[test]
+	fn wallpapers_default_must_name_a_wallpaper_the_kit_or_an_extra_has() {
+		let setup = Setup::new();
+		assert!(
+			setup
+				.refusal(&[("wallpapers.default", json!("Nowhere"))])
+				.message
+				.contains("Nowhere")
+		);
+		let folder = setup.remix(
+			&[("wallpapers.default", json!("lake"))],
+			&[(
+				"wallpapers.extra",
+				vec![json!({"source": "wallpapers/lake.bmp", "name": "Lake"})],
+			)],
+			vec![("wallpapers/lake.bmp", bmp(2, 2, 24))],
+		);
+		assert_eq!(
+			load(&folder, Some(&setup.kit()), true)
+				.unwrap()
+				.value("wallpapers.default"),
+			json!("lake")
+		);
+	}
+
+	#[test]
+	fn sources_include_must_name_sources_the_kit_lists() {
+		let setup = Setup::new();
+		let kit_dir = make_kit(&setup.next("withsources"), None, Some("65534646eb6c"));
+		std::fs::write(
+			kit_dir.join("sources.json"),
+			r#"{"schema": 1, "sources": [{"id": "reactos", "url": "u", "sha256": null, "size": null}]}"#,
+		)
+		.unwrap();
+		let loaded = load_kit(&kit_dir).unwrap();
+		let folder = setup.remix(&[("sources.include", json!(["wine"]))], &[], vec![]);
+		assert!(
+			load(&folder, Some(&loaded), true)
+				.unwrap_err()
+				.message
+				.contains("wine")
+		);
+		let folder = setup.remix(&[("sources.include", json!(["reactos"]))], &[], vec![]);
+		assert_eq!(
+			load(&folder, Some(&loaded), true)
+				.unwrap()
+				.value("sources.include"),
+			json!(["reactos"])
+		);
+	}
+
+	#[test]
+	fn the_kit_is_checked_against_the_recipe() {
+		let setup = Setup::new();
+		let other = make_kit(&setup.next("otherkit"), None, Some("65534646eb6c"));
+		let mut info: Value =
+			serde_json::from_slice(&std::fs::read(other.join("kit.json")).unwrap()).unwrap();
+		info["kind"] = json!("rl-disc");
+		std::fs::write(other.join("kit.json"), info.to_string()).unwrap();
+		let folder = setup.remix(&[], &[], vec![]);
+		assert_eq!(
+			load(&folder, Some(&load_kit(&other).unwrap()), true)
+				.unwrap_err()
+				.code,
+			"base.kind"
+		);
+		info["kind"] = json!("afterglow-fork");
+		info["iso"]["sha256"] = json!("0".repeat(64));
+		std::fs::write(other.join("kit.json"), info.to_string()).unwrap();
+		assert_eq!(
+			load(&folder, Some(&load_kit(&other).unwrap()), true)
+				.unwrap_err()
+				.code,
+			"base.mismatch"
+		);
+	}
+
+	/// Writes `members` as a USTAR archive: a header, the data padded to a block, and two empty blocks.
+	fn write_tar(path: &Path, members: &[(&str, &[u8])]) {
+		let file = std::fs::File::create(path).unwrap();
+		let mut builder = tar::Builder::new(file);
+		for (name, data) in members {
+			let mut header = tar::Header::new_gnu();
+			header.set_size(data.len() as u64);
+			header.set_mode(0o644);
+			header.set_cksum();
+			builder.append_data(&mut header, name, *data).unwrap();
+		}
+		builder.finish().unwrap();
+	}
+
+	#[test]
+	fn a_kit_may_be_a_tar() {
+		let setup = Setup::new();
+		let unpacked = make_kit(&setup.next("unpacked"), None, Some("65534646eb6c"));
+		let tar_path = setup.root.path().join("kit.tar");
+		let kit_json = std::fs::read(unpacked.join("kit.json")).unwrap();
+		let base_json = std::fs::read(unpacked.join("base.json")).unwrap();
+		write_tar(
+			&tar_path,
+			&[("./kit.json", &kit_json), ("base.json", &base_json)],
+		);
+		let loaded = load_kit(&tar_path).unwrap();
+		assert_eq!(loaded.kind, "afterglow-fork");
+		assert!(loaded.features.contains("porchlight"));
+		assert_eq!(loaded.sha256.len(), 64);
+		assert_eq!(
+			load_kit(&setup.root.path().join("missing"))
+				.unwrap_err()
+				.code,
+			"file.missing"
+		);
+		let text = setup.root.path().join("notes.txt");
+		std::fs::write(&text, "not a tar").unwrap();
+		assert_eq!(load_kit(&text).unwrap_err().code, "file.missing");
+	}
+
+	#[test]
+	fn a_kit_folder_without_its_files_is_a_mismatch() {
+		let setup = Setup::new();
+		let folder = setup.next("empty");
+		std::fs::create_dir_all(&folder).unwrap();
+		let error = load_kit(&folder).unwrap_err();
+		assert_eq!(error.code, "kit.mismatch");
+		assert!(error.message.contains("has no kit.json"));
+	}
+
+	// The array tables.
+
+	#[test]
+	fn shortcuts_resolve_with_their_defaults() {
+		let setup = Setup::new();
+		let folder = setup.remix(
+			&[],
+			&[(
+				"shortcuts",
+				vec![json!({"name": "Quill", "target": "C:\\Quill\\Q.EXE"})],
+			)],
+			vec![],
+		);
+		let row = load(&folder, Some(&setup.kit()), true)
+			.unwrap()
+			.tables("shortcuts")[0]
+			.clone();
+		assert_eq!(row["place"], "desktop");
+		assert_eq!(row["arguments"], "");
+		assert_eq!(row["icon_index"], 0);
+	}
+
+	#[test]
+	fn a_bad_table_row_is_refused_naming_the_field() {
+		let cases: Vec<(&str, Value, &str)> = vec![
+			("shortcuts", json!({"name": "Quill"}), "target"),
+			(
+				"shortcuts",
+				json!({"name": "Q", "target": "x", "place": "dock"}),
+				"place",
+			),
+			(
+				"shortcuts",
+				json!({"name": "Q", "target": "x", "colour": "red"}),
+				"colour",
+			),
+			("shortcuts", json!({"name": "a/b", "target": "x"}), "name"),
+			(
+				"shortcuts",
+				json!({"name": "Q", "target": "x", "folder": "Tools"}),
+				"folder",
+			),
+			(
+				"files",
+				json!({"source": "files/a.txt", "destination": "D:\\a.txt"}),
+				"destination",
+			),
+			(
+				"files",
+				json!({"source": "files/a.txt", "destination": "C:\\a\\..\\b.txt"}),
+				"destination",
+			),
+			(
+				"files",
+				json!({"source": "files/missing.txt", "destination": "C:\\a.txt"}),
+				"source",
+			),
+			(
+				"files",
+				json!({"source": "files/../disc.iso", "destination": "C:\\a.txt"}),
+				"source",
+			),
+			(
+				"files",
+				json!({"source": "/etc/passwd", "destination": "C:\\a.txt"}),
+				"source",
+			),
+			("startup", json!({"name": "Q"}), "command"),
+			("components", json!({"id": "Quill Two"}), "id"),
+			(
+				"components",
+				json!({"id": "q", "licence_files": ["licences/none"]}),
+				"licence_files",
+			),
+			(
+				"wallpapers.extra",
+				json!({"source": "wallpapers/pic.bmp"}),
+				"source",
+			),
+		];
+		for (table, row, field) in cases {
+			let setup = Setup::new();
+			let folder = setup.remix(
+				&[],
+				&[(table, vec![row.clone()])],
+				vec![
+					("files/a.txt", b"a".to_vec()),
+					(
+						"wallpapers/pic.bmp",
+						[b"BM".to_vec(), vec![0u8; 60]].concat(),
+					),
+				],
+			);
+			let error = load(&folder, Some(&setup.kit()), true).unwrap_err();
+			assert!(
+				error.message.contains(&format!("{table}[0].{field}")),
+				"{row}: {}",
+				error.message
+			);
+		}
+	}
+
+	#[test]
+	fn a_wallpaper_must_be_a_24_bit_bmp() {
+		for (data, why) in [(bmp(2, 2, 32), "BMP"), (b"hello".to_vec(), "BMP")] {
+			let setup = Setup::new();
+			let folder = setup.remix(
+				&[],
+				&[(
+					"wallpapers.extra",
+					vec![json!({"source": "wallpapers/w.bmp"})],
+				)],
+				vec![("wallpapers/w.bmp", data)],
+			);
+			let error = load(&folder, Some(&setup.kit()), true).unwrap_err();
+			assert!(
+				error.message.contains("wallpapers.extra[0].source") && error.message.contains(why)
+			);
+		}
+		let setup = Setup::new();
+		let folder = setup.remix(
+			&[],
+			&[(
+				"wallpapers.extra",
+				vec![json!({"source": "wallpapers/w.bmp"})],
+			)],
+			vec![("wallpapers/w.bmp", bmp(2, 2, 24))],
+		);
+		let resolved = load(&folder, Some(&setup.kit()), true).unwrap();
+		assert_eq!(resolved.tables("wallpapers.extra")[0]["name"], "w");
+	}
+
+	#[test]
+	fn rows_must_be_unique() {
+		let setup = Setup::new();
+		let folder = setup.remix(
+			&[],
+			&[("components", vec![json!({"id": "q"}), json!({"id": "Q"})])],
+			vec![],
+		);
+		assert!(
+			load(&folder, Some(&setup.kit()), true)
+				.unwrap_err()
+				.message
+				.contains("components[1]")
+		);
+		let folder = setup.remix(&[], &[], vec![]);
+		let mut text = std::fs::read_to_string(folder.join("remix.toml")).unwrap();
+		text.push_str("\n[shortcuts]\nname = \"x\"\n");
+		std::fs::write(folder.join("remix.toml"), text).unwrap();
+		let resolved = load(&folder, Some(&setup.kit()), false).unwrap();
+		assert!(
+			resolved.refused[0]
+				.message
+				.contains("must be written as an array")
+		);
+	}
+
+	#[test]
+	fn files_say_how_they_are_installed() {
+		let setup = Setup::new();
+		let rows = vec![
+			json!({"source": "files/a.txt", "destination": "C:\\ReactOS\\a.txt"}),
+			json!({"source": "files/b.txt", "destination": "C:\\Quill\\b.txt"}),
+		];
+		let folder = setup.remix(
+			&[],
+			&[("files", rows)],
+			vec![
+				("files/a.txt", b"a".to_vec()),
+				("files/b.txt", b"b".to_vec()),
+			],
+		);
+		let resolved = load(&folder, Some(&setup.kit()), true).unwrap();
+		let change = resolved
+			.changed()
+			.into_iter()
+			.find(|c| c.key == "files")
+			.unwrap();
+		assert_eq!(change.where_, "remix.cab and first logon");
+		assert!(change.words.contains("Setup copies 1"));
+		assert_eq!(schema::files_how("c:\\reactos\\system32\\x.dll"), "cabinet");
+		assert_eq!(schema::files_how("C:\\Quill\\x"), "first-logon");
+	}
+
+	// The trim resolution the recipe and the lock need.
+
+	fn trim_kit(features: Option<&[&str]>, rows: &[(&str, i64)]) -> Kit {
+		let features: BTreeSet<String> = features
+			.unwrap_or(&ALL_FEATURES)
+			.iter()
+			.map(|name| name.to_string())
+			.collect();
+		Kit {
+			kind: "afterglow-fork".into(),
+			features,
+			iso: json!({}),
+			fork_commit: None,
+			base: json!({"dir_ids": {"1": "", "2": "system32", "4": "Fonts"}, "wallpapers": [], "themes": []}),
+			sha256: String::new(),
+			sources: None,
+			cab_tree: Some(
+				json!({"files": rows.iter().map(|(name, dir)| json!({"name": name, "dir_id": dir})).collect::<Vec<_>>()}),
+			),
+		}
+	}
+
+	fn inputs(
+		profile: &str,
+		remove: &[&str],
+		keep: &[&str],
+		files: &[&str],
+		tour: &str,
+		target: &str,
+	) -> trim::Inputs {
+		let list = |items: &[&str]| items.iter().map(|item| item.to_string()).collect();
+		trim::Inputs {
+			profile: profile.into(),
+			remove: list(remove),
+			keep: list(keep),
+			files: list(files),
+			tour: tour.into(),
+			target: target.into(),
+		}
+	}
+
+	fn v86(profile: &str, remove: &[&str], keep: &[&str], tour: &str) -> BTreeSet<String> {
+		trim::select(
+			&inputs(profile, remove, keep, &[], tour, "v86"),
+			Some(&trim_kit(None, &[])),
+		)
+		.unwrap()
+		.groups
+		.into_iter()
+		.collect()
+	}
+
+	fn compact() -> BTreeSet<String> {
+		schema::schema()
+			.trim
+			.profile("compact")
+			.unwrap()
+			.groups
+			.iter()
+			.cloned()
+			.collect()
+	}
+
+	fn set(items: &[&str]) -> BTreeSet<String> {
+		items.iter().map(|item| item.to_string()).collect()
+	}
+
+	#[test]
+	fn full_removes_nothing_and_compact_removes_its_groups_on_v86() {
+		let kit = trim_kit(None, &[]);
+		assert!(
+			!trim::select(
+				&inputs("full", &[], &[], &[], "autostart", "v86"),
+				Some(&kit)
+			)
+			.unwrap()
+			.any()
+		);
+		assert_eq!(v86("compact", &[], &[], "autostart"), compact());
+	}
+
+	#[test]
+	fn keep_takes_a_group_out_and_remove_adds_one() {
+		let mut without = compact();
+		without.remove("droid");
+		assert_eq!(v86("compact", &[], &["droid"], "autostart"), without);
+		let mut with = compact();
+		with.insert("charmap".into());
+		assert_eq!(
+			v86("compact", &["charmap", "droid"], &[], "autostart"),
+			with
+		);
+		assert_eq!(
+			v86("full", &["accessories"], &[], "autostart"),
+			set(&["accessories"])
+		);
+	}
+
+	#[test]
+	fn welcome_tour_off_adds_porchlight_and_only_then() {
+		assert_eq!(v86("full", &[], &[], "off"), set(&["porchlight"]));
+		assert!(!v86("compact", &[], &[], "menu").contains("porchlight"));
+		let mut wanted = compact();
+		wanted.insert("porchlight".into());
+		assert_eq!(v86("compact", &[], &[], "off"), wanted);
+	}
+
+	#[test]
+	fn the_entries_are_sorted_and_stable_whatever_the_order_asked() {
+		let kit = trim_kit(None, &[]);
+		let pick = |remove: &[&str]| {
+			trim::select(
+				&inputs("compact", remove, &[], &[], "autostart", "v86"),
+				Some(&kit),
+			)
+			.unwrap()
+		};
+		let (one, two) = (
+			pick(&["charmap", "net-tools"]),
+			pick(&["net-tools", "charmap"]),
+		);
+		assert_eq!(one.entries, two.entries);
+		assert_eq!(one.groups, two.groups);
+		let mut sorted = one.entries.clone();
+		sorted.sort_by_key(|entry| (casefold(&entry.name), entry.dir_id));
+		assert_eq!(one.entries, sorted);
+		let keys: BTreeSet<_> = one.entries.iter().map(|entry| entry.key()).collect();
+		assert_eq!(keys.len(), one.entries.len());
+	}
+
+	#[test]
+	fn on_the_iso_target_gecko_and_winevdm_stay_with_a_reason() {
+		let kit = trim_kit(None, &[]);
+		let wanted = inputs("compact", &[], &[], &[], "autostart", "iso");
+		let selection = trim::select(&wanted, Some(&kit)).unwrap();
+		let mut expected = compact();
+		expected.remove("gecko");
+		assert_eq!(
+			selection.groups.iter().cloned().collect::<BTreeSet<_>>(),
+			expected
+		);
+		assert_eq!(selection.kept_addons, ["gecko"]);
+		let words = trim::words(&wanted, Some(&kit));
+		assert!(words.contains("Browser engine (Wine Gecko) stays on this disc"));
+		assert!(words.contains("Setup would ask to download it"));
+	}
+
+	#[test]
+	fn the_addons_switch_lifts_the_iso_rule() {
+		let mut features = ALL_FEATURES.to_vec();
+		features.push("addons-switch");
+		let kit = trim_kit(Some(&features), &[]);
+		let selection = trim::select(
+			&inputs("compact", &[], &[], &[], "autostart", "iso"),
+			Some(&kit),
+		)
+		.unwrap();
+		assert!(selection.groups.contains(&"gecko".to_string()));
+		assert!(selection.kept_addons.is_empty());
+	}
+
+	#[test]
+	fn naming_an_addon_on_the_iso_target_is_refused() {
+		let kit = trim_kit(None, &[]);
+		let data = &schema::schema().trim;
+		let found = trim::problems(
+			&inputs("full", &["winevdm"], &[], &[], "autostart", "iso"),
+			Some(&kit),
+			data,
+		);
+		assert_eq!(
+			(found[0].0.as_str(), found[0].1),
+			("trim.remove", "key.unsupported")
+		);
+		assert!(found[0].2.contains("Setup would ask to download it"));
+		assert!(
+			trim::problems(
+				&inputs("full", &["winevdm"], &[], &[], "autostart", "v86"),
+				Some(&kit),
+				data
+			)
+			.is_empty()
+		);
+	}
+
+	#[test]
+	fn keep_of_a_group_the_profile_does_not_remove_is_invalid() {
+		let kit = trim_kit(None, &[]);
+		let data = &schema::schema().trim;
+		let found = trim::problems(
+			&inputs("compact", &[], &["charmap"], &[], "autostart", "v86"),
+			Some(&kit),
+			data,
+		);
+		assert_eq!(
+			(found[0].0.as_str(), found[0].1),
+			("trim.keep", "key.invalid")
+		);
+		assert!(found[0].2.contains("charmap"));
+		assert_eq!(
+			trim::problems(
+				&inputs("full", &[], &["droid"], &[], "autostart", "v86"),
+				Some(&kit),
+				data
+			)[0]
+			.1,
+			"key.invalid"
+		);
+	}
+
+	#[test]
+	fn a_group_whose_kit_feature_is_missing_is_refused_by_name_and_skipped_by_a_profile() {
+		let features: Vec<&str> = ALL_FEATURES
+			.iter()
+			.copied()
+			.filter(|name| *name != "optional-droid")
+			.collect();
+		let kit = trim_kit(Some(&features), &[]);
+		let data = &schema::schema().trim;
+		assert_eq!(
+			trim::problems(
+				&inputs("full", &["droid"], &[], &[], "autostart", "v86"),
+				Some(&kit),
+				data
+			)[0]
+			.1,
+			"key.unsupported"
+		);
+		let selection = trim::select(
+			&inputs("compact", &[], &[], &[], "autostart", "v86"),
+			Some(&kit),
+		)
+		.unwrap();
+		assert!(!selection.groups.contains(&"droid".to_string()));
+	}
+
+	#[test]
+	fn files_are_mapped_to_source_entries_and_refused_otherwise() {
+		let kit = trim_kit(
+			None,
+			&[("telnet.exe", 2), ("explorer.exe", 1), ("georgia.ttf", 4)],
+		);
+		let data = &schema::schema().trim;
+		let selection = trim::select(
+			&inputs(
+				"full",
+				&[],
+				&[],
+				&[
+					"C:\\ReactOS\\system32\\telnet.exe",
+					"c:\\reactos\\Fonts\\GEORGIA.ttf",
+				],
+				"autostart",
+				"v86",
+			),
+			Some(&kit),
+		)
+		.unwrap();
+		let texts: Vec<String> = selection.entries.iter().map(|entry| entry.text()).collect();
+		assert_eq!(texts, ["georgia.ttf=4", "telnet.exe=2"]);
+		let unknown = trim::problems(
+			&inputs(
+				"full",
+				&[],
+				&[],
+				&["C:\\ReactOS\\system32\\btrfs.sys"],
+				"autostart",
+				"v86",
+			),
+			Some(&kit),
+			data,
+		);
+		assert_eq!(
+			(unknown[0].0.as_str(), unknown[0].1),
+			("trim.files", "trim.unknown")
+		);
+		let protected = trim::problems(
+			&inputs(
+				"full",
+				&[],
+				&[],
+				&["C:\\ReactOS\\explorer.exe"],
+				"autostart",
+				"v86",
+			),
+			Some(&kit),
+			data,
+		);
+		assert_eq!(
+			(protected[0].0.as_str(), protected[0].1),
+			("trim.files", "trim.protected")
+		);
+		let refused = trim::select(
+			&inputs(
+				"full",
+				&[],
+				&[],
+				&["C:\\ReactOS\\system32\\nothing.exe"],
+				"autostart",
+				"v86",
+			),
+			Some(&kit),
+		)
+		.unwrap_err();
+		assert_eq!(refused.code, "trim.unknown");
+		assert_eq!(refused.subject.as_deref(), Some("trim.files"));
+	}
+
+	#[test]
+	fn the_words_say_what_it_leaves_off_and_what_it_is_worth() {
+		let kit = trim_kit(None, &[]);
+		let text = trim::words(
+			&inputs("compact", &[], &[], &[], "autostart", "v86"),
+			Some(&kit),
+		);
+		assert!(
+			text.starts_with("Leaves 7 groups (66 files) off the installed system: about "),
+			"{text}"
+		);
+		assert!(
+			text.contains("the published disc keeps its size because reactos.cab is unchanged")
+		);
+		assert!(text.contains("v86 image's parts are about"));
+		assert_eq!(
+			trim::words(
+				&inputs("full", &[], &[], &[], "autostart", "v86"),
+				Some(&kit)
+			),
+			"Leaves nothing off the installed system"
+		);
+	}
+
+	#[test]
+	fn the_megabytes_round_half_to_even_with_a_thousands_separator() {
+		assert_eq!(trim::megabytes(2_500_000), "2 MB");
+		assert_eq!(trim::megabytes(3_500_000), "4 MB");
+		assert_eq!(trim::megabytes(1_234_567_890), "1,235 MB");
+		assert_eq!(trim::megabytes(0), "0 MB");
+	}
+
+	#[test]
+	fn explain_carries_the_trim_sentence_on_the_first_key_set() {
+		let setup = Setup::new();
+		let folder = setup.remix(
+			&[
+				("trim.profile", json!("compact")),
+				("trim.remove", json!(["charmap"])),
+				("remix.target", json!("v86")),
+			],
+			&[],
+			vec![],
+		);
+		let resolved = load(&folder, Some(&setup.kit()), true).unwrap();
+		let changes: BTreeMap<String, Change> = resolved
+			.changed()
+			.into_iter()
+			.map(|change| (change.key.clone(), change))
+			.collect();
+		assert!(changes["trim.profile"].words.starts_with("Leaves 8 groups"));
+		assert_eq!(changes["trim.remove"].words, "Also leaves off charmap");
+	}
+
+	#[test]
+	fn a_recipe_without_trim_keeps_its_hash() {
+		let setup = Setup::new();
+		let plain = load(&setup.remix(&[], &[], vec![]), Some(&setup.kit()), true).unwrap();
+		let document = plain.document(true);
+		assert!(document.get("trim").is_none());
+		assert!(document["remix"].get("title").is_some());
+	}
+
+	#[test]
+	fn python_paths_print_the_way_str_path_does() {
+		assert_eq!(py_path(Path::new("a//b/./c/")), "a/b/c");
+		assert_eq!(py_path(Path::new("./a")), "a");
+		assert_eq!(py_path(Path::new("")), ".");
+		assert_eq!(py_path(Path::new("/x/y/")), "/x/y");
 	}
 }
