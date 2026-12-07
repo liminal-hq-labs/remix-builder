@@ -37,19 +37,6 @@ argv = ["lock", "--dir", "{in}"]
 stub = "WP-RMX-R3"
 
 [[case]]
-name = "stub-inventory"
-argv = ["inventory", "--kit", "{kit}", "--out", "{out}"]
-stub = "WP-RMX-R4"
-
-[[case]]
-name = "stub-kit"
-argv = ["kit", "--iso", "{iso}", "--out", "{out}/kit.tar"]
-stub = "WP-RMX-R4"
-
-[case.inputs]
-disc = "fork"
-
-[[case]]
 name = "stub-remix-iso"
 argv = ["remix-iso", "--dir", "{in}", "--kit", "{kit}", "--out", "{out}"]
 stub = "WP-RMX-R5"

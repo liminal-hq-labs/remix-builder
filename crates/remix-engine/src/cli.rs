@@ -517,7 +517,8 @@ mod tests {
 		let stub = |args: &[&str]| parsed(args).unwrap().command.is_stub();
 		assert!(!stub(&["doctor"]));
 		assert!(!stub(&["schema", "--json"]));
-		assert!(stub(&["kit", "--iso", "i", "--out", "o"]));
+		assert!(!stub(&["kit", "--iso", "i", "--out", "o"]));
+		assert!(!stub(&["inventory", "--kit", "k", "--out", "o"]));
 		assert!(stub(&[
 			"remix-iso",
 			"--dir",
