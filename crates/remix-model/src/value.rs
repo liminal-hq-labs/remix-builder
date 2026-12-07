@@ -113,8 +113,10 @@ fn scalar(
 
 fn parse_list(spec: &KeySpec, text: &str, exists: &dyn Fn(&str) -> bool) -> Result<Value, String> {
 	let element = spec.element_type();
+	// The key's `choices` are its elements' (`trim.remove` is a list of the group names).
 	let element_spec = KeySpec {
 		ty: Some(element.clone()),
+		choices: spec.choices.clone(),
 		..KeySpec::default()
 	};
 	let trimmed = text.trim();
@@ -174,6 +176,19 @@ mod tests {
 		);
 		assert!(
 			run("appearance.scheme", "pink")
+				.unwrap_err()
+				.contains("one of")
+		);
+	}
+
+	#[test]
+	fn a_list_of_enums_takes_its_keys_choices() {
+		assert_eq!(
+			run("trim.remove", "games,charmap").unwrap(),
+			"[\"games\", \"charmap\"]"
+		);
+		assert!(
+			run("trim.keep", "solitaire")
 				.unwrap_err()
 				.contains("one of")
 		);

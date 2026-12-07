@@ -198,6 +198,21 @@ impl Session {
 		self.features.as_ref()
 	}
 
+	/// The schema's trim profiles and groups (S5).
+	pub fn trim_data(&self) -> &remix_model::schema::TrimData {
+		&self.folder.schema().trim
+	}
+
+	/// The `[trim]` keys and the target as they stand now.
+	pub fn trim_choice(&self) -> remix_model::trim::TrimChoice {
+		remix_model::trim::TrimChoice {
+			profile: self.string("trim.profile"),
+			remove: self.list("trim.remove"),
+			keep: self.list("trim.keep"),
+			target: self.string("remix.target"),
+		}
+	}
+
 	/// Whether the schema has `key`.
 	pub fn has_key(&self, key: &str) -> bool {
 		self.folder.schema().key(key).is_some()
@@ -367,6 +382,19 @@ impl Session {
 		}
 		let words = argv(&["set", key, value]);
 		self.edit(words, |tx| tx.set(key, value)).map(|_| ())
+	}
+
+	/// `remix set KEY a,b,c` for a list key, or `remix unset KEY` when the list is empty (and does nothing when it is
+	/// already empty and unset), as the command line does.
+	pub fn set_list(&mut self, key: &str, values: &[String]) -> Result<(), ModelError> {
+		if values.is_empty() {
+			return if self.is_set(key) {
+				self.unset(key)
+			} else {
+				Ok(())
+			};
+		}
+		self.set(key, &values.join(","))
 	}
 
 	/// `remix unset KEY`.

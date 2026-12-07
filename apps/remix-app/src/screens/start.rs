@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! S1 (`docs/app-screens.md`). The cards come from `remix-model`'s patterns; a pattern whose needs the base cannot meet
-//! (`minimal` needs a trimmed disc) is shown off with the reason. Making a remix needs a base disc file, which is chosen
+//! (none today: `minimal`'s trim is the engine's, WP-RMX-14) is shown off with the reason. Making a remix needs a base disc file, which is chosen
 //! here and kept in Preferences' settings; downloading one is asked for on the build screen (WP-RMX-11).
 
 use std::path::Path;

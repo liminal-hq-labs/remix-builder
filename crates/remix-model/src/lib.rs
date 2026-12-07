@@ -26,6 +26,7 @@ pub mod safe;
 pub mod schema;
 pub mod stage;
 mod tomledit;
+pub mod trim;
 mod value;
 
 pub mod journal;

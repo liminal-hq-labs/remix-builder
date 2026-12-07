@@ -17,12 +17,12 @@
       "title": "Kiosk"
     },
     {
-      "available": false,
+      "available": true,
       "id": "trim",
       "needs": [
         "trim-on-disc"
       ],
-      "reason": "needs trim-on-disc, which this base cannot apply yet",
+      "reason": null,
       "summary": "Needs a trim on the disc",
       "title": "Trim"
     }

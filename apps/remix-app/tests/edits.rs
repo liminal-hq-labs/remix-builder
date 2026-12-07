@@ -62,6 +62,95 @@ fn choosing_a_scheme_is_one_set_command_and_undo_takes_it_back() {
 }
 
 #[test]
+fn the_trim_screen_edits_the_profile_and_the_two_lists_one_command_each() {
+	let fixture = fixture();
+	let folder = make_remix(&fixture, "afterglow", "Sunset");
+	let mut ui = open(&folder, Screen::Trim);
+	let text = ui.a11y_text();
+	assert!(text.contains("Full — every program"), "{text}");
+	assert!(text.contains("Nothing is left off."), "{text}");
+	assert!(text.contains("Full leaves nothing off"), "{text}");
+	assert_eq!(session(&ui).string("trim.profile"), "full");
+
+	ui.click_named(
+		"Compact — no games, extra fonts, DirectX helpers, extra wallpapers or unused styles",
+	);
+	assert_eq!(session(&ui).string("trim.profile"), "compact");
+	assert_eq!(
+		session(&ui).commands().last().unwrap(),
+		"remix set trim.profile compact"
+	);
+	// The summary line is the iso target's: the disc keeps its size, and Gecko stays on it.
+	let text = ui.a11y_text();
+	assert!(
+		text.contains("Disc: same size · Installed: about"),
+		"{text}"
+	);
+	assert!(
+		text.contains("Staying on this disc: Browser engine (Wine Gecko)"),
+		"{text}"
+	);
+
+	ui.click_named("Character Map");
+	assert_eq!(session(&ui).list("trim.remove"), ["charmap"]);
+	assert_eq!(
+		session(&ui).commands().last().unwrap(),
+		"remix set trim.remove charmap"
+	);
+	ui.click_named("Games");
+	assert_eq!(session(&ui).list("trim.keep"), ["games"]);
+	assert_eq!(
+		session(&ui).commands().last().unwrap(),
+		"remix set trim.keep games"
+	);
+	// Clearing the last tick unsets the key, as `remix unset` does.
+	ui.click_named("Character Map");
+	assert_eq!(
+		session(&ui).commands().last().unwrap(),
+		"remix unset trim.remove"
+	);
+	assert!(!session(&ui).is_set("trim.remove"));
+
+	// Back to Full: `keep` has nothing to keep any more, so it goes first; both are commands of their own.
+	ui.click_named("Full — every program, game, screensaver and font");
+	assert_eq!(session(&ui).string("trim.profile"), "full");
+	assert!(!session(&ui).is_set("trim.keep"));
+	let commands = session(&ui).commands();
+	assert_eq!(commands[commands.len() - 2], "remix unset trim.keep");
+	assert_eq!(commands[commands.len() - 1], "remix set trim.profile full");
+}
+
+#[test]
+fn an_add_on_stays_on_the_iso_target_and_a_v86_remix_can_leave_it_off() {
+	let fixture = fixture();
+	let folder = make_remix(&fixture, "afterglow", "Sunset");
+	let mut ui = open(&folder, Screen::Trim);
+	let text = ui.a11y_text();
+	let gecko = text
+		.lines()
+		.find(|line| line.contains("CheckBox name=\"Browser engine (Wine Gecko)\""))
+		.expect("Gecko is listed");
+	assert!(gecko.contains("disabled"), "{gecko}");
+	assert!(text.contains("Stays on this disc"), "{text}");
+	ui.dispatch(Msg::Set("remix.target", "v86".to_string()));
+	let text = ui.a11y_text();
+	let gecko = text
+		.lines()
+		.find(|line| line.contains("CheckBox name=\"Browser engine (Wine Gecko)\""))
+		.expect("Gecko is listed");
+	assert!(!gecko.contains("disabled"), "{gecko}");
+	// The row is below the window's fold, so the message its check box sends is dispatched.
+	ui.dispatch(Msg::TrimGroup(
+		remix_app::TrimList::Remove,
+		"gecko".to_string(),
+		true,
+	));
+	assert_eq!(session(&ui).list("trim.remove"), ["gecko"]);
+	let text = ui.a11y_text();
+	assert!(text.contains("Image parts: about"), "{text}");
+}
+
+#[test]
 fn the_preview_redraws_with_the_scheme_and_is_labelled() {
 	let fixture = fixture();
 	let folder = make_remix(&fixture, "afterglow", "Sunset");
@@ -307,9 +396,18 @@ fn a_scripted_session_replays_with_the_command_line_into_the_same_folder() {
 	ui.dispatch(Msg::Undo);
 	assert_eq!(session(&ui).string("remix.title"), "Sunset");
 
+	// System trim: the profile, a group of each list, and Full again (which clears the keep list first).
+	ui.dispatch(Msg::Go(Screen::Trim));
+	ui.click_named(
+		"Compact — no games, extra fonts, DirectX helpers, extra wallpapers or unused styles",
+	);
+	ui.click_named("Character Map");
+	ui.click_named("Games");
+	ui.click_named("Full — every program, game, screensaver and font");
+
 	// Replay the journal with `remix` into a fresh folder.
 	let journal = session(&ui).folder().journal().unwrap();
-	assert_eq!(journal.entries.len(), 4, "{:?}", session(&ui).commands());
+	assert_eq!(journal.entries.len(), 9, "{:?}", session(&ui).commands());
 	let replay = fixture.dir.path().join("replay");
 	let binary = remix_binary();
 	assert!(

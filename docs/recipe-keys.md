@@ -72,7 +72,7 @@ hide_icons = true
 | Pattern | What it sets | Builds on the fork disc today |
 |---|---|---|
 | `afterglow` | nothing: the published disc as it is (the identity remix, used by the CI byte-identity gate) | yes |
-| `minimal` | one wallpaper (`Dusk`), the stock desktop links removed and the `compact` trim; `needs = ["trim-on-disc"]`, which the engine now meets on any fork base, but `remix init` still refuses it until the Rust side lists the need as met (WP-RMX-14b) | **no** |
+| `minimal` | one wallpaper (`Dusk`), the stock desktop links removed and the `compact` trim; `needs = ["trim-on-disc"]`, which the engine meets on any fork base, so `remix init` makes it (the Rust side treats `trim-on-disc` as an engine capability) | **no** |
 | `dark` | the `graphite` scheme and hidden desktop icons | yes |
 | `retro` | the `dusk-light` scheme, a tiled wallpaper, 16 px desktop icons and a linear mouse; a planner's guess at a stock look, because the fork has no key for the stock style or the screen size (RMX-24) | yes |
 | `kiosk` | the `Graphite` wallpaper, desktop icons hidden, the three stock desktop links (`Afterglow Read Me`, `Command Prompt`, `Install ReactOS`) removed, one program started at logon from `[[startup]]` | yes |

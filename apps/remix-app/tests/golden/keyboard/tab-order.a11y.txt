@@ -9,6 +9,7 @@ Start
 	Button: ✓ Afterglow, selected
 	Button: Use Dark
 	Button: Use Kiosk
+	Button: Use Minimal
 	Button: Use Quill-style
 	Button: Use Quill try-me
 	Button: Use Retro
@@ -66,6 +67,16 @@ Trim
 	ScrollView: System trim
 	Button: Dismiss
 	RadioButton: Full — every program, game, screensaver and font
+	CheckBox: Accessories
+	CheckBox: Character Map
+	CheckBox: DirectX helper libraries
+	CheckBox: Droid Sans Fallback font
+	CheckBox: Extra fonts
+	CheckBox: Extra file systems
+	CheckBox: Games
+	CheckBox: Network tools
+	CheckBox: Other visual styles
+	CheckBox: Stepped wallpapers
 Branding
 	Button: Menu
 	Button: Minimise

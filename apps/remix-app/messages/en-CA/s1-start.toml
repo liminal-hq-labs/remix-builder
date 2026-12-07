@@ -20,7 +20,7 @@
 "pattern.minimal.summary" = "A smaller system with fewer programs"
 "pattern.quill-tryme.title" = "Quill try-me"
 "pattern.quill-tryme.summary" = "The Quill try-me image"
-"pattern.unavailable" = "Needs a trimmed disc — not available yet"
+"pattern.unavailable" = "Needs something this base cannot apply"
 "start.name" = "Name"
 "start.folder" = "Folder"
 "start.choose" = "Choose…"
