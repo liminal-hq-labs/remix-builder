@@ -16,14 +16,15 @@ use common::{app, shown_tall};
 use lintel_tokens::ThemeId;
 use remix_app::app::Screen;
 use remix_app::art::previews::{
-	CARD_PICTURE, forget, pattern_picture, pattern_pictures, placeholder,
+	CARD_PICTURE, CARD_SHOWN, forget, pattern_picture, pattern_pictures, placeholder,
 };
 use remix_model::Pattern;
 use remix_preview::scheme_colours;
 
 fn pixel(picture: &remix_app::widgets::image::Picture, x: u32, y: u32) -> [u8; 3] {
 	let at = ((y * picture.width + x) * 4) as usize;
-	[picture.rgba[at], picture.rgba[at + 1], picture.rgba[at + 2]]
+	let rgba = picture.rgba();
+	[rgba[at], rgba[at + 1], rgba[at + 2]]
 }
 
 #[test]
@@ -43,11 +44,11 @@ fn every_pattern_gets_its_own_schemes_desktop() {
 	};
 	// The mock's desktop colour shows in the card's top right, away from the icons, the window and the taskbar.
 	let desktop = |scheme: &str| scheme_colours(scheme).expect("a scheme").desktop;
-	assert_eq!(pixel(by("dark"), 150, 20), desktop("graphite"));
-	assert_eq!(pixel(by("afterglow"), 150, 20), desktop("dusk"));
-	assert_eq!(pixel(by("retro"), 150, 60), desktop("dusk-light"));
-	assert_ne!(by("dark").rgba, by("afterglow").rgba);
-	assert_ne!(by("retro").rgba, by("afterglow").rgba);
+	assert_eq!(pixel(by("dark"), 300, 40), desktop("graphite"));
+	assert_eq!(pixel(by("afterglow"), 300, 40), desktop("dusk"));
+	assert_eq!(pixel(by("retro"), 300, 120), desktop("dusk-light"));
+	assert_ne!(by("dark"), by("afterglow"));
+	assert_ne!(by("retro"), by("afterglow"));
 }
 
 #[test]
@@ -58,8 +59,9 @@ fn a_pattern_the_mock_cannot_draw_gets_no_picture_and_the_card_a_neutral_one() {
 	.expect("a pattern");
 	assert!(pattern_picture(&odd).is_none());
 	let neutral = placeholder();
-	assert_eq!((neutral.width, neutral.height), CARD_PICTURE);
-	let (pixels, rest) = neutral.rgba.as_chunks::<4>();
+	assert_eq!((neutral.width, neutral.height), CARD_SHOWN);
+	let straight = neutral.rgba();
+	let (pixels, rest) = straight.as_chunks::<4>();
 	assert!(rest.is_empty());
 	assert!(pixels.iter().all(|px| *px == [58, 58, 66, 255]));
 }
@@ -115,21 +117,40 @@ fn start_first_paint_budget() {
 	let _ = ui.frame(1.0);
 	let second = again.elapsed();
 
-	let rects: Vec<usize> = pictures
-		.iter()
-		.map(|(_, picture)| remix_app::widgets::image::block_count(picture, 165.0, 21_000))
-		.collect();
-	// The labelled preview on S2 and S3: the full 1024 by 768 mock at 420 wide, one cell to a logical pixel.
-	let full = remix_app::preview::draw(&remix_preview::DesktopSpec::default()).expect("a preview");
+	// The kept pictures share their pixels by scheme and fit; count each set of pixels once.
+	let mut seen: Vec<*const u8> = Vec::new();
+	let mut bytes = 0;
+	for (_, picture) in &pictures {
+		let at = picture.image().pixels.as_ptr();
+		if !seen.contains(&at) {
+			seen.push(at);
+			bytes += picture.bytes();
+		}
+	}
+	// The labelled preview on S2: the full 1024 by 768 mock at 420 wide, averaged down by Lintel on the first frame.
+	let folder_fixture = common::fixture_named("start_first_paint_budget");
+	let folder = common::make_remix(&folder_fixture, "quill-style", "Sunset");
+	let mut ui = shown_tall(
+		app(Some(&folder), Screen::Appearance),
+		ThemeId::Afterglow,
+		"en-CA",
+		1000.0,
+	);
 	let started = Instant::now();
-	let preview_rects = remix_app::widgets::image::block_count(&full, 420.0, 140_000);
-	let preview_time = started.elapsed();
-	let bytes: usize = pictures.iter().map(|(_, picture)| picture.rgba.len()).sum();
+	let _ = ui.frame(1.0);
+	let appearance = started.elapsed();
+	let again = Instant::now();
+	let _ = ui.frame(1.0);
+	let appearance_again = again.elapsed();
+	let full = remix_app::preview::draw(&remix_preview::DesktopSpec::default()).expect("a preview");
 	println!(
 		"start: pictures drawn cold {drawn:?} ({} cards, {} kept), kept {kept:?}; first paint with placeholders {placeholders:?}; \
-		 first paint with the pictures {with_pictures:?}, repaint {second:?}; rectangles per card {rects:?}; picture bytes {bytes}; preview {preview_rects} rectangles from 132,300 cells, built in {preview_time:?}",
+		 first paint with the pictures {with_pictures:?}, repaint {second:?}; kept picture bytes {bytes} in {} sets; \
+		 appearance first paint {appearance:?}, repaint {appearance_again:?}; one full preview is {} bytes",
 		patterns.len(),
 		pictures.len(),
+		seen.len(),
+		full.bytes(),
 	);
 	if !cfg!(debug_assertions) {
 		assert!(

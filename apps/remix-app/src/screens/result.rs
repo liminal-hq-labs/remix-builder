@@ -75,7 +75,6 @@ impl RemixBuilder {
 						t(msg::RESULT_PICTURE_ALT).arg("n", index + 1).ui(),
 					)
 					.width(250.0)
-					.max_cells(14_000)
 					.into()
 				})
 				.collect();

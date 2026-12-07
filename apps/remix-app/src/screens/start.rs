@@ -30,9 +30,6 @@ use crate::widgets::image::ImageView;
 /// A card's width.
 const CARD_WIDTH: f32 = 205.0;
 
-/// The most cells a card's picture is sampled on: one per logical pixel of the 165 by 124 picture.
-const CARD_CELLS: u32 = 21_000;
-
 /// The logo beside the heading.
 const LOGO_SIDE: f32 = 64.0;
 
@@ -78,7 +75,6 @@ impl RemixBuilder {
 				alt,
 			)
 			.width(CARD_WIDTH - 40.0)
-			.max_cells(CARD_CELLS)
 			.into(),
 			Heading::card_title(lintel_i18n::UiText::data(name.clone())).into(),
 			Element::from(
