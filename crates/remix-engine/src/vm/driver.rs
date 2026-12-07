@@ -494,7 +494,7 @@ impl PrivateVm {
 		let pid = child.pid();
 		self.child = Some(child);
 		let (ticks, boot_id) = if self.host.identifies() {
-			match self.host.start_ticks(pid) {
+			match self.start_ticks_of_child(pid) {
 				Ok(Some(ticks)) => (Some(ticks), self.host.boot_id().ok()),
 				_ => {
 					self.finish(Verdict::Gone);
@@ -589,6 +589,20 @@ impl PrivateVm {
 		self.child_status
 	}
 
+	/// The start time of the process, asking again a few times when the host says there is no such process but our own child, which
+	/// nothing has reaped yet, cannot have gone: a `/proc` read can miss while a process is being set up under load.
+	fn start_ticks_of_child(&mut self, pid: u32) -> std::io::Result<Option<u64>> {
+		let mut answer = self.host.start_ticks(pid);
+		for _ in 0..5 {
+			if !matches!(answer, Ok(None)) || self.child.is_none() || self.poll_child().is_some() {
+				break;
+			}
+			self.clock.sleep(0.02);
+			answer = self.host.start_ticks(pid);
+		}
+		answer
+	}
+
 	/// `Ours` (alive and confirmed), `Gone`, `NotOurs` (the pid now belongs to something else: a different start time, boot or
 	/// command line) or `Unknown` (the host will not say). Only `Ours` may be signalled.
 	pub fn verdict(&mut self) -> Verdict {
@@ -606,7 +620,7 @@ impl PrivateVm {
 			};
 		}
 		let pid = meta.pid;
-		let ticks = match self.host.start_ticks(pid) {
+		let ticks = match self.start_ticks_of_child(pid) {
 			Ok(None) => return Verdict::Gone,
 			Ok(Some(ticks)) => ticks,
 			Err(_) => return Verdict::Unknown,

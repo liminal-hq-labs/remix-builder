@@ -600,6 +600,15 @@ pub fn run(args: &Args, context: &Context) -> Result<i32, Failure> {
 	options.qemu = std::env::var("REMIX_QEMU")
 		.ok()
 		.filter(|name| !name.is_empty());
+	if context.memory.applied().is_some()
+		&& !crate::host::memory::Memory::enforced()
+		&& let Some(events) = events.as_mut()
+	{
+		let _ = events.log(
+			"warn",
+			"the memory limit is recorded and not enforced on this host",
+		);
+	}
 	let outcome = match verify(&options, context, host, events.as_mut()) {
 		Ok(outcome) => outcome,
 		Err(error) => {
