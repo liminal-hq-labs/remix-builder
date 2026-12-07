@@ -87,12 +87,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      packages: read
     container:
       image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -108,12 +104,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      packages: read
     container:
       image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -134,12 +126,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      packages: read
     container:
       image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -160,12 +148,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      packages: read
     container:
       image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -211,12 +195,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      packages: read
     container:
       image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
     defaults:
       run:
         working-directory: engine
@@ -238,12 +218,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      packages: read
     container:
       image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
     defaults:
       run:
         working-directory: engine
@@ -266,12 +242,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      packages: read
     container:
       image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -314,12 +286,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      packages: read
     container:
       image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
