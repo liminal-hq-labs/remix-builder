@@ -124,12 +124,6 @@ pub fn run(
 		kit_path: kit_spec.as_ref().map(|(path, _)| path.clone()),
 		kit_sha256: kit_spec.as_ref().map(|(_, sum)| sum.clone()),
 	};
-	let title = title.unwrap_or_else(|| {
-		target
-			.file_name()
-			.map(|name| name.to_string_lossy().to_string())
-			.unwrap_or_else(|| "My remix".to_string())
-	});
 	let mut argv = vec![
 		"init".to_string(),
 		".".to_string(),
@@ -142,8 +136,10 @@ pub fn run(
 		argv.push("--kit".to_string());
 		argv.push(kit.to_string_lossy().to_string());
 	}
-	argv.push("--title".to_string());
-	argv.push(title.clone());
+	if let Some(title) = &title {
+		argv.push("--title".to_string());
+		argv.push(title.clone());
+	}
 
 	let schema = Schema::embedded();
 	let folder = RemixFolder::init_with(
@@ -153,7 +149,7 @@ pub fn run(
 		&schema,
 		&safety,
 		InitOptions {
-			title,
+			title: title.unwrap_or_default(),
 			argv: Some(argv),
 		},
 	)?;

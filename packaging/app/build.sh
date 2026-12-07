@@ -45,7 +45,8 @@ trap 'rm -rf "$work"' EXIT
 
 # The CLI bundle first: the app package is its tree plus the app.
 target="${CARGO_TARGET_DIR:-$root/target}"
-RUSTFLAGS="$(pkg_rustflags)" cargo build --release --locked --manifest-path "$root/apps/remix-app/Cargo.toml" >&2
+# The app reports the packaged version (`--version`, the About window), not the crate's.
+REMIX_BUILDER_VERSION="$version" RUSTFLAGS="$(pkg_rustflags)" cargo build --release --locked --manifest-path "$root/apps/remix-app/Cargo.toml" >&2
 app="$target/release/remix-builder"
 [ -x "$app" ] || {
 	echo "build.sh: no release binary at $app" >&2

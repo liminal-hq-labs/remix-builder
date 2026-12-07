@@ -189,8 +189,24 @@ def render_changes(resolved) -> bytes:
 	return page.bytes()
 
 
-def _file_name(url: str) -> str:
-	return urlparse(url).path.rsplit("/", 1)[-1] or url
+ARCHIVE_KINDS = ("tar.bz2", "tar.gz", "tar.xz", "tar.zst", "tar", "zip", "7z")
+
+
+def packaged_name(entry: dict) -> str | None:
+	"""The name `remix-sources` gives a packaged source: `<id>-<first eight of its SHA-256>.<kind>`;
+	`remix-folder.tar` for the remix folder.
+
+	None when the source has no measured SHA-256 yet, so its name is not known.
+	"""
+	if entry["id"] == "remix-folder":
+		return "remix-folder.tar"
+	sha256 = entry.get("sha256")
+	if not sha256:
+		return None
+	last = urlparse(entry.get("url") or "").path.rsplit("/", 1)[-1].lower()
+	kind = next((kind for kind in ARCHIVE_KINDS if last.endswith(f".{kind}")), "tar")
+	ident = "".join(c if c.isascii() and (c.isalnum() or c == "-") else "-" for c in entry["id"])
+	return f"{ident}-{sha256[:8]}.{kind}"
 
 
 def _size(number) -> str:
@@ -237,7 +253,9 @@ def render_source(resolved, kit_info: dict, inventory: dict, catalogue: list[dic
 			if entry is None:
 				page.para(f"{source_id}: not in the kit's catalogue", first="  * ", indent="    ")
 				continue
-			page.para(f"{entry['name']}: source/{_file_name(entry['url'])}", first="  * ", indent="    ")
+			file_name = packaged_name(entry)
+			where = f"source/{file_name}" if file_name else "in the source folder, named once its SHA-256 is measured"
+			page.para(f"{entry['name']}: {where}", first="  * ", indent="    ")
 			page.para(f"SHA-256: {entry.get('sha256') or 'not measured yet'} ({_size(entry.get('size'))})", indent="    ")
 		if variant == "some":
 			left = [entry for entry in catalogue if entry["id"] not in included]

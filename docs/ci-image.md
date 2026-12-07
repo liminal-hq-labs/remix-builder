@@ -35,4 +35,4 @@ Set the `image:` digests in `ci.yml` back to the previous one (it is in the hist
 
 ## Visibility
 
-The repository is public, and the package came out public on its first publish, linked to this repository so the workflow's `GITHUB_TOKEN` can push (RMX-266). Container jobs in `ci.yml` still log in with `credentials:` from `GITHUB_TOKEN` and take `packages: read`; that is harmless, and dropping both is the swap. The first published digest is `sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f`.
+The repository is public, and the package came out public on its first publish, linked to this repository so the workflow's `GITHUB_TOKEN` can push (RMX-266). Container jobs in `ci.yml` pull it anonymously, with no `credentials:` and no `packages: read` (checked with a `docker pull` by digest with no login). The first published digest is `sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f`.

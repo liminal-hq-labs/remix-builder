@@ -477,7 +477,8 @@ fn credit(
 	}
 }
 
-/// `LIC-SOURCE`: `SOURCE.txt` exists and every tool component points at its source.
+/// `LIC-SOURCE`: `SOURCE.txt` exists, every file it names under `source/` is in the package, and
+/// every tool component points at its source.
 fn source(input: &PackageInput<'_>, inventory: &Inventory, failures: &mut Vec<Finding>) {
 	match read_text(&input.package.join("SOURCE.txt")) {
 		None => failures.push(fail(
@@ -488,7 +489,27 @@ fn source(input: &PackageInput<'_>, inventory: &Inventory, failures: &mut Vec<Fi
 		Some(text) if text.trim().is_empty() => {
 			failures.push(fail(Check::Source, "SOURCE.txt", "SOURCE.txt is empty."))
 		}
-		Some(_) => {}
+		Some(text) => {
+			// A file the manifest lists and the folder lacks is `LIC-PACKAGED`'s finding.
+			let manifest: Option<SourceManifest> =
+				fs::read(input.package.join("source/manifest.json"))
+					.ok()
+					.and_then(|bytes| serde_json::from_slice(&bytes).ok());
+			let listed = |name: &str| {
+				manifest
+					.as_ref()
+					.is_some_and(|m| m.sources.iter().any(|item| item.file == name))
+			};
+			for name in named_sources(&text) {
+				if !listed(&name) && !input.package.join("source").join(&name).is_file() {
+					failures.push(fail(
+						Check::Source,
+						format!("source/{name}"),
+						"SOURCE.txt names this source file and it is not in the package.",
+					));
+				}
+			}
+		}
 	}
 	for component in inventory
 		.components
@@ -508,6 +529,21 @@ fn source(input: &PackageInput<'_>, inventory: &Inventory, failures: &mut Vec<Fi
 			));
 		}
 	}
+}
+
+/// The file names `SOURCE.txt` gives as `source/<name>`, each once, in order.
+fn named_sources(text: &str) -> Vec<String> {
+	let mut names: Vec<String> = Vec::new();
+	for word in text.split_whitespace() {
+		let Some(name) = word.strip_prefix("source/") else {
+			continue;
+		};
+		let name = name.trim_end_matches([',', ';', ':', ')', '.']);
+		if !name.is_empty() && !name.contains(['/', '\\']) && !names.iter().any(|n| n == name) {
+			names.push(name.to_string());
+		}
+	}
+	names
 }
 
 #[derive(Deserialize)]

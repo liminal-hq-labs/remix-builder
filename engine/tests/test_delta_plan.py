@@ -13,6 +13,7 @@ import pytest
 import fakedisc
 from remix_engine import cab
 from remix_engine.commands import remix_iso
+from remix_engine.delta import firstlogon
 from remix_engine.errors import EngineError
 from test_delta_support import Base, disc_files
 from test_recipe_support import bmp
@@ -312,6 +313,33 @@ def test_the_first_logon_script_runs_reg_for_each_logon_operation(base, tmp_path
 	assert 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "Mode" /t REG_SZ /d "Quiet" /f > nul' in script
 
 
+HKCU_RUN_REG = (
+	b"Windows Registry Editor Version 5.00\r\n\r\n"
+	b"[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]\r\n"
+	b'"kbswitch.exe"=-\r\n'
+	b'"AfterglowPorchlight"=-\r\n'
+)
+
+
+def test_a_logon_file_removes_hkcu_run_values_with_reg_delete_and_marks_them_for_the_check(base, tmp_path):
+	sets = {"registry.logon_files": ["reg/run.reg"]}
+	folder = base.remix(sets, files={"reg/run.reg": HKCU_RUN_REG})
+	result = remix_iso.build(folder, base.kit, base.stage(), work=base.work)
+	out = tmp_path / "cab"
+	out.mkdir()
+	(out / "remix.cab").write_bytes(disc_files(result.iso)["i386/remix.cab"])
+	subprocess.run(["cabextract", "-q", "-d", str(out), str(out / "remix.cab")], check=True)
+	script = (out / "REMIX.CMD").read_text()
+	run = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+	assert f'reg delete "{run}" /v "kbswitch.exe" /f > nul' in script
+	assert f'reg delete "{run}" /v "AfterglowPorchlight" /f > nul' in script
+	rows = [row for row in json.loads(result.payload.read_text())["install"]["registry"] if row["source"] == "reg/run.reg"]
+	assert [(row["name"], row["type"], row["at_logon"]) for row in rows] == [
+		("kbswitch.exe", "DELETE", True),
+		("AfterglowPorchlight", "DELETE", True),
+	]
+
+
 @pytest.mark.parametrize(
 	("body", "words"),
 	[
@@ -327,3 +355,10 @@ def test_a_logon_value_the_first_logon_cannot_write_is_refused(base, body, words
 	with pytest.raises(EngineError) as refused:
 		remix_iso.build(folder, base.kit, base.stage(), work=base.work)
 	assert refused.value.code in {"key.unsupported", "key.invalid"} and words in refused.value.message
+
+
+def test_the_test_boot_holds_the_run_key_programs_until_the_machine_is_down():
+	lines = firstlogon.render("0" * 16, []).decode().split("\r\n")
+	off = lines.index('if "%REMIX_TESTBOOT%"=="1" shutdown -s -t 20')
+	assert lines[off + 1] == 'if "%REMIX_TESTBOOT%"=="1" timeout /t 120 /nobreak > nul'
+	assert lines[off + 2] == "exit"

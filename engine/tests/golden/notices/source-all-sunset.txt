@@ -52,12 +52,12 @@ Source packaged with this remix
 
 Every source the base lists is packaged, in the source folder beside the disc
 (not on the disc):
-  * ReactOS 0.4.16: source/reactos-822e8647.tar
+  * ReactOS 0.4.16: source/reactos-abababab.tar
     SHA-256: abababababababababababababababababababababababababababababababab
     (100 bytes)
-  * WineVDM: source/winevdm-bc73d62b.tar
+  * WineVDM: in the source folder, named once its SHA-256 is measured
     SHA-256: not measured yet (size not measured yet)
-  * Wine Gecko 2.40: source/wine-mozilla-2.40-src.tar.bz2
+  * Wine Gecko 2.40: source/wine-gecko-cdcdcdcd.tar.bz2
     SHA-256: cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd
     (2,048 bytes)
 

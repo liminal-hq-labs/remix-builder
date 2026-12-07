@@ -17,11 +17,11 @@ use remix_app::app::{RemixBuilder, Screen, theme_id};
 use remix_app::config::{Settings, ThemeChoice};
 use remix_app::i18n;
 use remix_app::text::ShellText;
+use remix_app::version::VERSION;
 
 const NAME: &str = "remix-builder";
 /// The application id: the Wayland `app_id` and the X11 class, the desktop file's name without `.desktop`.
 const APP_ID: &str = "hq.liminal.RemixBuilder";
-const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// The window's logical size: the 220 px sidebar and 960 px of content the screens are drawn for.
 const SIZE: (f64, f64) = (1180.0, 760.0);

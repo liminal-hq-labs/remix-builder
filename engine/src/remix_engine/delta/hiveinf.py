@@ -8,6 +8,7 @@
 # none), each `[[startup]]` row's `Run` value, every `[registry] files` `.reg` converted, and, when the plan has a first-logon action, the
 # `RunOnce` value that starts `REMIX.CMD`. `HKCU` lines reach `.DEFAULT`, which Setup saves as the Default User hive, so every new user
 # starts with them.
+from dataclasses import replace
 from pathlib import Path
 
 from .. import schema
@@ -49,7 +50,7 @@ def logon_ops(resolved) -> list[RegOp]:
 	texts = {}
 	for name in resolved.value("registry.logon_files"):
 		texts[name] = decode_reg((Path(resolved.folder) / name).read_bytes(), name)
-	return reg_ops(texts)
+	return [replace(op, at_logon=True) for op in reg_ops(texts)]
 
 
 def run_once_op() -> RegOp:
@@ -71,6 +72,7 @@ def records(ops: list[RegOp]) -> list[dict]:
 	"""The operations as the payload manifest's `install.registry` rows."""
 	return [
 		{"hive": op.hive, "root": op.root, "key": op.key, "name": op.name, "type": op.type, "data": op.data_text(), "source": op.source}
+		| ({"at_logon": True} if op.at_logon else {})
 		for op in ops
 	]
 

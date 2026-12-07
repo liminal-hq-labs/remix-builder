@@ -45,7 +45,8 @@ HEX_START = re.compile(r"=hex(?:\([0-9a-fA-F]+\))?:")
 @dataclass(frozen=True)
 class RegOp:
 	"""One write or one value deletion. `type` is a `REG_*` name or `DELETE`; `value` is a `str` (SZ, EXPAND_SZ), an `int` (DWORD),
-	`bytes` (BINARY), a `list[str]` (MULTI_SZ) or `None` for a deletion. `source` names the key or file it came from."""
+	`bytes` (BINARY), a `list[str]` (MULTI_SZ) or `None` for a deletion. `source` names the key or file it came from. `at_logon` marks an
+	operation of `[registry] logon_files`, which the first-logon script does again in the first user's hive."""
 
 	root: str
 	key: str
@@ -53,6 +54,7 @@ class RegOp:
 	type: str
 	value: str | int | bytes | list[str] | None
 	source: str = ""
+	at_logon: bool = False
 
 	def identity(self) -> tuple[str, str, str]:
 		return (self.root, self.key.casefold(), self.name.casefold())

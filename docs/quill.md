@@ -231,7 +231,7 @@ Run on 2026-12-06 at Quill commit `52874c2c` (programs built from a clone of tha
 
 | What | Result |
 |---|---|
-| Build, `build-with-remix.sh` | 11 minutes (install 82 s, logon and cold boot 393 s, normal form 1 s, parts 28 s), under the 30 minute budget. The logon stage was about 85 s with the placeholder files in WP-RMX-15; with Quill's real programs it is five times that, cause not found |
+| Build, `build-with-remix.sh` | 11 minutes (install 82 s, logon and cold boot 393 s, normal form 1 s, parts 28 s), under the 30 minute budget. The logon stage was about 85 s with the placeholder files in WP-RMX-15; with Quill's real programs it was five times that, because the host link started during the shutdown countdown and made the guest's shutdown take minutes; the test first logon now holds the `Run` programs until the machine is down and the stage takes 46 s again with the real host-link programs (Quill's own programs were placeholders in that run; [v86.md](v86.md)) |
 | `build-state.sh DIST` | passes; state 16,099,862 bytes compressed (108.9 MB raw), under 25 MB, over QAGRR's 13 to 14 MB |
 | `check-state.sh DIST` | passes, no failures: desktop in 0.5 s, Quill's window with the demo letter, File > Open dialog |
 | `stage-web.py DIST --out`, then `--check` | pass |
@@ -324,7 +324,7 @@ Still owed:
 3. **The sound card's registry values** (`ac97-record-mic`, `ac97-volume-control`): not added; the state's sound card registered and no sound was played.
 4. **Size.** Done by the trim (WP-RMX-14a) and the [state size](#state-size) work: parts 53.1 MB against 80 MB, first visit 16.96 MB with `[registry] logon_files` and Quill's own wallpaper (evidence in `~/Documents/Liminal HQ/Remix builder/Quill state size/full-quality/`; 15.94 MB with the ordered dither, not adopted).
 5. **Quill's own pull requests** ([What Quill changes](#what-quill-changes-to-adopt-it)).
-6. **The logon stage's time** with the real programs (393 s), and the four quick-launch icons the fork's taskbar shows, which the old QAGRR desktop did not.
+6. **The four quick-launch icons** the fork's taskbar shows, which the old QAGRR desktop did not.
 
 ## Changing the contract
 

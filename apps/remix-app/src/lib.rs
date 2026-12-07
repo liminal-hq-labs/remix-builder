@@ -27,6 +27,7 @@ mod screens;
 pub mod session;
 pub mod text;
 pub mod ui;
+pub mod version;
 pub mod widgets;
 
 pub use app::{Msg, RemixBuilder, Screen, TrimList};

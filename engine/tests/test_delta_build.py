@@ -374,3 +374,21 @@ def test_the_module_runs_from_the_command_line(base):
 	)
 	assert done.returncode == 0, done.stderr
 	assert json.loads(done.stdout.splitlines()[-1])["outcome"] == "built"
+
+
+def _live_warnings(base, tmp_path, sets):
+	log = tmp_path / "events.jsonl"
+	with open(log, "w") as out:
+		events = Events(out.fileno())
+		remix_iso.build(base.remix(sets), base.kit, base.stage(), events=events, work=base.work)
+	lines = [json.loads(line) for line in log.read_text().splitlines()]
+	return [line for line in lines if line["kind"] == "warning" and line["code"] == "WARN-LIVE"]
+
+
+def test_hide_icons_does_not_warn_about_the_stock_links_it_adds_itself(base, tmp_path):
+	assert _live_warnings(base, tmp_path, {"desktop.hide_icons": True}) == []
+
+
+def test_a_listed_link_the_live_desktop_lacks_still_warns(base, tmp_path):
+	warnings = _live_warnings(base, tmp_path, {"desktop.hide_icons": True, "desktop.remove_links": ["No Such Link"]})
+	assert [w["text"] for w in warnings] == ["the live desktop has no link called No Such Link"]

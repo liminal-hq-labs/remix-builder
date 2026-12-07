@@ -227,4 +227,44 @@ mod tests {
 			"wine-gecko-cdcdcdcd.tar"
 		);
 	}
+
+	/// The same vectors are in the engine's `test_packaged_names_are_the_ones_remix_sources_writes`,
+	/// which names these files in `SOURCE.txt`.
+	#[test]
+	fn names_match_the_ones_the_engine_writes_in_source_txt() {
+		let named = |id: &str, url: &str, sha256: &str| {
+			let entry = SourceEntry {
+				id: id.to_string(),
+				name: String::new(),
+				url: Some(url.to_string()),
+				sha256: None,
+				size: None,
+				licence: String::new(),
+				covers: Vec::new(),
+				fetchable: true,
+			};
+			file_name(&entry, sha256)
+		};
+		let long = |head: &str| format!("{head}{}", "0".repeat(56));
+		assert_eq!(
+			named(
+				"reactos",
+				"https://x.invalid/a/reactos-0.4.16.tar.gz?dl=1",
+				&long("3f2a9c41")
+			),
+			"reactos-3f2a9c41.tar.gz"
+		);
+		assert_eq!(
+			named(
+				"wine-gecko",
+				"https://x.invalid/gecko.TAR.BZ2",
+				&"cd".repeat(32)
+			),
+			"wine-gecko-cdcdcdcd.tar.bz2"
+		);
+		assert_eq!(
+			named("odd_id.x", "https://x.invalid/blob", &"ef".repeat(32)),
+			"odd-id-x-efefefef.tar"
+		);
+	}
 }

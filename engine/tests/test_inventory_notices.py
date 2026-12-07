@@ -3,6 +3,7 @@
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 import json
+import re
 import shutil
 
 import pytest
@@ -90,9 +91,44 @@ def test_source_in_its_three_variants(tmp_path, kit, variant, include):
 	if variant == "none":
 		assert b"No source archives are packaged" in flat
 	else:
-		assert b"source/reactos-822e8647.tar" in data
+		assert b"source/reactos-abababab.tar" in data
 		assert (b"The rest are not packaged" in flat) == (variant == "some")
 	assert data == golden(f"source-{variant}-sunset.txt", data)
+
+
+@pytest.mark.parametrize(
+	("entry", "name"),
+	[
+		(
+			{"id": "reactos", "url": "https://x.invalid/a/reactos-0.4.16.tar.gz?dl=1", "sha256": "3f2a9c41" + "0" * 56},
+			"reactos-3f2a9c41.tar.gz",
+		),
+		({"id": "wine-gecko", "url": "https://x.invalid/gecko.TAR.BZ2", "sha256": "cd" * 32}, "wine-gecko-cdcdcdcd.tar.bz2"),
+		({"id": "odd_id.x", "url": "https://x.invalid/blob", "sha256": "ef" * 32}, "odd-id-x-efefefef.tar"),
+		({"id": "remix-folder", "url": None, "sha256": None}, "remix-folder.tar"),
+	],
+)
+def test_packaged_names_are_the_ones_remix_sources_writes(entry, name):
+	# The same vectors are in `crates/remix-sources/src/package.rs`, which makes the files.
+	assert notices.packaged_name(entry) == name
+
+
+@pytest.mark.parametrize("include", [["reactos", "winevdm", "wine-gecko"], ["reactos"]])
+def test_every_file_source_txt_names_is_one_remix_sources_writes(tmp_path, kit, include):
+	resolved = remix(tmp_path, kit, include=include)
+	result = inventory.with_remix(inventory.base(kit), resolved)
+	data = notices.render_source(resolved, info(kit)[0], result, CATALOGUE).decode()
+	named = sorted(set(re.findall(r"source/(\S+?)\s", data)))
+	written = sorted(name for name in (notices.packaged_name(e) for e in CATALOGUE if e["id"] in include) if name)
+	assert named == written
+
+
+def test_a_source_not_yet_measured_is_not_given_a_file_name(tmp_path, kit):
+	resolved = remix(tmp_path, kit, include=["winevdm"])
+	result = inventory.with_remix(inventory.base(kit), resolved)
+	data = notices.render_source(resolved, info(kit)[0], result, CATALOGUE)
+	assert b"named once its SHA-256 is measured" in b" ".join(data.split())
+	assert b"source/winevdm" not in data
 
 
 def test_the_source_carries_the_remixers_contact(tmp_path, kit):

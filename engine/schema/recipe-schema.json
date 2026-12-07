@@ -838,7 +838,7 @@
       "min": 64,
       "needs": [],
       "required": false,
-      "summary": "Memory the v86 image installs with, in MiB",
+      "summary": "Memory of the machine the v86 image runs on, which its cold boot uses, in MiB; the install itself uses 768 MiB",
       "test_only": false,
       "type": "int",
       "when": {

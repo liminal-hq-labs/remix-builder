@@ -2,7 +2,8 @@
 # a user profile or a folder outside the Windows folder): copy each shortcut made at build time into `All Users`, delete the stock links
 # the remix removes, and copy the remix's files to their folders. It writes `remix.log` and `remix.done` (INTERFACES.md's format) with the
 # build's nonce. On the test install CD (`REMIX_TESTBOOT=1`) it also echoes each line to `COM1`, removes the test marker from the
-# environment key so a `v86` image does not keep it, and shuts the machine down.
+# environment key so a `v86` image does not keep it, and shuts the machine down, holding the explorer so the `Run` programs wait for the
+# next boot.
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
@@ -22,6 +23,7 @@ FOLDER = "Remix"  # under the Windows folder, so `%SystemRoot%\Remix`
 ENVIRONMENT_KEY = "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment"
 SAFE = re.compile(r"[\x20-\x7e]+")
 MAX_LINE = 1000
+HOLD_SECONDS = 120  # how long the test boot holds the explorer in `RunOnce` while the machine shuts down (the shutdown ends it sooner)
 
 
 def nonce(lock_sha256: str, kit_sha256: str) -> str:
@@ -55,7 +57,10 @@ def _report(text: str) -> list[str]:
 
 
 def render(token: str, actions: list[Action]) -> bytes:
-	"""The bytes of `REMIX.CMD` for `actions`."""
+	"""The bytes of `REMIX.CMD` for `actions`. On the test install CD the script ends by shutting the machine down and then holding the
+	`RunOnce` (the explorer starts the `Run` programs, the host link among them, only when it returns) until the shutdown takes the session:
+	a `Run` program that opens COM1 during the shutdown makes the guest take minutes to power off (360 s against 46 s with the
+	host link)."""
 	lines = [
 		"@echo off",
 		"rem First-logon script of a remix made with Remix Builder. The RunOnce value in remixreg.inf starts it.",
@@ -76,8 +81,11 @@ def render(token: str, actions: list[Action]) -> bytes:
 		f'if not defined FAILED echo {PREFIX}: done {token} >> "%LOG%"',
 		f'if not defined FAILED echo {token} > "%RX%\\remix.done"',
 		f'if not defined FAILED if "%REMIX_TESTBOOT%"=="1" echo {PREFIX}: done {token} >> COM1',
+	]
+	lines += [
 		f'if "%REMIX_TESTBOOT%"=="1" reg delete "{ENVIRONMENT_KEY}" /v REMIX_TESTBOOT /f',
 		'if "%REMIX_TESTBOOT%"=="1" shutdown -s -t 20',
+		f'if "%REMIX_TESTBOOT%"=="1" timeout /t {HOLD_SECONDS} /nobreak > nul',
 		"exit",
 	]
 	for line in lines:
