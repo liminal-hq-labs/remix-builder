@@ -86,7 +86,7 @@ pub fn no_builder(
 ) -> Result<(PathBuf, PathBuf), EngineError> {
 	Err(EngineError::new(
 		"not-built",
-		"the install CD must be built first: remix-iso is not built yet (WP-RMX-R5)",
+		"the install CD must be built first, and remix-iso (WP-RMX-R5) has not landed",
 	))
 }
 

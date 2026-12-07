@@ -395,6 +395,10 @@ fn masked(name: &str, bytes: &[u8], root: &Path) -> Vec<u8> {
 		.unwrap()
 		.replace_all(&text, "${1}<pid>/machines/")
 		.into_owned();
+	text = Regex::new(r#"(detail":"|\n)(py|rs)/work/"#)
+		.unwrap()
+		.replace_all(&text, "${1}<side>/work/")
+		.into_owned();
 	if name == "stdout" {
 		// The report's own hash moves with the seconds in it.
 		let report =
@@ -482,9 +486,16 @@ fn event_kinds(stdout: &[u8]) -> Vec<String> {
 }
 
 fn scenario_dir(name: &str) -> PathBuf {
+	// Short, so the monitor socket stays where Python puts it (a Unix socket path holds about 100 bytes).
+	let short: String = name
+		.trim_start_matches("r6-")
+		.chars()
+		.filter(|c| *c != '-')
+		.take(8)
+		.collect();
 	let dir = std::env::temp_dir()
-		.join(format!("remix-r6-{}", std::process::id()))
-		.join(name);
+		.join(format!("r6-{}", std::process::id()))
+		.join(short);
 	let _ = std::fs::remove_dir_all(&dir);
 	std::fs::create_dir_all(&dir).unwrap();
 	dir

@@ -622,3 +622,30 @@ fn quit_is_the_only_thing_stop_asks_a_dead_monitor() {
 	vm.stop(Graces::default()).unwrap();
 	assert_eq!(host.sent(), [(4000, Signal::Term)]);
 }
+
+#[test]
+fn a_socket_path_that_is_too_long_moves_to_a_short_folder_of_its_own() {
+	let dir = tempfile::tempdir().unwrap();
+	let host = FakeHost::new(&[]);
+	let short = machine(dir.path(), &host, "vm");
+	assert_eq!(short.socket_path, dir.path().join("vm").join("mon.sock"));
+	let deep = dir.path().join("a".repeat(60)).join("b".repeat(60));
+	let mut vm = PrivateVm::new(&deep, Arc::new(host.clone()), clock());
+	assert!(vm.socket_path.as_os_str().len() < 96);
+	assert_ne!(vm.socket_path.parent(), Some(deep.as_path()));
+	let other = PrivateVm::new(deep.join("two"), Arc::new(host.clone()), clock());
+	assert_ne!(other.socket_path, vm.socket_path);
+	vm.start(&spec("d.img"), Some(&dir.path().join("q")), "q")
+		.unwrap();
+	assert!(vm.socket_path.parent().unwrap().is_dir());
+	// The command line and the identity record carry the socket where it is.
+	let command = vm.command(&spec("d.img"), "q").unwrap().join(" ");
+	assert!(command.contains(&format!("unix:{},server,nowait", vm.socket_path.display())));
+	assert_eq!(
+		vm.metadata().unwrap().marker,
+		vm.socket_path.display().to_string()
+	);
+	host.die(vm.pid().unwrap(), 0);
+	assert!(!vm.running().unwrap());
+	assert!(!vm.socket_path.parent().unwrap().exists());
+}

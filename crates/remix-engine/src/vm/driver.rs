@@ -14,7 +14,7 @@
 
 use std::collections::hash_map::RandomState;
 use std::fmt;
-use std::hash::{BuildHasher, Hasher};
+use std::hash::{BuildHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -320,6 +320,24 @@ impl Default for Graces {
 	}
 }
 
+/// The longest monitor socket path used as it is: a Unix socket path holds 104 bytes on macOS and 108 on Linux and on Windows,
+/// the terminating NUL included, and a deep work folder (a long user name on Windows) can be longer than that.
+const SOCKET_PATH_LIMIT: usize = 96;
+
+/// Where a machine's monitor socket goes: `mon.sock` in its folder, or, when that path is too long for a Unix socket, in a short
+/// folder of its own under the system temporary folder, named from the machine's folder so two machines never share one.
+pub fn monitor_socket(directory: &Path) -> PathBuf {
+	let natural = directory.join("mon.sock");
+	if natural.as_os_str().len() <= SOCKET_PATH_LIMIT {
+		return natural;
+	}
+	let mut hasher = std::collections::hash_map::DefaultHasher::new();
+	directory.hash(&mut hasher);
+	std::env::temp_dir()
+		.join(format!("rmx-{:010x}", hasher.finish() & 0xFF_FFFF_FFFF))
+		.join("mon.sock")
+}
+
 /// How often `wait_exit` looks.
 const WAIT_STEP: f64 = 0.1;
 
@@ -332,7 +350,7 @@ impl PrivateVm {
 	) -> Self {
 		let directory = directory.into();
 		Self {
-			socket_path: directory.join("mon.sock"),
+			socket_path: monitor_socket(&directory),
 			pid_path: directory.join("vm.pid"),
 			log_path: directory.join("vm.log"),
 			error_path: directory.join("vm.err"),
@@ -462,6 +480,12 @@ impl PrivateVm {
 				self.directory.display(),
 				self.pid().unwrap_or(0)
 			)));
+		}
+		if let Some(parent) = self.socket_path.parent()
+			&& parent != self.directory
+		{
+			std::fs::create_dir_all(parent)
+				.map_err(|error| failed(format!("cannot make {}: {error}", parent.display())))?;
 		}
 		for stale in [
 			&self.socket_path,
@@ -630,7 +654,7 @@ impl PrivateVm {
 			Err(_) => return Verdict::Unknown,
 		};
 		if Some(ticks) != meta.start_ticks || Some(boot) != meta.boot_id {
-			return Verdict::NotOurs;
+			return self.not_ours_or_ended();
 		}
 		match self.host.command_line(pid) {
 			Err(_) => Verdict::Unknown,
@@ -639,10 +663,24 @@ impl PrivateVm {
 				if line.iter().any(|argument| argument.contains(&meta.marker)) {
 					Verdict::Ours
 				} else {
-					Verdict::NotOurs
+					self.not_ours_or_ended()
 				}
 			}
 		}
+	}
+
+	/// A process that is ending shows an empty command line before it is a zombie, so a machine that stopped on its own looks, for an
+	/// instant, like another process in its pid. Our own child that exits within a moment is `Gone` (with its status), not `NotOurs`.
+	fn not_ours_or_ended(&mut self) -> Verdict {
+		if self.child.is_some() {
+			for _ in 0..12 {
+				if self.poll_child().is_some() {
+					return Verdict::Gone;
+				}
+				self.clock.sleep(0.02);
+			}
+		}
+		Verdict::NotOurs
 	}
 
 	/// True only for a process confirmed as this machine. A recorded pid that now belongs to something else is not running and is
@@ -693,6 +731,13 @@ impl PrivateVm {
 		};
 		let record = ExitRecord { status, reason };
 		self.exit_record = Some(record.clone());
+		// A socket in a short folder of its own (see `monitor_socket`) is cleared away with the machine.
+		if let Some(parent) = self.socket_path.parent()
+			&& parent != self.directory
+		{
+			let _ = std::fs::remove_file(&self.socket_path);
+			let _ = std::fs::remove_dir(parent);
+		}
 		if let Some(mut meta) = meta {
 			meta.exit = Some(record);
 			let _ = std::fs::write(&self.meta_path, meta.render());

@@ -10,7 +10,7 @@ mod common;
 use common::{binary, engine, have_any_tool, have_tools, run};
 use serde_json::Value;
 
-const STUBS: [(&str, &str, &[&str]); 5] = [
+const STUBS: [(&str, &str, &[&str]); 4] = [
 	(
 		"inventory",
 		"WP-RMX-R4",
@@ -21,21 +21,6 @@ const STUBS: [(&str, &str, &[&str]); 5] = [
 		"remix-iso",
 		"WP-RMX-R5",
 		&["remix-iso", "--dir", "x", "--kit", "k", "--out", "y"],
-	),
-	(
-		"remix-verify",
-		"WP-RMX-R6",
-		&[
-			"remix-verify",
-			"--dir",
-			"x",
-			"--kit",
-			"k",
-			"--build",
-			"b",
-			"--out",
-			"y",
-		],
 	),
 	(
 		"remix-image",
