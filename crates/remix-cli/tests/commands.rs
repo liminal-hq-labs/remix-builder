@@ -355,10 +355,14 @@ fn doctor_merges_the_engine_and_this_computer() {
 	let data = common::result_of(&output);
 	assert_eq!(data["engine"]["found"], true);
 	assert_eq!(data["engine"]["version"], "0.1.0");
-	assert_eq!(
-		data["engine"]["argv"],
-		json!(["python3", "-P", "-m", "remix_engine"])
-	);
+	// The fake is a native engine, unless `REMIX_FAKE_ENGINE=python` asks for the Python one.
+	let (kind, argv) = if std::env::var("REMIX_FAKE_ENGINE").is_ok_and(|value| value == "python") {
+		("python", json!(["python3", "-P", "-m", "remix_engine"]))
+	} else {
+		("native", json!([data["engine"]["root"]]))
+	};
+	assert_eq!(data["engine"]["kind"], kind);
+	assert_eq!(data["engine"]["argv"], argv);
 	let names: Vec<_> = data["tools"]
 		.as_array()
 		.unwrap()

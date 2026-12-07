@@ -626,6 +626,7 @@ dependencies = [
  "hex",
  "image",
  "nix",
+ "remix-engine-testkit",
  "remix-events",
  "remix-licence",
  "remix-model",
@@ -652,6 +653,7 @@ dependencies = [
  "hex",
  "nix",
  "regex-lite",
+ "remix-engine-testkit",
  "rustls",
  "serde",
  "serde_json",
@@ -664,6 +666,22 @@ dependencies = [
  "uds_windows",
  "unicode-normalization",
  "ureq",
+]
+
+[[package]]
+name = "remix-engine-testkit"
+version = "0.1.0"
+dependencies = [
+ "filetime",
+ "hex",
+ "nix",
+ "serde_json",
+ "sha2",
+ "signal-hook",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
+ "toml_edit",
+ "uds_windows",
 ]
 
 [[package]]

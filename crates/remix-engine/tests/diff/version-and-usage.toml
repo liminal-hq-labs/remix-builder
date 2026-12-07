@@ -1,0 +1,66 @@
+# The version handshake and every usage error: the exit code is 2 on both engines, nothing is written to standard output, and the
+# text of the message is each parser's own (argparse and clap), so standard error is not compared.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[[case]]
+name = "version"
+argv = ["--version"]
+work = false
+expect_exit = 0
+
+# The commit is the one the build was made from: the Python checkout has none ("unknown"), the binary names its git commit.
+[[case.mask]]
+target = "stdout"
+regex = '\([0-9a-f]+\)|\(unknown\)'
+to = "(<commit>)"
+
+[[case]]
+name = "usage-no-command"
+argv = []
+work = false
+expect_exit = 2
+stderr = "none"
+
+[[case]]
+name = "usage-unknown-command"
+argv = ["nope"]
+work = false
+expect_exit = 2
+stderr = "none"
+
+[[case]]
+name = "usage-probe-without-a-disc"
+argv = ["probe"]
+work = false
+expect_exit = 2
+stderr = "none"
+
+[[case]]
+name = "usage-probe-with-an-unknown-flag"
+argv = ["probe", "a.iso", "--bogus"]
+work = false
+expect_exit = 2
+stderr = "none"
+
+[[case]]
+name = "usage-doctor-with-a-stray-argument"
+argv = ["doctor", "extra"]
+work = false
+expect_exit = 2
+stderr = "none"
+
+[[case]]
+name = "usage-memory-cap-of-zero"
+argv = ["--memory-max", "0", "doctor"]
+work = false
+expect_exit = 2
+stderr = "none"
+
+[[case]]
+name = "usage-memory-cap-that-is-not-a-number"
+argv = ["--memory-max", "lots", "doctor"]
+work = false
+expect_exit = 2
+stderr = "none"

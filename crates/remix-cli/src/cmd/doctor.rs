@@ -139,8 +139,7 @@ pub fn run(ctx: &Ctx) -> Result<Reply, CliError> {
 	let mut warnings = Vec::new();
 	let pins = pinned_tools(ctx);
 	let mut tools = vec![python_entry()];
-	let mut engine_json =
-		json!({"found": false, "argv": ARGV, "root": null, "version": null, "commit": null});
+	let mut engine_json = json!({"found": false, "kind": null, "argv": ARGV, "root": null, "version": null, "commit": null});
 	let mut engine_ok = false;
 	let mut engine_problem = None;
 	let mut engine_kvm = None;
@@ -148,7 +147,8 @@ pub fn run(ctx: &Ctx) -> Result<Reply, CliError> {
 		Ok(engine) => {
 			engine_json = json!({
 				"found": true,
-				"argv": ARGV,
+				"kind": engine.kind.word(),
+				"argv": engine.argv(),
 				"root": engine.root.display().to_string(),
 				"version": engine.version,
 				"commit": engine.commit,
@@ -274,8 +274,9 @@ pub fn run(ctx: &Ctx) -> Result<Reply, CliError> {
 		match (&engine_problem, data["engine"]["root"].as_str()) {
 			(Some(problem), _) => problem.clone(),
 			(None, Some(root)) => format!(
-				"remix-engine {} at {root}",
-				data["engine"]["version"].as_str().unwrap_or("?")
+				"remix-engine {} at {root} ({} engine)",
+				data["engine"]["version"].as_str().unwrap_or("?"),
+				data["engine"]["kind"].as_str().unwrap_or("?")
 			),
 			(None, None) => "not found".to_string(),
 		}

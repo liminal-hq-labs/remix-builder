@@ -5,11 +5,15 @@
 
 //! The engine boundary (`docs/briefs/engine/INTERFACES.md` "Runs as" and "Finding it"; RMX-68).
 //!
-//! The engine runs as `python3 -P -m remix_engine [--work W] [--memory-max B] COMMAND ...` with
-//! `PYTHONPATH` set to its root (a folder holding `remix_engine/`, or a `.pyz` file) and a
-//! controlled environment. It is found, first match wins, at `$REMIX_ENGINE`, beside the binary,
-//! under `../share/remix-builder/`, or in a checkout's `engine/src`. Once per process `--version`
-//! checks that what was found is `remix-engine`.
+//! The engine is one of two kinds, and speaks the same contract either way. The Python engine runs as
+//! `python3 -P -m remix_engine [--work W] [--memory-max B] COMMAND ...` with `PYTHONPATH` set to its
+//! root (a folder holding `remix_engine/`, or a `.pyz` file) and a controlled environment. The
+//! native engine is a file named `remix-engine` (`remix-engine.exe` on Windows) that runs directly,
+//! with no interpreter and no `PYTHON*` variables. `$REMIX_ENGINE` names either, and when it is set
+//! nothing else is tried. Unset, the Python candidates come first (`remix-engine.pyz` beside the
+//! binary, under `../share/remix-builder/`, a checkout's `engine/src`) and then the native binary
+//! beside `remix`; the order flips when the native engine becomes the default (WP-RMX-R8). Once per
+//! process `--version` checks that what was found is `remix-engine`.
 
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader};
@@ -27,29 +31,75 @@ use crate::error::CliError;
 /// The interpreter and flags every engine run starts with.
 pub const ARGV: [&str; 4] = ["python3", "-P", "-m", "remix_engine"];
 
+/// The file name of the native engine on this host.
+pub const NATIVE_NAME: &str = if cfg!(windows) {
+	"remix-engine.exe"
+} else {
+	"remix-engine"
+};
+
+/// Which engine was found.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+	/// The Python engine: a `.pyz` or a folder holding `remix_engine/`, run by `python3`.
+	Python,
+	/// The native engine: a `remix-engine` binary, run directly.
+	Native,
+}
+
+impl Kind {
+	/// The word `remix doctor` uses for it.
+	pub fn word(self) -> &'static str {
+		match self {
+			Kind::Python => "python",
+			Kind::Native => "native",
+		}
+	}
+}
+
 /// An engine that was found and answered its handshake.
 #[derive(Clone, Debug)]
 pub struct Engine {
-	/// A folder holding `remix_engine/`, or a `.pyz` file.
+	/// A folder holding `remix_engine/`, or a `.pyz` file, or the native binary.
 	pub root: PathBuf,
+	/// The kind of engine `root` is.
+	pub kind: Kind,
 	/// The version `--version` named.
 	pub version: String,
 	/// The commit it named, when it did.
 	pub commit: Option<String>,
 }
 
-fn valid_root(path: &Path) -> bool {
+/// What `path` is as an engine, or `None` when it is not one: a file called `remix-engine` or `remix-engine.exe` is the native
+/// engine, any other `.pyz` file or a folder holding `remix_engine/` is the Python one.
+pub fn kind_of(path: &Path) -> Option<Kind> {
 	if path.is_file() {
-		path.extension().is_some_and(|ext| ext == "pyz")
+		let name = path.file_name()?.to_string_lossy().to_ascii_lowercase();
+		if name == "remix-engine" || name == "remix-engine.exe" {
+			Some(Kind::Native)
+		} else if path.extension().is_some_and(|ext| ext == "pyz") {
+			Some(Kind::Python)
+		} else {
+			None
+		}
 	} else {
-		path.join("remix_engine").is_dir()
+		path.join("remix_engine").is_dir().then_some(Kind::Python)
 	}
+}
+
+fn valid_root(path: &Path) -> bool {
+	kind_of(path).is_some()
 }
 
 /// Where the engine would be looked for, in order, from the binary at `exe`.
 pub fn candidates(exe: &Path) -> Vec<PathBuf> {
+	candidates_with(exe, std::env::var_os("REMIX_ENGINE"))
+}
+
+/// [`candidates`] with `$REMIX_ENGINE` given, so a test need not change the environment.
+fn candidates_with(exe: &Path, named: Option<OsString>) -> Vec<PathBuf> {
 	let mut found = Vec::new();
-	if let Some(path) = std::env::var_os("REMIX_ENGINE")
+	if let Some(path) = named
 		&& !path.is_empty()
 	{
 		found.push(PathBuf::from(path));
@@ -62,6 +112,10 @@ pub fn candidates(exe: &Path) -> Vec<PathBuf> {
 	}
 	for ancestor in exe.ancestors().skip(1) {
 		found.push(ancestor.join("engine/src"));
+	}
+	// Until the native engine is the default (WP-RMX-R8) it is the last resort.
+	if let Some(dir) = exe.parent() {
+		found.push(dir.join(NATIVE_NAME));
 	}
 	found
 }
@@ -99,8 +153,10 @@ impl Engine {
 	/// Finds the engine and checks it with `--version`.
 	pub fn connect(ctx: &Ctx) -> Result<Engine, CliError> {
 		let root = locate(&ctx.exe).map_err(|tried| missing(&tried))?;
+		let kind = kind_of(&root).unwrap_or(Kind::Python);
 		let mut engine = Engine {
 			root,
+			kind,
 			version: String::new(),
 			commit: None,
 		};
@@ -110,7 +166,7 @@ impl Engine {
 			.map_err(|error| {
 				CliError::new(
 					"engine.failed",
-					format!("python3 could not be run: {error}"),
+					format!("{} could not be run: {error}", engine.runner()),
 				)
 			})?;
 		let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
@@ -139,11 +195,54 @@ impl Engine {
 		Ok(engine)
 	}
 
-	/// The interpreter command: the controlled environment, then the global flags, then `args`.
+	/// What runs the engine, for messages: `python3`, or the binary itself.
+	pub fn runner(&self) -> String {
+		match self.kind {
+			Kind::Python => ARGV[0].to_string(),
+			Kind::Native => self.root.display().to_string(),
+		}
+	}
+
+	/// The words that start every engine run: `python3 -P -m remix_engine`, or the binary alone.
+	pub fn argv(&self) -> Vec<String> {
+		match self.kind {
+			Kind::Python => ARGV.iter().map(|word| word.to_string()).collect(),
+			Kind::Native => vec![self.root.display().to_string()],
+		}
+	}
+
+	/// The environment an engine runs in: for Python the controlled `PYTHON*` variables, for a native engine none of them.
+	fn set_environment(&self, command: &mut Command) {
+		match self.kind {
+			Kind::Python => {
+				command
+					.env("PYTHONPATH", &self.root)
+					.env("PYTHONNOUSERSITE", "1")
+					.env("PYTHONDONTWRITEBYTECODE", "1")
+					.env("PYTHONUTF8", "1")
+					.env_remove("PYTHONHOME")
+					.env_remove("PYTHONSTARTUP");
+			}
+			Kind::Native => {
+				for (name, _) in std::env::vars_os() {
+					if name
+						.to_string_lossy()
+						.to_ascii_uppercase()
+						.starts_with("PYTHON")
+					{
+						command.env_remove(name);
+					}
+				}
+			}
+		}
+	}
+
+	/// The engine command: the controlled environment, then the global flags, then `args`.
 	/// With `globals` the work folder and memory cap are passed (every command but the handshake).
 	pub fn command(&self, work: &Path, args: &[OsString], globals: bool) -> Command {
-		let mut command = Command::new(ARGV[0]);
-		command.args(&ARGV[1..]);
+		let words = self.argv();
+		let mut command = Command::new(&words[0]);
+		command.args(&words[1..]);
 		if globals {
 			command.arg("--work").arg(work);
 			command
@@ -151,14 +250,8 @@ impl Engine {
 				.arg(MEMORY_CAP_BYTES.to_string());
 		}
 		command.args(args);
-		command
-			.env("PYTHONPATH", &self.root)
-			.env("PYTHONNOUSERSITE", "1")
-			.env("PYTHONDONTWRITEBYTECODE", "1")
-			.env("PYTHONUTF8", "1")
-			.env_remove("PYTHONHOME")
-			.env_remove("PYTHONSTARTUP")
-			.stdin(Stdio::null());
+		self.set_environment(&mut command);
+		command.stdin(Stdio::null());
 		command
 	}
 
@@ -182,7 +275,7 @@ impl Engine {
 			.map_err(|error| {
 				CliError::new(
 					"engine.failed",
-					format!("python3 could not be run: {error}"),
+					format!("{} could not be run: {error}", self.runner()),
 				)
 			})?;
 		if output.status.success() {
@@ -334,17 +427,18 @@ impl Engine {
 		cap: u64,
 		scope: bool,
 	) -> Result<Streaming, CliError> {
+		let words = self.argv();
 		let mut command = if scope {
 			let mut command = Command::new("systemd-run");
 			command
 				.args(["--user", "--scope", "--quiet", "-p"])
 				.arg(format!("MemoryMax={cap}"))
 				.arg("--")
-				.args(ARGV);
+				.args(&words);
 			command
 		} else {
-			let mut command = Command::new(ARGV[0]);
-			command.args(&ARGV[1..]);
+			let mut command = Command::new(&words[0]);
+			command.args(&words[1..]);
 			command
 		};
 		command
@@ -353,15 +447,10 @@ impl Engine {
 			.arg("--memory-max")
 			.arg(cap.to_string())
 			.args(args)
-			.env("PYTHONPATH", &self.root)
-			.env("PYTHONNOUSERSITE", "1")
-			.env("PYTHONDONTWRITEBYTECODE", "1")
-			.env("PYTHONUTF8", "1")
-			.env_remove("PYTHONHOME")
-			.env_remove("PYTHONSTARTUP")
 			.stdin(Stdio::null())
 			.stdout(Stdio::piped())
 			.stderr(Stdio::piped());
+		self.set_environment(&mut command);
 		crate::sys::own_group(&mut command);
 		let mut child = command.spawn().map_err(|error| {
 			CliError::new(
@@ -418,6 +507,111 @@ pub fn check_bundle(root: &Path) -> Option<BundleMismatch> {
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	/// A folder shaped like an install: `bin/remix` and whichever engines are asked for beside it.
+	fn install(pyz: bool, native: bool) -> (tempfile::TempDir, PathBuf) {
+		let dir = tempfile::tempdir().unwrap();
+		let bin = remix_model::safe::resolve(dir.path()).join("bin");
+		std::fs::create_dir_all(&bin).unwrap();
+		let exe = bin.join("remix");
+		std::fs::write(&exe, "").unwrap();
+		if pyz {
+			std::fs::write(bin.join("remix-engine.pyz"), "x").unwrap();
+		}
+		if native {
+			std::fs::write(bin.join(NATIVE_NAME), "x").unwrap();
+		}
+		(dir, exe)
+	}
+
+	fn found(exe: &Path, named: Option<&str>) -> Option<PathBuf> {
+		candidates_with(exe, named.map(OsString::from))
+			.into_iter()
+			.find(|path| valid_root(path))
+	}
+
+	#[test]
+	fn a_file_named_remix_engine_is_the_native_engine_and_a_pyz_or_folder_is_python() {
+		let (dir, exe) = install(true, true);
+		let bin = exe.parent().unwrap();
+		assert_eq!(kind_of(&bin.join(NATIVE_NAME)), Some(Kind::Native));
+		assert_eq!(kind_of(&bin.join("remix-engine.pyz")), Some(Kind::Python));
+		assert_eq!(kind_of(&bin.join("remix")), None);
+		assert_eq!(kind_of(&dir.path().join("missing")), None);
+		std::fs::create_dir_all(dir.path().join("src/remix_engine")).unwrap();
+		assert_eq!(kind_of(&dir.path().join("src")), Some(Kind::Python));
+	}
+
+	#[test]
+	fn remix_engine_names_one_engine_of_either_kind_and_nothing_else_is_tried() {
+		let (_dir, exe) = install(true, true);
+		let native = exe.parent().unwrap().join(NATIVE_NAME);
+		assert_eq!(
+			candidates_with(&exe, Some(native.clone().into())),
+			std::slice::from_ref(&native)
+		);
+		assert_eq!(found(&exe, native.to_str()), Some(native));
+		let pyz = exe.parent().unwrap().join("remix-engine.pyz");
+		assert_eq!(found(&exe, pyz.to_str()), Some(pyz));
+		// A name that is no engine finds nothing, though engines sit beside the binary.
+		assert_eq!(found(&exe, Some("/no/such/engine")), None);
+		let other = exe.parent().unwrap().join("remix");
+		assert_eq!(found(&exe, other.to_str()), None);
+		// An empty variable is no variable.
+		assert!(found(&exe, Some("")).is_some());
+	}
+
+	#[test]
+	fn unset_the_python_engines_come_first_and_the_native_one_beside_remix_is_the_last_resort() {
+		let (_dir, exe) = install(true, true);
+		let bin = exe.parent().unwrap();
+		let list = candidates_with(&exe, None);
+		assert_eq!(list[0], bin.join("remix-engine.pyz"));
+		assert_eq!(list.last().unwrap(), &bin.join(NATIVE_NAME));
+		let engine_src = list.iter().position(|path| path.ends_with("engine/src"));
+		assert!(engine_src.unwrap() < list.len() - 1);
+		assert_eq!(found(&exe, None), Some(bin.join("remix-engine.pyz")));
+		let (_dir, exe) = install(false, true);
+		assert_eq!(
+			found(&exe, None),
+			Some(exe.parent().unwrap().join(NATIVE_NAME))
+		);
+		let (_dir, exe) = install(false, false);
+		assert_eq!(found(&exe, None), None);
+	}
+
+	#[test]
+	fn a_native_engine_runs_directly_with_no_python_variables() {
+		let command = |kind, root: &str| {
+			let engine = Engine {
+				root: PathBuf::from(root),
+				kind,
+				version: String::new(),
+				commit: None,
+			};
+			let command = engine.command(Path::new("/w"), &[OsString::from("doctor")], true);
+			let words: Vec<String> = std::iter::once(command.get_program())
+				.chain(command.get_args())
+				.map(|word| word.to_string_lossy().into_owned())
+				.collect();
+			let set: Vec<String> = command
+				.get_envs()
+				.filter(|(_, value)| value.is_some())
+				.map(|(name, _)| name.to_string_lossy().into_owned())
+				.collect();
+			(engine.argv(), words, set)
+		};
+		let (argv, words, set) = command(Kind::Native, "/opt/remix-engine");
+		assert_eq!(argv, ["/opt/remix-engine"]);
+		assert_eq!(words[0], "/opt/remix-engine");
+		assert_eq!(&words[1..3], ["--work", "/w"]);
+		assert_eq!(words.last().unwrap(), "doctor");
+		assert!(set.is_empty(), "{set:?}");
+		let (argv, words, set) = command(Kind::Python, "/opt/remix-engine.pyz");
+		assert_eq!(argv, ["python3", "-P", "-m", "remix_engine"]);
+		assert_eq!(&words[..4], ["python3", "-P", "-m", "remix_engine"]);
+		assert!(set.contains(&"PYTHONPATH".to_string()));
+	}
 
 	#[test]
 	fn a_root_is_a_folder_with_the_package_or_a_pyz() {

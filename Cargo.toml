@@ -8,6 +8,7 @@ resolver = "3"
 members = [
 	"crates/remix-cli",
 	"crates/remix-engine",
+	"crates/remix-engine-testkit",
 	"crates/remix-events",
 	"crates/remix-licence",
 	"crates/remix-model",
