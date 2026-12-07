@@ -237,6 +237,8 @@ fn doctor_text_names_the_engine_and_every_tool() {
 	let folder = work();
 	let output = run(&folder.path().join("w"), &["doctor"]);
 	let text = String::from_utf8_lossy(&output.stdout);
+	// The host jobs run with `--nocapture`, so their logs hold what `doctor` says on each host.
+	println!("{text}");
 	assert!(
 		text.starts_with(&format!("{:<18}0.1.0 (", "engine")),
 		"{text}"
