@@ -715,7 +715,14 @@ fn every_case_gives_the_python_engines_bytes() {
 			failures.push(format!("{name}: {}", found.join("\n")));
 		}
 	}
-	eprintln!("{ran} cases compared, {skipped} skipped");
+	let version = Command::new(&python)
+		.arg("--version")
+		.output()
+		.map(|output| String::from_utf8_lossy(&output.stdout).trim().to_string())
+		.unwrap_or_default();
+	eprintln!(
+		"{ran} cases compared, {skipped} skipped (oracle: {version}, reads TOML 1.1: {newer_toml})"
+	);
 	assert!(ran > 400, "only {ran} cases ran");
 	assert!(
 		failures.is_empty(),
