@@ -32,7 +32,7 @@ if [ "$HOST" = build-cdrtools ]; then # build-cdrtools PREFIX: the same 3.02a09 
 	{ echo "$url"; if command -v sha256sum >/dev/null; then sha256sum "$src/cdrtools.tar.bz2"; else shasum -a 256 "$src/cdrtools.tar.bz2"; fi; } >"$OUT/source.txt"
 	tar -xjf "$src/cdrtools.tar.bz2" -C "$src" && cd "$src/cdrtools-3.02" || exit 1
 	extra=()
-	export CC="gcc -std=gnu89 -w"
+	export CC="gcc -std=gnu89 -w" CFLAGS="-std=gnu89 -w"
 	case "$(uname -s)" in # the rules know "cygwin32_nt", not the versioned uname, and have no x86_64 flavour of it
 	CYGWIN* | MSYS* | MINGW*)
 		extra=(OSNAME=cygwin32_nt)
@@ -308,7 +308,7 @@ if want mtools && have mformat; then
 		run "mformat-$style" mformat -i "$spec" -F -T 131072 -h 1 -s 1 ::
 		rec mtools "mformat/$style" "rc=$RC" "spec=$spec $(tail_of "mformat-$style" 200)"
 		[ "$RC" = 0 ] || continue
-		py mbr "$img"
+		py mbr "$img"; okspec="$spec"
 		run "mmd-$style" mmd -i "$spec" ::/a
 		run "mmd2-$style" mmd -i "$spec" ::/a/b
 		run "mcopy-in-$style" mcopy -o -i "$spec" "$(sp mcopy "$CAB/hello.txt")" ::/a/b/hello.txt; rin=$RC
@@ -345,11 +345,11 @@ if want qemu && have qemu-system-i386; then
 		kind="${variant%%:*}"
 		accel="${variant#*:}"
 		folder="$(mixed "$(py tempdir)")"
+		winqemu="$(mixed "$qemu")"
+		[ -f "$winqemu.exe" ] && winqemu="$winqemu.exe"
 		if [ "$kind" != tcp ] && ! "$PY" -c 'import socket,sys; sys.exit(0 if hasattr(socket, "AF_UNIX") else 1)' 2>/dev/null && have pwsh; then
-			winqemu="$(mixed "$qemu")"
-			[ -f "$winqemu.exe" ] && winqemu="$winqemu.exe"
 			result="$(pwsh -NoProfile -File "$(mixed "$REPO/scripts/tool-survey-monitor.ps1")" "$winqemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-$kind-$accel.err" | tr -d '\r')"
-		else result="$(py monitor "$qemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-$kind-$accel.err")"; fi
+		else result="$(py monitor "$winqemu" "$folder" "$kind" "$accel" 2>"$OUT/logs/monitor-$kind-$accel.err")"; fi
 		printf '%s\n' "$result" >"$OUT/files/monitor-$kind-$accel.json"
 		rec qemu-monitor "$kind/$accel" "result" "$(printf '%s' "$result" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); d.pop("argv",None); print(d)' 2>&1)"
 	done
@@ -382,9 +382,9 @@ if want path; then
 		run deep-cabextract cabextract -q -p "$(sp cabextract "$deep/deep.cab")"
 		rec path-cab cabextract "rc=$RC" "$(head -c 20 "$OUT/logs/deep-cabextract.out")"
 	fi
-	if have mcopy && [ -n "${spec:-}" ]; then
+	if have mcopy && [ -n "${okspec:-}" ]; then
 		mkdir -p "$deep/mcopy"
-		in_dir "$deep/mcopy" deep-mcopy mcopy -n -i "$spec" ::/a/b/hello.txt hello.txt
+		in_dir "$deep/mcopy" deep-mcopy mcopy -n -i "$okspec" ::/a/b/hello.txt hello.txt
 		rec path-mtools mcopy "rc=$RC" "copied=$([ -f "$deep/mcopy/hello.txt" ] && echo yes || echo no) $(tail_of deep-mcopy 200)"
 	fi
 fi

@@ -185,7 +185,7 @@ jobs:
         continue-on-error: true
         uses: cygwin/cygwin-install-action@5a1b0cd107181fa6bb6bf3f90d500f4fb3132f18 # v7.0.0
         with:
-          packages: xorriso cdrkit mtools cabextract gcab libgcab1.0_0
+          packages: genisoimage mkisofs cabextract gcab libgcab1.0_0
 
       - name: Build cdrtools 3.02a09 from source (Cygwin)
         continue-on-error: true
@@ -213,9 +213,16 @@ jobs:
 
   # The owner's question: can the official QEMU installer be fetched instead of bundling QEMU?
   windows-qemu-installer:
-    name: Windows (QEMU installer)
+    name: Windows (QEMU installer ${{ matrix.installer }})
     runs-on: windows-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The newest snapshot on the site, and one from August 2026 (QEMU 11.1.0).
+        installer: [latest, '20260811']
+    env:
+      INSTALLER: ${{ matrix.installer }}
     steps:
       - name: Keep line endings as committed
         run: git config --global core.autocrlf false
@@ -233,6 +240,10 @@ jobs:
           Invoke-WebRequest "$base/" -OutFile survey-out/listing.html -UseBasicParsing
           $names = [regex]::Matches((Get-Content survey-out/listing.html -Raw), 'qemu-w64-setup-\d+\.exe') | ForEach-Object { $_.Value } | Sort-Object -Unique
           $latest = $names[-1]
+          if ($env:INSTALLER -ne 'latest') {
+            $latest = "qemu-w64-setup-$($env:INSTALLER).exe"
+            $base = "$base/$($env:INSTALLER.Substring(0, 4))"
+          }
           $watch = [Diagnostics.Stopwatch]::StartNew()
           Invoke-WebRequest "$base/$latest" -OutFile qemu-setup.exe
           $seconds = $watch.Elapsed.TotalSeconds
@@ -284,16 +295,18 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         run: |
-          foreach ($arguments in @('-version'), @('-accel', 'help'), @('-machine', 'help')) {
-            $process = Start-Process -FilePath C:\qemu-official\qemu-system-i386.exe -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput out.txt -RedirectStandardError err.txt
-            $finished = $process.WaitForExit(30000)
-            if (-not $finished) { Stop-Process -Id $process.Id -Force }
-            "qemu-system-i386 $arguments : finished=$finished exit=$($process.ExitCode)" | Out-File -Append survey-out/direct.txt
-            (Get-Content out.txt -TotalCount 3) | Out-File -Append survey-out/direct.txt
+          foreach ($exe in 'qemu-img', 'qemu-system-i386', 'qemu-system-x86_64') {
+            foreach ($arguments in @('--version'), @('-accel', 'help')) {
+              $process = Start-Process -FilePath "C:\qemu-official\$exe.exe" -ArgumentList $arguments -WorkingDirectory C:\qemu-official -PassThru -NoNewWindow -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+              $finished = $process.WaitForExit(20000)
+              if (-not $finished) { Stop-Process -Id $process.Id -Force }
+              "$exe $arguments : finished=$finished exit=$($process.ExitCode)" | Out-File -Append survey-out/direct.txt
+              (Get-Content out.txt, err.txt -TotalCount 3) | Out-File -Append survey-out/direct.txt
+            }
           }
 
       - name: Survey the installed QEMU
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           SURVEY_SOURCE="Stefan Weil installer, /S /D=C:\\qemu-official" SURVEY_ONLY="inventory qemu" PATH="/c/qemu-official:$PATH" \
             bash scripts/tool-survey.sh windows survey-out/qemu-installer
@@ -317,7 +330,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: survey-windows-qemu-installer
+          name: survey-windows-qemu-installer-${{ matrix.installer }}
           path: survey-out
           retention-days: 14
 
