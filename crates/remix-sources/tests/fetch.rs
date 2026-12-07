@@ -275,6 +275,7 @@ fn golden(name: &str, text: &str) {
 	);
 }
 
+#[cfg(unix)]
 fn make_folder(dir: &Path, mode: u32) {
 	use std::os::unix::fs::PermissionsExt;
 	fs::create_dir_all(dir.join("files/Sunset")).unwrap();

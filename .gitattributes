@@ -3,7 +3,7 @@
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 
-* text=auto
+* text=auto eol=lf
 
 # A row added by both sides is not a conflict either, so the result can hold both versions; `scripts/check-ids.py` catches a duplicated decision id.
 docs/decisions.md merge=union

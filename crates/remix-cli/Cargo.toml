@@ -24,7 +24,6 @@ path = "src/main.rs"
 [dependencies]
 clap.workspace = true
 hex.workspace = true
-nix.workspace = true
 remix-events = { path = "../remix-events" }
 remix-licence = { path = "../remix-licence" }
 remix-model = { path = "../remix-model" }
@@ -34,9 +33,16 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 shell-words.workspace = true
-signal-hook.workspace = true
 tempfile.workspace = true
 toml.workspace = true
+
+# Signals, process groups and file-system statistics are Unix calls; Windows has its own (src/sys.rs).
+[target.'cfg(unix)'.dependencies]
+nix.workspace = true
+signal-hook.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+fs4.workspace = true
 
 [dev-dependencies]
 # Makes the pictures the wallpaper and preview tests convert; the same features as remix-preview.

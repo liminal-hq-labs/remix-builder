@@ -13,7 +13,6 @@
 
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader};
-use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
 use std::sync::mpsc::{Receiver, Sender};
@@ -362,8 +361,8 @@ impl Engine {
 			.env_remove("PYTHONSTARTUP")
 			.stdin(Stdio::null())
 			.stdout(Stdio::piped())
-			.stderr(Stdio::piped())
-			.process_group(0);
+			.stderr(Stdio::piped());
+		crate::sys::own_group(&mut command);
 		let mut child = command.spawn().map_err(|error| {
 			CliError::new(
 				"engine.failed",
@@ -434,6 +433,7 @@ mod tests {
 		assert!(!valid_root(&other));
 	}
 
+	#[cfg(unix)]
 	#[test]
 	fn the_engine_s_own_code_is_kept_when_the_catalogue_knows_it() {
 		use std::os::unix::process::ExitStatusExt;

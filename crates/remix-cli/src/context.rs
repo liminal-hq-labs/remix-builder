@@ -37,10 +37,9 @@ pub struct Ctx {
 impl Ctx {
 	/// Resolves the flags.
 	pub fn new(dir: Option<PathBuf>, json: bool, work: Option<PathBuf>, offline: bool) -> Ctx {
-		let home = std::env::var_os("HOME").map(PathBuf::from);
 		let work = work
 			.or_else(|| std::env::var_os("REMIX_WORK").map(PathBuf::from))
-			.or_else(|| home.map(|home| home.join(".cache/remix-builder")))
+			.or_else(crate::sys::default_work)
 			.unwrap_or_else(|| PathBuf::from(".remix-work"));
 		Ctx {
 			dir: dir.unwrap_or_else(|| PathBuf::from(".")),
@@ -63,7 +62,7 @@ impl Ctx {
 	/// What `remix` must never write in.
 	pub fn safety(&self, base_isos: Vec<PathBuf>) -> SafetyContext {
 		SafetyContext {
-			home: std::env::var_os("HOME").map(PathBuf::from),
+			home: crate::sys::home_dir(),
 			work: self.work.clone(),
 			repository: self.repository(),
 			base_isos,

@@ -30,6 +30,7 @@ repository = "https://github.com/liminal-hq-labs/remix-builder"
 [workspace.dependencies]
 clap = { version = "4", features = ["derive"] }
 hex = "0.4"
+fs4 = { version = "0.13", default-features = false, features = ["sync"] }
 nix = { version = "0.30", default-features = false, features = ["signal", "process", "fs"] }
 regex-lite = "0.1"
 serde = { version = "1", features = ["derive"] }

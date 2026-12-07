@@ -9,8 +9,6 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use signal_hook::consts::{SIGINT, SIGTERM};
-
 /// Whether SIGINT or SIGTERM has reached this process.
 #[derive(Clone, Debug)]
 pub struct Cancel(Arc<AtomicBool>);
@@ -19,10 +17,7 @@ impl Cancel {
 	/// Starts listening for SIGINT and SIGTERM.
 	pub fn install() -> Cancel {
 		let flag = Arc::new(AtomicBool::new(false));
-		for signal in [SIGINT, SIGTERM] {
-			// A failure leaves the default behaviour (the process ends), which is still safe.
-			let _ = signal_hook::flag::register(signal, Arc::clone(&flag));
-		}
+		crate::sys::on_interrupt(&flag);
 		Cancel(flag)
 	}
 

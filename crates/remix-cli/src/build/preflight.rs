@@ -11,7 +11,6 @@
 use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
 
-use nix::sys::statvfs::statvfs;
 use remix_licence::{Finding, Inventory};
 use remix_model::kit::KitFiles;
 use remix_model::{RemixFolder, Schema, hash_file, layout};
@@ -217,11 +216,7 @@ fn disk_floor() -> u64 {
 }
 
 fn free_bytes(path: &Path) -> u64 {
-	let mut probe = path.to_path_buf();
-	while !probe.exists() && probe.pop() {}
-	statvfs(&probe)
-		.map(|stat| stat.blocks_available() * stat.fragment_size())
-		.unwrap_or(0)
+	crate::sys::free_bytes(path)
 }
 
 fn gb(bytes: u64) -> String {
