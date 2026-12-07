@@ -18,6 +18,10 @@ For the lead to append to `docs/decisions.md` (ids are for the lead to reserve w
 - `crates/remix-cli/src/cmd/doctor.rs`: `engine.kind`, the engine's real `argv`, and the kind in the human line.
 - `crates/remix-cli/tests/commands.rs`: the `doctor` test's argv assertion follows the fake's kind.
 
+## Found on Windows, not fixed here
+
+- `remix build` ends by renaming the stage folder to `out/` (`remix-model`'s `StagedOut::promote`), and on the Windows CI runner that rename fails with "Access is denied" (os error 5, reported as `folder.unsafe`). The engine had finished and the relay's files were closed, so a handle held by another process (the fake engine's working folder is the remix folder) or by `remix` itself is the suspect; it was not diagnosed. Seventeen tests in `build.rs` and `verify.rs` that complete a build skip on Windows with a printed reason until it is fixed. `StagedOut::promote` belongs to `remix-model`, outside this package.
+
 ## Differences found between the Python and the Rust engine
 
 - `doctor --json`: the Rust document has `accel`, `tools[].source` and no `python3` tool entry, and `engine.mode` and `engine.commit` differ (all by RMX-313; the case masks them). No other byte differs on the host tested (Linux, every tool present).
