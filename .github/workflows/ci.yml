@@ -542,6 +542,10 @@ jobs:
       - engine-tests
       - engine-package
       - bundle
+      - clippy-hosts
+      - test-hosts
+      - engine-tests-macos
+      - build-hosts
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

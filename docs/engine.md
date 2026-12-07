@@ -41,9 +41,21 @@ Standard output carries results only. Logs go to standard error as `[tag HH:MM:S
 - `remix-verify` and `remix-image` also check a trimmed remix's installed disk (`check_trim`): no left-off file or folder, no left-off registry value, no shortcut to a missing file and no empty Start menu folder ([trim.md](trim.md)).
 - `--memory-max BYTES`, which `remix` passes before every command (RMX-77, RMX-86), sets the engine's own soft `RLIMIT_AS`; QEMU is started with the limit lifted (RMX-159).
 
+## Hosts
+
+The engine is tested in CI on Linux (all of it, in the CI image) and on macOS (the part that works). It does not run on Windows.
+
+| Host | Status | Evidence |
+|---|---|---|
+| Linux | supported: every test, `remix build` and the test boot | the `Engine tests`, `Engine package` and `CLI bundle` jobs |
+| macOS (Apple silicon, `macos-latest`) | partial: probe, schema, recipe, lock, kit, inventory, hashing, the ISO reader and writer, and the CLI pass; build, trim, image and verify do not | `Engine tests (macOS)` runs the passing files; the first full run had 88 failures and 31 errors in 15 files, from GNU `cp` flags (`cp: illegal option -- -`), `fcntl.F_OFD_SETLK`, `RLIMIT_AS`, `scripts/build-engine.sh` and a QEMU that is not installed |
+| Windows | not supported: the package imports `fcntl` (`locks.py`, `vm/fatcheck.py`) and `resource` (`memory.py`), which do not exist there | `python -c "import fcntl"` fails on `windows-latest`; the `Tests (Windows)` job says so and runs no engine test |
+
+The macOS gaps are portability work for the engine (use `shutil` or `cp -R` without GNU flags, `F_SETLK` where `F_OFD_SETLK` is missing, tolerate `RLIMIT_AS`), not for the Rust crates. Tests that need the engine skip with a printed reason where it does not run: `the_embedded_schema_is_what_the_engine_prints` on Windows, and `tests/build.rs` and `tests/verify.rs`, which are compiled out there (`tests/hosts.rs` prints the reason).
+
 ## The work folder
 
-`--work DIR`, else `$REMIX_WORK`, else `~/.cache/remix-builder`. It is refused inside a git checkout or a remix folder. Subfolders: `dl/`, `kits/`, `extract/<iso sha256>/`, `stage/`, `vm/`, `locks/` and `sources/`. Large discs and images belong on a disk with room: on a machine where the home folder is tight, point `REMIX_WORK` somewhere roomier. Never use a RAM disk.
+`--work DIR`, else `$REMIX_WORK`, else `~/.cache/remix-builder` (`%LOCALAPPDATA%\remix-builder` on Windows). It is refused inside a git checkout or a remix folder. Subfolders: `dl/`, `kits/`, `extract/<iso sha256>/`, `stage/`, `vm/`, `locks/` and `sources/`. Large discs and images belong on a disk with room: on a machine where the home folder is tight, point `REMIX_WORK` somewhere roomier. Never use a RAM disk.
 
 ## The tools
 
