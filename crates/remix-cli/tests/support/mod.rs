@@ -241,12 +241,21 @@ pub fn listing(dir: &Path) -> Vec<String> {
 
 /// Whether the process still runs (a zombie waiting to be reaped has ended). Only looks; sends nothing.
 pub fn alive(pid: u32) -> bool {
-	match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
-		Ok(text) => {
-			let state = text
-				.rsplit_once(')')
-				.and_then(|(_, rest)| rest.trim().chars().next());
-			state != Some('Z') && state != Some('X')
+	if let Ok(text) = std::fs::read_to_string(format!("/proc/{pid}/stat")) {
+		let state = text
+			.rsplit_once(')')
+			.and_then(|(_, rest)| rest.trim().chars().next());
+		return state != Some('Z') && state != Some('X');
+	}
+	// No procfs (macOS): ask `ps` for the process state; nothing printed means it is gone.
+	let output = Command::new("ps")
+		.args(["-o", "stat=", "-p", &pid.to_string()])
+		.output();
+	match output {
+		Ok(output) => {
+			let state = String::from_utf8_lossy(&output.stdout);
+			let state = state.trim();
+			!state.is_empty() && !state.starts_with('Z')
 		}
 		Err(_) => false,
 	}

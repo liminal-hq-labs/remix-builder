@@ -8,14 +8,10 @@
 //! `done`, then ends the process group the engine leads. It signals nothing else, ever.
 
 use std::ffi::OsString;
-use std::os::unix::process::ExitStatusExt;
 use std::process::ExitStatus;
 use std::sync::mpsc::RecvTimeoutError;
 use std::time::{Duration, Instant};
 
-use nix::sys::signal::{Signal, kill, killpg};
-use nix::sys::wait::{Id, WaitPidFlag, waitid};
-use nix::unistd::Pid;
 use remix_events::{ErrorEvent, Event, Outcome, ProtocolError, parse_line};
 
 use super::cancel::Cancel;
@@ -50,7 +46,7 @@ fn error_from_event(event: &ErrorEvent) -> CliError {
 }
 
 fn describe(status: &ExitStatus) -> String {
-	match (status.code(), status.signal()) {
+	match (status.code(), crate::sys::signal_of(status)) {
 		(Some(code), _) => format!("exit code {code}"),
 		(None, Some(signal)) => format!("signal {signal}"),
 		_ => "an unknown status".to_string(),
@@ -87,7 +83,6 @@ pub fn run_engine(
 ) -> Result<Ran, Stop> {
 	let cap = memory_cap();
 	let mut running = engine.spawn_streaming(ctx, args, cap, scope_available())?;
-	let pid = Pid::from_raw(running.child.id() as i32);
 	let grace = cancel_grace();
 
 	let mut done: Option<Outcome> = None;
@@ -136,7 +131,7 @@ pub fn run_engine(
 							});
 							if terminate_sent.is_none() {
 								terminate_sent = Some(Instant::now());
-								let _ = kill(pid, Signal::SIGTERM);
+								crate::sys::terminate(&mut running.child);
 							}
 						}
 						Err(error) => reporter.log(&format!(
@@ -163,27 +158,21 @@ pub fn run_engine(
 			if cancel.requested() && terminate_sent.is_none() {
 				cancelled = true;
 				terminate_sent = Some(Instant::now());
-				let _ = kill(pid, Signal::SIGTERM);
+				crate::sys::terminate(&mut running.child);
 			}
 			if let Some(sent) = terminate_sent
 				&& !killed && sent.elapsed() >= grace
 			{
 				killed = true;
 				// The child is not reaped yet, so its process group id is still its own.
-				let _ = killpg(pid, Signal::SIGKILL);
+				crate::sys::kill_group(&running.child);
 			}
 			// Look without reaping: a leader that has exited but not been waited for still holds
 			// its group, so a cancelled run can end every process the engine started.
-			let exited = matches!(
-				waitid(
-					Id::Pid(pid),
-					WaitPidFlag::WEXITED | WaitPidFlag::WNOHANG | WaitPidFlag::WNOWAIT
-				),
-				Ok(state) if state != nix::sys::wait::WaitStatus::StillAlive
-			);
+			let exited = crate::sys::has_exited(&mut running.child);
 			if exited {
 				if cancelled || fatal.is_some() {
-					let _ = killpg(pid, Signal::SIGKILL);
+					crate::sys::kill_group(&running.child);
 				}
 				status = running.child.wait().ok();
 				// Take what the readers still hold, then stop.
@@ -237,7 +226,7 @@ pub fn run_engine(
 			emitted: true,
 		});
 	}
-	if status.signal() == Some(9) || status.code() == Some(137) {
+	if crate::sys::signal_of(&status) == Some(9) || status.code() == Some(137) {
 		let cap_text = gib(cap);
 		return Err(Stop::Failed {
 			error: CliError::new(
@@ -280,8 +269,10 @@ mod tests {
 		assert_eq!(excerpt(&"x".repeat(200)).chars().count(), 121);
 	}
 
+	#[cfg(unix)]
 	#[test]
 	fn an_exit_is_described_by_its_code_or_its_signal() {
+		use std::os::unix::process::ExitStatusExt;
 		assert_eq!(describe(&ExitStatus::from_raw(2 << 8)), "exit code 2");
 		assert_eq!(describe(&ExitStatus::from_raw(9)), "signal 9");
 	}

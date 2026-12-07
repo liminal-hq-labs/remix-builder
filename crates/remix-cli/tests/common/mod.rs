@@ -24,7 +24,8 @@ pub fn manifest() -> PathBuf {
 impl World {
 	pub fn new() -> World {
 		let tmp = tempfile::tempdir().unwrap();
-		let root = tmp.path().canonicalize().unwrap();
+		// `canonicalize` gives `\\?\C:\...` on Windows, which no command prints back.
+		let root = remix_model::safe::resolve(tmp.path());
 		std::fs::create_dir_all(root.join("home")).unwrap();
 		std::fs::create_dir_all(root.join("work")).unwrap();
 		let iso = root.join("discs").join("afterglow-test.iso");
@@ -96,10 +97,47 @@ impl World {
 
 	/// Replaces this world's paths in a document with placeholders so goldens do not move.
 	pub fn normalise(&self, value: &Value) -> Value {
-		let text = serde_json::to_string(value).unwrap();
-		let text = text.replace(self.root.to_str().unwrap(), "<ROOT>");
-		serde_json::from_str(&text).unwrap()
+		fn walk(value: &mut Value, root: &str) {
+			match value {
+				Value::String(text) if text.contains(root) => {
+					// Windows paths use backslashes; the goldens use slashes.
+					*text = text.replace(root, "<ROOT>");
+					if cfg!(windows) {
+						// Also the quotes a journal line puts round a path with backslashes.
+						*text = unquote_root(&text.replace('\\', "/"));
+					}
+				}
+				Value::Array(items) => items.iter_mut().for_each(|item| walk(item, root)),
+				Value::Object(map) => map.values_mut().for_each(|item| walk(item, root)),
+				_ => {}
+			}
+		}
+		let mut value = value.clone();
+		walk(&mut value, self.root.to_str().unwrap());
+		value
 	}
+}
+
+/// `'<ROOT>/a b'` as `<ROOT>/a b`: the shell quoting a Windows path needed and the goldens do not show.
+fn unquote_root(text: &str) -> String {
+	let mut out = String::new();
+	let mut rest = text;
+	while let Some(start) = rest.find("'<ROOT>") {
+		out.push_str(&rest[..start]);
+		let after = &rest[start + 1..];
+		match after.find('\'') {
+			Some(end) => {
+				out.push_str(&after[..end]);
+				rest = &after[end + 1..];
+			}
+			None => {
+				out.push_str(&rest[start..]);
+				return out;
+			}
+		}
+	}
+	out.push_str(rest);
+	out
 }
 
 /// The `data` of the `result` line on standard output.
@@ -141,7 +179,7 @@ pub fn tree(root: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
 				.strip_prefix(root)
 				.unwrap()
 				.to_string_lossy()
-				.to_string();
+				.replace('\\', "/");
 			if relative == "out" {
 				continue;
 			}

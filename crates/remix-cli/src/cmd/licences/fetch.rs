@@ -19,7 +19,6 @@ use std::time::{Duration, Instant};
 use remix_events::{Envelope, Event, Outcome, Unit, to_line};
 use remix_model::ModelError;
 use remix_sources::{Cache, CacheState, FetchError, HttpTransport, SourceEntry, fetch, plan};
-use signal_hook::consts::{SIGINT, SIGTERM};
 
 use super::load::{self, human_bytes};
 use crate::context::Ctx;
@@ -216,9 +215,7 @@ fn go(
 
 	// The downloads.
 	let cancel = Arc::new(AtomicBool::new(false));
-	for signal in [SIGINT, SIGTERM] {
-		let _ = signal_hook::flag::register(signal, Arc::clone(&cancel));
-	}
+	crate::sys::on_interrupt(&cancel);
 	let transport = HttpTransport::new();
 	let total = todo.len() as u32;
 	for (index, entry) in todo.iter().enumerate() {

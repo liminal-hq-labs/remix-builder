@@ -138,7 +138,7 @@ fn a_kit_the_recipe_names_that_is_not_there() {
 	let text = text.replace(
 		"[base]\n",
 		&format!(
-			"[base]\nkit_path = \"{}\"\n",
+			"[base]\nkit_path = '{}'\n",
 			fixture.world.root.join("nope.tar").display()
 		),
 	);

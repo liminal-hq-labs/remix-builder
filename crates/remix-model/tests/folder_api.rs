@@ -118,6 +118,34 @@ fn a_finished_promotion_leaves_only_the_new_out() {
 	assert!(!folder.root().join(".out.rmx-previous").exists());
 }
 
+/// Makes a folder's modification time long ago. Windows opens a folder for writing only with backup
+/// semantics; elsewhere `touch -t` (the same on Linux and macOS) does it, since a read-only handle
+/// to a folder cannot set times on macOS.
+fn age(folder: &std::path::Path) {
+	#[cfg(windows)]
+	{
+		use std::os::windows::fs::OpenOptionsExt;
+		let long_ago =
+			std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 24 * 60 * 60);
+		fs::OpenOptions::new()
+			.write(true)
+			.custom_flags(0x0200_0000)
+			.open(folder)
+			.unwrap()
+			.set_modified(long_ago)
+			.unwrap();
+	}
+	#[cfg(not(windows))]
+	{
+		let status = std::process::Command::new("touch")
+			.args(["-t", "200001010000"])
+			.arg(folder)
+			.status()
+			.unwrap();
+		assert!(status.success());
+	}
+}
+
 #[test]
 fn a_recent_stage_is_kept_and_an_old_one_is_removed() {
 	let dir = tempfile::tempdir().unwrap();
@@ -126,11 +154,7 @@ fn a_recent_stage_is_kept_and_an_old_one_is_removed() {
 	let old = folder.root().join(".out.rmx-stage-old");
 	fs::create_dir(&recent).unwrap();
 	fs::create_dir(&old).unwrap();
-	let two_days = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 24 * 60 * 60);
-	fs::File::open(&old)
-		.unwrap()
-		.set_modified(two_days)
-		.unwrap();
+	age(&old);
 	recover(&folder).unwrap();
 	assert!(recent.exists());
 	assert!(!old.exists());

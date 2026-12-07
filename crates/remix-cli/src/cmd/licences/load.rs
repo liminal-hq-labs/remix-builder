@@ -280,9 +280,5 @@ pub fn human_bytes(bytes: u64) -> String {
 
 /// The free space where `path` would be written.
 pub fn free_bytes(path: &Path) -> u64 {
-	let mut probe = path.to_path_buf();
-	while !probe.exists() && probe.pop() {}
-	nix::sys::statvfs::statvfs(&probe)
-		.map(|stat| stat.blocks_available() * stat.fragment_size())
-		.unwrap_or(0)
+	crate::sys::free_bytes(path)
 }

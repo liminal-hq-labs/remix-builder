@@ -93,7 +93,7 @@ fn preview_writes_the_desktop_each_wallpaper_and_each_icon() {
 		notepad.to_str().unwrap(),
 	]);
 	let data = world.ok(&["--dir", "sunset", "preview"]);
-	let out = world.root.join("sunset/out-preview");
+	let out = world.root.join("sunset").join("out-preview");
 	assert_eq!(data["out"], out.to_str().unwrap());
 	let files = data["files"].as_array().unwrap();
 	let paths: Vec<&str> = files

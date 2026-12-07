@@ -357,6 +357,171 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # The root workspace on the other hosts (docs/packaging.md, Hosts): native macOS (Apple silicon and Intel) and Windows runners, with
+  # the toolchain that `rust-toolchain.toml` pins. The shared setup actions of liminal-hq/.github are not used: they install Bun and
+  # replace the pinned toolchain with the shared image's, and this project needs neither. The runners' own rustup does the install.
+  # `remix build` needs the Python engine, which is POSIX-only, so Windows runs the crates' tests that do not need it (the tests that do
+  # are compiled for Unix only and say so, tests/hosts.rs).
+  clippy-hosts:
+    name: Clippy (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS arm64, os: macos-latest }
+          - { name: macOS x86_64, os: macos-15-intel }
+          - { name: Windows, os: windows-latest }
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+
+      - name: Cache Rust build output
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: remix-builder-clippy-${{ matrix.os }}
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  test-hosts:
+    name: Tests (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS arm64, os: macos-latest }
+          - { name: macOS x86_64, os: macos-15-intel }
+          - { name: Windows, os: windows-latest }
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+
+      - name: Cache Rust build output
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: remix-builder-test-${{ matrix.os }}
+
+      - name: Run the tests
+        run: cargo test --workspace --locked --no-fail-fast -- --nocapture
+
+      - name: Say why the engine is not run on Windows
+        if: runner.os == 'Windows'
+        run: python -c "import fcntl" || echo "SKIPPED the engine tests on Windows (the engine imports fcntl and resource, which are POSIX-only)"
+
+  engine-tests-macos:
+    name: Engine tests (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install the engine's tools
+        run: brew install xorriso cdrtools gcab cabextract mtools zstd
+
+      - name: Install pytest
+        run: python -m pip install pytest
+
+      # What works on macOS today: probe, schema, the model, the resolver, the kit and the packaging. Left out, because the engine uses GNU
+      # `cp` flags, Linux-only `fcntl.F_OFD_SETLK`, `RLIMIT_AS` and GNU tools in `build-engine.sh` (docs/engine.md, Hosts): the remix build,
+      # trim, image, verify and VM test files, and two memory-cap tests. `ulimit -v` and `timeout(1)` do not exist on macOS, so the job's
+      # own timeout stands in for the Linux job's.
+      - name: Run the tests
+        run: |
+          python -m pytest -q \
+            --ignore=tests/test_build.py \
+            --ignore=tests/test_delta_build.py \
+            --ignore=tests/test_delta_plan.py \
+            --ignore=tests/test_trim_build.py \
+            --ignore=tests/test_trim_verify.py \
+            --ignore=tests/test_image_build.py \
+            --ignore=tests/test_image_normal.py \
+            --ignore=tests/test_image_parts.py \
+            --ignore=tests/test_verify_disk.py \
+            --ignore=tests/test_verify_fatcheck.py \
+            --ignore=tests/test_vm_stages.py \
+            --deselect tests/test_cli.py::test_memory_max_is_accepted_before_the_command_and_sets_the_soft_limit \
+            --deselect tests/test_cli.py::test_the_cap_reaches_a_child_and_a_lifted_child_does_not_carry_it
+
+  build-hosts:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS arm64, os: macos-latest, platform: macos-aarch64, exe: remix }
+          - { name: macOS x86_64, os: macos-15-intel, platform: macos-x86_64, exe: remix }
+          - { name: Windows, os: windows-latest, platform: windows-x86_64, exe: remix.exe }
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+
+      - name: Cache Rust build output
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: remix-builder-build-${{ matrix.os }}
+
+      - name: Build the release binary
+        run: cargo build --release --locked -p remix-cli
+
+      - name: Run it
+        env:
+          EXE: ${{ matrix.exe }}
+        run: |
+          "target/release/${EXE}" --version
+          "target/release/${EXE}" --help > /dev/null
+
+      - name: Collect it with its checksum
+        env:
+          EXE: ${{ matrix.exe }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/remix"
+          cp "target/release/${EXE}" "${RUNNER_TEMP}/remix/${EXE}"
+          cd "${RUNNER_TEMP}/remix"
+          if command -v sha256sum > /dev/null; then sha256sum "${EXE}" > SHA256SUMS; else shasum -a 256 "${EXE}" > SHA256SUMS; fi
+          cat SHA256SUMS
+
+      - name: Upload the binary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: remix-${{ matrix.platform }}
+          path: |
+            ${{ runner.temp }}/remix/${{ matrix.exe }}
+            ${{ runner.temp }}/remix/SHA256SUMS
+          retention-days: 7
+          if-no-files-found: error
+
   # The one check a ruleset requires. A job skipped by its own `if:` counts as passing, so this fails on anything that is not a
   # success. Every gating job above must be listed in `needs`; a test enforces it.
   ci-result:
@@ -377,6 +542,10 @@ jobs:
       - engine-tests
       - engine-package
       - bundle
+      - clippy-hosts
+      - test-hosts
+      - engine-tests-macos
+      - build-hosts
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

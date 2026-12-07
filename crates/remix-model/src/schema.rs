@@ -412,6 +412,11 @@ mod tests {
 	/// The embedded copy is what the engine prints. Skipped when `python3` is not installed.
 	#[test]
 	fn the_embedded_schema_is_what_the_engine_prints() {
+		if cfg!(windows) {
+			// The engine imports POSIX-only modules (fcntl, resource), so it does not start there.
+			eprintln!("SKIPPED on Windows: the engine does not run there (docs/engine.md, Hosts)");
+			return;
+		}
 		let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
 		let output = match std::process::Command::new("python3")
 			.args(["-P", "-m", "remix_engine", "schema", "--json"])

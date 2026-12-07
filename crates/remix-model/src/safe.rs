@@ -9,7 +9,6 @@
 
 use std::collections::BTreeSet;
 use std::fs;
-use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf};
 
 use crate::layout;
@@ -54,7 +53,7 @@ pub fn resolve(path: &Path) -> PathBuf {
 	let mut tail = Vec::new();
 	loop {
 		if let Ok(real) = existing.canonicalize() {
-			let mut result = real;
+			let mut result = without_verbatim(real);
 			for part in tail.iter().rev() {
 				result.push(part);
 			}
@@ -73,12 +72,35 @@ pub fn resolve(path: &Path) -> PathBuf {
 	}
 }
 
+/// `\\?\C:\dir` as `C:\dir`: Windows' canonical form is the verbatim one, which no one wants to read.
+fn without_verbatim(path: PathBuf) -> PathBuf {
+	let text = path.to_string_lossy();
+	match text.strip_prefix(r"\\?\") {
+		Some(rest) if rest.as_bytes().get(1) == Some(&b':') => PathBuf::from(rest),
+		_ => path,
+	}
+}
+
 fn is_within(path: &Path, root: &Path) -> bool {
 	path == root || path.starts_with(root)
 }
 
+/// Which file a record is, as (device, inode), and how many names it has. Only Unix gives both
+/// from the standard library; elsewhere there is no identity, so hard links to a base disc are
+/// not detected (the symlink and path rules still apply).
+#[cfg(unix)]
+fn identity(meta: &fs::Metadata) -> Option<(u64, u64, u64)> {
+	use std::os::unix::fs::MetadataExt;
+	Some((meta.dev(), meta.ino(), meta.nlink()))
+}
+
+#[cfg(not(unix))]
+fn identity(_meta: &fs::Metadata) -> Option<(u64, u64, u64)> {
+	None
+}
+
 fn same_file(first: &fs::Metadata, second: &fs::Metadata) -> bool {
-	first.dev() == second.dev() && first.ino() == second.ino()
+	matches!((identity(first), identity(second)), (Some(a), Some(b)) if a.0 == b.0 && a.1 == b.1)
 }
 
 struct Protected {
@@ -169,7 +191,7 @@ pub fn check_target(path: &Path, context: &SafetyContext) -> Result<(), Unsafe> 
 
 /// A link inside `folder` into a protected place, or a hard link to a base disc.
 fn find_alias(folder: &Path, protected: &Protected) -> Option<String> {
-	let mut seen = BTreeSet::new();
+	let mut seen: BTreeSet<(u64, u64, PathBuf)> = BTreeSet::new();
 	let mut pending = vec![folder.to_path_buf()];
 	while let Some(current) = pending.pop() {
 		let Ok(entries) = fs::read_dir(&current) else {
@@ -191,10 +213,14 @@ fn find_alias(folder: &Path, protected: &Protected) -> Option<String> {
 					));
 				}
 			} else if meta.is_dir() {
-				if seen.insert((meta.dev(), meta.ino())) {
+				// Without a device and inode, the resolved path stands in, so a loop still ends.
+				let key = identity(&meta)
+					.map(|(dev, ino, _)| (dev, ino, PathBuf::new()))
+					.unwrap_or_else(|| (0, 0, resolve(&path)));
+				if seen.insert(key) {
 					pending.push(path);
 				}
-			} else if meta.is_file() && meta.nlink() > 1 {
+			} else if meta.is_file() && identity(&meta).is_some_and(|id| id.2 > 1) {
 				for (iso, iso_meta) in &protected.isos {
 					if let Some(iso_meta) = iso_meta
 						&& same_file(&meta, iso_meta)
@@ -215,6 +241,7 @@ fn find_alias(folder: &Path, protected: &Protected) -> Option<String> {
 #[cfg(test)]
 mod tests {
 	use super::*;
+	#[cfg(unix)]
 	use std::os::unix::fs::symlink;
 
 	struct Setup {
@@ -225,7 +252,7 @@ mod tests {
 
 	fn setup() -> Setup {
 		let dir = tempfile::tempdir().unwrap();
-		let root = dir.path().canonicalize().unwrap();
+		let root = resolve(dir.path());
 		let work = root.join("work");
 		fs::create_dir_all(work.join("kits")).unwrap();
 		let repository = root.join("repo");
@@ -329,6 +356,8 @@ mod tests {
 		assert!(reason(&file, &s.context).contains("not a folder"));
 	}
 
+	// Links and inode identity are Unix-only here; Windows links need privileges the standard library cannot assume.
+	#[cfg(unix)]
 	#[test]
 	fn a_symlink_to_a_protected_folder_is_the_protected_folder() {
 		let s = setup();
@@ -340,6 +369,8 @@ mod tests {
 		assert!(reason(&sub, &s.context).contains("home folder"));
 	}
 
+	// Links and inode identity are Unix-only here; Windows links need privileges the standard library cannot assume.
+	#[cfg(unix)]
 	#[test]
 	fn a_symlink_inside_the_folder_into_a_protected_place_is_refused() {
 		let s = setup();
@@ -350,6 +381,8 @@ mod tests {
 		assert!(reason(&mine, &s.context).contains("link into a place"));
 	}
 
+	// Links and inode identity are Unix-only here; Windows links need privileges the standard library cannot assume.
+	#[cfg(unix)]
 	#[test]
 	fn a_hard_link_to_the_base_disc_inside_the_folder_is_refused() {
 		let s = setup();
@@ -365,6 +398,18 @@ mod tests {
 		let s = setup();
 		let sneaky = s.root.join("mine").join("..").join("home");
 		assert!(reason(&sneaky, &s.context).contains("home folder"));
+	}
+
+	#[test]
+	fn a_verbatim_drive_path_is_shown_plainly_and_other_paths_are_left_alone() {
+		assert_eq!(
+			without_verbatim(PathBuf::from(r"\\?\C:\Users\me")),
+			PathBuf::from(r"C:\Users\me")
+		);
+		let share = PathBuf::from(r"\\?\UNC\host\share");
+		assert_eq!(without_verbatim(share.clone()), share);
+		let plain = PathBuf::from("/a/b");
+		assert_eq!(without_verbatim(plain.clone()), plain);
 	}
 
 	#[test]

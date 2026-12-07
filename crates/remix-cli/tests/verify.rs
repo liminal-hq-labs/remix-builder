@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! `remix verify` against the fake engine.
+#![cfg(unix)]
 
 mod common;
 mod support;

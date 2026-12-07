@@ -12,7 +12,6 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use nix::sys::statvfs::statvfs;
 use serde_json::{Value, json};
 
 use crate::context::{Ctx, MEMORY_CAP_BYTES};
@@ -81,9 +80,7 @@ fn mount_of(path: &Path) -> String {
 fn disk(what: &str, path: &Path) -> Value {
 	let mut probe = path.to_path_buf();
 	while !probe.exists() && probe.pop() {}
-	let free = statvfs(&probe)
-		.map(|stat| stat.blocks_available() * stat.fragment_size())
-		.unwrap_or(0);
+	let free = crate::sys::free_bytes(&probe);
 	json!({
 		"what": what,
 		"path": path.display().to_string(),

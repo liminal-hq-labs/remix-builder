@@ -33,7 +33,10 @@ impl BuildLock {
 		match file.try_lock() {
 			Ok(()) => {}
 			Err(TryLockError::WouldBlock) => {
-				let pid = fs::read_to_string(&path)
+				// Windows locks are mandatory: another handle cannot read the locked file, so the
+				// holder also leaves its id in a file beside it.
+				let pid = fs::read_to_string(pid_path(&path))
+					.or_else(|_| fs::read_to_string(&path))
 					.map(|text| text.trim().to_string())
 					.unwrap_or_default();
 				return Err(ModelError::BuildLocked {
@@ -50,6 +53,10 @@ impl BuildLock {
 			.map_err(|error| ModelError::io(&path, error))?;
 		write!(file, "{}", std::process::id()).map_err(|error| ModelError::io(&path, error))?;
 		file.flush().map_err(|error| ModelError::io(&path, error))?;
+		if cfg!(windows) {
+			fs::write(pid_path(&path), std::process::id().to_string())
+				.map_err(|error| ModelError::io(&path, error))?;
+		}
 		Ok(BuildLock { file, path })
 	}
 
@@ -59,8 +66,18 @@ impl BuildLock {
 	}
 }
 
+/// The file that holds the holder's id where the lock file itself cannot be read (Windows).
+fn pid_path(lock: &std::path::Path) -> PathBuf {
+	let mut name = lock.as_os_str().to_os_string();
+	name.push(".pid");
+	PathBuf::from(name)
+}
+
 impl Drop for BuildLock {
 	fn drop(&mut self) {
+		if cfg!(windows) {
+			let _ = fs::remove_file(pid_path(&self.path));
+		}
 		let _ = self.file.unlock();
 	}
 }

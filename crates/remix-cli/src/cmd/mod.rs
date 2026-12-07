@@ -154,10 +154,19 @@ pub fn edit_reply(argv: &[String], change: &Change) -> Reply {
 mod tests {
 	use super::*;
 
+	#[cfg(unix)]
 	#[test]
 	fn absolute_folds_dots_without_resolving_links() {
 		let path = absolute(Path::new("/a/b/../c/./d"));
 		assert_eq!(path, Path::new("/a/c/d"));
 		assert!(absolute(Path::new("relative/../x")).is_absolute());
+	}
+
+	#[cfg(windows)]
+	#[test]
+	fn absolute_folds_dots_without_resolving_links() {
+		let path = absolute(Path::new(r"C:\a\b\..\c\.\d"));
+		assert_eq!(path, Path::new(r"C:\a\c\d"));
+		assert!(absolute(Path::new(r"relative\..\x")).is_absolute());
 	}
 }
