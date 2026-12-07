@@ -2,6 +2,33 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-07 — Quill's own wallpaper
+
+### Done
+
+- **`quill-tryme` uses Quill's own wallpaper** (owner decision, RMX-290): `scripts/build-with-remix.sh` calls Quill's `quillify.py --dither 1`, as Quill's `prepare-afterglow.sh` does. `scripts/quill-wallpaper.py` and the `--wallpaper-dither` flag are removed, a breaking change to that script's command line. Quill reverted its own copy of the ordered dither (#289).
+- **Re-measured** on a clone of Quill at `fa30e237`: state 14,191,407 bytes, first visit **16,960,408 bytes** (three runs, identical), parts 53,172,960 bytes. With the ordered dither they were 13,167,461 and 15,936,462, so the dither was worth 1.02 MB and the first visit is now 0.96 MB over the owner's 16 MB (RMX-291, RMX-292). `check-state.sh` (three runs), `check-clean.ts` and `stage-web.py --check` pass; `check-host-link.ts` 13 of 15 and `check-clipboard.ts` 24 of 30, the same as before.
+- **The desktop** still matches the target picture: Quill's two icons, Quill on `DEMO.QLD`, no quick launch bar, no Porchlight window.
+- The ordered-dither rows in [quill.md](quill.md) stay as history, "measured, not adopted: owner decision"; the two state-size briefs are marked superseded where they said the dither landed.
+
+### Evidence
+
+`~/Documents/Liminal HQ/Remix builder/Quill state size/full-quality/`: `NOTES.md` says what each capture shows and does not verify.
+
+### Not verified
+
+A real network or a host that compresses the emulator's files; the numbers are one build, and a state differs by about 0.02 MB between builds.
+
+### Owner decisions waiting
+
+- OWNER DECISION: the first visit is 16.96 MB against the owner's 14 to 16 MB | accepted, nothing further applied | the unused levers in [quill.md](quill.md), "State size" (about 0.5 to 0.65 MB, not enough alone), or a host that compresses the emulator's files (RMX-292)
+
+Closed: the look of Quill's wallpaper gradient (RMX-250, superseded by RMX-290: Quill's own).
+
+### Next
+
+Decide on RMX-292; Quill's ordered-dither change is already reverted there.
+
 ## 2026-12-06 — Public, CI green, trim on the disc, Quill's first visit inside 16 MB
 
 ### Done
@@ -9,7 +36,7 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 - **The repository is public** with secret scanning and push protection on, after a pre-flight that found no secrets or large files (RMX-286). `main` is pushed and equals `origin/main`.
 - **CI runs on GitHub and is green.** The first run failed three jobs (a test helper's cdrtools-only `mkisofs` flags under genisoimage, no `python3` in the shared image, a test restoring an unlimited address-space limit); all three are fixed (RMX-258 to RMX-260). The jobs now run in the repository's own image, `ghcr.io/liminal-hq-labs/remix-builder-ci`, built on the pinned `ci-rust` with the disc tools, QEMU and the pinned Python tools, published by `ci-image.yml` and pinned by digest; the move went through a pull request whose 14 checks passed (RMX-261 to RMX-266, RMX-287, [ci-image.md](ci-image.md)).
 - **WP-RMX-14a and WP-RMX-14b, trim on the disc.** `[trim]` leaves named groups off the installed system at the disc stage, with nothing dangling (an audit refuses the build otherwise); the disc keeps its bytes in `reactos.cab`; on the `iso` target Gecko and WineVDM stay so an attended Setup never asks to download them. `minimal` is made by `init`, and S5 System trim is built. Boots of `minimal`, every group and `quill-tryme` pass. `quill-tryme`'s parts went from 109.5 MB to 53.1 MB (RMX-236 to RMX-249, RMX-279 to RMX-285, [trim.md](trim.md)).
-- **Quill's first visit is 15.94 MB**, inside the owner's 14 to 16 MB: 17.68 MB after the trim, 16.31 MB with the ordered-dither wallpaper, nine services and the quick launch bar off, then 15.94 MB with the new `[registry] logon_files` key for the values Setup rewrites after the hive INF. State 13.17 MB, parts 52.65 MB, three runs identical; Quill's `check-state.sh`, `check-clean.ts` and `stage-web.py --check` pass (RMX-250 to RMX-257, RMX-288, [quill.md](quill.md), "State size").
+- **Quill's first visit was 15.94 MB with the ordered dither (not adopted since: 16.96 MB with Quill's own wallpaper, see above)**, inside the owner's 14 to 16 MB: 17.68 MB after the trim, 16.31 MB with the ordered-dither wallpaper, nine services and the quick launch bar off, then 15.94 MB with the new `[registry] logon_files` key for the values Setup rewrites after the hive INF. State 13.17 MB, parts 52.65 MB, three runs identical; Quill's `check-state.sh`, `check-clean.ts` and `stage-web.py --check` pass (RMX-250 to RMX-257, RMX-288, [quill.md](quill.md), "State size").
 - **The AppImage** is built with Docker in Liminal HQ's pinned Arch container with `quick-sharun` (13.4 MB; the engine's host tools are not bundled), and `appimage.yml` makes it on dispatch from an app tarball, since CI cannot build the app (RMX-267 to RMX-270).
 - **App artwork.** The pattern cards show the real desktop mock, the logo is drawn from vectors in the sidebar, on Start and in a new About window, and every picture goes through `draw_picture`, the one swap point for Lintel's `PaintCx::image`. The request for Lintel is written (RMX-271 to RMX-278, [lintel.md](lintel.md)).
 - **Decisions.** Every rows file in `docs/briefs/` is numbered: RMX-236 to RMX-289, with the orchestrator's calls (RMX-286 to RMX-289) and amendments to RMX-14, RMX-56, RMX-59, RMX-75, RMX-93, RMX-136, RMX-176, RMX-234 and RMX-1.1. `SPEC.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, the work packages and the topic pages describe what exists. `desktop.hide_icons` was already recorded (RMX-198 to RMX-201).
@@ -20,7 +47,7 @@ Under `~/Documents/Liminal HQ/Remix builder/`; each folder's `NOTES.md` says wha
 
 - `WP-RMX-14a/`: `step-zero/` (the untrimmed first visit), `iso-minimal/` and `iso-all-groups/` (boots, `check_trim` reports, Start menu pictures), `v86-quill/` (the trimmed image and Quill's harness), `sizes.md` and `sizes.json`.
 - `WP-RMX-14b/`: S5 in Full and Compact, dark and light, on `v86`, in `en-XA`, `ar-XB` and at 200 per cent.
-- `Quill state size/`: the lever measurements (`logs/`, `manifests/`), `shots/` (the dither crops, the restored desktop before and after, the print dialog with the spooler off) and `final/` (the landed image with `logon_files`).
+- `Quill state size/`: the lever measurements (`logs/`, `manifests/`), `shots/` (the dither crops, measured and not adopted, the restored desktop before and after, the print dialog with the spooler off) and `final/` (the landed image with `logon_files`).
 - `WP-RMX-13/appimage/`: the AppImage's SHA-256 and its Start screen on a private display.
 - `WP-RMX-10/artwork/`: Start, Appearance, the app menu and About, dark and light.
 - `Lintel request - draw pictures.md`: the request for Lintel's lead.
@@ -33,7 +60,6 @@ Under `~/Documents/Liminal HQ/Remix builder/`; each folder's `NOTES.md` says wha
 - **No real hardware**, and no VirtualBox: every boot was QEMU with KVM.
 - **The published disc** was never installed by hand (where the add-on question would appear) nor its live environment booted; boots used the test install CD. The trim audit does not read the driver INFs inside `reactos.cab`.
 - **Host link and clipboard:** 8 of 45 checks fail on every image (`check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30), on assumptions of Quill's own test disk (`HLCLIP.EXE`, 1 MiB transfers, the copy button, a `blob:` request); not shown to be faults of the image, nor shown not to be (RMX-188, RMX-289).
-- **The ordered dither is not in Quill's own `quillify.py`**: Quill's page gets it only through this repository's `scripts/quill-wallpaper.py`.
 - **The "CI result must pass" ruleset** is not created (RMX-287), so a red `main` is not blocked.
 - **The first visit** was measured on a local, unthrottled server, not Quill's deployed page.
 
@@ -53,7 +79,7 @@ Each has a default taken and a one-place swap. Closed since the last entry: the 
 - OWNER DECISION: the licence package of a trimmed remix | every component kept, "On the disc, not installed by this remix." | `notices.py` (RMX-245)
 - OWNER DECISION: `trim-on-disc` a kit feature or an engine capability | capability | `UNSUPPORTED_NEEDS` (RMX-248, RMX-279)
 - OWNER DECISION: the first-visit budget and the `[image] chunk` comparison | 20 MB; not run | `briefs/engine/WP-RMX-14.md` (RMX-249)
-- OWNER DECISION: the look of Quill's wallpaper gradient | ordered dither | `--wallpaper-dither random` (RMX-250)
+- OWNER DECISION: the look of Quill's wallpaper gradient | superseded: Quill's own wallpaper (RMX-290) | none kept
 - OWNER DECISION: the print spooler off in `quill-tryme` | off | `reg/quill-state-size.reg` (RMX-251)
 - OWNER DECISION: the quick launch bar in `quill-tryme` | off | the same file (RMX-252)
 - OWNER DECISION: the services and fonts set again at the first logon | off and unregistered | `reg/quill-state-size-logon.reg` (RMX-257)
@@ -95,7 +121,6 @@ Each has a default taken and a one-place swap. Closed since the last entry: the 
   - No pattern key hides the quick launch bar; `quill-tryme` does it with a `.reg` file (RMX-252).
   - `quill-tryme`'s `remove_links` lacks "Applications Manager" (removed anyway by `hide_icons`).
   - The `HKCU` `Run` values `kbswitch.exe` and `AfterglowPorchlight` (0.15 MB of state) need a `reg load` of the Default User hive at the first logon, not tried ([STATE-SIZE-PATCHES.md](briefs/engine/STATE-SIZE-PATCHES.md)).
-  - For Quill: the ordered dither in `site/try-reactos/guest/quillify.py` (`--dither ordered`), with `scripts/quill-wallpaper.py` as the working code.
   - For the engine: a `reason` field on a schema `trim` group the `iso` target keeps, and an element check for `trim.files` in `remix set` (`remix-model` does not apply a list key's `pattern` or `max` to its elements).
   - S9 does not show the verify report's `trim` object (RMX-285); S7 lacks the free space after a fetch, the credits and source statement previews, and Hide or Add contact on a warning (RMX-217).
   - The AppImage reports `remix-builder 0.0.0`, the crate's version, not the packaged one.

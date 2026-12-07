@@ -46,7 +46,7 @@ Packages the owner asked for after the plan, each with one branch and one merge;
 | CI image | CI | **done**: `docker/ci/Dockerfile`, `ci-image.yml`, every container job pinned to its digest through a pull request (RMX-261 to RMX-266, [ci-image.md](ci-image.md)) |
 | AppImage | Rust (packaging) | **done** locally: `packaging/app/build-appimage.sh` with Docker, and the dispatch-only `appimage.yml`, never run on GitHub (RMX-267 to RMX-270) |
 | App artwork | Rust (app) | **done**: the pattern cards' desktop pictures, the logo, the About window; the Lintel request written, not yet handed over (RMX-271 to RMX-278) |
-| Quill state size | engine (patterns, scripts) | **done**: the ordered-dither wallpaper, services and the quick launch bar off; first visit 17.68 to 16.31 MB (RMX-250 to RMX-254, [quill.md](quill.md), "State size") |
+| Quill state size | engine (patterns, scripts) | **done**: services and the quick launch bar off, `logon_files`, Quill's own wallpaper (the ordered dither is measured, not adopted); first visit 17.68 to 16.96 MB (RMX-250 to RMX-257, RMX-290 to RMX-292, [quill.md](quill.md), "State size") |
 | Logon registry | engine | **done**: `[registry] logon_files`; first visit 15.94 MB, inside the owner's 14 to 16 MB (RMX-255 to RMX-257, RMX-288) |
 
 ## Order and waves
@@ -64,7 +64,7 @@ At most three builders at once; packages that write the same file never run toge
 | 7 | **done**: WP-RMX-15, WP-RMX-12 | `image/`; the app's focus, shortcut and catalogue checks |
 | 8 | **done**: WP-RMX-20, WP-RMX-19 (part B) | `scripts/build-engine.sh`, `engine.toml`, the `Engine package` job; `scripts/build-v86.sh` and the end-to-end evidence with Quill |
 | 9 | **done**: WP-RMX-13 | `packaging/`, the `bundle` job |
-| 10 | **done**: WP-RMX-14a, then WP-RMX-14b with the state size, then the logon registry | `engine/src/remix_engine/trim/`, `delta/`; `crates/remix-model`, the app's S5; `patterns/quill-tryme*`, `scripts/quill-wallpaper.py`; `schema.py`, `delta/plan.py` |
+| 10 | **done**: WP-RMX-14a, then WP-RMX-14b with the state size, then the logon registry | `engine/src/remix_engine/trim/`, `delta/`; `crates/remix-model`, the app's S5; `patterns/quill-tryme*`; `schema.py`, `delta/plan.py` |
 
 Never together: WP-RMX-10 with WP-RMX-11 or WP-RMX-12 (one app); two packages that both add crates to the root `Cargo.toml`; two engine packages that change `pyproject.toml`, `errors.py`, `events.py` or `canonical.py` (WP-RMX-18's; a new error code is a one-line change the lead merges); two packages that edit `.github/workflows/ci.yml` (WP-RMX-18, WP-RMX-20 and WP-RMX-13 each add jobs, in different waves). WP-RMX-7's real-engine evidence runs after WP-RMX-3 (an `iso` build) and WP-RMX-15 (a `v86` build).
 
