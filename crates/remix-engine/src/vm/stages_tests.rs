@@ -85,7 +85,7 @@ pub(super) fn script(dir: &Path, text: &str, gui: &str, logon: &str) -> PathBuf 
 
 pub(super) fn logon_steps(serial: &str) -> String {
 	format!(
-		"[[\"serial\", {}], [\"wait\", 2.5], [\"exit\", 0]]",
+		"[[\"serial\", {}], [\"wait\", 6], [\"exit\", 0]]",
 		serde_json::to_string(serial).unwrap()
 	)
 }
