@@ -252,7 +252,7 @@ mod tests {
 
 	fn setup() -> Setup {
 		let dir = tempfile::tempdir().unwrap();
-		let root = dir.path().canonicalize().unwrap();
+		let root = resolve(dir.path());
 		let work = root.join("work");
 		fs::create_dir_all(work.join("kits")).unwrap();
 		let repository = root.join("repo");
