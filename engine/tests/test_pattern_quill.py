@@ -48,6 +48,9 @@ def test_it_resolves_cleanly_and_its_keys_reach_the_lock(folder, tmp_path):
 	assert len(lock["files"]) == 19 and lock["reg_files"][0]["source"] == "reg/quill-errors.reg"
 	assert [row["source"] for row in lock["reg_files"]][-1] == "reg/quill-state-size-logon.reg"
 	assert resolved.value("registry.logon_files") == ["reg/quill-state-size-logon.reg"]
+	logon = (folder / "reg/quill-state-size-logon.reg").read_text()
+	assert "[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]" in logon
+	assert '"kbswitch.exe"=-' in logon and '"AfterglowPorchlight"=-' in logon
 	assert [row["name"] for row in resolved.tables("startup")] == ["Quill", "HostLink", "HostLinkTray"]
 	assert resolved.value("image.size_mib") == 4096 and resolved.value("image.audio") == "ac97"
 	# The old Quill remix's look: two Quill shortcuts, stock links gone, the demo letter opened from `Run`.
