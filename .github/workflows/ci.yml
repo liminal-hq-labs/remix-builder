@@ -416,7 +416,7 @@ jobs:
           shared-key: remix-builder-test-${{ matrix.os }}
 
       - name: Run the tests
-        run: cargo test --workspace --locked -- --nocapture
+        run: cargo test --workspace --locked --no-fail-fast -- --nocapture
 
       - name: Say why the engine is not run on Windows
         if: runner.os == 'Windows'
@@ -446,9 +446,26 @@ jobs:
       - name: Install pytest
         run: python -m pip install pytest
 
-      # `ulimit -v` does not limit memory on macOS and there is no `timeout(1)`, so the Linux job's cap and timeout are the job's own here.
+      # What works on macOS today: probe, schema, the model, the resolver, the kit and the packaging. Left out, because the engine uses GNU
+      # `cp` flags, Linux-only `fcntl.F_OFD_SETLK`, `RLIMIT_AS` and GNU tools in `build-engine.sh` (docs/engine.md, Hosts): the remix build,
+      # trim, image, verify and VM test files, and two memory-cap tests. `ulimit -v` and `timeout(1)` do not exist on macOS, so the job's
+      # own timeout stands in for the Linux job's.
       - name: Run the tests
-        run: python -m pytest -q
+        run: |
+          python -m pytest -q \
+            --ignore=tests/test_build.py \
+            --ignore=tests/test_delta_build.py \
+            --ignore=tests/test_delta_plan.py \
+            --ignore=tests/test_trim_build.py \
+            --ignore=tests/test_trim_verify.py \
+            --ignore=tests/test_image_build.py \
+            --ignore=tests/test_image_normal.py \
+            --ignore=tests/test_image_parts.py \
+            --ignore=tests/test_verify_disk.py \
+            --ignore=tests/test_verify_fatcheck.py \
+            --ignore=tests/test_vm_stages.py \
+            --deselect tests/test_cli.py::test_memory_max_is_accepted_before_the_command_and_sets_the_soft_limit \
+            --deselect tests/test_cli.py::test_the_cap_reaches_a_child_and_a_lifted_child_does_not_carry_it
 
   build-hosts:
     name: Build (${{ matrix.name }})
