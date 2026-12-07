@@ -21,30 +21,11 @@ use std::process::ExitCode;
 use std::sync::Mutex;
 use std::time::Duration;
 
+use remix_engine_testkit::json::{ascii, canonical};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 static SPAWNED: Mutex<Vec<u32>> = Mutex::new(Vec::new());
-
-fn ascii(text: &str) -> String {
-	let mut out = String::with_capacity(text.len());
-	for c in text.chars() {
-		if (' '..='~').contains(&c) || c == '\n' {
-			out.push(c);
-		} else {
-			let mut units = [0u16; 2];
-			for unit in c.encode_utf16(&mut units) {
-				out.push_str(&format!("\\u{unit:04x}"));
-			}
-		}
-	}
-	out
-}
-
-/// `json.dumps(document, indent=2, sort_keys=True) + "\n"`.
-fn canonical(document: &Value) -> String {
-	ascii(&serde_json::to_string_pretty(document).expect("JSON")) + "\n"
-}
 
 fn emit(event: &Value, stamp: bool) {
 	let mut map: Map<String, Value> = event.as_object().cloned().unwrap_or_default();

@@ -51,3 +51,7 @@ signal-hook.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 uds_windows.workspace = true
+
+# The fixtures and fakes the tests build (WP-RMX-R2); a dev-dependency only, so nothing ships with the engine.
+[dev-dependencies]
+remix-engine-testkit = { path = "../remix-engine-testkit" }

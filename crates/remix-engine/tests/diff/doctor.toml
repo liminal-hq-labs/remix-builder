@@ -1,0 +1,71 @@
+# `doctor --json` and the work-folder refusal.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+# The tools are the host's, the same for both engines, and the exit code follows them (1 when one every build needs is missing).
+# What differs, on purpose, is masked: how the engine runs, the commit, the memory and free space at the moment of the call, the
+# accelerator the Rust engine now names (`accel`), where each tool was found (`source`) and the Python entry (a Rust binary has no
+# interpreter to report).
+[[case]]
+name = "doctor-json"
+argv = ["doctor", "--json"]
+
+[[case.mask]]
+target = "stdout"
+json = "engine.mode"
+to = "<mode>"
+
+[[case.mask]]
+target = "stdout"
+json = "engine.commit"
+to = "<commit>"
+
+[[case.mask]]
+target = "stdout"
+json = "memory.available_bytes"
+to = 0
+
+[[case.mask]]
+target = "stdout"
+json = "work.free_bytes"
+to = 0
+
+[[case.mask]]
+target = "stdout"
+json = "accel"
+drop = true
+
+[[case.mask]]
+target = "stdout"
+json = "tools[*].source"
+drop = true
+
+[[case.mask]]
+target = "stdout"
+json = "tools[name=python3]"
+drop = true
+
+# The work folder must lie outside a git checkout: the engine's own message is compared, with the folder's name masked.
+[[case]]
+name = "work-folder-inside-a-git-checkout"
+argv = ["--work", "{in}/repo/work", "doctor"]
+work = false
+expect_exit = 1
+stderr = "text"
+
+[case.inputs.files]
+"repo/.git/HEAD" = "ref: refs/heads/main\n"
+
+[[case]]
+name = "work-folder-named-by-the-environment-inside-a-git-checkout"
+argv = ["doctor"]
+work = false
+expect_exit = 1
+stderr = "text"
+
+[case.env]
+REMIX_WORK = "{in}/repo/work"
+
+[case.inputs.files]
+"repo/.git/HEAD" = "ref: refs/heads/main\n"

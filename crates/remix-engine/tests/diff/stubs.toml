@@ -1,0 +1,65 @@
+# Every command R1 left as a stub. Only the Rust engine runs: it must exit 1 with `not built yet (PACKAGE)`. When the owning package
+# lands its command, the stub is gone and the case retires itself (the harness says `RETIRED`); that package adds its own case
+# files with real comparisons and never edits this one.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[[case]]
+name = "stub-probe"
+argv = ["probe", "{iso}", "--json"]
+stub = "WP-RMX-R3"
+
+[case.inputs]
+disc = "fork"
+
+[[case]]
+name = "stub-probe-rl-disc"
+argv = ["probe", "{iso}", "--json"]
+stub = "WP-RMX-R3"
+
+[case.inputs]
+disc = "rl"
+
+[[case]]
+name = "stub-schema"
+argv = ["schema", "--json"]
+stub = "WP-RMX-R3"
+
+[[case]]
+name = "stub-explain"
+argv = ["explain", "--dir", "{in}", "--json"]
+stub = "WP-RMX-R3"
+
+[[case]]
+name = "stub-lock"
+argv = ["lock", "--dir", "{in}"]
+stub = "WP-RMX-R3"
+
+[[case]]
+name = "stub-inventory"
+argv = ["inventory", "--kit", "{kit}", "--out", "{out}"]
+stub = "WP-RMX-R4"
+
+[[case]]
+name = "stub-kit"
+argv = ["kit", "--iso", "{iso}", "--out", "{out}/kit.tar"]
+stub = "WP-RMX-R4"
+
+[case.inputs]
+disc = "fork"
+
+[[case]]
+name = "stub-remix-iso"
+argv = ["remix-iso", "--dir", "{in}", "--kit", "{kit}", "--out", "{out}"]
+stub = "WP-RMX-R5"
+
+[[case]]
+name = "stub-remix-verify"
+argv = ["remix-verify", "--dir", "{in}", "--kit", "{kit}", "--build", "{out}", "--out", "{out}"]
+stub = "WP-RMX-R6"
+
+[[case]]
+name = "stub-remix-image"
+argv = ["remix-image", "--dir", "{in}", "--kit", "{kit}", "--build", "{out}", "--out", "{out}"]
+stub = "WP-RMX-R7"
