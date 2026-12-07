@@ -16,6 +16,8 @@
 - [How Quill's harness calls us](#how-quills-harness-calls-us)
 - [What Quill changes to adopt it](#what-quill-changes-to-adopt-it)
 - [Measured, part B](#measured-part-b)
+- [Measured, trim](#measured-trim)
+- [State size](#state-size)
 - [What the v86 target still needs](#what-the-v86-target-still-needs)
 - [Changing the contract](#changing-the-contract)
 
@@ -52,8 +54,8 @@ Quill's own script fills three folders from its build before each build:
 |---|---|---|
 | `files/Quill/` | The 11 Quill files and 7 host-link files above, under exactly these names | `files` entries, destination `C:\Quill\NAME` |
 | `files/system32/` | `AGQUILL.SCR` | `files` entry, destination `C:\ReactOS\system32\AGQUILL.SCR` |
-| `wallpapers/` | `quill-afterglow.bmp`, an uncompressed 24-bit BMP | `[[wallpapers.extra]]` "Quill Afterglow", also `wallpapers.default` |
-| `reg/` | `quill-errors.reg`, which turns error reporting off | `[registry] files` |
+| `wallpapers/` | `quill-afterglow.bmp`, an uncompressed 24-bit BMP, with an ordered dither (`scripts/quill-wallpaper.py`; [State size](#state-size)) | `[[wallpapers.extra]]` "Quill Afterglow", also `wallpapers.default` |
+| `reg/` | `quill-errors.reg`, which turns error reporting off (`quill-state-size.reg` ships in the pattern itself) | `[registry] files` |
 | `licences/<id>/` | `LICENSE-APACHE` and `LICENSE-MIT` for `quill`, `v86-host-link` and `ghostwriter` | `[[components]]` |
 
 The pattern ships placeholder text in each so it resolves before Quill's script runs; `remix check` and the lock hash whatever is there. The three components are `quill` (`Apache-2.0 OR MIT`, `https://github.com/liminal-hq-labs/quill`), `v86-host-link` (`Apache-2.0 OR MIT`, the licence files in that repository) and `ghostwriter` (`Apache-2.0 OR MIT`, `https://github.com/liminal-hq-labs/afterglow-savers`, at the commit Quill's build pins).
@@ -271,6 +273,43 @@ Run on 2026-12-06 with the same disc, kit, Quill commit (`52874c2c`, programs bu
 
 The brief's budget for the first visit (under 20 MB) holds, and the parts are well under 80 MB (53.1 MB; the planner's estimate was about 49 MB). The owner's reference, the old compact remix at about 16 MB, is not reached: the visit is 17.7 MB and 14.9 MB of it is the state. Trim moved the state by 1.2 MB (the fonts and the games the running guest had mapped); the rest of the gap to the old remix's 13.2 MB state is Quill's real programs, the host link, the sound card and the newer base, which a trim does not touch. After the desktop is up, a session that opens dialogs and menus fetches 13.4 MB of parts instead of 22.2 MB: the 7.5 MB chunk that held the Gecko installer's cached copy is gone, and the shell libraries are the rest.
 
+## State size
+
+Run on 2026-12-06 with the same disc, kit, Quill commit (`52874c2c`, programs built from a clone) and harness as the trim measurement, on the trimmed image, to find what shrinks the saved state. The state is a snapshot of the guest's memory: it stores 22,660 pages (92.9 MB, the pages that are not zero) of the 256 MB, 104 MB with the devices, and `zstd -22` takes that to 14.9 MB. Matching every page of a variant state to the files on the installed disk shows where the bytes are: pages that hold file content (the code of DLLs, programs and drivers, the registry hives, fonts), 47 MB, cost about 10.6 MB compressed; the rest (heaps, pools, bitmaps), 35 MB, costs 2.6 MB. So the floor is the code the desktop has loaded; the levers below trim what is loaded and what is noise.
+
+Each row is a state built from the same parts (or from the same installed disk with one change made to a copy of it) and compressed the way Quill's `build-state.sh` does, `zstd -22 --ultra`. Two builds of the same parts differ by 4 KB, and the unchanged control built with the changed ones was 14,912,721, 14,916,721 and 14,935,940 bytes, so a change under about 0.05 MB is noise.
+
+| Lever | State (bytes) | Change | Landed |
+|---|---:|---:|---|
+| Control (the trimmed image) | 14,912,721 | | |
+| (a) compression: `-19` / `-3` instead of `-22 --ultra` | 17,481,648 / 23,917,515 | +2.6 / +9.0 MB | No: `build-state.sh` already uses `-22 --ultra`, as the old remix did. `--long=27` and the `hlog`, `clog`, `slog`, `mml` settings give the same size (within 0.001 MB) |
+| (b) memory-fill step (`--zero`, `MEMFILL.EXE` run before the save) | 15,044,181 | +0.13 MB | No: it makes it larger. Free pages are not the cost |
+| (c) guest memory `ram=192` / `ram=128` | 14,865,959 / 14,870,565 | -0.05 MB | No: noise, and the page's default would have to change with it. `vga=4` is the same (-0.03 MB) |
+| (d) wallpaper with an ordered dither instead of Quill's random one | 13,912,601 | **-1.02 MB** | Yes |
+| (d) wallpaper with no dither (it bands) | 13,814,103 | -1.10 MB | No: the gradient bands |
+| (d) twelve services off (on top of the wallpaper) | 13,495,308 against 13,912,601 | -0.42 MB | Nine of them, by `.reg`; the other three and the next rows need the engine patch below |
+| (d) `kbswitch.exe` and `AfterglowPorchlight` `Run` values deleted | 13,766,124 against 13,912,601 | -0.15 MB | No: Setup writes them after the install, and the first-logon check looks at the Default User hive |
+| (e) quick launch bar off (`ShowQuickLaunch` = 0; the target has none) | 13,195,574 against 13,371,402 | -0.18 MB | Yes |
+| (d) Source Sans Pro (four fonts, nothing names them) not registered | 13,000,913 against 13,195,574 | -0.20 MB | With the engine patch |
+| (d) `Fixedsys Excelsior` (two fonts) not registered | 13,138,131 against 13,195,574 | -0.06 MB | No: `Fixedsys` is a font substitute |
+| (d) `FreeSans`, `Fixedsys Excelsior` and Source Sans Pro not registered | 12,829,546 against 13,195,574 | -0.37 MB | No: FreeSans is the `System` font substitute |
+| (d) print spooler left on instead of off | 13,343,944 against 13,195,574 | +0.15 MB | No: off. Quill's Print dialog still opens |
+| (d) `EventLog` off | 12,769,232 against 12,829,546 | -0.06 MB | No: noise |
+| (d) `Tcpip`, `Afd`, `Netio`, `Ndisuio` off | 13,288,688 against 13,371,402 | -0.08 MB | No: small, and a network stack nothing was tested without |
+| (d) `AudioSrv` off, or `kmixer` off | 13,363,749 / 12,815,511 against 13,371,402 / 12,829,546 | 0 | No: the sound card's drivers load anyway |
+| (d) no sound card at all (the page already supports a state made without it) | 13,344,553 against 13,536,659 | -0.19 MB | No: sound stays; not worth losing it |
+| (f) pagefile, `PagedPoolSize` | not tried | | There is no paging at 256 MB and the state holds RAM, not the pagefile |
+
+Landed, in `patterns/quill-tryme/reg/quill-state-size.reg` and `scripts/quill-wallpaper.py`: the ordered dither, nine services (`Browser`, `Schedule`, `Seclogon`, `Spooler`, `WlanSvc`, `lanmanserver`, `lanmanworkstation`, `winmgmt`, `wuauserv`) and the quick launch bar. `build-with-remix.sh --wallpaper-dither random` makes Quill's own wallpaper again. Not landed, because Setup rewrites them after the registry INF (`DHCP`, `Dnscache` and `W32Time` come back as 2; the fonts' registry values are written later): `docs/briefs/engine/STATE-SIZE-PATCHES.md` and `STATE-SIZE-LOGON-REGISTRY.patch`, a `[registry] logon_files` key tested on a real build.
+
+| Final configuration | State | First visit to a live desktop (three runs, identical) | Quill's checks |
+|---|---:|---:|---|
+| Before (trimmed image, Quill's wallpaper) | 14,912,721 | 17,681,780 (17 requests) | `check-state.sh` pass |
+| **Landed** (ordered wallpaper, nine services, no quick launch) | **13,536,533** | **16,305,592** | `check-state.sh` pass, `check-clean.ts` pass, `check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30 (as on the untrimmed image), `stage-web.py --check` pass |
+| With the engine patch (three more services, Source Sans Pro) | 13,185,436 | 15,954,495 | `check-state.sh` pass |
+
+The page, the emulator and the BIOS are 2,769,001 bytes of every first visit and are not the state's. The parts a session fetches after the desktop are unchanged (13.4 MB). The first visit moved from 17.68 MB to 16.31 MB with what lands now, and to 15.95 MB with the engine patch, which puts it inside the owner's 14 to 16 MB. Taking every row above that was measured and not landed (the three fonts, `EventLog`, the network drivers) would reach about 12.7 MB of state and 15.4 MB, which is the floor found: the rest is the code the desktop has loaded. What it does not show: the host-link and clipboard checks were not rerun on the patched image, a real network (the harness is local and unthrottled, and a host that compresses the emulator's files would lower the 2.77 MB), and Quill's print path beyond the dialog opening with the spooler off.
+
 ## What the v86 target still needs
 
 Done, since part A listed twelve things: the image (`remix-image`, WP-RMX-15) and the unattended install; automatic logon (the fork leaves it on); the normal form, parts, manifests and the Quill reader fixture; the sound card driver (`ac97` in `[image]`); `desktop.hide_icons` and the four stock links; the installed path of `otvdmw.exe` (`C:\Program Files\otvdm\otvdmw.exe`, read from the installed disk, so the Windows 3.x shortcut is in the pattern); the real wallpaper, programs and host-link helpers; `scripts/build-v86.sh` and its shellcheck; and part B.
@@ -280,7 +319,7 @@ Still owed:
 1. **`[install]` answers on a `public` remix** (the computer name `QUILLDEMO`, the owner "Quill demo"): the pattern still leaves them out, and the guest shows `MYCOMPUTERNAME` as its domain. A WP-RMX-1 change or an owner decision.
 2. **`welcome.tour = "menu"`** is still refused by a kit without Porchlight; on the fork's kit (which has it) the tour does not open, as the cold-boot picture shows.
 3. **The sound card's registry values** (`ac97-record-mic`, `ac97-volume-control`): not added; the state's sound card registered and no sound was played.
-4. **Size.** Done by the trim (WP-RMX-14a): parts 53.1 MB against 80 MB, first visit 17.7 MB (see above). Getting nearer the old remix's 16 MB means a smaller state, which the trim does not give.
+4. **Size.** Done by the trim (WP-RMX-14a) and the [state size](#state-size) work: parts 53.1 MB against 80 MB, first visit 16.3 MB (15.95 MB with the engine patch in `docs/briefs/engine/STATE-SIZE-PATCHES.md`).
 5. **Quill's own pull requests** ([What Quill changes](#what-quill-changes-to-adopt-it)).
 6. **The logon stage's time** with the real programs (393 s), and the four quick-launch icons the fork's taskbar shows, which the old QAGRR desktop did not.
 
