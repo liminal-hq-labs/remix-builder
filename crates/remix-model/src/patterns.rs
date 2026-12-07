@@ -19,8 +19,13 @@ mod embedded {
 	include!(concat!(env!("OUT_DIR"), "/patterns.rs"));
 }
 
-/// What this base cannot yet apply: a trim on the disc (RL-85.2).
-pub const UNSUPPORTED_NEEDS: [&str; 1] = ["trim-on-disc"];
+/// What no base can apply: nothing now. The trim on the disc (`trim-on-disc`) was listed here until
+/// the engine could leave programs off the installed system (WP-RMX-14).
+pub const UNSUPPORTED_NEEDS: [&str; 0] = [];
+
+/// Needs the engine itself meets on any `afterglow-fork` base, so a kit's feature list does not
+/// carry them and a missing feature is not a refusal: `trim-on-disc` (`docs/trim.md`).
+pub const ENGINE_NEEDS: [&str; 1] = ["trim-on-disc"];
 
 /// A pattern.
 #[derive(Clone, Debug)]
@@ -77,10 +82,13 @@ impl Pattern {
 	}
 
 	/// Why the pattern cannot be used on this base, when it cannot: a need the base lacks. With
-	/// `features` unknown only the needs the base can never meet are checked.
+	/// `features` unknown only the needs the base can never meet are checked. The engine's own
+	/// capabilities ([`ENGINE_NEEDS`]) are never looked for in the kit's features.
 	pub fn unmet_need(&self, features: Option<&BTreeSet<String>>) -> Option<&str> {
 		self.needs.iter().map(String::as_str).find(|need| {
-			UNSUPPORTED_NEEDS.contains(need) || features.is_some_and(|set| !set.contains(*need))
+			UNSUPPORTED_NEEDS.contains(need)
+				|| (!ENGINE_NEEDS.contains(need)
+					&& features.is_some_and(|set| !set.contains(*need)))
 		})
 	}
 }
@@ -176,7 +184,9 @@ mod tests {
 	#[test]
 	fn needs_the_base_lacks_are_reported() {
 		let patterns = from_dir(&fixtures()).unwrap();
-		assert_eq!(patterns[2].unmet_need(None), Some("trim-on-disc"));
+		assert_eq!(patterns[2].unmet_need(None), None);
+		let kit_without: BTreeSet<String> = BTreeSet::new();
+		assert_eq!(patterns[2].unmet_need(Some(&kit_without)), None);
 		assert_eq!(patterns[0].unmet_need(None), None);
 		let mut wants = patterns[0].clone();
 		wants.needs = vec!["typography".to_string()];

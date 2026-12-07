@@ -28,7 +28,7 @@ fn patterns_list_what_can_be_used() {
 	let world = World::new();
 	let data = world.ok(&["patterns"]);
 	golden("patterns", &world.normalise(&data));
-	assert_eq!(data["patterns"][2]["available"], false);
+	assert_eq!(data["patterns"][2]["available"], true);
 }
 
 #[test]
@@ -85,17 +85,6 @@ fn init_is_refused_for_unsafe_targets_and_unknown_things() {
 			world.iso.to_str().unwrap(),
 		],
 		"pattern.unknown",
-	);
-	world.fails(
-		&[
-			"init",
-			"x",
-			"--pattern",
-			"trim",
-			"--base-iso",
-			world.iso.to_str().unwrap(),
-		],
-		"pattern.needs",
 	);
 	world.fails(
 		&[

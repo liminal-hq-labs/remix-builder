@@ -86,13 +86,10 @@ fn every_pattern_is_listed_with_its_availability() {
 		if !IDS.contains(&id) {
 			continue;
 		}
+		assert_eq!(row["available"], true, "{id}");
+		assert!(row["reason"].is_null(), "{id}");
 		if id == "minimal" {
-			assert_eq!(row["available"], false);
 			assert_eq!(row["needs"][0], "trim-on-disc");
-			assert!(row["reason"].as_str().unwrap().contains("trim-on-disc"));
-		} else {
-			assert_eq!(row["available"], true, "{id}");
-			assert!(row["reason"].is_null(), "{id}");
 		}
 	}
 }
@@ -116,7 +113,7 @@ fn the_pattern_files_are_short_and_headed() {
 #[test]
 fn init_makes_a_folder_from_each_available_pattern() {
 	let world = world();
-	for id in IDS.into_iter().filter(|id| *id != "minimal") {
+	for id in IDS {
 		let folder = init(&world, id);
 		let text = std::fs::read_to_string(folder.join("remix.toml")).unwrap();
 		assert!(
@@ -128,20 +125,14 @@ fn init_makes_a_folder_from_each_available_pattern() {
 }
 
 #[test]
-fn minimal_is_refused_until_the_disc_can_be_trimmed() {
+fn minimal_is_made_with_its_compact_trim() {
 	let world = world();
-	let folder = world.root.join("remix-minimal");
-	let output = remix(&world)
-		.args(["--json", "init"])
-		.arg(&folder)
-		.args(["--pattern", "minimal", "--base-iso"])
-		.arg(&world.iso)
-		.output()
-		.unwrap();
-	assert!(!output.status.success());
-	let text = String::from_utf8_lossy(&output.stdout);
-	assert!(text.contains("\"pattern.needs\""), "{text}");
-	assert!(!folder.join("remix.toml").exists());
+	let folder = init(&world, "minimal");
+	let text = std::fs::read_to_string(folder.join("remix.toml")).unwrap();
+	assert!(text.contains("[trim]"), "{text}");
+	assert!(text.contains("profile = \"compact\""), "{text}");
+	assert!(text.contains("pattern = \"minimal\""), "{text}");
+	assert!(!text.contains("[pattern]"), "minimal keeps its header");
 }
 
 #[test]
@@ -254,7 +245,7 @@ fn every_key_a_pattern_sets_is_in_the_schema() {
 		"regional",
 		"boot.entry_name",
 	];
-	for id in IDS.into_iter().filter(|id| *id != "minimal") {
+	for id in IDS {
 		let folder = init(&world, id);
 		let text = std::fs::read_to_string(folder.join("remix.toml")).unwrap();
 		let value: toml::Value = toml::from_str(&text).unwrap();
@@ -273,15 +264,6 @@ fn every_key_a_pattern_sets_is_in_the_schema() {
 				"{id}: {key} is refused"
 			);
 		}
-	}
-	// `minimal` is refused by `init`, so read its file instead.
-	let text = std::fs::read_to_string(repo().join("patterns/minimal.toml")).unwrap();
-	let mut value: toml::Value = toml::from_str(&text).unwrap();
-	value.as_table_mut().unwrap().remove("pattern");
-	let mut keys = Vec::new();
-	keys_of("", &value, &mut keys);
-	for key in keys {
-		assert!(known.contains(&key), "minimal: {key} is not in the schema");
 	}
 }
 
@@ -327,6 +309,7 @@ resolve_tests! {
 	afterglow_resolves => "afterglow",
 	dark_resolves => "dark",
 	kiosk_resolves => "kiosk",
+	minimal_resolves => "minimal",
 	quill_style_resolves => "quill-style",
 	quill_tryme_resolves => "quill-tryme",
 	retro_resolves => "retro",

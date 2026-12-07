@@ -1476,11 +1476,6 @@ mod tests {
 			try_init(&env.root.join("discs"), &patterns[0]).code(),
 			"folder.not-empty"
 		);
-		assert_eq!(
-			try_init(&env.root.join("new"), &patterns[2]).code(),
-			"pattern.needs"
-		);
-		assert!(!env.root.join("new").exists());
 		make(&env, "dark");
 		assert_eq!(
 			try_init(&env.root.join("mine"), &patterns[0]).code(),
