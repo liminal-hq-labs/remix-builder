@@ -2,8 +2,8 @@
 # installs candidate tools from several sources, runs the engine's own tool command lines through scripts/tool-survey.sh and uploads each
 # run's report. It is not part of ci.yml, is never required, and runs nothing but the survey.
 #
-# While the survey is being written it also runs on a pull request that changes it (the trigger below), because a workflow that exists
-# only on a branch cannot be dispatched from the default branch. The version that merges is `workflow_dispatch` only.
+# Run it by hand (workflow_dispatch) on the branch or on main; it is the only trigger. While it was being written it also ran on a pull
+# request that changed its own files, so the first runs could be dispatched without the file being on the default branch.
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
@@ -12,12 +12,6 @@ name: Tool survey
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - .github/workflows/tool-survey.yml
-      - scripts/tool-survey.sh
-      - scripts/tool-survey-helper.py
-      - scripts/tool-survey-monitor.ps1
 
 permissions:
   contents: read
