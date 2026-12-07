@@ -40,8 +40,10 @@ pub fn free_bytes(path: &Path) -> u64 {
 
 #[cfg(unix)]
 fn free_bytes_of(probe: &Path) -> u64 {
+	// The field types differ by host (u32 blocks on macOS, u64 on Linux), so widen them first.
+	#[allow(clippy::unnecessary_cast)]
 	nix::sys::statvfs::statvfs(probe)
-		.map(|stat| stat.blocks_available() * stat.fragment_size())
+		.map(|stat| stat.blocks_available() as u64 * stat.fragment_size() as u64)
 		.unwrap_or(0)
 }
 
@@ -116,9 +118,9 @@ fn pid_of(child: &Child) -> nix::unistd::Pid {
 }
 
 /// Whether the child has exited. On Unix it looks without reaping, so a leader that has exited
-/// still holds its group for [`kill_group`]; on Windows it reaps (there is no group to hold).
+/// still holds its group for [`kill_group`] (Linux); elsewhere it reaps.
 pub fn has_exited(child: &mut Child) -> bool {
-	#[cfg(unix)]
+	#[cfg(any(target_os = "linux", target_os = "android"))]
 	{
 		use nix::sys::wait::{Id, WaitPidFlag, WaitStatus, waitid};
 		matches!(
@@ -129,8 +131,10 @@ pub fn has_exited(child: &mut Child) -> bool {
 			Ok(state) if state != WaitStatus::StillAlive
 		)
 	}
-	#[cfg(not(unix))]
+	#[cfg(not(any(target_os = "linux", target_os = "android")))]
 	{
+		// No `waitid` with `WNOWAIT` here (macOS has none), so it reaps. The group id stays valid
+		// while any member lives, which is when a kill of the group matters.
 		matches!(child.try_wait(), Ok(Some(_)))
 	}
 }

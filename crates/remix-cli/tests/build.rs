@@ -3,8 +3,8 @@
 // (c) Copyright 2026 Liminal HQ, Scott Morris
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-#![cfg(unix)]
 //! `remix build` end to end against the fake engine (`tests/fake-engine`).
+#![cfg(unix)]
 
 mod common;
 mod support;

@@ -446,9 +446,9 @@ jobs:
       - name: Install pytest
         run: python -m pip install pytest
 
-      # `ulimit -v` does not limit memory on macOS, so the Linux job's cap is not applied here.
+      # `ulimit -v` does not limit memory on macOS and there is no `timeout(1)`, so the Linux job's cap and timeout are the job's own here.
       - name: Run the tests
-        run: timeout 600 python -m pytest -q
+        run: python -m pytest -q
 
   build-hosts:
     name: Build (${{ matrix.name }})
