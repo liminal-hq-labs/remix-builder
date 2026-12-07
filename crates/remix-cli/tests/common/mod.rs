@@ -24,7 +24,8 @@ pub fn manifest() -> PathBuf {
 impl World {
 	pub fn new() -> World {
 		let tmp = tempfile::tempdir().unwrap();
-		let root = tmp.path().canonicalize().unwrap();
+		// `canonicalize` gives `\\?\C:\...` on Windows, which no command prints back.
+		let root = remix_model::safe::resolve(tmp.path());
 		std::fs::create_dir_all(root.join("home")).unwrap();
 		std::fs::create_dir_all(root.join("work")).unwrap();
 		let iso = root.join("discs").join("afterglow-test.iso");
@@ -96,9 +97,23 @@ impl World {
 
 	/// Replaces this world's paths in a document with placeholders so goldens do not move.
 	pub fn normalise(&self, value: &Value) -> Value {
-		let text = serde_json::to_string(value).unwrap();
-		let text = text.replace(self.root.to_str().unwrap(), "<ROOT>");
-		serde_json::from_str(&text).unwrap()
+		fn walk(value: &mut Value, root: &str) {
+			match value {
+				Value::String(text) if text.contains(root) => {
+					// Windows paths use backslashes; the goldens use slashes.
+					*text = text.replace(root, "<ROOT>");
+					if cfg!(windows) {
+						*text = text.replace('\\', "/");
+					}
+				}
+				Value::Array(items) => items.iter_mut().for_each(|item| walk(item, root)),
+				Value::Object(map) => map.values_mut().for_each(|item| walk(item, root)),
+				_ => {}
+			}
+		}
+		let mut value = value.clone();
+		walk(&mut value, self.root.to_str().unwrap());
+		value
 	}
 }
 

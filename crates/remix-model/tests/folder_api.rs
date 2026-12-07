@@ -127,10 +127,17 @@ fn a_recent_stage_is_kept_and_an_old_one_is_removed() {
 	fs::create_dir(&recent).unwrap();
 	fs::create_dir(&old).unwrap();
 	let two_days = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 24 * 60 * 60);
-	fs::File::open(&old)
-		.unwrap()
-		.set_modified(two_days)
-		.unwrap();
+	// A folder opens for writing on Windows only with backup semantics.
+	let mut options = fs::OpenOptions::new();
+	options.write(true);
+	#[cfg(windows)]
+	{
+		use std::os::windows::fs::OpenOptionsExt;
+		options.custom_flags(0x0200_0000);
+	}
+	#[cfg(not(windows))]
+	options.read(true);
+	options.open(&old).unwrap().set_modified(two_days).unwrap();
 	recover(&folder).unwrap();
 	assert!(recent.exists());
 	assert!(!old.exists());

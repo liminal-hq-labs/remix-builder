@@ -53,7 +53,7 @@ pub fn resolve(path: &Path) -> PathBuf {
 	let mut tail = Vec::new();
 	loop {
 		if let Ok(real) = existing.canonicalize() {
-			let mut result = real;
+			let mut result = without_verbatim(real);
 			for part in tail.iter().rev() {
 				result.push(part);
 			}
@@ -69,6 +69,15 @@ pub fn resolve(path: &Path) -> PathBuf {
 			}
 			_ => return normal,
 		}
+	}
+}
+
+/// `\\?\C:\dir` as `C:\dir`: Windows' canonical form is the verbatim one, which no one wants to read.
+fn without_verbatim(path: PathBuf) -> PathBuf {
+	let text = path.to_string_lossy();
+	match text.strip_prefix(r"\\?\") {
+		Some(rest) if rest.as_bytes().get(1) == Some(&b':') => PathBuf::from(rest),
+		_ => path,
 	}
 }
 
@@ -389,6 +398,18 @@ mod tests {
 		let s = setup();
 		let sneaky = s.root.join("mine").join("..").join("home");
 		assert!(reason(&sneaky, &s.context).contains("home folder"));
+	}
+
+	#[test]
+	fn a_verbatim_drive_path_is_shown_plainly_and_other_paths_are_left_alone() {
+		assert_eq!(
+			without_verbatim(PathBuf::from(r"\\?\C:\Users\me")),
+			PathBuf::from(r"C:\Users\me")
+		);
+		let share = PathBuf::from(r"\\?\UNC\host\share");
+		assert_eq!(without_verbatim(share.clone()), share);
+		let plain = PathBuf::from("/a/b");
+		assert_eq!(without_verbatim(plain.clone()), plain);
 	}
 
 	#[test]
