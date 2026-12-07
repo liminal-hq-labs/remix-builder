@@ -49,7 +49,8 @@ pub struct BaseSpec {
 /// What `init` needs besides the pattern and the base.
 #[derive(Clone, Debug, Default)]
 pub struct InitOptions {
-	/// `[remix] title`; the folder's name when empty.
+	/// `[remix] title`; when empty, the pattern's own `remix.title`, and when it has none, the
+	/// folder's name.
 	pub title: String,
 	/// The command that made the folder, as the first journal entry (none writes no entry).
 	pub argv: Option<Vec<String>>,
@@ -286,7 +287,7 @@ impl RemixFolder {
 		})
 	}
 
-	/// Makes a remix folder from `pattern` on `base`, with the title the folder's name.
+	/// Makes a remix folder from `pattern` on `base`, with the title the pattern's, or the folder's name when it has none.
 	pub fn init(
 		dir: &Path,
 		pattern: &Pattern,
@@ -374,14 +375,26 @@ impl RemixFolder {
 				Value::from(sum.as_str()),
 			);
 		}
-		let title = if options.title.is_empty() {
-			root.file_name()
+		// `--title` wins, then the title the pattern sets, then the folder's name.
+		let pattern_title = doc
+			.get("remix")
+			.and_then(|remix| remix.get("title"))
+			.and_then(|title| title.as_str())
+			.is_some_and(|title| !title.is_empty());
+		if !options.title.is_empty() {
+			tomledit::set(
+				&mut doc,
+				&order,
+				"remix.title",
+				Value::from(options.title.clone()),
+			);
+		} else if !pattern_title {
+			let title = root
+				.file_name()
 				.map(|name| name.to_string_lossy().to_string())
-				.unwrap_or_else(|| "My remix".to_string())
-		} else {
-			options.title.clone()
-		};
-		tomledit::set(&mut doc, &order, "remix.title", Value::from(title));
+				.unwrap_or_else(|| "My remix".to_string());
+			tomledit::set(&mut doc, &order, "remix.title", Value::from(title));
+		}
 		tomledit::set(
 			&mut doc,
 			&order,
@@ -1444,6 +1457,41 @@ mod tests {
 		assert!(!folder.schema_drift(&Schema::embedded()));
 		let reopened = RemixFolder::open(folder.root()).unwrap();
 		assert_eq!(reopened.base(), folder.base());
+	}
+
+	fn titled(env: &Env, pattern_title: Option<&str>, title: &str, folder: &str) -> String {
+		let remix = pattern_title
+			.map(|t| format!("title = \"{t}\"\n"))
+			.unwrap_or_default();
+		let pattern = Pattern::parse(&format!(
+			"[pattern]\nid = \"t\"\ntitle = \"T\"\nsummary = \"s\"\n\n[remix]\n{remix}distribution = \"public\"\n"
+		))
+		.unwrap();
+		let made = RemixFolder::init_with(
+			&env.root.join(folder),
+			&pattern,
+			base(env),
+			&Schema::embedded(),
+			&env.ctx,
+			InitOptions {
+				title: title.to_string(),
+				argv: None,
+			},
+		)
+		.unwrap();
+		made.recipe_text().to_string()
+	}
+
+	#[test]
+	fn init_title_is_the_option_then_the_pattern_then_the_folder() {
+		let env = env();
+		let given = titled(&env, Some("From pattern"), "Given", "a");
+		assert!(given.contains("title = \"Given\""), "{given}");
+		let pattern = titled(&env, Some("From pattern"), "", "b");
+		assert!(pattern.contains("title = \"From pattern\""), "{pattern}");
+		assert!(!pattern.contains("title = \"b\""), "{pattern}");
+		let folder = titled(&env, None, "", "c");
+		assert!(folder.contains("title = \"c\""), "{folder}");
 	}
 
 	#[test]

@@ -74,7 +74,7 @@ pub enum Command {
 		/// The base kit made from that disc
 		#[arg(long, value_name = "KIT")]
 		kit: Option<PathBuf>,
-		/// The remix's title (default: the folder's name)
+		/// The remix's title (default: the pattern's title, else the folder's name)
 		#[arg(long, value_name = "T")]
 		title: Option<String>,
 	},
