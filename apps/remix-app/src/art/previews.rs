@@ -29,9 +29,13 @@ pub const CARD_SHOWN: (u32, u32) = (165, 124);
 /// Lintel, while three kept pictures stay under a megabyte (the full 1024 by 768 mock is 3 MB each).
 pub const CARD_PICTURE: (u32, u32) = (CARD_SHOWN.0 * 2, CARD_SHOWN.1 * 2);
 
-/// The neutral picture a card shows while its own is drawn, and when it cannot be.
+/// The neutral picture a card shows while its own is drawn, and when it cannot be. Made once: the renderer keeps what it
+/// prepares from a picture by the address of its pixels, so a new picture every view would be prepared again every frame.
 pub fn placeholder() -> Picture {
-	Picture::solid(CARD_SHOWN.0, CARD_SHOWN.1, [58, 58, 66])
+	static NEUTRAL: OnceLock<Picture> = OnceLock::new();
+	NEUTRAL
+		.get_or_init(|| Picture::solid(CARD_SHOWN.0, CARD_SHOWN.1, [58, 58, 66]))
+		.clone()
 }
 
 /// The scheme a pattern sets, or the base's default.
