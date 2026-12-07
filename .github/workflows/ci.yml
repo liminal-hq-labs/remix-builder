@@ -281,6 +281,45 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # The Rust engine against the Python one (docs/briefs/rust-engine, "Differential testing"): the harness runs both on the same
+  # inputs and compares exit codes, output and files, and the test kit's fakes are driven next to the Python ones they port. The
+  # image has `python3` 3.12 or later, pytest (the kit reads `vm_support.py`) and every tool, so nothing may skip here.
+  engine-parity:
+    name: Engine parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      REMIX_ENGINE_ORACLE: ${{ github.workspace }}/engine/src
+      REMIX_REQUIRE_ORACLE: '1'
+      REMIX_REQUIRE_TOOLS: '1'
+    container:
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check the image's tools
+        run: |
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          python3 --version
+          python3 -c "import pytest"
+          git --version
+
+      - name: Cache Rust build output
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: remix-builder
+
+      - name: Run the differential harness
+        run: cargo test --locked -p remix-engine --test differential -- --nocapture
+
+      - name: Run the test kit against the Python helpers
+        run: cargo test --locked -p remix-engine-testkit --test parity
+
   # The CLI bundle Quill fetches (packaging/cli): built, unpacked in a clean folder and run, then built a second time to compare
   # SHA-256. Nothing is published or released; the tarball is a seven-day artefact.
   bundle:
@@ -512,6 +551,7 @@ jobs:
       - engine-lint
       - engine-tests
       - engine-package
+      - engine-parity
       - bundle
       - clippy-hosts
       - test-hosts
