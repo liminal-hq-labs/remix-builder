@@ -42,7 +42,7 @@ The builder never builds Quill and never makes the state.
 
 Quill pins this repository by tag and commit in `site/try-reactos/remix-builder.pin`, two lines in the way `qagrr/reactos-liminal.pin` is today: the first non-comment line the tag, the second the full 40-digit commit. The base disc is pinned by SHA-256 in the remix folder's `remix.toml`, `[base] iso_sha256`, and recorded again in the lock and in `build-manifest.json` (`pinned.base.iso_sha256`). Moving either is a Quill pull request.
 
-The base is the fork's disc, `kind = "afterglow-fork"`. Until the fork has a release it is the local fork disc named in `docs/briefs/engine/FORK-DISC.md`; a public build needs a released disc and a `fork_commit` in its kit (`remix.distribution = "public"`).
+The base is the fork's disc, `kind = "afterglow-fork"`. Until the fork has a release it is the local fork disc named in `docs/briefs/engine/FORK-DISC.md`; a public build needs a released disc and a `fork_commit` in its kit (`remix.distribution = "public"`). The kit base moves to the fork's CI disc `afterglow-2db526c.iso` (fork PR #126), which adds the add-on switch ([trim.md](trim.md), "The add-on rule"): `quill-tryme` resolves and builds its remix disc against that kit with the same trim (the `compact` groups, WineVDM kept) and now also writes `OfferAddons` = 0 because `compact` leaves Gecko off, which changes nothing in the unattended install and adds one registry value. The full `v86` image has not been rebuilt on that disc, so the measurements below are still those of `afterglow-19688d0.iso`.
 
 ## Input: the remix folder
 
