@@ -1,0 +1,376 @@
+# Survey which builds of the engine's external tools run on GitHub's hosted Linux, Windows and macOS runners (WP-RMX-R0). A spike: it
+# installs candidate tools from several sources, runs the engine's own tool command lines through scripts/tool-survey.sh and uploads each
+# run's report. It is not part of ci.yml, is never required, and runs nothing but the survey.
+#
+# Run it by hand (workflow_dispatch) on the branch or on main; it is the only trigger. While it was being written it also ran on a pull
+# request that changed its own files, so the first runs could be dispatched without the file being on the default branch.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+name: Tool survey
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tool-survey-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The reference: the CI image's own tools, which every other host is compared with.
+  linux:
+    name: Linux (CI image)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/liminal-hq-labs/remix-builder-ci@sha256:e3d5f4eced4bff4e3d676f7885fad883fb7db3d5a383ec36d26f0c988cdf871f
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Build cdrtools 3.02a09 from source
+        continue-on-error: true
+        run: bash scripts/tool-survey.sh build-cdrtools "$RUNNER_TEMP/cdrtools"
+
+      - name: Build zstd 1.5.7 from source, the version the Windows and macOS builds are
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/zstd-src"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/zstd.tar.gz" https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
+          sha256sum "$RUNNER_TEMP/zstd.tar.gz" | tee zstd-source.txt
+          tar -xzf "$RUNNER_TEMP/zstd.tar.gz" -C "$RUNNER_TEMP/zstd-src"
+          make -s -C "$RUNNER_TEMP/zstd-src/zstd-1.5.7/programs" zstd
+          mkdir -p "$RUNNER_TEMP/zstd-bin"
+          cp "$RUNNER_TEMP/zstd-src/zstd-1.5.7/programs/zstd" "$RUNNER_TEMP/zstd-bin/"
+
+      - name: Survey
+        env:
+          SURVEY_SOURCE: Ubuntu 24.04 packages in the CI image
+        run: |
+          if [ -x "$RUNNER_TEMP/cdrtools/bin/mkisofs" ]; then export SURVEY_CDRTOOLS="$RUNNER_TEMP/cdrtools/bin/mkisofs"; fi
+          bash scripts/tool-survey.sh linux survey-out/linux
+          SURVEY_SOURCE="zstd 1.5.7 built from source" SURVEY_ONLY="inventory zstd" PATH="$RUNNER_TEMP/zstd-bin:$PATH" \
+            bash scripts/tool-survey.sh linux survey-out/linux-zstd157
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: survey-linux
+          path: |
+            survey-out
+            zstd-source.txt
+          retention-days: 14
+
+  windows-msys2:
+    name: Windows (MSYS2)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Find the runner's own Python (the MinGW one has no AF_UNIX sockets)
+        shell: pwsh
+        run: '"SURVEY_PY=$((Get-Command python).Source)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV'
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
+        with:
+          msystem: UCRT64
+          update: true
+          path-type: inherit
+          install: gcc make bzip2 tar curl unzip
+
+      - name: Install the candidates, one package at a time
+        shell: msys2 {0}
+        run: |
+          mkdir -p survey-out
+          for term in xorriso libisoburn cdrtools cdrkit genisoimage mtools cabextract gcab zstd qemu; do pacman -Ss "$term" || true; done | grep -E '^[a-z]' >survey-out/pacman-search.txt || true
+          for pkg in xorriso libisoburn mtools cabextract gcab zstd cdrtools cdrkit genisoimage libgcab qemu; do
+            for name in "$pkg" "mingw-w64-ucrt-x86_64-$pkg"; do
+              if pacman -S --noconfirm --needed "$name" >>survey-out/pacman-install.log 2>&1; then echo "installed $name"; else echo "not installed: $name"; fi
+            done
+          done
+          pacman -Q >survey-out/pacman-installed.txt
+          sha256sum /var/cache/pacman/pkg/* >survey-out/pacman-package-sha256.txt || true
+
+      - name: Build cdrtools 3.02a09 from source (MSYS)
+        continue-on-error: true
+        shell: msys2 {0}
+        run: |
+          MSYSTEM=MSYS PATH="/usr/bin:$PATH" bash scripts/tool-survey.sh build-cdrtools /tmp/cdrtools-msys || { mkdir -p survey-out; cp /tmp/cdrtools-msys/build.log survey-out/cdrtools-msys-build.log; exit 1; }
+          cp /tmp/cdrtools-msys/source.txt survey-out/cdrtools-source.txt
+
+      - name: Download the upstream zstd build
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-v1.5.7-win64.zip'
+          New-Item -ItemType Directory -Force survey-out | Out-Null
+          Invoke-WebRequest $url -OutFile zstd-win64.zip
+          "$url`n$((Get-FileHash zstd-win64.zip -Algorithm SHA256).Hash)" | Out-File survey-out/zstd-upstream-source.txt
+          Expand-Archive zstd-win64.zip -DestinationPath zstd-upstream
+
+      - name: Survey, MSYS2 UCRT64 packages first
+        shell: msys2 {0}
+        run: |
+          if [ -x /tmp/cdrtools-msys/bin/mkisofs.exe ]; then export SURVEY_CDRTOOLS=/tmp/cdrtools-msys/bin/mkisofs.exe; fi
+          SURVEY_SOURCE="MSYS2 UCRT64 first on PATH" PATH="/ucrt64/bin:/usr/bin:$PATH" bash scripts/tool-survey.sh windows survey-out/ucrt64-first
+
+      - name: Survey, MSYS2 MSYS packages first
+        if: always()
+        shell: msys2 {0}
+        run: |
+          SURVEY_SOURCE="MSYS2 MSYS first on PATH" PATH="/usr/bin:/ucrt64/bin:$PATH" bash scripts/tool-survey.sh windows survey-out/msys-first
+
+      - name: Survey, the upstream zstd
+        if: always()
+        shell: msys2 {0}
+        run: |
+          SURVEY_SOURCE="zstd 1.5.7 upstream win64 zip" SURVEY_ONLY="inventory zstd" PATH="$(cygpath -u "$PWD")/zstd-upstream/zstd-v1.5.7-win64:$PATH" \
+            bash scripts/tool-survey.sh windows survey-out/zstd-upstream
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: survey-windows-msys2
+          path: survey-out
+          retention-days: 14
+
+  windows-cygwin:
+    name: Windows (Cygwin)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Find the runner's own Python (the MinGW one has no AF_UNIX sockets)
+        shell: pwsh
+        run: '"SURVEY_PY=$((Get-Command python).Source)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV'
+
+      - name: Set up Cygwin, the build tools
+        uses: cygwin/cygwin-install-action@5a1b0cd107181fa6bb6bf3f90d500f4fb3132f18 # v7.0.0
+        with:
+          packages: make gcc-core bzip2 curl tar zstd
+
+      - name: Add the candidate tools
+        continue-on-error: true
+        uses: cygwin/cygwin-install-action@5a1b0cd107181fa6bb6bf3f90d500f4fb3132f18 # v7.0.0
+        with:
+          packages: genisoimage mkisofs cabextract gcab libgcab1.0_0
+
+      - name: Build cdrtools 3.02a09 from source (Cygwin)
+        continue-on-error: true
+        shell: C:\cygwin\bin\bash.exe --noprofile --norc -eo pipefail -o igncr '{0}'
+        run: |
+          bash scripts/tool-survey.sh build-cdrtools /tmp/cdrtools-cygwin || { mkdir -p survey-out; cp /tmp/cdrtools-cygwin/build.log survey-out/cdrtools-cygwin-build.log; exit 1; }
+          mkdir -p survey-out
+          cp /tmp/cdrtools-cygwin/source.txt survey-out/cdrtools-source.txt
+
+      - name: Survey
+        shell: C:\cygwin\bin\bash.exe --noprofile --norc -eo pipefail -o igncr '{0}'
+        run: |
+          mkdir -p survey-out
+          cygcheck -c >survey-out/cygcheck-installed.txt || true
+          if [ -x /tmp/cdrtools-cygwin/bin/mkisofs.exe ]; then export SURVEY_CDRTOOLS=/tmp/cdrtools-cygwin/bin/mkisofs.exe; fi
+          SURVEY_SOURCE="Cygwin packages" PATH="/usr/bin:$PATH" bash scripts/tool-survey.sh windows survey-out/cygwin
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: survey-windows-cygwin
+          path: survey-out
+          retention-days: 14
+
+  # The owner's question: can the official QEMU installer be fetched instead of bundling QEMU?
+  windows-qemu-installer:
+    name: Windows (QEMU installer ${{ matrix.installer }})
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The newest snapshot on the site, and one from August 2026 (QEMU 11.1.0).
+        installer: [latest, '20260811']
+    env:
+      INSTALLER: ${{ matrix.installer }}
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Fetch the installer and its checksum
+        shell: pwsh
+        run: |
+          $base = 'https://qemu.weilnetz.de/w64'
+          New-Item -ItemType Directory -Force survey-out | Out-Null
+          Invoke-WebRequest "$base/" -OutFile survey-out/listing.html -UseBasicParsing
+          $names = [regex]::Matches((Get-Content survey-out/listing.html -Raw), 'qemu-w64-setup-\d+\.exe') | ForEach-Object { $_.Value } | Sort-Object -Unique
+          $latest = $names[-1]
+          if ($env:INSTALLER -ne 'latest') {
+            $latest = "qemu-w64-setup-$($env:INSTALLER).exe"
+            $base = "$base/$($env:INSTALLER.Substring(0, 4))"
+          }
+          $watch = [Diagnostics.Stopwatch]::StartNew()
+          Invoke-WebRequest "$base/$latest" -OutFile qemu-setup.exe
+          $seconds = $watch.Elapsed.TotalSeconds
+          Invoke-WebRequest "$base/$($latest -replace '\.exe$', '.sha512')" -OutFile qemu-setup.sha512
+          $published = (Get-Content qemu-setup.sha512 -Raw).Trim()
+          $actual = (Get-FileHash qemu-setup.exe -Algorithm SHA512).Hash.ToLower()
+          $signature = Get-AuthenticodeSignature qemu-setup.exe
+          @(
+            "installer: $base/$latest",
+            "bytes: $((Get-Item qemu-setup.exe).Length)",
+            "download seconds: $seconds",
+            "sha256: $((Get-FileHash qemu-setup.exe -Algorithm SHA256).Hash.ToLower())",
+            "sha512: $actual",
+            "published sha512 file: $published",
+            "published sha512 matches: $($published.ToLower().StartsWith($actual))",
+            "authenticode status: $($signature.Status) signer: $($signature.SignerCertificate.Subject)",
+            "installers listed on the page: $($names.Count), newest $latest",
+            "file version: $((Get-Item qemu-setup.exe).VersionInfo.ProductVersion) $((Get-Item qemu-setup.exe).VersionInfo.FileDescription)"
+          ) | Out-File survey-out/installer.txt
+          [Environment]::GetEnvironmentVariable('Path', 'Machine') | Out-File survey-out/path-before.txt
+
+      - name: Install silently to a chosen folder
+        shell: pwsh
+        run: |
+          $watch = [Diagnostics.Stopwatch]::StartNew()
+          $process = Start-Process -FilePath .\qemu-setup.exe -ArgumentList '/S', '/D=C:\qemu-official' -Wait -PassThru
+          "silent install /S /D=C:\qemu-official: exit $($process.ExitCode) in $($watch.Elapsed.TotalSeconds) seconds" | Out-File survey-out/install.txt
+          $files = Get-ChildItem C:\qemu-official -Recurse -File
+          "installed: $($files.Count) files, $(($files | Measure-Object Length -Sum).Sum) bytes" | Out-File -Append survey-out/install.txt
+          Get-ChildItem C:\qemu-official | Select-Object Name, Length | Out-File -Append survey-out/install.txt
+          "--- qemu executables" | Out-File -Append survey-out/install.txt
+          Get-ChildItem C:\qemu-official -Filter 'qemu*.exe' | Select-Object Name, Length | Out-File -Append survey-out/install.txt
+          "--- licence and notice files" | Out-File -Append survey-out/install.txt
+          $files | Where-Object { $_.Name -match 'COPYING|LICEN|README|NOTICE|\.txt$|\.html$' } | ForEach-Object { $_.FullName.Substring(15) } | Out-File -Append survey-out/install.txt
+          "--- registry (uninstall keys, install keys)" | Out-File -Append survey-out/install.txt
+          $keys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
+          Get-ChildItem $keys -ErrorAction SilentlyContinue | Get-ItemProperty | Where-Object { $_.DisplayName -like '*QEMU*' } | Format-List * | Out-File -Append survey-out/install.txt
+          foreach ($key in 'HKLM:\SOFTWARE\QEMU', 'HKLM:\SOFTWARE\WOW6432Node\QEMU', 'HKCU:\SOFTWARE\QEMU') { if (Test-Path $key) { "$key" | Out-File -Append survey-out/install.txt; Get-ItemProperty $key | Format-List * | Out-File -Append survey-out/install.txt } }
+          "--- machine PATH changed: $((Get-Content survey-out/path-before.txt -Raw).Trim() -ne [Environment]::GetEnvironmentVariable('Path', 'Machine'))" | Out-File -Append survey-out/install.txt
+          "--- shortcuts" | Out-File -Append survey-out/install.txt
+          Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter '*QEMU*' -ErrorAction SilentlyContinue | Select-Object FullName | Out-File -Append survey-out/install.txt
+
+      - name: Find the runner's own Python
+        shell: pwsh
+        run: '"SURVEY_PY=$((Get-Command python).Source)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV'
+
+      - name: Run the installed QEMU directly, with a time limit
+        shell: pwsh
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          foreach ($exe in 'qemu-img', 'qemu-system-i386', 'qemu-system-x86_64') {
+            foreach ($arguments in @('--version'), @('-accel', 'help')) {
+              $process = Start-Process -FilePath "C:\qemu-official\$exe.exe" -ArgumentList $arguments -WorkingDirectory C:\qemu-official -PassThru -NoNewWindow -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+              $finished = $process.WaitForExit(20000)
+              if (-not $finished) { Stop-Process -Id $process.Id -Force }
+              "$exe $arguments : finished=$finished exit=$($process.ExitCode)" | Out-File -Append survey-out/direct.txt
+              (Get-Content out.txt, err.txt -TotalCount 3) | Out-File -Append survey-out/direct.txt
+            }
+          }
+
+      - name: Survey the installed QEMU
+        timeout-minutes: 12
+        run: |
+          SURVEY_SOURCE="Stefan Weil installer, /S /D=C:\\qemu-official" SURVEY_ONLY="inventory qemu" PATH="/c/qemu-official:$PATH" \
+            bash scripts/tool-survey.sh windows survey-out/qemu-installer
+
+      - name: Install again without a folder, then uninstall
+        shell: pwsh
+        run: |
+          Start-Process -FilePath .\qemu-setup.exe -ArgumentList '/S' -Wait
+          "--- second silent install with no /D" | Out-File -Append survey-out/install.txt
+          foreach ($folder in 'C:\qemu-official', "$env:ProgramFiles\qemu", "${env:ProgramFiles(x86)}\qemu") { "$folder exists: $(Test-Path $folder)" | Out-File -Append survey-out/install.txt }
+          $entry = Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue | Get-ItemProperty | Where-Object { $_.DisplayName -like '*QEMU*' } | Select-Object -First 1
+          "uninstall string: $($entry.UninstallString)" | Out-File -Append survey-out/install.txt
+          "install location: $($entry.InstallLocation)" | Out-File -Append survey-out/install.txt
+          if ($entry.UninstallString) {
+            $exe = $entry.UninstallString.Trim('"')
+            $process = Start-Process -FilePath $exe -ArgumentList '/S' -Wait -PassThru
+            "uninstall /S: exit $($process.ExitCode)" | Out-File -Append survey-out/install.txt
+          }
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: survey-windows-qemu-installer-${{ matrix.installer }}
+          path: survey-out
+          retention-days: 14
+
+  macos:
+    name: macOS (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: arm64, os: macos-latest }
+          - { name: Intel, os: macos-15-intel }
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install the candidates with Homebrew, one formula at a time
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: |
+          mkdir -p survey-out
+          for formula in xorriso cdrtools cabextract mtools gcab zstd qemu; do
+            if brew install "$formula" >>survey-out/brew-install.log 2>&1; then echo "installed $formula"; else echo "not installed: $formula"; fi
+          done
+          brew list --versions >survey-out/brew-installed.txt
+          brew info --json=v2 xorriso cdrtools cabextract mtools gcab zstd qemu >survey-out/brew-info.json || true
+          for formula in xorriso cdrtools cabextract mtools gcab zstd qemu; do
+            cached="$(brew --cache --formula "$formula" 2>/dev/null)" && [ -f "$cached" ] && shasum -a 256 "$cached" >>survey-out/brew-bottle-sha256.txt
+          done
+          true
+
+      - name: Survey
+        env:
+          SURVEY_SOURCE: Homebrew bottles
+          SURVEY_HOST: macos-${{ matrix.name }}
+        run: |
+          bash scripts/tool-survey.sh "$SURVEY_HOST" survey-out/macos
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: survey-macos-${{ matrix.name }}
+          path: survey-out
+          retention-days: 14
