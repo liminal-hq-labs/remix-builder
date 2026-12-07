@@ -7,7 +7,7 @@
 set -euo pipefail
 
 # Usage: build-with-remix.sh --quill DIR --remix DIR --iso ISO --out DIST [--programs DIR] [--win16 DIR] [--ghostwriter FILE] [--afterglow-svg FILE]
-#                            [--kit KIT.tar] [--work DIR] [--events FILE] [--shots DIR] [--keep-image] [--allow-stale-quill] [--wallpaper-dither ordered|random|none]
+#                            [--kit KIT.tar] [--work DIR] [--events FILE] [--shots DIR] [--keep-image] [--allow-stale-quill]
 #   --quill DIR         a Quill checkout, used read-only (the vendored host-link helpers, the demo documents, the icon and wallpaper tools)
 #   --remix DIR         a remix folder made from the pattern (`remix init --pattern quill-tryme DIR --base-iso ISO`); its files/, wallpapers/ are filled here
 #   --programs DIR      holds QUILL32.EXE, QUILLPIC.DLL and QUILLPDF.DLL (default QUILL/win9x/dist; win9x/build.sh makes them)
@@ -15,8 +15,7 @@ set -euo pipefail
 #   --ghostwriter FILE  AGQUILL.SCR, built from afterglow-savers; its SHA-256 must be the one in the Quill checkout's qagrr/qagrr.toml
 #   --afterglow-svg FILE  the Afterglow dusk-dark-smooth wallpaper's SVG master the wallpaper is made from
 #   --allow-stale-quill accept programs older than the last commit that touched the sources
-#   --wallpaper-dither  ordered (default; the wallpaper's copies in the saved state compress, scripts/quill-wallpaper.py), random (Quill's own
-#                       `quillify.py --dither 1`, about 1 MB more state) or none (bands)
+#                       The wallpaper is Quill's own: `quillify.py --dither 1`, as Quill's prepare-afterglow.sh makes it. There is no dither option.
 # The rest is build-v86.sh's. Needs python3 with Pillow and numpy, rsvg-convert and ImageMagick 7 (the wallpaper and icon tools' own needs).
 # The Quill checkout is never written to: the tools run from it, their outputs go to the remix folder.
 
@@ -37,7 +36,6 @@ win16=
 ghostwriter=
 svg=
 allow_stale=0
-dither=ordered
 pass=()
 while [ $# -gt 0 ]; do
 	case $1 in
@@ -48,11 +46,6 @@ while [ $# -gt 0 ]; do
 	--keep-image)
 		pass+=("$1")
 		shift
-		;;
-	--wallpaper-dither)
-		[ $# -ge 2 ] || die "$1 needs a value"
-		dither=$2
-		shift 2
 		;;
 	--quill | --remix | --iso | --out | --programs | --win16 | --ghostwriter | --afterglow-svg | --kit | --work | --events | --shots | --extra)
 		[ $# -ge 2 ] || die "$1 needs a value"
@@ -112,6 +105,6 @@ cp "$try/demo/QUILL.HLP" "$files/QUILL.HLP"
 cp "$ghostwriter" "$remix/files/system32/AGQUILL.SCR"
 python3 -I "$try/guest/make_desk_icon.py" "$files/QUILLDESK.ICO"
 python3 -I "$try/guest/make_desk_icon.py" --win31 "$files/QUILL31DESK.ICO"
-python3 -I "$here/quill-wallpaper.py" --quill "$quill" "$svg" "$remix/wallpapers/quill-afterglow.bmp" --dither "$dither"
+python3 -I "$try/guest/quillify.py" "$svg" "$remix/wallpapers/quill-afterglow.bmp" --dither 1
 
 exec bash "$here/build-v86.sh" --remix "$remix" --iso "$iso" --out "$out" "${pass[@]}"
