@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! A command that can be cancelled asks [`Signals::install`] for a flag and checks it between steps, so
-//! it can stop what it started and exit 130. Windows has no graceful stop: `remix` ends the process tree
-//! there, so the flag never changes.
+//! it can stop what it started and exit 130. On Windows the flag is set by a console control event (CTRL_C or CTRL_BREAK, through the
+//! `ctrlc` crate), which `remix` sends to the engine's process group; a process that does not stop is ended with `taskkill /T /F`.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -22,12 +22,19 @@ impl Signals {
 		Self::default()
 	}
 
-	/// Sets the flag when the process gets SIGINT or SIGTERM (Unix); elsewhere does nothing.
+	/// Sets the flag when the process gets SIGINT or SIGTERM (Unix) or a console CTRL_C or CTRL_BREAK event (Windows).
 	pub fn install(&self) {
 		#[cfg(unix)]
 		for signal in [signal_hook::consts::SIGINT, signal_hook::consts::SIGTERM] {
 			// A failure leaves the default behaviour, which ends the process: still safe.
 			let _ = signal_hook::flag::register(signal, Arc::clone(&self.flag));
+		}
+		// Windows: the console's CTRL_C and CTRL_BREAK events. `remix` sends CTRL_BREAK to the engine's process group for a graceful
+		// stop, and `taskkill /T /F` is its fallback after the grace period.
+		#[cfg(windows)]
+		{
+			let flag = Arc::clone(&self.flag);
+			let _ = ctrlc::set_handler(move || flag.store(true, Ordering::Relaxed));
 		}
 	}
 
