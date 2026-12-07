@@ -1,0 +1,8 @@
+# actionlint 1.7.7 predates the `macos-15-intel` label; GitHub hosts it, so it is declared here and not a self-hosted runner.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+self-hosted-runner:
+  labels:
+    - macos-15-intel

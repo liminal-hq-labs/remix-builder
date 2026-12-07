@@ -17,8 +17,8 @@ spec.loader.exec_module(ci_gate)
 
 WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 
-# Jobs that report without gating. None yet: every job gates.
-NOT_GATING = set()
+# Jobs that report without gating: the other hosts, until each has been green on real runners.
+NOT_GATING = {"clippy-hosts", "test-hosts", "engine-tests-macos", "build-hosts"}
 
 
 class Gate(unittest.TestCase):
