@@ -247,7 +247,7 @@ fn mask_json(value: &mut Value, steps: &[Step], to: Option<&Value>) {
 		(Step::Where(key, wanted), Value::Array(items)) => {
 			let matches = |item: &Value| {
 				item.get(key).is_some_and(|found| {
-					found.as_str() == Some(wanted.as_str()) || found.to_string() == *wanted
+					found.as_str() == Some(wanted.as_str()) || &found.to_string() == wanted
 				})
 			};
 			if rest.is_empty() && to.is_none() {
