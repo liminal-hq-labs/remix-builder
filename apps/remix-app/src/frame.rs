@@ -12,6 +12,7 @@ use lintel_core::app::App;
 use lintel_core::element::Element;
 use lintel_core::layout::{Align, Dim, Padding, Space, column, row};
 use lintel_core::reference::{Label, LabelTone};
+use lintel_core::region::{Landmark, Region};
 use lintel_i18n::UiText;
 use lintel_widgets::button::Button;
 use lintel_widgets::menu_model::{
@@ -264,6 +265,7 @@ impl RemixBuilder {
 		.width(Dim::Px(width))
 		.shrink(0.0)
 		.align(Align::Stretch)
+		.region(Region::new("sidebar", ui(msg::REGION_SIDEBAR)).landmark(Landmark::Navigation))
 	}
 
 	fn notice_bar(&self) -> Option<Element<Msg>> {
@@ -312,9 +314,17 @@ impl RemixBuilder {
 			content.push(bar);
 		}
 		content.push(self.screen_view());
-		let page = scroll_view(self.screen_title(), column(content).align(Align::Stretch))
+		// The scroll view has a node of its own, so the landmark goes on a column around it.
+		let page =
+			column([
+				scroll_view(self.screen_title(), column(content).align(Align::Stretch))
+					.grow(1.0)
+					.min_width(Dim::Px(0.0)),
+			])
 			.grow(1.0)
-			.min_width(Dim::Px(0.0));
+			.align(Align::Stretch)
+			.min_width(Dim::Px(0.0))
+			.region(Region::new("content", ui(msg::REGION_CONTENT)).landmark(Landmark::Main));
 		top.push(
 			row([self.nav(), page])
 				.grow(1.0)
@@ -328,9 +338,12 @@ impl RemixBuilder {
 				.tone(LabelTone::Muted),
 		);
 		top.push(
-			Element::from(status)
-				.height(Dim::Px(STATUS_HEIGHT))
-				.shrink(0.0),
+			column([Element::from(status).height(Dim::Px(STATUS_HEIGHT))])
+				.shrink(0.0)
+				.align(Align::Stretch)
+				.region(
+					Region::new("status", ui(msg::REGION_STATUS)).landmark(Landmark::ContentInfo),
+				),
 		);
 		menus.host(column(top).align(Align::Stretch))
 	}

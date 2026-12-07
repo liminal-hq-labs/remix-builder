@@ -40,7 +40,7 @@ pub enum Action {
 	Log,
 	/// Filter the log.
 	Find,
-	/// The next region.
+	/// The next region (`F6`, the toolkit's).
 	NextRegion,
 	/// The previous region.
 	PreviousRegion,
@@ -61,8 +61,6 @@ pub enum How {
 	Window,
 	/// The toolkit handles it: the menu host, or a dialog.
 	Toolkit,
-	/// Not built: it needs a toolkit feature that is not there yet (`docs/briefs/rust/WP-RMX-12-DECISION-ROWS.md`).
-	Pending,
 }
 
 /// One row of the map.
@@ -166,13 +164,13 @@ pub fn table() -> Vec<Entry> {
 			Action::NextRegion,
 			Some(Shortcut::function(6)),
 			msg::KEYS_NEXT_REGION,
-			How::Pending,
+			How::Toolkit,
 		),
 		entry(
 			Action::PreviousRegion,
 			Some(Shortcut::function(6).with_shift()),
 			msg::KEYS_PREV_REGION,
-			How::Pending,
+			How::Toolkit,
 		),
 		entry(
 			Action::Menu,
@@ -243,16 +241,12 @@ pub fn label(entry: &Entry) -> String {
 	}
 }
 
-/// The shortcuts window's lines: each key and what it does, with `Ctrl+1` to `Ctrl+9` as one line and the keys that
-/// are not built left out.
+/// The shortcuts window's lines: each key and what it does, with `Ctrl+1` to `Ctrl+9` as one line.
 pub fn help() -> Vec<String> {
 	let rows = table();
 	let mut lines = Vec::new();
 	let mut shown_range = false;
 	for row in &rows {
-		if row.how == How::Pending {
-			continue;
-		}
 		let keys = match row.action {
 			Action::Go(_) => {
 				if shown_range {

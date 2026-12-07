@@ -14,7 +14,7 @@
 "keys.cancel" = "Cancel the build (asks first)"
 "keys.log" = "Go to the log"
 "keys.find" = "Filter the log"
-"keys.next_region" = "Next region: sidebar, content, status bar"
+"keys.next_region" = "Next region: sidebar, content"
 "keys.prev_region" = "Previous region"
 "keys.menu" = "Open the menu bar"
 "keys.alt" = "Alt"

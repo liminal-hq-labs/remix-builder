@@ -64,7 +64,7 @@ fn the_map_has_one_row_per_key_and_no_key_twice() {
 				"{:?} is the app's to handle but sends no message",
 				row.action
 			),
-			How::Toolkit | How::Pending => {
+			How::Toolkit => {
 				assert!(keys::message(row.action).is_none(), "{:?}", row.action);
 			}
 		}
@@ -139,11 +139,6 @@ fn every_key_in_the_map_reaches_its_target() {
 					keys::label(&row)
 				);
 			}
-			How::Pending => assert!(
-				after.is_empty(),
-				"{} is not built but the app heard {after:?}",
-				keys::label(&row)
-			),
 			How::Toolkit => {}
 		}
 	}
@@ -482,4 +477,67 @@ fn esc_closes_every_dialog_without_saying_yes() {
 		ui.press(Key::Escape);
 		assert_eq!(heard.lock().unwrap().len(), 1, "{name}");
 	}
+}
+
+/// The accessibility tree's focused line, trimmed: role, name and what follows.
+fn focused_line<A: lintel_core::app::App>(ui: &mut lintel_test::Harness<A>) -> String {
+	ui.a11y_text()
+		.lines()
+		.find(|line| line.contains(" focused"))
+		.unwrap_or("")
+		.trim()
+		.to_string()
+}
+
+#[test]
+fn f6_cycles_the_sidebar_and_the_content_and_the_regions_are_landmarks() {
+	let _turn = locale_turn();
+	let fixture =
+		fixture_named("f6_cycles_the_sidebar_and_the_content_and_the_regions_are_landmarks");
+	let folder = make_remix(&fixture, "quill-style", "Sunset");
+	let mut ui = shown(
+		app(Some(&folder), Screen::Appearance),
+		ThemeId::Afterglow,
+		"en-CA",
+	);
+	// The tree names the three parts a screen reader can list and jump between.
+	let tree = ui.a11y_text();
+	for landmark in [
+		"Navigation name=\"Sidebar\"",
+		"Main name=\"Content\"",
+		"ContentInfo name=\"Status bar\"",
+	] {
+		assert!(tree.contains(landmark), "{landmark} in:\n{tree}");
+	}
+	// The shortcuts window lists the keys: they are no longer left out.
+	let help = keys::help().join("\n");
+	assert!(help.contains("F6") && help.contains("Shift+F6"), "{help}");
+
+	// F6 goes to the sidebar, then the content, and wraps. The status bar has nothing to focus, so it is skipped.
+	let region_of = |line: &str| -> &'static str {
+		if line.starts_with("List") || line.contains("Screens") {
+			"sidebar"
+		} else if line.is_empty() {
+			"none"
+		} else {
+			"content"
+		}
+	};
+	let (key, modifiers) = chord(keys::shortcut(Action::NextRegion));
+	let mut forward = Vec::new();
+	for _ in 0..5 {
+		ui.press_with(key.clone(), modifiers);
+		forward.push(region_of(&focused_line(&mut ui)));
+	}
+	assert_eq!(
+		forward,
+		["sidebar", "content", "sidebar", "content", "sidebar"]
+	);
+	let (key, modifiers) = chord(keys::shortcut(Action::PreviousRegion));
+	let mut backward = Vec::new();
+	for _ in 0..3 {
+		ui.press_with(key.clone(), modifiers);
+		backward.push(region_of(&focused_line(&mut ui)));
+	}
+	assert_eq!(backward, ["content", "sidebar", "content"]);
 }
