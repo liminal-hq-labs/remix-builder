@@ -39,7 +39,7 @@ pub fn spec() -> DialogSpec {
 /// The version line.
 pub fn detail() -> UiText {
 	t(msg::ABOUT_DETAIL)
-		.arg("version", env!("CARGO_PKG_VERSION"))
+		.arg("version", crate::version::VERSION)
 		.ui()
 }
 

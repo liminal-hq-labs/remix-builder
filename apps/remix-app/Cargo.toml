@@ -8,7 +8,8 @@ resolver = "3"
 
 [package]
 name = "remix-app"
-version = "0.0.0"
+# Kept equal to the root workspace's version (a test checks); a packaged build overrides it with REMIX_BUILDER_VERSION.
+version = "0.1.0"
 description = "Remix Builder: make your own remix of Afterglow for ReactOS, in a small native app on Lintel"
 edition = "2024"
 license = "Apache-2.0 OR MIT"
