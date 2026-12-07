@@ -81,7 +81,7 @@ tour = "menu"
 profile = "compact"
 
 [registry]
-files = ["reg/quill-errors.reg"]
+files = ["reg/quill-errors.reg", "reg/quill-state-size.reg"]
 
 [wallpapers]
 default = "Quill Afterglow"
