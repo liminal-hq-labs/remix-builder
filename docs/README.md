@@ -10,16 +10,18 @@
 | [cli.md](cli.md) | The `remix` command line: the seam with the engine, every command, the contract |
 | [engine.md](engine.md) | `remix-engine`: how to run it, its commands today, the work folder, the tools, developing it |
 | [iso.md](iso.md) | The disc writer: how the remix disc is written the way the fork's build does, and read back |
+| [trim.md](trim.md) | Trim on the disc: how groups are left off the installed system, the keys, the add-on rule, the audit, what was measured and booted |
 | [v86.md](v86.md) | The `v86` image: `remix-image`, its two machines, COM1, the normal form, the parts and their size |
-| [quill.md](quill.md) | `quill-contract/1`: what Quill runs, what it gets in `out/v86/`, and the measured end-to-end run |
+| [quill.md](quill.md) | `quill-contract/1`: what Quill runs, what it gets in `out/v86/`, the measured end-to-end run, the trim and the state size |
 | [release-kit.md](release-kit.md) | How a fork release would carry the base kit |
 | [events.md](events.md) | The JSON-lines event protocol between the engine, `remix` and the app, and the error codes |
 | [briefs/engine/INTERFACES.md](briefs/engine/INTERFACES.md) | The contract between the engine, `remix`, the app and Quill: commands, events, the kit, the inventory, the lock, the payload manifest, the licence package, the `v86` output |
 | [licences.md](licences.md) | The licence package, the checks that fail a build, the warnings that never do, the licence manager |
 | [app-screens.md](app-screens.md) | The app's behaviour, then every screen and dialog with its strings |
 | [lintel.md](lintel.md) | Lintel's real state, how the app depends on it, and its gaps |
-| [packaging.md](packaging.md) | Hosts, the CLI bundle, the Linux app packages, the Windows descriptor, and the plan's reconciliation with the toolkit plan |
+| [packaging.md](packaging.md) | Hosts, the CLI bundle, the Linux app packages and the AppImage, the Windows descriptor, and the plan's reconciliation with the toolkit plan |
 | [testing.md](testing.md) | The CI gates the plan sets, and where each runs today |
+| [ci-image.md](ci-image.md) | The repository's own CI image: what is in it, how it is published, how to bump and roll back the pin |
 | [work-packages.md](work-packages.md) | WP-RMX-0 to WP-RMX-20: order, waves, status, the first demo and the Quill demo |
 | [briefs/](briefs/RECONCILIATION.md) | Each package's whole brief, engine and Rust, and how the two sides' contracts were reconciled |
 | [decisions.md](decisions.md) | Every `RMX-n` decision and proposal, with defaults and where to swap |

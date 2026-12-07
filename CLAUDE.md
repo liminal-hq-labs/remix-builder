@@ -4,7 +4,7 @@ A summary of [AGENTS.md](AGENTS.md), which is canonical. Keep the two in sync.
 
 ## What this is
 
-Remix Builder is a Liminal HQ Labs experiment: the `remix` command line, a small native app on Lintel and the Python engine `remix-engine` (`engine/`) for making your own remix of Afterglow for ReactOS from the Afterglow Remaster's disc. `rl` (reactos-liminal) is retired: reference code to copy from, never edited. Experimental, so anything may change. Behaviour lives in `SPEC.md`, decisions in `docs/decisions.md` (`RMX-n`), progress in `docs/progress.md`, work packages in `docs/work-packages.md`, briefs in `docs/briefs/` (the engine–Rust contract is `docs/briefs/engine/INTERFACES.md`). The plan's originals are in `~/Documents/Liminal HQ/Remix builder/` and are read-only.
+Remix Builder is a Liminal HQ Labs experiment: the `remix` command line, a small native app on Lintel and the Python engine `remix-engine` (`engine/`) for making your own remix of Afterglow for ReactOS from the Afterglow Remaster's disc. `rl` (reactos-liminal) is retired: reference code to copy from, never edited. Experimental, so anything may change. The repository is public: nothing goes into it that should not be read by anyone. Behaviour lives in `SPEC.md`, decisions in `docs/decisions.md` (`RMX-n`), progress in `docs/progress.md`, work packages in `docs/work-packages.md`, briefs in `docs/briefs/` (the engine–Rust contract is `docs/briefs/engine/INTERFACES.md`). The plan's originals are in `~/Documents/Liminal HQ/Remix builder/` and are read-only.
 
 ## Rules to remember
 
@@ -17,7 +17,7 @@ Remix Builder is a Liminal HQ Labs experiment: the `remix` command line, a small
 - **Architecture.** `remix-engine` is the engine and Rust never re-implements it; the app edits through `remix-model` and builds only by spawning `remix` (`check`, `build`, `doctor`, `licences fetch`) and the desktop's opener (RMX-213); no UI in the crates; the licence checker is independent; no network without consent; write only in owned folders.
 - **Decision ids.** `RMX-n`, reserved with `scripts/next-id.sh RMX COUNT OWNER` (fetch first); append rows at the end of `docs/decisions.md`. Owner calls are recorded as `OWNER DECISION: question | default taken | where to swap`.
 - **Headers.** SPDX header on every source, script, YAML, TOML and SVG file: summary line, blank, "(c) Copyright 2026 Liminal HQ, Scott Morris", `SPDX-License-Identifier: Apache-2.0 OR MIT`.
-- **CI.** One job per check; `CI result` is the one required check and a test keeps its `needs` complete. Shared images come from `liminal-hq/.github`, with one exception: this repository's own `ghcr.io/liminal-hq-labs/remix-builder-ci` (`docker/ci`, `docs/ci-image.md`), built on `ci-rust` and pinned by digest. Dependabot is off unless the project opts in.
+- **CI.** One job per check; `CI result` is the one required check and a test keeps its `needs` complete. Shared images come from `liminal-hq/.github`, with one exception: this repository's own `ghcr.io/liminal-hq-labs/remix-builder-ci` (`docker/ci`, `docs/ci-image.md`), built on `ci-rust` and pinned by digest (RMX-261); a pin bump is publish, then pin. CI changes go through a pull request (RMX-287). Dependabot is off unless the project opts in.
 - **Docs.** Update `SPEC.md` and `docs/decisions.md` in the same change as the behaviour.
 
 ## Commands

@@ -18,7 +18,7 @@ Everything lives in `packaging/`. Nothing is published, tagged, released or uplo
 |---|---|---|---|
 | CLI bundle `remix-cli-VERSION-x86_64-linux.tar.gz` with `SHA256SUMS` | `packaging/cli/build.sh VERSION OUTDIR` | CI job `CLI bundle`, and locally | tarball under 12 MB, `remix` under 8 MB |
 | Linux app tarball `remix-builder-VERSION-x86_64-linux.tar.gz` and the AppDir | `packaging/app/build.sh VERSION OUTDIR` | locally only: the app needs Lintel by path, which CI does not have (RMX-1.2) | tarball under 40 MB, `remix-builder` under 25 MB |
-| AppImage `Remix_Builder-VERSION-x86_64.AppImage` with its `.sha256` | `packaging/app/build-appimage.sh VERSION OUTDIR`: `quick-sharun` in Liminal HQ's pinned Arch container, run with Docker | locally (13 MB measured); `appimage.yml` runs the same script on dispatch from a given tarball, never on its own (RMX-1.2) | under 45 MB |
+| AppImage `Remix_Builder-VERSION-x86_64.AppImage` with its `.sha256` | `packaging/app/build-appimage.sh VERSION OUTDIR`: `quick-sharun` in Liminal HQ's pinned Arch container, run with Docker | locally (13 MB measured); `appimage.yml` runs the same script on dispatch from a given tarball, never on its own (RMX-1.2, RMX-267 to RMX-270) | under 45 MB |
 | Windows MSI | Liminal Installer, on `packaging/windows/installer/` | not built; `liminst check` passes the descriptor | none |
 | macOS `.dmg` | nothing | not built (Lintel's UIK-5) | none |
 

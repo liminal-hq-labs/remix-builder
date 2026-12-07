@@ -2,6 +2,109 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-06 — Public, CI green, trim on the disc, Quill's first visit inside 16 MB
+
+### Done
+
+- **The repository is public** with secret scanning and push protection on, after a pre-flight that found no secrets or large files (RMX-286). `main` is pushed and equals `origin/main`.
+- **CI runs on GitHub and is green.** The first run failed three jobs (a test helper's cdrtools-only `mkisofs` flags under genisoimage, no `python3` in the shared image, a test restoring an unlimited address-space limit); all three are fixed (RMX-258 to RMX-260). The jobs now run in the repository's own image, `ghcr.io/liminal-hq-labs/remix-builder-ci`, built on the pinned `ci-rust` with the disc tools, QEMU and the pinned Python tools, published by `ci-image.yml` and pinned by digest; the move went through a pull request whose 14 checks passed (RMX-261 to RMX-266, RMX-287, [ci-image.md](ci-image.md)).
+- **WP-RMX-14a and WP-RMX-14b, trim on the disc.** `[trim]` leaves named groups off the installed system at the disc stage, with nothing dangling (an audit refuses the build otherwise); the disc keeps its bytes in `reactos.cab`; on the `iso` target Gecko and WineVDM stay so an attended Setup never asks to download them. `minimal` is made by `init`, and S5 System trim is built. Boots of `minimal`, every group and `quill-tryme` pass. `quill-tryme`'s parts went from 109.5 MB to 53.1 MB (RMX-236 to RMX-249, RMX-279 to RMX-285, [trim.md](trim.md)).
+- **Quill's first visit is 15.94 MB**, inside the owner's 14 to 16 MB: 17.68 MB after the trim, 16.31 MB with the ordered-dither wallpaper, nine services and the quick launch bar off, then 15.94 MB with the new `[registry] logon_files` key for the values Setup rewrites after the hive INF. State 13.17 MB, parts 52.65 MB, three runs identical; Quill's `check-state.sh`, `check-clean.ts` and `stage-web.py --check` pass (RMX-250 to RMX-257, RMX-288, [quill.md](quill.md), "State size").
+- **The AppImage** is built with Docker in Liminal HQ's pinned Arch container with `quick-sharun` (13.4 MB; the engine's host tools are not bundled), and `appimage.yml` makes it on dispatch from an app tarball, since CI cannot build the app (RMX-267 to RMX-270).
+- **App artwork.** The pattern cards show the real desktop mock, the logo is drawn from vectors in the sidebar, on Start and in a new About window, and every picture goes through `draw_picture`, the one swap point for Lintel's `PaintCx::image`. The request for Lintel is written (RMX-271 to RMX-278, [lintel.md](lintel.md)).
+- **Decisions.** Every rows file in `docs/briefs/` is numbered: RMX-236 to RMX-289, with the orchestrator's calls (RMX-286 to RMX-289) and amendments to RMX-14, RMX-56, RMX-59, RMX-75, RMX-93, RMX-136, RMX-176, RMX-234 and RMX-1.1. `SPEC.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, the work packages and the topic pages describe what exists. `desktop.hide_icons` was already recorded (RMX-198 to RMX-201).
+
+### Evidence
+
+Under `~/Documents/Liminal HQ/Remix builder/`; each folder's `NOTES.md` says what each capture shows and does not verify.
+
+- `WP-RMX-14a/`: `step-zero/` (the untrimmed first visit), `iso-minimal/` and `iso-all-groups/` (boots, `check_trim` reports, Start menu pictures), `v86-quill/` (the trimmed image and Quill's harness), `sizes.md` and `sizes.json`.
+- `WP-RMX-14b/`: S5 in Full and Compact, dark and light, on `v86`, in `en-XA`, `ar-XB` and at 200 per cent.
+- `Quill state size/`: the lever measurements (`logs/`, `manifests/`), `shots/` (the dither crops, the restored desktop before and after, the print dialog with the spooler off) and `final/` (the landed image with `logon_files`).
+- `WP-RMX-13/appimage/`: the AppImage's SHA-256 and its Start screen on a private display.
+- `WP-RMX-10/artwork/`: Start, Appearance, the app menu and About, dark and light.
+- `Lintel request - draw pictures.md`: the request for Lintel's lead.
+
+### Not verified
+
+- **The AppImage on GitHub:** `appimage.yml` has never run. The AppImage ran only on a private Xvfb display with the CPU renderer, not on another distribution; it is not byte-reproducible (RMX-270) and reports the crate's version, `0.0.0`.
+- **No MSI or macOS package**; the MSI is a descriptor only.
+- **The app** was never run on Wayland, a GNOME or KDE session, a GPU, Windows, or with a screen reader; not at a real 2x scale. S5's "the kit lacks" reason was never drawn against a real kit, and the verify report's `trim` object is not shown (RMX-285).
+- **No real hardware**, and no VirtualBox: every boot was QEMU with KVM.
+- **The published disc** was never installed by hand (where the add-on question would appear) nor its live environment booted; boots used the test install CD. The trim audit does not read the driver INFs inside `reactos.cab`.
+- **Host link and clipboard:** 8 of 45 checks fail on every image (`check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30), on assumptions of Quill's own test disk (`HLCLIP.EXE`, 1 MiB transfers, the copy button, a `blob:` request); not shown to be faults of the image, nor shown not to be (RMX-188, RMX-289).
+- **The ordered dither is not in Quill's own `quillify.py`**: Quill's page gets it only through this repository's `scripts/quill-wallpaper.py`.
+- **The "CI result must pass" ruleset** is not created (RMX-287), so a red `main` is not blocked.
+- **The first visit** was measured on a local, unthrottled server, not Quill's deployed page.
+
+### Owner decisions waiting
+
+Each has a default taken and a one-place swap. Closed since the last entry: the `v86` parts over 80 MB (RMX-176, by the trim, RMX-288), the AppImage download (RMX-234, by the Docker route, RMX-267), making the repository public (RMX-286), and accepting `logon_files` (RMX-253, landed as RMX-255).
+
+- OWNER DECISION: the "Default branch: CI result must pass" ruleset | not created; direct pushes to `main` stay | repository rules (RMX-287)
+- OWNER DECISION: where the CI image lives | this repository | move `docker/ci` and `ci-image.yml` to `liminal-hq/.github` (RMX-261)
+- OWNER DECISION: trim by `reactos.inf` lines only, or also rebuild `reactos.cab` | lines only; the disc keeps 434.1 MB | a later package (RMX-236)
+- OWNER DECISION: trim the live environment too | no | a `trim.live` key (RMX-237)
+- OWNER DECISION: the fork's `OfferAddons` switch so the `iso` target can drop Gecko and WineVDM | not made | `trim/resolve.py` `addons_allowed` (RMX-238)
+- OWNER DECISION: where trim data lives | engine data | `trim/data.py` `load` (RMX-240)
+- OWNER DECISION: Droid Sans Fallback in `compact`; the browser entry points without Gecko | removed; kept | the `compact` row, a `browser-entries` group (RMX-241)
+- OWNER DECISION: what the patterns trim | `quill-tryme` and `minimal` `compact`, `kiosk` a comment | each pattern's `[trim]` (RMX-242)
+- OWNER DECISION: raw path removals (`trim.files`) | allowed, with a warning | `schema.py` (RMX-243)
+- OWNER DECISION: the licence package of a trimmed remix | every component kept, "On the disc, not installed by this remix." | `notices.py` (RMX-245)
+- OWNER DECISION: `trim-on-disc` a kit feature or an engine capability | capability | `UNSUPPORTED_NEEDS` (RMX-248, RMX-279)
+- OWNER DECISION: the first-visit budget and the `[image] chunk` comparison | 20 MB; not run | `briefs/engine/WP-RMX-14.md` (RMX-249)
+- OWNER DECISION: the look of Quill's wallpaper gradient | ordered dither | `--wallpaper-dither random` (RMX-250)
+- OWNER DECISION: the print spooler off in `quill-tryme` | off | `reg/quill-state-size.reg` (RMX-251)
+- OWNER DECISION: the quick launch bar in `quill-tryme` | off | the same file (RMX-252)
+- OWNER DECISION: the services and fonts set again at the first logon | off and unregistered | `reg/quill-state-size-logon.reg` (RMX-257)
+- OWNER DECISION: the state's floor | about 16 MB, the measured-but-not-landed rows left out | the table in `docs/quill.md` (RMX-254)
+- OWNER DECISION: Afterglow wallpapers on the pattern cards | no, the kit has no pixels | `art::previews::spec_for` (RMX-273)
+- OWNER DECISION: the window's application id | `remix-builder` | `NAME` in `main.rs`, `packaging/app/` (RMX-277)
+- OWNER DECISION: the help text of `image.memory_mb` ("installs with") | the cold boot uses it; reword | `schema.py` (RMX-175)
+- OWNER DECISION: a public `v86` remix with the test-only install answers | `public` kept, no `[install]` in `quill-tryme` | `patterns/quill-tryme.toml`, or RMX-97 (RMX-180)
+- OWNER DECISION: tie the stock link removal to `hide_icons` | tied | `delta/plan.py` `_removals` (RMX-199)
+- OWNER DECISION: add `files.missing`, `files.different` and `registry.different` | `logon.failed` kept | `commands/remix_verify.py`, `errors.py` (RMX-164)
+- OWNER DECISION: the app looks for `remix` beside its own executable | no, the launcher sets `REMIX_BIN` | `child::remix_bin` (RMX-233)
+- OWNER DECISION: must 200 per cent text fit the default 1180 px window | no, goldens at 1920 px | `tests/locales.rs` (RMX-226)
+- OWNER DECISION: wait for Lintel for `F6` region cycling | yes | `keys::table` (RMX-224)
+- OWNER DECISION: the pattern card's button label; the menu bar hidden; S3's stock-wallpaper and live-environment switches | "Use {name}"; hidden; left out | `s1-start.toml`, `app.rs`, `screens/wallpapers.rs` (RMX-212)
+- OWNER DECISION: the desktop's opener; "Build and test-boot" as the default; a good build moves to S9 | `xdg-open`; yes with KVM; yes on S8 | `child::opener`, `screens/build.rs`, `flow.rs` (RMX-221)
+- OWNER DECISION: the limits for `image.*` and `install.*` | the engine's ranges | `schema.py` (RMX-97)
+- OWNER DECISION: split `afterglow-fork`'s two licences | one component | `data/fork-components.toml` (RMX-108)
+- OWNER DECISION: `kit --measure-sources` as the engine's one network path | kept, opt-in | `commands/kit.py` (RMX-121)
+- OWNER DECISION: Microsoft files among the user's | warn | `remix-licence` (RMX-123)
+- OWNER DECISION: the preview's font | Afterglow UI | `mock.rs` (RMX-131)
+- OWNER DECISION: what `retro` and `kiosk` set | as written | `patterns/retro.toml`, `patterns/kiosk.toml` (RMX-134, RMX-135)
+- OWNER DECISION: may a script's `--json` imply download consent | no | `cmd/licences/fetch.rs` (RMX-138)
+- OWNER DECISION: shortcuts in the mock under `hide_icons`; a wallpaper converted with the folder's fit | yes; yes | `mock.rs`, `cmd/add/wallpaper.rs` (RMX-144, RMX-145)
+- OWNER DECISION: `identity` in the engine's schema | the Rust fallback | `KeySpec::identity_field` (RMX-149)
+- OWNER DECISION: the second cabinet and hive INF; the typography and `welcome.tour` keys; events on standard output; embedding the schema; converting wallpapers in Rust; the app's extra children; the notices on a remix disc | as built | RMX-64, RMX-66, RMX-69, RMX-71, RMX-72, RMX-73, RMX-74
+- OWNER DECISION: `[install]` answers on a private `v86` image | allowed | the `test_only` rule (RMX-76)
+- OWNER DECISION: the Windows MSI | a descriptor only | `packaging/windows/installer/` (RMX-78)
+- OWNER DECISION: attach a kit to a fork release | yes, on the owner's go | [release-kit.md](release-kit.md) (RMX-6, RMX-63)
+- OWNER DECISION: the repository's name and the app's binary name | `remix-builder`, `remix-builder` | `gh repo rename`, `[[bin]] name` (RMX-1.1, RMX-54)
+
+### Next
+
+- **Follow-ups found while building** (each for its owner, none blocking Quill):
+  - `remix init` replaces the pattern's `remix.title` with the folder's name; Quill passes `--title` meanwhile (`crates/remix-cli/src/cmd/init.rs`).
+  - The first-logon stage of the Quill image takes 393 s against about 85 s with placeholders; the host link and `REMIX.CMD`'s nonce share COM1 then (RMX-289). A kept disk (`--keep-image`) and its `remix.log` are the way in.
+  - `WARN-LIVE: the live desktop has no link called Applications Manager` on every `hide_icons` build; the text could say "nothing to remove" (`delta/plan.py`).
+  - `image.memory_mb`'s help text (RMX-175, `schema.py`).
+  - `SOURCE.txt` names packaged sources by the URL's last part, `remix-sources` writes `<id>-<sha8>.<ext>` (RMX-111).
+  - No pattern key hides the quick launch bar; `quill-tryme` does it with a `.reg` file (RMX-252).
+  - `quill-tryme`'s `remove_links` lacks "Applications Manager" (removed anyway by `hide_icons`).
+  - The `HKCU` `Run` values `kbswitch.exe` and `AfterglowPorchlight` (0.15 MB of state) need a `reg load` of the Default User hive at the first logon, not tried ([STATE-SIZE-PATCHES.md](briefs/engine/STATE-SIZE-PATCHES.md)).
+  - For Quill: the ordered dither in `site/try-reactos/guest/quillify.py` (`--dither ordered`), with `scripts/quill-wallpaper.py` as the working code.
+  - For the engine: a `reason` field on a schema `trim` group the `iso` target keeps, and an element check for `trim.files` in `remix set` (`remix-model` does not apply a list key's `pattern` or `max` to its elements).
+  - S9 does not show the verify report's `trim` object (RMX-285); S7 lacks the free space after a fetch, the credits and source statement previews, and Hide or Add contact on a warning (RMX-217).
+  - The AppImage reports `remix-builder 0.0.0`, the crate's version, not the packaged one.
+  - `ci.yml`'s container jobs can drop `credentials:` and `packages: read` now that the image is public (RMX-266).
+  - The Lintel fixes in [lintel.md](lintel.md), "Fixes wanted from Lintel"; the picture request at `~/Documents/Liminal HQ/Remix builder/Lintel request - draw pictures.md` is to be handed to Lintel's lead.
+- **Owner's go needed:** the `CI result` ruleset; a first dispatch of `appimage.yml` (it needs a released or uploaded app tarball); a fork release with a kit; publishing a CLI bundle for Quill to pin.
+- **Optional:** a kit from a newer CI disc of the fork, whose shell honours `HideIcons` and `NoDesktop` (RMX-201); a cabinet rebuild for a smaller trimmed disc (RMX-236).
+- **Later:** WP-RMX-16 (WSL 2 and container engines) for Build on Windows and macOS.
+
 ## 2026-12-06 — The whole build: a remix disc, its test boot, the Quill image, the app and the packages
 
 ### Done
