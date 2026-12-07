@@ -17,6 +17,8 @@
 //!   pixel) add files to it.
 //! - `pre_lock`: the oracle writes the lock first; `mutate` then edits the remix (`append`, `replace`, `write`, `remove`, `lock_delete`,
 //!   `lock_set`).
+//! - `toml_1_0_oracle`: the case is TOML 1.1 syntax, which `tomllib` refuses before Python 3.15 and reads from it; the case runs only
+//!   when the oracle's `tomllib` is the 1.0 one.
 //! - `compare`: any of `exit`, `stdout`, `stderr` and `file:PATH` (a file under the remix folder after the run). The default is the first
 //!   three.
 //!
@@ -51,6 +53,14 @@ const ALL: [&str; 8] = [
 
 fn required() -> bool {
 	std::env::var("REMIX_REQUIRE_ORACLE").is_ok_and(|value| value == "1")
+}
+
+/// Whether the oracle's `tomllib` reads TOML 1.1 (Python 3.15 and later do), so a 1.1-only case says nothing about the engine.
+fn oracle_reads_toml_1_1(python: &str) -> bool {
+	Command::new(python)
+		.args(["-c", "import tomllib; tomllib.loads('a = \"\\\\e\"')"])
+		.output()
+		.is_ok_and(|output| output.status.success())
 }
 
 /// The oracle's `engine/src` and its interpreter, or why there is none.
@@ -630,9 +640,14 @@ fn every_case_gives_the_python_engines_bytes() {
 		discs: BTreeMap::new(),
 		kits: BTreeMap::new(),
 	};
+	let newer_toml = oracle_reads_toml_1_1(&python);
 	let (mut ran, mut skipped) = (0, 0);
 	let mut failures: Vec<String> = Vec::new();
 	for (name, case) in &cases {
+		if newer_toml && case.get("toml_1_0_oracle").and_then(toml::Value::as_bool) == Some(true) {
+			skipped += 1;
+			continue;
+		}
 		let disc = match inputs.disc(case) {
 			Ok(disc) => disc,
 			Err(why) if why == "skip" => {
@@ -701,7 +716,7 @@ fn every_case_gives_the_python_engines_bytes() {
 		}
 	}
 	eprintln!("{ran} cases compared, {skipped} skipped");
-	assert!(ran > 80, "only {ran} cases ran");
+	assert!(ran > 400, "only {ran} cases ran");
 	assert!(
 		failures.is_empty(),
 		"{} of {ran} cases differ:\n{}",

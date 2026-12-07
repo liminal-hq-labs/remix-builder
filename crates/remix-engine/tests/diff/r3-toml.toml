@@ -20,6 +20,7 @@ title = "Test"
 [zzz]
 a = "\e"
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-esc-x'
@@ -35,6 +36,7 @@ title = "Test"
 [zzz]
 a = "\x41"
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-esc-e-multi-line'
@@ -50,6 +52,7 @@ title = "Test"
 [zzz]
 a = """\e"""
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-esc-e-literal-ok'
@@ -127,6 +130,7 @@ title = "Test"
 a = {
  b = 1 }
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-inline-trailing-comma'
@@ -142,6 +146,7 @@ title = "Test"
 [zzz]
 a = { b = 1, }
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-inline-ok'
@@ -175,6 +180,7 @@ title = "Test"
 a = { b = { c = 1,
  d = 2 } }
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-array-newlines-in-inline-ok'
@@ -209,6 +215,7 @@ title = "Test"
 a = { b = 1 # c
 }
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-time-without-seconds'
@@ -224,6 +231,7 @@ title = "Test"
 [zzz]
 a = 07:32
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-time-with-seconds'
@@ -254,6 +262,7 @@ title = "Test"
 [zzz]
 a = 1979-05-27T07:32Z
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-datetime-space-without-seconds'
@@ -269,6 +278,7 @@ title = "Test"
 [zzz]
 a = 1979-05-27 07:32
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-datetime-ok'
@@ -314,6 +324,7 @@ title = "Test"
 [zzz]
 a = 1979-05-27T07:32-08:00
 '''
+toml_1_0_oracle = true
 
 [[case]]
 name = 'toml-datetime-offset-ok'
