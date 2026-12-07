@@ -83,7 +83,9 @@ def _target(hives: _Hives, record: dict) -> list[tuple[str, str, str]]:
 	`default-user` record, the SOFTWARE or SYSTEM hive for a `machine` one, SOFTWARE's `Classes` for `classes`."""
 	key = record["key"]
 	if record["hive"] == "default-user":
-		targets = [("default-user", DEFAULT_USER, key)]
+		# Setup writes some values into the Default User hive after the INF, so a `logon_files` operation is done, and checked, in the
+		# first user's hive only: that is where the first-logon script's `reg` runs.
+		targets = [] if record.get("at_logon") else [("default-user", DEFAULT_USER, key)]
 		user = hives.first_user()
 		targets.append(("first-user", f"{PROFILES}/{user}/NTUSER.DAT" if user else f"{PROFILES}/(no user)/NTUSER.DAT", key))
 		return targets

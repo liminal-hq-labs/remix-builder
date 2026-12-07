@@ -152,3 +152,36 @@ def test_a_value_of_another_type_or_a_missing_hive_is_different(tmp_path):
 	assert different[0]["type"] == "REG_SZ" and different[0]["found_type"] == "REG_EXPAND_SZ"
 	assert different[1]["found"] is None and "SYSTEM" in different[1]["detail"]
 	assert len(different) == 2  # the deleted value is absent, as it should be
+
+
+RUN = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+
+
+def run_value_disk(tmp_path):
+	"""Setup left `kbswitch.exe` in the Default User hive after the INF; the first-logon script deleted it from the first user's."""
+	fat = make_fat_image(tmp_path / "disk.img", 16)
+	has = build_hive(
+		{
+			"Software": key(
+				{},
+				{
+					"Microsoft": key(
+						{}, {"Windows": key({}, {"CurrentVersion": key({}, {"Run": key({"kbswitch.exe": sz("kbswitch.exe")})})})}
+					)
+				},
+			)
+		}
+	)
+	gone = build_hive({"Software": key({}, {"Microsoft": key({}, {"Windows": key({}, {"CurrentVersion": key({}, {"Run": key({})})})})})})
+	put(fat, "Documents and Settings/Default User/NTUSER.DAT", has, tmp_path)
+	put(fat, "Documents and Settings/Administrator/NTUSER.DAT", gone, tmp_path)
+	return fat.image
+
+
+@pytest.mark.parametrize(("at_logon", "different"), [(True, 0), (False, 1)])
+def test_a_logon_file_deletion_of_a_run_value_is_checked_in_the_first_users_hive(tmp_path, at_logon, different):
+	row = record("default-user", "HKCU", RUN, "kbswitch.exe", "DELETE", "", "reg/l.reg")
+	payload = {**PAYLOAD, "install": {"files": [], "registry": [{**row, "at_logon": True} if at_logon else row]}}
+	result = check_disk(run_value_disk(tmp_path), payload)
+	assert result["registry"]["checked"] == 1
+	assert [(d["hive"], d["name"]) for d in result["registry"]["different"]] == [("default-user", "kbswitch.exe")][:different]
