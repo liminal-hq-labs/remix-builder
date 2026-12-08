@@ -1,69 +1,17 @@
-// The command line as a process: the version handshake, the stubs, usage errors, the work folder and `doctor`.
+// The command line as a process: the version handshake, usage errors, the work folder and `doctor`.
 //
 // (c) Copyright 2026 Liminal HQ, Scott Morris
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-//! Ported from `engine/tests/test_cli.py` (the parser and `doctor` parts; the memory cap is in `memory.rs`).
+//! Every command is built now, so no stub is left to test. Ported from `engine/tests/test_cli.py` (the parser and `doctor` parts; the memory cap is in `memory.rs`).
 
 mod common;
 
 use common::{binary, engine, have_any_tool, have_tools, run};
 use serde_json::Value;
 
-const STUBS: [(&str, &str, &[&str]); 1] = [(
-	"remix-image",
-	"WP-RMX-R7",
-	&[
-		"remix-image",
-		"--dir",
-		"x",
-		"--kit",
-		"k",
-		"--build",
-		"b",
-		"--out",
-		"y",
-	],
-)];
-
 fn work() -> tempfile::TempDir {
 	tempfile::tempdir().unwrap()
-}
-
-#[test]
-fn every_stub_exits_1_naming_its_package() {
-	let folder = work();
-	for (name, package, args) in STUBS {
-		let output = run(folder.path(), args);
-		assert_eq!(output.status.code(), Some(1), "{name}");
-		assert_eq!(
-			String::from_utf8_lossy(&output.stderr),
-			format!("remix-engine {name}: not built yet ({package})\n")
-		);
-		assert!(output.stdout.is_empty(), "{name}");
-	}
-}
-
-#[test]
-fn a_stub_does_not_need_a_usable_work_folder() {
-	let folder = work();
-	std::fs::create_dir(folder.path().join(".git")).unwrap();
-	let output = run(
-		&folder.path().join("inside"),
-		&[
-			"remix-image",
-			"--dir",
-			"x",
-			"--kit",
-			"k",
-			"--build",
-			"b",
-			"--out",
-			"y",
-		],
-	);
-	assert_eq!(output.status.code(), Some(1));
-	assert!(String::from_utf8_lossy(&output.stderr).contains("not built yet"));
 }
 
 #[test]

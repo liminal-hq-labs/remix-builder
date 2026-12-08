@@ -2,6 +2,36 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-08 — The Rust `remix-image` (WP-RMX-R7)
+
+### Done
+
+- **`remix-engine remix-image` in Rust** makes the same `v86` output as the Python engine: `parts/` (every part and `manifest.json` with `indent=1`, the key order of INTERFACES.md and no trailing newline), `image.json`, `build-manifest.json` (canonical; `built` the one wall-clock field), the same four stages with their ids, numbers, titles and progress events, the `--extra` rules and the same refusal codes. `image::{partition, fatwalk, hivenormal, normalform, zerofree, parts, coldboot, build}`: the normal form (version 1, the fixed epoch, the FAT dates, the hives' times, free cells and checksum), zeroing free clusters, the sparse copy and the holes in Rust (RMX-339), the cold boot with an injected clock, host and desktop rule (RMX-341), the parts on a scoped pool of `zstd` 1.5.7 processes (RMX-342), and the install forwarded from R6's driver as `image_install` and `image_logon` of four (RMX-340).
+- **Parity** (`tests/r7_parity.rs`, `tests/r7-cases/`, RMX-343): 20 cases, each on both engines against the fake QEMU and a prepared FAT disk: four images built (audio, a larger chunk at level 19, the add-ons switch with its `OfferAddons` row on the disk, extra facts), each read by Quill's own reader, and 16 refusals and failures; the exit code, the event lines, the `[code]` of standard error and every output file are equal but for `built` and the timings. One more test runs the zeroing, the normal form and the parts on a 64 MiB disk on both engines and compares the images and every part. Mutating the Rust normal form by one tick fails the suite, so the comparison does bite.
+- **Unit tests** (`cargo test -p remix-engine --lib image::`, 32): the ports of `test_image_normal.py`, `test_image_parts.py` and the pipeline's own rules of `test_image_build.py`, with the shared helpers in `remix-engine-testkit::image`.
+- **`remix-engine` has no stub left**: `cli.rs`'s and `tests/cli.rs`'s stub tests are gone.
+
+### Evidence
+
+On this machine, with KVM and `quill-tryme` on `afterglow-19688d0.iso` (kit with the fork commit), release build:
+
+- **Two real installs are not the same disk, by either engine.** The Python engine against the Rust one differ in 5,272 sectors, and the Python engine against itself in 5,658: the MBR's disk signature (the first differing sector), the boot sector, `SYSTEM`, `SAM`, `SECURITY`, both `NTUSER.DAT` files and the hives' `.LOG` files, `SysEvent.Evt`, the shortcuts and the free clusters after them. So the brief's check (equal `image.json` hashes from two installs) cannot hold, and the normal form's job is the times, not these (RMX-346). All three runs write 512 parts and 513 files of about 51.46 MB (51,464,848, 51,463,206 and 51,463,978 bytes).
+- **The steps after the install are byte for byte the same.** `the_steps_after_a_real_install_equal_the_python_engines` runs the zeroing, the normal form and the parts of both engines on copies of one installed 4 GiB disk (chunk 8 MiB, level 19): the normalised image's SHA-256 is `eff6ab3eb0756e417be1e7bae637cd2f4dca1ca489ab1576d6388a6b7b3a507b` from both, and all 512 parts are equal.
+- **Wall time.** A whole build: Python 189 s, Rust 182 s (the install is 72 s of each). The stages after the install: parts 23 and 25 s in Python (two runs), 15 s in Rust; the normal form's copy and zeroing 1 s in Python and 3 s in Rust before the copy skipped holes with `SEEK_DATA` (no reflink, RMX-339).
+- Both engines' `image.json`, `parts/manifest.json` and build manifests are in `~/Documents/Liminal HQ/Remix builder/WP-RMX-R7/` (`py/`, `rs/`), with a note on what they do and do not show.
+
+### Not verified
+
+A real build on macOS or Windows (no KVM there; the TCG path is the fake's only); `zstd` older than 1.5.7 (the bytes differ by design); a filesystem without holes (Windows, FAT: the sparse steps give the same bytes and a file that is not smaller); the cancel path (no oracle: the Python engine has none; the unit tests of `coldboot` and the driver cover the pieces); the Quill reader on the real build's output (it runs on the fake's output in the parity cases).
+
+### Owner decisions waiting
+
+- OWNER DECISION: whether the PNG bytes of a screenshot must match the Python engine's | not required (the pictures are evidence, not a contract) | `crates/remix-engine/src/vm/ppm.rs` (RMX-345; found here, owned by R6).
+
+### Next
+
+R8 (`scripts/build-v86.sh` and the engine's switch), R9 (the Python goldens move to Rust).
+
 ## 2026-12-07 — The Rust `remix-iso` (WP-RMX-R5)
 
 ### Done

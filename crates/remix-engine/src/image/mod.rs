@@ -13,3 +13,8 @@ pub mod normalform;
 pub mod partition;
 pub mod parts;
 pub mod zerofree;
+
+#[cfg(test)]
+mod build_tests;
+#[cfg(test)]
+mod tests;

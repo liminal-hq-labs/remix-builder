@@ -1,0 +1,37 @@
+# WP-RMX-R7: the images that are made, with the fake QEMU and a prepared FAT disk, and read by Quill's own reader.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[[case]]
+name = "built"
+quill = true
+
+[case.sets]
+"image.audio" = "ac97"
+
+[[case]]
+name = "built-no-audio-and-a-larger-chunk"
+quill = true
+
+[case.sets]
+"image.audio" = "none"
+"image.chunk" = 4194304
+"image.level" = 19
+"image.memory_mb" = 512
+
+[[case]]
+name = "built-with-the-addons-switch"
+features = "switch"
+payload = "addons"
+disk = "addons"
+quill = true
+
+[case.sets]
+"trim.profile" = "compact"
+"trim.remove" = ["winevdm"]
+
+[[case]]
+name = "built-with-extra-facts"
+args = ["--extra", "n2=a b~", "--extra", "built_on=ci_7"]
+quill = true
