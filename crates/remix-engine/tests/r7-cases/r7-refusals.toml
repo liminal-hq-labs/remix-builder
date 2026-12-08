@@ -1,0 +1,121 @@
+# WP-RMX-R7: what `remix-image` refuses or fails on, each with its code and the same events in both engines.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[[case]]
+name = "not-a-v86-remix"
+expect_exit = 1
+expect_code = "image.failed"
+disk = "none"
+
+[case.sets]
+"remix.target" = "iso"
+"image.size_mib" = false
+"image.chunk" = false
+"image.level" = false
+"remix.pattern" = false
+
+[[case]]
+name = "a-kit-that-is-not-there"
+kit = "missing"
+expect_exit = 1
+disk = "none"
+
+[[case]]
+name = "an-extra-given-twice"
+args = ["--extra", "a=1", "--extra", "a=2"]
+expect_exit = 1
+expect_code = "key.invalid"
+disk = "none"
+
+[[case]]
+name = "an-extra-with-a-bad-key"
+args = ["--extra", "Upper=1"]
+expect_exit = 2
+disk = "none"
+
+[[case]]
+name = "an-output-that-is-the-stage"
+out = "stage"
+expect_exit = 1
+expect_code = "folder.unsafe"
+disk = "none"
+
+[[case]]
+name = "addons-promised-and-not-installed"
+features = "switch"
+payload = "addons"
+disk = "clean"
+expect_exit = 1
+expect_code = "logon.failed"
+
+[[case]]
+name = "a-logon-with-the-wrong-nonce"
+logon = "wrong-nonce"
+expect_exit = 1
+expect_code = "logon.failed"
+
+[[case]]
+name = "a-logon-that-never-reports-done"
+logon = "no-done"
+expect_exit = 1
+expect_code = "logon.failed"
+
+[[case]]
+name = "a-disk-that-keeps-the-test-boot-step"
+disk = "testboot"
+expect_exit = 1
+expect_code = "logon.failed"
+
+[[case]]
+name = "a-disk-that-keeps-the-run-once-value"
+disk = "runonce"
+expect_exit = 1
+expect_code = "logon.failed"
+
+[[case]]
+name = "a-dirty-hive-stops-the-normal-form"
+disk = "dirty-hive"
+expect_exit = 1
+expect_code = "image.failed"
+
+[[case]]
+name = "a-cold-boot-that-ends-before-a-desktop"
+cold = "exits"
+expect_exit = 1
+expect_code = "logon.failed"
+
+[[case]]
+name = "a-cold-boot-that-writes-first-logon-lines"
+cold = "serial"
+expect_exit = 1
+expect_code = "logon.failed"
+
+[[case]]
+name = "a-timeout-in-the-first-stage"
+text = "hang"
+desktop = false
+disk = "none"
+timeout = 2
+expect_exit = 1
+expect_code = "boot.timeout"
+
+[[case]]
+name = "a-timeout-in-the-logon-stage"
+logon = "hang"
+desktop = false
+timeout = 2
+expect_exit = 1
+expect_code = "boot.timeout"
+
+[[case]]
+name = "an-empty-stage-the-engines-fill"
+stage = "empty"
+features = "switch"
+disk = "clean"
+expect_exit = 1
+expect_code = "logon.failed"
+
+[case.sets]
+"trim.profile" = "compact"

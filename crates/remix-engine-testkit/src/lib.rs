@@ -10,6 +10,7 @@
 pub mod checkout;
 pub mod disc;
 pub mod fat;
+pub mod image;
 pub mod json;
 pub mod oracle;
 pub mod regf;
