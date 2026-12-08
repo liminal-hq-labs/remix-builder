@@ -1,0 +1,132 @@
+# WP-RMX-R5: `remix-iso` with a trim, on the synthetic fork disc whose INFs and cabinet are written from the engine's own trim data.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[[case]]
+name = "compact-on-v86"
+base = "trim"
+twice = true
+
+[case.sets]
+"remix.target" = "v86"
+"trim.profile" = "compact"
+
+[[case]]
+name = "compact-on-iso-keeps-gecko"
+base = "trim"
+
+[case.sets]
+"trim.profile" = "compact"
+
+[[case]]
+name = "every-group-and-the-tour-off"
+base = "trim"
+install_cd = "no"
+
+[case.sets]
+"remix.target" = "v86"
+"trim.profile" = "compact"
+"trim.remove" = ["gecko", "winevdm", "droid", "games", "directx-helpers", "fonts-extra", "wallpapers-stepped", "styles-other", "charmap", "accessories", "net-tools", "fs-extra"]
+"welcome.tour" = "off"
+
+[[case]]
+name = "a-trim-files-path"
+base = "trim"
+install_cd = "no"
+
+[case.sets]
+"remix.target" = "v86"
+"trim.files" = ['C:\ReactOS\system32\cards.dll']
+
+[[case]]
+name = "a-trim-with-a-remix-that-adds-files-and-links"
+base = "trim"
+
+[case.sets]
+"remix.target" = "v86"
+"trim.profile" = "compact"
+"desktop.remove_links" = ["Command Prompt"]
+
+[[case.tables.files]]
+source = "files/Quill/QUILL32.EXE"
+destination = 'C:\Quill\QUILL32.EXE'
+
+[[case.tables.shortcuts]]
+name = "Quill"
+target = 'C:\Quill\QUILL32.EXE'
+
+[case.files]
+"files/Quill/QUILL32.EXE" = "@mz"
+
+[[case]]
+name = "a-removed-files-place-taken-by-the-remix"
+base = "trim"
+install_cd = "no"
+
+[case.sets]
+"remix.target" = "v86"
+"trim.profile" = "compact"
+
+[[case.tables.files]]
+source = "files/sol.exe"
+destination = 'C:\ReactOS\system32\sol.exe'
+
+[case.files]
+"files/sol.exe" = "my game"
+
+[[case]]
+name = "a-removed-files-place-without-the-trim"
+base = "trim"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"remix.target" = "v86"
+
+[[case.tables.files]]
+source = "files/sol.exe"
+destination = 'C:\ReactOS\system32\sol.exe'
+
+[case.files]
+"files/sol.exe" = "my game"
+
+[[case]]
+name = "a-shortcut-to-a-removed-program"
+base = "trim"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"remix.target" = "v86"
+"trim.profile" = "compact"
+
+[[case.tables.shortcuts]]
+name = "Cards"
+target = 'C:\ReactOS\system32\sol.exe'
+place = "desktop"
+
+[[case]]
+name = "winevdm-cannot-go-while-a-shortcut-needs-it"
+base = "trim"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"remix.target" = "v86"
+"trim.remove" = ["winevdm"]
+
+[[case.tables.shortcuts]]
+name = "Old"
+target = 'C:\Program Files\otvdm\otvdmw.exe'
+place = "desktop"
+
+[[case]]
+name = "a-trim-files-path-a-shortcut-uses"
+base = "trim"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"remix.target" = "v86"
+"trim.files" = ['C:\ReactOS\system32\sol.exe']

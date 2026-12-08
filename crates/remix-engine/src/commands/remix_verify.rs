@@ -133,7 +133,7 @@ impl VerifyOptions {
 			timing: Timing::default(),
 			host_accel: None,
 			qemu: None,
-			build: no_builder,
+			build: super::remix_iso::build_install_cd,
 		}
 	}
 }

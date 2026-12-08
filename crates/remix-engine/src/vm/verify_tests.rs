@@ -991,7 +991,8 @@ fn a_stale_install_cd_is_rebuilt() {
 	) -> Result<(PathBuf, PathBuf), EngineError> {
 		Ok((stage.join("x.install-cd.iso"), stage.join("x.payload.json")))
 	}
-	// The default builder says remix-iso is not built yet.
+	// A builder that cannot build says so.
+	options.build = crate::commands::remix_verify::no_builder;
 	let error = locate(&options, dir.path()).unwrap_err();
 	assert_eq!(error.code, "not-built");
 	options.build = builder;

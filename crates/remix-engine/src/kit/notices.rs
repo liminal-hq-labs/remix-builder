@@ -295,7 +295,7 @@ pub fn render_readme(resolved: &Resolved, kit_info: &Value) -> Result<Vec<u8>, E
 }
 
 /// The part of `REMIX-CHANGES.txt` that says what is left off the installed system, and which ReactOS files were changed to do it.
-fn trim_section(page: &mut Page, selection: &trim::Selection) {
+fn trim_section(page: &mut Page, selection: &trim::Selection, features: Option<&BTreeSet<String>>) {
 	let data: &Data = selection.data;
 	let groups: Vec<_> = selection
 		.groups
@@ -353,6 +353,22 @@ fn trim_section(page: &mut Page, selection: &trim::Selection) {
 	for name in changed {
 		page.para(&name, INDENT, Some("  - "));
 	}
+	if trim::switch_wanted(selection, features) {
+		page.blank();
+		let left: Vec<&str> = selection
+			.groups
+			.iter()
+			.filter_map(|id| data.group(id))
+			.filter(|group| group.addon)
+			.map(|group| group.title.as_str())
+			.collect();
+		page.plain(&format!(
+			"Add-ons left off: {}. The remix sets {} to 0 under HKLM\\{}, so Setup does not ask to download what was left off.",
+			left.join(", "),
+			trim::ADDONS_VALUE,
+			trim::ADDONS_KEY
+		));
+	}
 	if !selection.kept_addons.is_empty() {
 		page.blank();
 		let kept: Vec<&str> = selection
@@ -390,7 +406,11 @@ pub fn render_changes(resolved: &Resolved) -> Result<Vec<u8>, EngineError> {
 		}
 	}
 	if let Some(selection) = trim_selection(resolved)? {
-		trim_section(&mut page, &selection);
+		trim_section(
+			&mut page,
+			&selection,
+			trim::features_of(resolved.kit.as_ref()),
+		);
 	}
 	Ok(page.bytes())
 }

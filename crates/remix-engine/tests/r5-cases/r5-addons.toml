@@ -1,0 +1,83 @@
+# WP-RMX-R5: the add-on switch (`ADDONS-SWITCH-FOR-R5.md`): the `OfferAddons` value in `remixreg.inf`, the payload row and the words, with
+# and without the kit feature, on each target.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[[case]]
+name = "switch-iso-compact-and-winevdm-off"
+base = "trim"
+features = "switch"
+twice = true
+
+[case.sets]
+"remix.target" = "iso"
+"trim.profile" = "compact"
+"trim.remove" = ["winevdm"]
+
+[[case]]
+name = "switch-v86-compact"
+base = "trim"
+features = "switch"
+
+[case.sets]
+"remix.target" = "v86"
+"trim.profile" = "compact"
+
+[[case]]
+name = "switch-iso-droid-only-writes-nothing"
+base = "trim"
+features = "switch"
+
+[case.sets]
+"remix.target" = "iso"
+"trim.remove" = ["droid"]
+
+[[case]]
+name = "switch-iso-with-no-trim-writes-nothing"
+base = "trim"
+features = "switch"
+install_cd = "no"
+
+[case.sets]
+"remix.target" = "iso"
+
+[[case]]
+name = "no-switch-iso-compact-keeps-gecko"
+base = "trim"
+features = "all"
+
+[case.sets]
+"remix.target" = "iso"
+"trim.profile" = "compact"
+
+[[case]]
+name = "no-switch-iso-names-an-addon"
+lock = "none"
+base = "trim"
+features = "all"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"remix.target" = "iso"
+"trim.remove" = ["gecko"]
+
+[[case]]
+name = "switch-iso-gecko-only"
+base = "trim"
+features = "switch"
+install_cd = "no"
+
+[case.sets]
+"remix.target" = "iso"
+"trim.remove" = ["gecko"]
+
+[[case]]
+name = "a-kit-with-no-features"
+base = "trim"
+features = "none"
+install_cd = "no"
+
+[case.sets]
+"remix.target" = "iso"

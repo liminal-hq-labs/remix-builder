@@ -1,0 +1,182 @@
+# WP-RMX-R5: `remix-iso` on the synthetic fork disc, the remix that changes nothing up to the remix that sets every kind of key, each
+# with and without `--install-cd`.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Cases for `tests/r5_parity.rs`: each runs on the Python engine and the Rust engine and the whole stage folder is compared, the ISOs
+# included. The format is documented at the top of that file.
+
+[[case]]
+name = "minimal"
+base = "delta"
+twice = true
+
+[[case]]
+name = "minimal-in-another-time-zone"
+base = "delta"
+env = { TZ = "Asia/Tokyo" }
+
+[[case]]
+name = "every-key"
+base = "delta"
+twice = true
+
+[case.sets]
+"appearance.scheme" = "ember"
+"wallpapers.default" = "Lake"
+"wallpapers.fit" = "fit"
+"desktop.remove_links" = ["Command Prompt"]
+"typography.smoothing" = "cleartype"
+"registry.files" = ["reg/q.reg"]
+"boot.media_title" = "ReactOS (Sunset) Boot Media"
+"iso.volume" = "Sunset"
+
+[[case.tables.shortcuts]]
+name = "Quill"
+target = 'C:\Quill\QUILL32.EXE'
+
+[[case.tables.shortcuts]]
+name = "Quill help"
+target = 'C:\Quill\QUILL32.EXE'
+arguments = "/help"
+place = "programs"
+folder = "Quill"
+
+[[case.tables.files]]
+source = "files/Quill/QUILL32.EXE"
+destination = 'C:\Quill\QUILL32.EXE'
+component = "quill"
+
+[[case.tables.startup]]
+name = "Quill"
+command = 'C:\Quill\QUILL32.EXE /quiet'
+
+[[case.tables."wallpapers.extra"]]
+source = "wallpapers/lake.bmp"
+name = "Lake"
+
+[case.files]
+"files/Quill/QUILL32.EXE" = "@mz"
+"wallpapers/lake.bmp" = "@bmp"
+"reg/q.reg" = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_CURRENT_USER\\Software\\Quill]\r\n\"Mode\"=dword:00000002\r\n\"Name\"=\"Quill\"\r\n"
+
+[[case]]
+name = "a-base-wallpaper-by-name"
+base = "delta"
+
+[case.sets]
+"wallpapers.default" = "Ember"
+"wallpapers.fit" = "tile"
+
+[[case]]
+name = "only-a-scheme"
+base = "delta"
+
+[case.sets]
+"appearance.scheme" = "ember"
+
+[[case]]
+name = "hide-icons"
+base = "delta"
+
+[case.sets]
+"desktop.hide_icons" = true
+"desktop.icon_size" = 24
+"mouse.linear" = true
+"typography.smoothing" = "cleartype"
+
+[[case]]
+name = "boot-names"
+base = "delta"
+
+[case.sets]
+"boot.media_title" = "ReactOS (My Boot Media)"
+"boot.live_name" = "ReactOS (My Live)"
+"boot.setup_name" = "ReactOS (My Setup)"
+
+[[case]]
+name = "install-answers"
+base = "delta"
+install_cd = "yes"
+
+[case.sets]
+"install.computer_name" = "TESTBOX"
+"install.owner_name" = "Scott"
+"install.locale" = "00001009"
+"install.time_zone" = "35"
+
+[[case]]
+name = "logon-files"
+base = "delta"
+
+[case.sets]
+"typography.smoothing" = "standard"
+"registry.logon_files" = ["reg/l.reg"]
+
+[case.files]
+"reg/l.reg" = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DHCP]\r\n\"Start\"=dword:00000004\r\n\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts]\r\n\"Source Sans Pro (TrueType)\"=-\r\n\"Mode\"=\"Quiet\"\r\n"
+
+[[case]]
+name = "logon-run-values-removed"
+base = "delta"
+
+[case.sets]
+"registry.logon_files" = ["reg/run.reg"]
+
+[case.files]
+"reg/run.reg" = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]\r\n\"kbswitch.exe\"=-\r\n\"AfterglowPorchlight\"=-\r\n"
+
+[[case]]
+name = "reg-values-of-every-type"
+base = "delta"
+
+[case.sets]
+"registry.files" = ["reg/t.reg"]
+
+[case.files]
+"reg/t.reg" = "\ufeffWindows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Types]\r\n@=\"default\"\r\n\"Text\"=\"a \\\"quoted\\\" word\"\r\n\"Number\"=dword:000000ff\r\n\"Bytes\"=hex:01,02,ff\r\n\"Expand\"=hex(2):25,00,41,00,25,00,00,00\r\n\"Many\"=hex(7):41,00,00,00,42,00,00,00,00,00\r\n\"Gone\"=-\r\n\"Long\"=hex:01,02,\\\r\n  03,04\r\n"
+
+[[case]]
+name = "a-copy-of-a-file-under-the-windows-folder"
+base = "delta"
+
+[[case.tables.files]]
+source = "files/note.txt"
+destination = 'C:\ReactOS\Web\Notes\note.txt'
+
+[case.files]
+"files/note.txt" = "a note"
+
+[[case]]
+name = "components-with-licences"
+base = "delta"
+
+[[case.tables.components]]
+id = "quill"
+name = "Quill"
+licence = "MIT"
+licence_files = ["licences/quill/LICENSE-MIT"]
+
+[[case.tables.files]]
+source = "files/Quill/QUILL32.EXE"
+destination = 'C:\Quill\QUILL32.EXE'
+component = "quill"
+
+[case.files]
+"files/Quill/QUILL32.EXE" = "@mz"
+"licences/quill/LICENSE-MIT" = "MIT licence text\n"
+
+[[case]]
+name = "the-minimal-fixture"
+base = "delta"
+fixture = "minimal"
+
+[[case]]
+name = "the-sunset-fixture"
+base = "delta"
+fixture = "sunset"
+
+[case.files]
+"wallpapers/lake.bmp" = "@bmp"
+"wallpapers/lake.jpg" = "a picture"
