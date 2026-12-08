@@ -6,7 +6,7 @@ Split into two builder packages: **WP-RMX-14a** (engine, about 5 builder-days) a
 
 ## Why
 
-The remixer's product is a real installable disc (`remix.target = "iso"`: the published disc, its licence package, payload manifest and `SHA256SUMS`), with the test install CD and the `v86` browser image derived from the same remix. Today none of them can leave anything out: the `quill-tryme` image is 109.8 MB of parts against an 80 MB budget, and a first visit to Quill's page moves 41.1 MB (16.1 MB of state, 22.2 MB of parts, the page) against the old compact remix's about 16 MB. Gecko alone (the msi and what it installs) is about 50 MB of the parts. `minimal` waits on `trim-on-disc` (RMX-136), and `welcome.tour = "off"` waits on trim (RMX-59).
+The remixer's product is a real installable disc (`remix.target = "iso"`: the published disc, its licence package, payload manifest and `SHA256SUMS`), with the test install CD and the `v86` browser image derived from the same remix. Today none of them can leave anything out: the `quill-tryme` image is 109.8 MB of parts against an 80 MB planning default, and a first visit to Quill's page moves 41.1 MB (16.1 MB of state, 22.2 MB of parts, the page) where the old compact remix's moved about 16 MB. Gecko alone (the msi and what it installs) is about 50 MB of the parts. `minimal` waits on `trim-on-disc` (RMX-136), and `welcome.tour = "off"` waits on trim (RMX-59).
 
 ## How it works (the design)
 
@@ -155,15 +155,15 @@ A `.lnk` reader is needed for the link scan: put a minimal one (LinkInfo `LocalB
 
 | Budget | Value | How it is checked |
 |---|---|---|
-| **First-visit transfer** (the target metric) | under 20 MB for the trimmed `quill-tryme` (the old compact remix was about 16 MB; owner decision 11) | step zero's procedure on the trimmed image, median of three |
+| **First-visit transfer** (the metric to measure) | a planning default of under 20 MB for the trimmed `quill-tryme`, not an owner limit (the old compact remix was about 16 MB, a comparison; owner decision 11) | step zero's procedure on the trimmed image, median of three |
 | State | no larger than 16.1 MB; expected 14.5 to 16 MB | `build-state.sh` output |
-| `v86` parts (hosting, secondary) | under 80 MB; expected about 49 MB | `parts/manifest.json` `compressedBytes` |
+| `v86` parts (hosting, secondary) | a planning default of under 80 MB; expected about 49 MB | `parts/manifest.json` `compressedBytes` |
 | Trim stage on the identity disc | adds under 5 s to `remix-iso` (expected under 0.5 s: nothing to resolve) | a `disc` test timing `build()` with and without the trim code path |
 | Trim stage with `compact` | under 10 s on this machine (cabinet extraction of three INFs, parsing the 1.9 MB `registry.inf`, the audit) | the same test |
 | Published disc size with `compact` | within 1 MB of the base's 434.1 MB | the `disc` test |
 | Engine code | about 1,200 lines of Python plus tests; the data file about 400 lines | review |
 
-If the first-visit transfer is still over 20 MB after trim, do not trim further: record the touched-chunk table, and make one measured comparison with `[image] chunk = 2097152` (2,048 parts) on the trimmed image, reported and not switched (owner decision 12).
+If the first-visit transfer is still over the 20 MB planning default after trim, do not trim further: record the touched-chunk table, and make one measured comparison with `[image] chunk = 2097152` (2,048 parts) on the trimmed image, reported and not switched (owner decision 12).
 
 ## Tests
 
@@ -192,7 +192,7 @@ In `~/Documents/Liminal HQ/Remix builder/WP-RMX-14/`, each file with a line in `
 6. **Shared files.** `delta/`, `schema.py`, `recipe.py`, `inventory.py` and the patterns are edited by others too. Keep every edit to the places named above, rebase before the pull request, and run the full engine suite.
 7. **Data drift.** A new fork disc moves lines; the `disc` test fails loudly (`trim.unknown` naming the line), and `measured_on` records which disc the sizes belong to. The lock's `data_sha256` makes a data change visible as `lock.drift`.
 8. **`[Directories]` pruning** could drop an id another remaining line still uses; only prune ids with no remaining `[SourceFiles]` line, and test it.
-9. **The first-visit target is not a CI gate** (it needs Quill's harness and a browser): record it as evidence and in `docs/quill.md`.
+9. **The first-visit figure is not a CI gate** (it needs Quill's harness and a browser): record it as evidence and in `docs/quill.md`.
 
 ## Estimate
 

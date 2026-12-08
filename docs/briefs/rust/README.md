@@ -386,4 +386,4 @@ What Quill (`liminal-hq-labs/quill`, checked out at `~/source/experiments/quill1
 - **A CLI bundle Quill can fetch:** `remix-cli-<version>-x86_64-linux.tar.gz` with `remix-engine.pyz` inside and a `SHA256SUMS` line (WP-RMX-13); host tools from apt on `ubuntu-24.04`. Published only on the owner's go.
 - **Work folder override** (`REMIX_WORK`) and `--offline`, because Quill builds under `/mnt` on its runner.
 
-Trim on the disc (WP-RMX-14) is not needed: the try-me image is a full install of the fork disc, with parts larger than QAGRR's (budget under 80 MB, WP-RMX-19). WP-RMX-14 stays later, as the way to cut that size.
+Trim on the disc (WP-RMX-14) is not needed: the try-me image is a full install of the fork disc, with parts larger than QAGRR's (a planning default of under 80 MB, WP-RMX-19). WP-RMX-14 stays later, as the way to cut that size.
