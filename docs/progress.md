@@ -31,6 +31,7 @@ A real build on macOS or Windows (no KVM there; the TCG path is the fake's only)
 ### Next
 
 R8 (`scripts/build-v86.sh` and the engine's switch), R9 (the Python goldens move to Rust).
+
 ## 2026-12-08 — Driving the app through Lintel's drive interface (WP-RMX-DRIVE)
 
 ### Done
