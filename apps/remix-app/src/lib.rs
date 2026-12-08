@@ -16,6 +16,8 @@ pub mod child;
 pub mod choosers;
 pub mod config;
 pub mod dialogs;
+#[cfg(feature = "drive")]
+pub mod drive;
 mod flow;
 mod frame;
 pub mod i18n;

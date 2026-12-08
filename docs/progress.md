@@ -2,6 +2,32 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-08 — Driving the app through Lintel's drive interface (WP-RMX-DRIVE)
+
+### Done
+
+- **A `drive` feature** in `apps/remix-app` (Lintel's drive interface, off in release) and five named actions in `src/drive.rs`: `model.summary`, `build.state`, `screen.go`, `scheme.set` and `folder.open`, each a read through `Session` or one of the app's own messages (RMX-339). The build's lines go into the drive log ring.
+- **`.mcp.json`** at the root registers Lintel's `lintel-mcp` (RMX-340); `docs/drive.md` is the agent recipe, and `apps/remix-app/tests/drive/nine_screens.py` runs it.
+- **`scripts/check-no-drive.sh`** fails a binary that holds the interface; `packaging/app/build.sh` runs it on the release binary (RMX-341). The release app is 24,094,184 bytes and holds no drive string; the drive build is the control and holds all three.
+- **Proof**: the real app driven through `lintel-mcp` on a private Xvfb display: the Start page's seven cards are all 281 px tall, a batch clicked the nine screens with a heading, a named and non-overlapping sidebar and a picture each, and a scheme was set through the model. Pictures and notes in `~/Documents/Liminal HQ/Remix builder/WP-RMX-10/drive/`.
+- Tests: `apps/remix-app/tests/drive_actions.rs` (six, with `--features drive`), `scripts/tests/test_check_no_drive.py` (four).
+
+### Not verified
+
+- A window manager's decorations and popups (Xvfb has none); the GPU renderer under a driven run; Windows and macOS; a build, check or fetch under drive (no action starts one).
+- The app's full test suite is not green on a clean `main` either: `screens::the_frame_and_start_draw_with_no_remix_open` and `locales::every_screen_and_dialog_draws_in_the_pseudo_locales_and_at_large_text_without_clipping` (accessibility goldens that predate Lintel's card groups, UIK-248) and `edits::a_scripted_session_replays_with_the_command_line_into_the_same_folder` (needs a built `remix`). Not touched here.
+- A debug build made without `--features drive` ignores `LINTEL_DRIVE`; `lintel-mcp` now says so when an app never listens.
+
+### Owner decisions waiting
+
+- OWNER DECISION: check in `.mcp.json` | yes, as asked | delete `.mcp.json` (RMX-340).
+- OWNER DECISION: which actions the app registers | `model.summary`, `build.state`, `screen.go`, `scheme.set` (an edit through the model, undoable) and `folder.open` (under `REMIX_WORK`, `REMIX_TEST_TMP` or the temporary folder); nothing starts a build | `apps/remix-app/src/drive.rs` (RMX-339).
+- OWNER DECISION: where `lintel-mcp` lives | Lintel, generic, as the plan said, with the path in `.mcp.json` overridable by `LINTEL_MCP_BIN` | `.mcp.json`.
+
+### Next
+
+- Recorded drive scripts for start → appearance → apps → build with the fake `remix` (`tests/fake-remix.py`), once Lintel has `run_script`; refresh the three stale goldens.
+
 ## 2026-12-07 — The Rust `remix-iso` (WP-RMX-R5)
 
 ### Done
