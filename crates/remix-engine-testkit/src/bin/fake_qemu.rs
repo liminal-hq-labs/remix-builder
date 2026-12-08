@@ -4,8 +4,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Answers `-version`, writes the pid file, serves the monitor socket (`screendump` writes a 4x2 P6 picture, `quit` ends the
-//! program) and plays the stage's steps from the JSON file `FAKE_QEMU_SCRIPT` names: an object mapping a stage (`text`, `gui`,
-//! `logon`: the first, second and third start) to steps. A step is `["serial", TEXT]`, `["wait", SECONDS]`, `["disk-copy", PATH]`
+//! program; `system_powerdown` ends it too) and plays the stage's steps from the JSON file `FAKE_QEMU_SCRIPT` names: an object
+//! mapping a stage (`text`, `gui`, `logon`: the first, second and third start, the third again for later ones unless the script has `cold`, which the fourth and later starts play) to steps. `"desktop": true` makes
+//! `screendump` write a busy 64x48 picture that looks like a desktop to the cold-boot check instead of the 4x2 one. A step is `["serial", TEXT]`, `["wait", SECONDS]`, `["disk-copy", PATH]`
 //! (`"disk"` is the same; copy that file over the disk image) or `["exit", STATUS]`. A port of `FAKE_QEMU` in
 //! `engine/tests/vm_support.py`. On Windows the monitor is an `AF_UNIX` socket through `uds_windows`.
 
@@ -29,7 +30,7 @@ fn value<'a>(args: &'a [String], flag: &str) -> &'a str {
 	&args[at + 1]
 }
 
-fn serve(listener: &UnixListener) {
+fn serve(listener: &UnixListener, desktop: bool) {
 	let Ok((mut connection, _)) = listener.accept() else {
 		std::thread::sleep(Duration::from_millis(5));
 		return;
@@ -42,14 +43,30 @@ fn serve(listener: &UnixListener) {
 	let text = String::from_utf8_lossy(&buffer[..read]).into_owned();
 	for line in text.lines() {
 		if let Some(path) = line.strip_prefix("screendump ") {
-			let mut picture = b"P6\n4 2\n255\n".to_vec();
-			picture.extend(0..24u8);
-			let _ = std::fs::write(path, picture);
+			let _ = std::fs::write(path, picture(desktop));
 		}
-		if line == "quit" {
+		if line == "quit" || line == "system_powerdown" {
 			std::process::exit(0);
 		}
 	}
+}
+
+/// The 4x2 picture of a machine that shows nothing, or a 64x48 one with many colours and no dominant one.
+fn picture(desktop: bool) -> Vec<u8> {
+	if !desktop {
+		let mut picture = b"P6\n4 2\n255\n".to_vec();
+		picture.extend(0..24u8);
+		return picture;
+	}
+	let mut picture = b"P6\n64 48\n255\n".to_vec();
+	for index in 0..64 * 48usize {
+		picture.extend([
+			(index * 7 % 251) as u8,
+			(index * 13 % 241) as u8,
+			(index * 3 % 239) as u8,
+		]);
+	}
+	picture
 }
 
 fn main() -> ExitCode {
@@ -90,10 +107,14 @@ fn main() -> ExitCode {
 	let scripts: Value =
 		serde_json::from_slice(&std::fs::read(&script).expect("the script is there"))
 			.expect("JSON");
-	let steps = scripts[["text", "gui", "logon"][count.min(2)]]
-		.as_array()
-		.cloned()
-		.unwrap_or_default();
+	let desktop = scripts["desktop"].as_bool().unwrap_or(false);
+	// The fourth start and later play `cold` when the script has one, else `logon` again, as the Python fake does.
+	let stage = if count >= 3 && scripts.get("cold").is_some() {
+		"cold"
+	} else {
+		["text", "gui", "logon"][count.min(2)]
+	};
+	let steps = scripts[stage].as_array().cloned().unwrap_or_default();
 	std::fs::write(
 		value(&args, "-pidfile"),
 		format!("{}\n", std::process::id()),
@@ -117,7 +138,7 @@ fn main() -> ExitCode {
 			"wait" => {
 				let end = Instant::now() + Duration::from_secs_f64(step[1].as_f64().unwrap_or(0.0));
 				while Instant::now() < end {
-					serve(&listener);
+					serve(&listener, desktop);
 				}
 			}
 			"disk" | "disk-copy" => {
@@ -129,6 +150,6 @@ fn main() -> ExitCode {
 		}
 	}
 	loop {
-		serve(&listener);
+		serve(&listener, desktop);
 	}
 }

@@ -7,8 +7,12 @@
 
 use std::path::PathBuf;
 
-use super::{Context, not_built};
+use super::Context;
 use crate::core::errors::Failure;
+use crate::core::events::Events;
+use crate::core::log::log;
+use crate::image::build::{Built, ImageOptions, build};
+use crate::vm::stages::Timeouts;
 
 /// The command's name on the command line.
 pub const NAME: &str = "remix-image";
@@ -18,7 +22,7 @@ pub const HELP: &str =
 /// The package that builds it.
 pub const PACKAGE: &str = "WP-RMX-R7";
 /// Whether it still answers "not built yet".
-pub const STUB: bool = true;
+pub const STUB: bool = false;
 
 /// The command's arguments.
 #[derive(Debug, Clone, clap::Args)]
@@ -80,6 +84,54 @@ fn parse_extra(text: &str) -> Result<String, String> {
 }
 
 /// Runs the command.
-pub fn run(_args: &Args, _context: &Context) -> Result<i32, Failure> {
-	not_built(NAME, PACKAGE)
+pub fn run(args: &Args, context: &Context) -> Result<i32, Failure> {
+	let mut events = Events::open(args.events.as_deref())?;
+	context.signals.install();
+	let mut options = ImageOptions::new(&args.dir, &args.kit, &args.build, &args.out);
+	options.extra = args.extra.clone();
+	options.keep_image = args.keep_image;
+	options.allow_tcg = args.allow_tcg;
+	if let Some(seconds) = args.timeout.filter(|seconds| *seconds != 0) {
+		options.timeouts = Timeouts::all(seconds);
+	}
+	options.shots = args.shots.clone();
+	options.qemu = std::env::var("REMIX_QEMU")
+		.ok()
+		.filter(|name| !name.is_empty());
+	if context.memory.applied().is_some()
+		&& !crate::host::memory::Memory::enforced()
+		&& let Some(events) = events.as_mut()
+	{
+		let _ = events.log(
+			"warn",
+			"the memory limit is recorded and not enforced on this host",
+		);
+	}
+	match build(context, &options, events.as_mut()) {
+		Ok(Built::Done(result)) => {
+			log(
+				"remix-image",
+				&format!(
+					"wrote {} ({} parts, {} bytes compressed)",
+					crate::disc::inf::py_path(&result.out),
+					result.manifest["parts"],
+					result.build_manifest["parts"]["bytes"]
+				),
+			);
+			Ok(0)
+		}
+		Ok(Built::Cancelled) => {
+			if let Some(events) = events.as_mut() {
+				let _ = events.done("cancelled", None);
+			}
+			Ok(130)
+		}
+		Err(error) => {
+			if let Some(events) = events.as_mut() {
+				let _ = events.engine_error(&error);
+				let _ = events.done("failed", None);
+			}
+			Err(error.into())
+		}
+	}
 }

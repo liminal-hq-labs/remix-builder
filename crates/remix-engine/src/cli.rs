@@ -513,7 +513,7 @@ mod tests {
 	}
 
 	#[test]
-	fn the_stubs_are_the_commands_whose_packages_have_not_landed() {
+	fn no_command_is_a_stub_any_more() {
 		let stub = |args: &[&str]| parsed(args).unwrap().command.is_stub();
 		assert!(!stub(&["doctor"]));
 		assert!(!stub(&["schema", "--json"]));
@@ -528,7 +528,7 @@ mod tests {
 			"--out",
 			"s"
 		]));
-		assert!(stub(&[
+		assert!(!stub(&[
 			"remix-image",
 			"--dir",
 			"r",
