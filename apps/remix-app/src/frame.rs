@@ -190,7 +190,7 @@ impl RemixBuilder {
 	}
 
 	/// The app menu button: the app's icon and name, as GNOME and Windows apps show their menu. Its accessible name stays
-	/// "Application menu"; the window title keeps the open folder's name.
+	/// "Menu"; the window title keeps the open folder's name.
 	fn app_button(&self, menus: &Menus<Msg>) -> Element<Msg> {
 		match crate::art::logo::title_icon() {
 			Some(icon) => menus.app_button_branded(
