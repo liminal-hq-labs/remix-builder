@@ -15,7 +15,7 @@ use lintel_core::reference::{Label, LabelTone};
 use lintel_core::task::{Command, Task};
 use lintel_core::window_controls::WindowAction;
 use lintel_i18n::UiText;
-use lintel_shell::dialog_window::{FileDialogRequest, FileKind, pick_in_background};
+use lintel_shell::dialog_window::pick_in_background;
 use lintel_widgets::button::ButtonVariant;
 use lintel_widgets::checkbox::Checkbox;
 use lintel_widgets::dialog::{ACTION, CANCEL, Dialog, DialogAnswer, DialogButton, DialogSpec};
@@ -89,11 +89,7 @@ impl App for Preferences {
 			DialogMsg::Browse => {
 				return Task::spawn(|proxy| {
 					pick_in_background(
-						FileDialogRequest {
-							kind: FileKind::Folder,
-							title: crate::i18n::s(msg::PREFS_WORK_FOLDER),
-							..FileDialogRequest::default()
-						},
+						crate::choosers::folder(crate::i18n::s(msg::PREFS_WORK_FOLDER)),
 						move |path| {
 							proxy.send(DialogMsg::Browsed(path));
 						},

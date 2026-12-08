@@ -19,12 +19,13 @@ use lintel_core::appearance::Appearance;
 use lintel_core::element::Element;
 use lintel_core::task::{Command, Task};
 use lintel_i18n::UiText;
-use lintel_shell::dialog_window::{FileDialogRequest, FileKind, pick_in_background};
+use lintel_shell::dialog_window::{FileDialogRequest, pick_in_background};
 use lintel_shell::proxy::ShellProxy;
 use lintel_tokens::ThemeId;
 use lintel_widgets::menu_model::{MenuEvent, MenuState};
 use remix_model::{ComponentSpec, ItemKind, ModelError, Pattern, SafetyContext, ShortcutSpec};
 
+use crate::choosers;
 use crate::config::{Settings, ThemeChoice};
 use crate::dialogs::{self, add_files, add_shortcut};
 use crate::i18n::{Text, msg, s, t};
@@ -770,22 +771,6 @@ impl RemixBuilder {
 		})
 	}
 
-	fn folder_request(title: String) -> FileDialogRequest {
-		FileDialogRequest {
-			kind: FileKind::Folder,
-			title,
-			..FileDialogRequest::default()
-		}
-	}
-
-	fn file_request(title: String) -> FileDialogRequest {
-		FileDialogRequest {
-			kind: FileKind::OpenFile,
-			title,
-			..FileDialogRequest::default()
-		}
-	}
-
 	/// Opens a screen, committing the drafts of the one it leaves.
 	fn go(&mut self, screen: Screen) -> Task<Msg> {
 		self.flush_drafts();
@@ -954,10 +939,7 @@ impl App for RemixBuilder {
 				self.new_folder = folder;
 			}
 			Msg::ChooseNewFolder => {
-				return self.pick(
-					Self::folder_request(s(msg::START_CHOOSE)),
-					Msg::NewFolderChosen,
-				);
+				return self.pick(choosers::folder(s(msg::START_CHOOSE)), Msg::NewFolderChosen);
 			}
 			Msg::NewFolderChosen(path) => {
 				if let Some(path) = path {
@@ -996,7 +978,7 @@ impl App for RemixBuilder {
 				}
 			}
 			Msg::OpenFolder => {
-				return self.pick(Self::folder_request(s(msg::MENU_OPEN)), |path| match path {
+				return self.pick(choosers::folder(s(msg::MENU_OPEN)), |path| match path {
 					Some(path) => Msg::Open(path),
 					None => Msg::Noop,
 				});
@@ -1014,10 +996,7 @@ impl App for RemixBuilder {
 				}
 			}
 			Msg::ChooseBase => {
-				return self.pick(
-					Self::file_request(s(msg::START_BASE_CHANGE)),
-					Msg::BaseChosen,
-				);
+				return self.pick(choosers::disc(s(msg::START_BASE_CHANGE)), Msg::BaseChosen);
 			}
 			Msg::BaseChosen(path) => {
 				if let Some(path) = path {
@@ -1027,7 +1006,7 @@ impl App for RemixBuilder {
 			}
 			Msg::AddWallpaper => {
 				return self.pick(
-					Self::file_request(s(msg::WALLPAPERS_PICK_TITLE)),
+					choosers::wallpaper(s(msg::WALLPAPERS_PICK_TITLE)),
 					Msg::WallpaperChosen,
 				);
 			}
@@ -1084,10 +1063,7 @@ impl App for RemixBuilder {
 			Msg::AppsTab(tab) => self.apps_tab = tab,
 			Msg::OpenAddFiles => return self.open_add_files(),
 			Msg::AddFolder => {
-				return self.pick(
-					Self::folder_request(s(msg::APPS_PICK_FOLDER)),
-					Msg::FolderToAdd,
-				);
+				return self.pick(choosers::folder(s(msg::APPS_PICK_FOLDER)), Msg::FolderToAdd);
 			}
 			Msg::FolderToAdd(path) => {
 				if let Some(path) = path {

@@ -10,6 +10,10 @@ use image::{ExtendedColorType, ImageEncoder, ImageReader, Limits, Rgb, RgbImage}
 
 use crate::{Fit, PreviewError};
 
+/// The file extensions, lower case, of the pictures [`convert_wallpaper_on`] reads: PNG, JPEG and BMP. A
+/// chooser for a wallpaper offers exactly these.
+pub const WALLPAPER_EXTENSIONS: [&str; 4] = ["png", "jpg", "jpeg", "bmp"];
+
 /// The largest picture the preview will open, a side in pixels.
 const MAX_SIDE: u32 = 16_384;
 /// Re-encodes a PNG, JPEG or BMP as a deterministic PNG at its own size, for showing a stored wallpaper

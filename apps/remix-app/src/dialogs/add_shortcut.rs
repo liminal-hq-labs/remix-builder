@@ -17,12 +17,13 @@ use lintel_core::reference::Label;
 use lintel_core::task::{Command, Task};
 use lintel_core::window_controls::WindowAction;
 use lintel_i18n::UiText;
-use lintel_shell::dialog_window::{FileDialogRequest, FileKind, pick_in_background};
+use lintel_shell::dialog_window::pick_in_background;
 use lintel_widgets::button::{Button, ButtonVariant};
 use lintel_widgets::dialog::{ACTION, CANCEL, Dialog, DialogAnswer, DialogButton, DialogSpec};
 use lintel_widgets::text_field::TextField;
 
 use super::STYLE;
+use crate::choosers;
 use crate::i18n::{msg, s, ui};
 use crate::ui::{FIELD_WIDTH, field_row, note_in, sized};
 
@@ -129,16 +130,9 @@ impl App for AddShortcut {
 			}
 			DialogMsg::ChooseIcon => {
 				return Task::spawn(|proxy| {
-					pick_in_background(
-						FileDialogRequest {
-							kind: FileKind::OpenFile,
-							title: s(msg::SHORTCUT_ICON_FILE),
-							..FileDialogRequest::default()
-						},
-						move |path| {
-							proxy.send(DialogMsg::Icon(path));
-						},
-					);
+					pick_in_background(choosers::icon(s(msg::SHORTCUT_ICON_FILE)), move |path| {
+						proxy.send(DialogMsg::Icon(path));
+					});
 				});
 			}
 			DialogMsg::Icon(path) => self.icon = path.or(self.icon.take()),

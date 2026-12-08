@@ -12,8 +12,8 @@ use image::codecs::jpeg::JpegEncoder;
 use image::codecs::png::PngEncoder;
 use image::{ExtendedColorType, ImageEncoder, ImageFormat, Rgb, RgbImage};
 use remix_preview::{
-	DesktopIcon, DesktopSpec, Fit, convert_wallpaper, convert_wallpaper_on, crop_rect, encode_png,
-	ico_frames, image_to_png, render_desktop, scheme_colours, scheme_ids,
+	DesktopIcon, DesktopSpec, Fit, WALLPAPER_EXTENSIONS, convert_wallpaper, convert_wallpaper_on,
+	crop_rect, encode_png, ico_frames, image_to_png, render_desktop, scheme_colours, scheme_ids,
 };
 
 const RED: [u8; 3] = [200, 30, 30];
@@ -483,4 +483,25 @@ fn budget_a_4000_by_3000_jpeg_converts_quickly() {
 		bmp.len()
 	);
 	assert!(took.as_secs_f64() < 2.0, "{took:?}");
+}
+
+#[test]
+fn the_listed_wallpaper_extensions_are_the_formats_that_convert() {
+	let picture = quarters(8, 6);
+	for extension in WALLPAPER_EXTENSIONS {
+		let format = ImageFormat::from_extension(extension).expect("a known extension");
+		let mut bytes = Vec::new();
+		picture
+			.write_to(&mut std::io::Cursor::new(&mut bytes), format)
+			.expect("encodes");
+		assert!(
+			convert_wallpaper(&bytes, (16, 12), Fit::Stretch).is_ok(),
+			"{extension} should convert"
+		);
+	}
+	// What the front ends must not offer: a picture the converter cannot read.
+	for extension in ["gif", "webp", "tiff", "svg"] {
+		assert!(!WALLPAPER_EXTENSIONS.contains(&extension));
+	}
+	assert!(convert_wallpaper(b"GIF89a....", (16, 12), Fit::Stretch).is_err());
 }

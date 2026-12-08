@@ -16,7 +16,7 @@ use lintel_core::reference::{Label, LabelTone};
 use lintel_core::task::{Command, Task};
 use lintel_core::window_controls::WindowAction;
 use lintel_i18n::UiText;
-use lintel_shell::dialog_window::{FileDialogRequest, FileKind, pick_in_background};
+use lintel_shell::dialog_window::pick_in_background;
 use lintel_widgets::button::{Button, ButtonVariant};
 use lintel_widgets::dialog::{ACTION, CANCEL, Dialog, DialogAnswer, DialogButton, DialogSpec};
 use lintel_widgets::dropdown::{Dropdown, DropdownOption};
@@ -24,6 +24,7 @@ use lintel_widgets::radio::{RadioGroup, RadioOption};
 use lintel_widgets::text_field::TextField;
 
 use super::STYLE;
+use crate::choosers;
 use crate::i18n::{msg, s, t, ui};
 use crate::ui::{FIELD_WIDTH, field_row, note_in, sized};
 
@@ -449,11 +450,7 @@ impl App for AddFiles {
 				Edit::ChooseFiles => {
 					return Task::spawn(|proxy| {
 						pick_in_background(
-							FileDialogRequest {
-								kind: FileKind::OpenFile,
-								title: s(msg::ADD_FILES_CHOOSE_TITLE),
-								..FileDialogRequest::default()
-							},
+							choosers::any_file(s(msg::ADD_FILES_CHOOSE_TITLE)),
 							move |path| {
 								proxy
 									.send(DialogMsg::Edit(Edit::Files(path.into_iter().collect())));
@@ -483,11 +480,7 @@ impl App for AddFiles {
 				Edit::ChooseText => {
 					return Task::spawn(|proxy| {
 						pick_in_background(
-							FileDialogRequest {
-								kind: FileKind::OpenFile,
-								title: s(msg::COMPONENT_TEXT),
-								..FileDialogRequest::default()
-							},
+							choosers::licence_text(s(msg::COMPONENT_TEXT)),
 							move |path| {
 								proxy.send(DialogMsg::Edit(Edit::Text(path)));
 							},

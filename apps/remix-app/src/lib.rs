@@ -13,6 +13,7 @@
 pub mod app;
 pub mod art;
 pub mod child;
+pub mod choosers;
 pub mod config;
 pub mod dialogs;
 mod flow;
