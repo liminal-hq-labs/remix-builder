@@ -6,10 +6,10 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 
 ### Done
 
-- **`remix-engine remix-iso` in Rust** writes the same stage folder as the Python engine, byte for byte, the ISOs included: the seven stages with the same ids, numbers, titles, progress and artefact events and the same refusal codes. `disc::isowrite` (writer detection, the command line per writer, the sort file and path list, `fix_times`, the descriptor and record dates, the hybrid boot record, FreeLoader's name check, the read-back and the `.part` file), `disc::cab_write` (`gcab -c -z`, `check_members`, `remix.inf`), `delta::{plan,build,edits,firstlogon,hiveinf,regtoinf,lnk,payload,theme}`, `recipe::{trim_resolve,trim_apply,trim_filter,lnk_read}`. The stage is the cached extraction made again with hard links (RMX-323); no `unsafe`; no `cp`.
-- **The add-on switch** (`ADDONS-SWITCH-FOR-R5.md`): `OfferAddons` = 0 in `remixreg.inf` for the disc and the install CD, the payload row, and the words in `explain` and `REMIX-CHANGES.txt` (RMX-325).
-- **`-sysid LINUX`** on every write, so a macOS or Windows host writes the Linux bytes (RMX-322).
-- **`remix-verify`** builds a missing or stale install CD with this assembler (closes R6-7, RMX-326).
+- **`remix-engine remix-iso` in Rust** writes the same stage folder as the Python engine, byte for byte, the ISOs included: the seven stages with the same ids, numbers, titles, progress and artefact events and the same refusal codes. `disc::isowrite` (writer detection, the command line per writer, the sort file and path list, `fix_times`, the descriptor and record dates, the hybrid boot record, FreeLoader's name check, the read-back and the `.part` file), `disc::cab_write` (`gcab -c -z`, `check_members`, `remix.inf`), `delta::{plan,build,edits,firstlogon,hiveinf,regtoinf,lnk,payload,theme}`, `recipe::{trim_resolve,trim_apply,trim_filter,lnk_read}`. The stage is the cached extraction made again with hard links (RMX-331); no `unsafe`; no `cp`.
+- **The add-on switch** (`ADDONS-SWITCH-FOR-R5.md`): `OfferAddons` = 0 in `remixreg.inf` for the disc and the install CD, the payload row, and the words in `explain` and `REMIX-CHANGES.txt` (RMX-333).
+- **`-sysid LINUX`** on every write, so a macOS or Windows host writes the Linux bytes (RMX-330).
+- **`remix-verify`** builds a missing or stale install CD with this assembler (closes R6-7, RMX-334).
 - **Parity cases** (`tests/r5_parity.rs`, `tests/r5-cases/`): 50 cases, 71 runs (a case that can build runs without and with `--install-cd`), the exit code, the event lines, standard error and the whole stage folder compared against the Python engine: `minimal`, both fixtures (`minimal`, `sunset`), a remix with every kind of key, a trim (`compact`, every group, `trim.files`), the add-on switch on `iso` and `v86`, with and without the kit feature, `TZ=Asia/Tokyo`, and 22 refusals with their codes.
 
 ### Evidence
@@ -18,11 +18,11 @@ On this machine, cdrtools `mkisofs` 3.02a09: `quill-tryme` on `afterglow-19688d0
 
 ### Not verified
 
-macOS and Windows (no run there; the writer's path spelling is `PathFlavour`, RMX-329, and the Windows answer is R10 and R11's); `genisoimage` as the writer (the parity runs used cdrtools, the writer the goldens use); the `RLIMIT_AS` parts of `test_delta_build.py` (the Rust engine reads no whole disc into memory, but no test caps it here); `zstd` and QEMU are not involved in this package. The Python `disc` tests that boot a disc (`test_delta_disc.py`, `test_trim_disc.py`) are not ported: the proxy-disc test above stands in for the build half, and the boot half is `remix-verify`'s.
+macOS and Windows (no run there; the writer's path spelling is `PathFlavour`, RMX-337, and the Windows answer is R10 and R11's); `genisoimage` as the writer (the parity runs used cdrtools, the writer the goldens use); the `RLIMIT_AS` parts of `test_delta_build.py` (the Rust engine reads no whole disc into memory, but no test caps it here); `zstd` and QEMU are not involved in this package. The Python `disc` tests that boot a disc (`test_delta_disc.py`, `test_trim_disc.py`) are not ported: the proxy-disc test above stands in for the build half, and the boot half is `remix-verify`'s.
 
 ### Owner decisions waiting
 
-- OWNER DECISION: which path spelling the Windows ISO writer gets | `Native` until R10 and R11 say which build of `mkisofs` ships | `PathFlavour::default()` in `crates/remix-engine/src/delta/build.rs` (RMX-329).
+- OWNER DECISION: which path spelling the Windows ISO writer gets | `Native` until R10 and R11 say which build of `mkisofs` ships | `PathFlavour::default()` in `crates/remix-engine/src/delta/build.rs` (RMX-337).
 
 ### Next
 

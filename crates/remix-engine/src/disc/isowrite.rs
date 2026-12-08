@@ -1019,11 +1019,11 @@ mod tests {
 		assert_eq!(lines[4], format!("{base}/b.txt 0"));
 		assert_eq!(lines.len(), 5);
 		let list = path_list_text(tree, PathFlavour::Native).unwrap();
-		assert_eq!(
-			list,
-			format!(
-				"a.txt={base}/a.txt\nb.txt={base}/b.txt\nempty={base}/empty\nloader/isoboot.bin={base}/loader/isoboot.bin\n"
-			)
-		);
+		let real = |name: &str| graft_name(&tree.join(name).display().to_string());
+		let expected: String = ["a.txt", "b.txt", "empty", "loader/isoboot.bin"]
+			.iter()
+			.map(|name| format!("{name}={}\n", real(name)))
+			.collect();
+		assert_eq!(list, expected);
 	}
 }

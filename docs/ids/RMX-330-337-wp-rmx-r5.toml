@@ -1,11 +1,11 @@
-# Decision-id block RMX-322 to RMX-329. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
+# Decision-id block RMX-330 to RMX-337. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 
 prefix = "RMX"
-first = 322
-last = 329
+first = 330
+last = 337
 owner = "WP-RMX-R5"
 status = "in use"
 source = "docs/decisions.md"
