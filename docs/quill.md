@@ -173,7 +173,7 @@ What Quill reads, from `tools/stage-web.py`:
 
 Quill's `build-state.sh`, `check-state.sh` and `stage-web.py` check for `DIST/parts/manifest.json` and refuse a `DIST` inside their repository; they add `state.l22.bin.zst`, `state.audio.json` and their own logs to `DIST`, which this repository never touches.
 
-The target size is the same as QAGRR's: a 4 GiB image in 512 parts of 8 MiB, zstd level 19. QAGRR's were 51 to 55 MB of parts and a 13 to 14 MB state. The fork image is a full install, so expect more: the budget was parts under 80 MB; measured, it is 109.8 MB ([Measured, part B](#measured-part-b)).
+The target size is the same as QAGRR's: a 4 GiB image in 512 parts of 8 MiB, zstd level 19. QAGRR's were 51 to 55 MB of parts and a 13 to 14 MB state. The fork image is a full install, so expect more: the planning default was parts under 80 MB, taken from QAGRR's size; measured, it is 109.8 MB ([Measured, part B](#measured-part-b)).
 
 ## Versions
 
@@ -235,7 +235,7 @@ Run on 2026-12-06 at Quill commit `52874c2c` (programs built from a clone of tha
 | `build-state.sh DIST` | passes; state 16,099,862 bytes compressed (108.9 MB raw), under 25 MB, over QAGRR's 13 to 14 MB |
 | `check-state.sh DIST` | passes, no failures: desktop in 0.5 s, Quill's window with the demo letter, File > Open dialog |
 | `stage-web.py DIST --out`, then `--check` | pass |
-| Parts | 512 parts (466 zero), 109,804,406 bytes compressed, **over the 80 MB budget** and about twice QAGRR's 51 to 55 MB |
+| Parts | 512 parts (466 zero), 109,804,406 bytes compressed, over the 80 MB planning default and about twice QAGRR's 51 to 55 MB |
 | Page, served locally, `check-clean.ts` | passes: restores the state, Quill's demo letter on the Afterglow desktop, "PC connected", clipboard chip green |
 | A restore's cost | 29 requests, 41.1 MB served (18.9 MB of state, 22.2 MB of parts), desktop in 0.36 s unthrottled |
 | Guest memory | the cold boot (QEMU) and Quill's v86 harness both reach the desktop at 256 MB; no retry at 384 MB was needed |
@@ -271,7 +271,7 @@ Run on 2026-12-06 with the same disc, kit, Quill commit (`52874c2c`, programs bu
 | `check-state.sh`, `check-clean.ts` | pass | pass |
 | Installed disk, `check_trim` | (65 left-off files present) | clean: no left-off file or folder or registry value, 97 shortcuts all resolve, no empty Start menu folder |
 
-The brief's budget for the first visit (under 20 MB) holds, and the parts are well under 80 MB (53.1 MB; the planner's estimate was about 49 MB). The owner's reference, the old compact remix at about 16 MB, is not reached: the visit is 17.7 MB and 14.9 MB of it is the state. Trim moved the state by 1.2 MB (the fonts and the games the running guest had mapped); the rest of the gap to the old remix's 13.2 MB state is Quill's real programs, the host link, the sound card and the newer base, which a trim does not touch. After the desktop is up, a session that opens dialogs and menus fetches 13.4 MB of parts instead of 22.2 MB: the 7.5 MB chunk that held the Gecko installer's cached copy is gone, and the shell libraries are the rest.
+The planner's default for the first visit (under 20 MB, not an owner limit) holds, and the parts are well under the 80 MB planning default (53.1 MB; the planner's estimate was about 49 MB). The old compact remix's first visit was about 16 MB, which the owner observed and which is used here as a comparison; this visit is 17.7 MB and 14.9 MB of it is the state. Trim moved the state by 1.2 MB (the fonts and the games the running guest had mapped); the rest of the difference from the old remix's 13.2 MB state is Quill's real programs, the host link, the sound card and the newer base, which a trim does not touch. After the desktop is up, a session that opens dialogs and menus fetches 13.4 MB of parts instead of 22.2 MB: the 7.5 MB chunk that held the Gecko installer's cached copy is gone, and the shell libraries are the rest.
 
 ## State size
 
@@ -310,9 +310,9 @@ Landed, in `patterns/quill-tryme/reg/quill-state-size.reg` and `patterns/quill-t
 | Quill's own wallpaper with `logon_files` (landed before the `Run` values), built and measured on Quill `fa30e237` | 14,191,407 | 16,960,408 (28 requests) | `check-state.sh` pass (three runs, `failures: []`), `check-clean.ts` pass, `check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30 (the same failures as before), `stage-web.py --check` pass |
 | **`Run` values deleted** (landed), built and measured on Quill `fa30e237` | **14,021,334** | **16,790,335** (28 requests) | `check-state.sh` pass (three runs, `failures: []`), `check-clean.ts` pass, `check-host-link.ts` 13 of 15, `check-clipboard.ts` 24 of 30 (the same failures as before), `stage-web.py --check` pass; evidence in `~/Documents/Liminal HQ/Remix builder/Quill state size/run-values/` |
 
-The page, the emulator and the BIOS are 2,769,001 bytes of every first visit and are not the state's. The parts a session fetches after the desktop are unchanged (13.4 MB). The first visit moved from 17.68 MB to 16.96 MB with the `.reg` file, the quick launch bar and `logon_files`. The two `Run` values then took it to 16.79 MB (-0.17 MB). Before them the first visit was 0.96 MB over the owner's 14 to 16 MB, and 1.02 MB more than with the ordered wallpaper, which is what the dither was worth: the owner chose Quill's own wallpaper, so the gap is open (RMX-292).
+The page, the emulator and the BIOS are 2,769,001 bytes of every first visit and are not the state's. The parts a session fetches after the desktop are unchanged (13.4 MB). The first visit moved from 17.68 MB to 16.96 MB with the `.reg` file, the quick launch bar and `logon_files`. The two `Run` values then took it to 16.79 MB (-0.17 MB). Before them the first visit was 16.96 MB (the old `rl` path's was about 14 to 16 MB, a comparison and not a limit), 1.02 MB more than with the ordered wallpaper, which is what the dither was worth: the owner chose Quill's own wallpaper (RMX-292).
 
-Levers measured above and not used, none touching the wallpaper: FreeSans and `Fixedsys Excelsior` unregistered (about -0.17 MB, but FreeSans is the `System` font substitute), `EventLog` off (-0.06 MB), `Tcpip`, `Afd`, `Netio` and `Ndisuio` off (-0.08 MB, untested without a network stack), and no sound card (-0.19 MB). Together they are at most about 0.5 MB, which gives about 16.3 MB from the landed 16.79 MB: not enough on their own. The 2.77 MB of the page, the emulator and the BIOS is the other place to look (a host that compresses the emulator's files would lower it). What it does not show: a real network (the harness is local and unthrottled), and Quill's print path beyond the dialog opening with the spooler off.
+Levers measured above and not used, none touching the wallpaper: FreeSans and `Fixedsys Excelsior` unregistered (about -0.17 MB, but FreeSans is the `System` font substitute), `EventLog` off (-0.06 MB), `Tcpip`, `Afd`, `Netio` and `Ndisuio` off (-0.08 MB, untested without a network stack), and no sound card (-0.19 MB). Together they are at most about 0.5 MB, which gives about 16.3 MB from the landed 16.79 MB. The 2.77 MB of the page, the emulator and the BIOS is the other place to look (a host that compresses the emulator's files would lower it). What it does not show: a real network (the harness is local and unthrottled), and Quill's print path beyond the dialog opening with the spooler off.
 
 ## What the v86 target still needs
 
@@ -323,7 +323,7 @@ Still owed:
 1. **`[install]` answers on a `public` remix** (the computer name `QUILLDEMO`, the owner "Quill demo"): the pattern still leaves them out, and the guest shows `MYCOMPUTERNAME` as its domain. A WP-RMX-1 change or an owner decision.
 2. **`welcome.tour = "menu"`** is still refused by a kit without Porchlight; on the fork's kit (which has it) the tour does not open, as the cold-boot picture shows.
 3. **The sound card's registry values** (`ac97-record-mic`, `ac97-volume-control`): not added; the state's sound card registered and no sound was played.
-4. **Size.** Done by the trim (WP-RMX-14a) and the [state size](#state-size) work: parts 53.1 MB against 80 MB, first visit 16.79 MB with `[registry] logon_files`, the two `Run` values deleted and Quill's own wallpaper (evidence in `~/Documents/Liminal HQ/Remix builder/Quill state size/run-values/`, and `full-quality/` before the `Run` values; 15.94 MB with the ordered dither, not adopted).
+4. **Size.** Done by the trim (WP-RMX-14a) and the [state size](#state-size) work: parts 53.1 MB (the planning default was 80 MB), first visit 16.79 MB with `[registry] logon_files`, the two `Run` values deleted and Quill's own wallpaper (evidence in `~/Documents/Liminal HQ/Remix builder/Quill state size/run-values/`, and `full-quality/` before the `Run` values; 15.94 MB with the ordered dither, not adopted).
 5. **Quill's own pull requests** ([What Quill changes](#what-quill-changes-to-adopt-it)).
 6. **The four quick-launch icons** the fork's taskbar shows, which the old QAGRR desktop did not.
 

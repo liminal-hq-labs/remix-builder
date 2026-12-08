@@ -47,7 +47,7 @@ Packages the owner asked for after the plan, each with one branch and one merge;
 | AppImage | Rust (packaging) | **done** locally: `packaging/app/build-appimage.sh` with Docker, and the dispatch-only `appimage.yml`, never run on GitHub (RMX-267 to RMX-270) |
 | App artwork | Rust (app) | **done**: the pattern cards' desktop pictures, the logo, the About window; the Lintel request written, not yet handed over (RMX-271 to RMX-278) |
 | Quill state size | engine (patterns, scripts) | **done**: services and the quick launch bar off, `logon_files`, Quill's own wallpaper (the ordered dither is measured, not adopted); first visit 17.68 to 16.96 MB (RMX-250 to RMX-257, RMX-290 to RMX-292, [quill.md](quill.md), "State size") |
-| Logon registry | engine | **done**: `[registry] logon_files`; first visit 15.94 MB, inside the owner's 14 to 16 MB (RMX-255 to RMX-257, RMX-288) |
+| Logon registry | engine | **done**: `[registry] logon_files`; first visit 15.94 MB, against about 14 to 16 MB for the old `rl` path (a comparison; RMX-255 to RMX-257, RMX-288) |
 
 ## Order and waves
 

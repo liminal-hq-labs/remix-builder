@@ -89,7 +89,7 @@ On `afterglow-19688d0.iso`, the `quill-tryme` remix on the `v86` target, with Qu
 | Session total (File > Open, Start menu, Run) | 41,093,015 | 31,062,089 |
 | Parts fetched in that session | 22,189,396 (12 parts) | 13,364,191 (11 parts) |
 
-The trim stage itself (three cabinet reads, the filters, the audit) takes about 2.5 s for `compact` or for every group, and a remix that trims nothing does not enter it. The old compact remix's "about 16 MB" is not reached: 14.9 MB of the 17.7 MB is the state, which a trim moves only through fonts the running guest had loaded. The parts a session touches fell by 8.8 MB, mostly because the 7.5 MB chunk that held the Gecko installer's cache no longer exists. What would move the first visit further is outside the trim: a smaller state (a lighter cold boot, a leaner Quill build) or a smaller page and emulator (2.8 MB).
+The trim stage itself (three cabinet reads, the filters, the audit) takes about 2.5 s for `compact` or for every group, and a remix that trims nothing does not enter it. The old compact remix's first visit was about 16 MB, which is used as a comparison; this one is 17.7 MB, of which 14.9 MB is the state, which a trim moves only through fonts the running guest had loaded. The parts a session touches fell by 8.8 MB, mostly because the 7.5 MB chunk that held the Gecko installer's cache no longer exists. What would move the first visit further is outside the trim: a smaller state (a lighter cold boot, a leaner Quill build) or a smaller page and emulator (2.8 MB).
 
 ## Verified on a boot
 

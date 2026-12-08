@@ -11,7 +11,7 @@ Step zero of [WP-RMX-14.md](WP-RMX-14.md), taken before any code: today's untrim
 | **First visit to a live desktop** (page, emulator, BIOS, state, sound registers, disk parts until the restored desktop shows; `afterRestore` of `chunk-session.ts`) | **18,903,619 bytes in 17 requests**: 16,369,029 of page and state (the state is 16,134,617 of it), 2,367,166 of emulator, 167,424 of BIOS, **no disk part**. The same in three runs |
 | Session total (the same session after it opens File > Open, the Start menu and Programs, Run and pages through the document) | 41,093,015 bytes in 29 requests: 22,189,396 of that is 12 disk parts fetched after the desktop is live |
 
-The two numbers are different questions. The restore itself reads no disk, so a visitor who only looks at the desktop moves 18.9 MB, and 16.1 MB of that is the state. The 22.2 MB of parts is what the restored guest fetches once someone uses it (a dialog, the Start menu). The old compact remix's "about 16 MB" is a state of 13.2 MB plus 2.6 MB of page and emulator, so against it the untrimmed image is 2.9 MB of state and 0.2 MB of page over before any use, and 22.2 MB of parts over once used.
+The two numbers are different questions. The restore itself reads no disk, so a visitor who only looks at the desktop moves 18.9 MB, and 16.1 MB of that is the state. The 22.2 MB of parts is what the restored guest fetches once someone uses it (a dialog, the Start menu). The old compact remix's "about 16 MB" is a state of 13.2 MB plus 2.6 MB of page and emulator, so compared with it the untrimmed image has 2.9 MB more state and 0.2 MB more page before any use, and 22.2 MB of parts once used.
 
 ## The touched parts, mapped to files
 
