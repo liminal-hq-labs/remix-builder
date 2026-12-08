@@ -69,3 +69,9 @@ winit = { path = "../../../lintel/third_party/winit" }
 lto = "thin"
 strip = "symbols"
 codegen-units = 1
+
+# A debug build must stay usable: Lintel draws every frame on the CPU as the fallback, and that raster step takes 150 ms
+# a frame unoptimised. Dependencies (Lintel's crates, the rasteriser, the text shaper) are optimised in every profile;
+# the app's own crate stays at opt-level 0 so a debugger still follows it (RMX-318).
+[profile.dev.package."*"]
+opt-level = 2
