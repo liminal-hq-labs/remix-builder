@@ -4,7 +4,6 @@ Start
 	Button: Maximise
 	Button: Close
 	List: Screens
-	ScrollView: Start
 	Button: Dismiss
 	Button: ✓ Afterglow, selected
 	Button: Use Dark
@@ -26,7 +25,6 @@ Appearance
 	Button: Maximise
 	Button: Close
 	List: Screens
-	ScrollView: Appearance
 	Button: Dismiss
 	RadioButton: Dusk
 	RadioButton: Dusk light
@@ -39,7 +37,6 @@ Wallpapers
 	Button: Maximise
 	Button: Close
 	List: Screens
-	ScrollView: Wallpapers and icons
 	Button: Dismiss
 	Button: Add wallpaper…
 	Button: Remove
@@ -51,7 +48,6 @@ Apps
 	Button: Maximise
 	Button: Close
 	List: Screens
-	ScrollView: Apps and files
 	Button: Dismiss
 	TabList: Apps and files sections
 	Button: Add files…
@@ -64,7 +60,6 @@ Trim
 	Button: Maximise
 	Button: Close
 	List: Screens
-	ScrollView: System trim
 	Button: Dismiss
 	RadioButton: Full — every program, game, screensaver and font
 	CheckBox: Accessories
@@ -83,7 +78,6 @@ Branding
 	Button: Maximise
 	Button: Close
 	List: Screens
-	ScrollView: Boot and branding
 	Button: Dismiss
 	TextInput: Remix title
 	TextInput: Author
@@ -101,7 +95,6 @@ Licences
 	Button: Maximise
 	Button: Close
 	List: Screens
-	ScrollView: Licences and sources
 	Button: Dismiss
 	Button: Check again
 	TabList: Licence manager sections
@@ -111,7 +104,6 @@ Build
 	Button: Maximise
 	Button: Close
 	List: Screens
-	ScrollView: Check and build
 	Button: Dismiss
 	Button: Check now
 Result
@@ -120,6 +112,5 @@ Result
 	Button: Maximise
 	Button: Close
 	List: Screens
-	ScrollView: Result
 	Button: Dismiss
 	Button: Go to Check and build

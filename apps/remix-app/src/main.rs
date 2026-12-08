@@ -122,6 +122,8 @@ fn main() -> ExitCode {
 			app_id: APP_ID.to_string(),
 			icon: remix_app::art::logo::window_icon(),
 			size: SIZE,
+			// `REMIX_FRAME_STATS=1` prints frame timings and the renderer to stderr once a second.
+			frame_stats: std::env::var_os("REMIX_FRAME_STATS").is_some_and(|value| value != "0"),
 			..WindowConfig::default()
 		},
 		theme,
