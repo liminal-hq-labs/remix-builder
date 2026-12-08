@@ -14,6 +14,7 @@ use lintel_core::layout::{Align, Dim, Padding, Space, column, row};
 use lintel_core::reference::{Label, LabelTone};
 use lintel_core::region::{Landmark, Region};
 use lintel_i18n::UiText;
+use lintel_widgets::app_menu::AppButtonMark;
 use lintel_widgets::button::Button;
 use lintel_widgets::menu_model::{
 	AppMark, Menu, MenuEntry, MenuHeader, MenuItem, MenuModel, Menus, MnemonicMode,
@@ -188,6 +189,19 @@ impl RemixBuilder {
 		]
 	}
 
+	/// The app menu button: the app's icon and name, as GNOME and Windows apps show their menu. Its accessible name stays
+	/// "Menu"; the window title keeps the open folder's name.
+	fn app_button(&self, menus: &Menus<Msg>) -> Element<Msg> {
+		match crate::art::logo::title_icon() {
+			Some(icon) => menus.app_button_branded(
+				ui(msg::MENU_APP),
+				AppButtonMark::Picture(icon),
+				ui(msg::APP_TITLE),
+			),
+			None => menus.app_button(ui(msg::MENU_APP)),
+		}
+	}
+
 	fn base_line(&self) -> String {
 		let base = match &self.session {
 			Some(session) => {
@@ -300,7 +314,7 @@ impl RemixBuilder {
 			.appearance(&self.appearance)
 			.controls_style(STYLE)
 			.title_align(TitleAlign::Center)
-			.start(menus.app_button(ui(msg::MENU_APP)));
+			.start(self.app_button(&menus));
 		let mut top: Vec<Element<Msg>> = vec![
 			Element::from(title)
 				.height(Dim::Px(TITLE_HEIGHT))

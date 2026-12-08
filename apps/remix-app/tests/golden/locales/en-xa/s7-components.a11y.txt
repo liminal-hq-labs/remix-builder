@@ -1,6 +1,6 @@
 Window name="[Sunset — Ŕéḿîẋ Ɓûîĺďéŕ ·····]" focused bounds=(0,0 1180x1000)
   TitleBar bounds=(0,0 1180x40)
-    Button name="[Ḿéñû ··]" actions=[Click,Focus] bounds=(8,4 32x32)
+    Button name="[Ḿéñû ··]" actions=[Click,Focus] bounds=(8,4 162x32)
     Label value="[Sunset — Ŕéḿîẋ Ɓûîĺďéŕ ·····]" bounds=(499,10 182x20)
     Group name="[Ŵîñďöŵ çöñţŕöĺš ·····]" bounds=(1084,0 88x40)
       Button name="[Ḿîñîḿîšé ···]" actions=[Click,Focus] bounds=(1084,6 28x28)

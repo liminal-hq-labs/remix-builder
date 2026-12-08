@@ -30,13 +30,13 @@ path = "src/main.rs"
 
 # Lintel has no remote yet (its UIK-2: local only), so it is a path dependency on a clone beside this repository:
 # ~/source/liminal-hq-labs/lintel next to ~/source/liminal-hq-labs/remix-builder. When Lintel is published this becomes a
-# git dependency at a pinned commit. If Lintel is not usable, the CLI does not wait for it (RMX-27). CPU-only: the GPU
-# backend is Lintel's `gpu` feature, left off until the app needs it.
+# git dependency at a pinned commit. If Lintel is not usable, the CLI does not wait for it (RMX-27). The shell keeps its default
+# `gpu` feature (vello on wgpu), so the window uses the GPU when a hardware adapter works and the CPU otherwise (RMX-322).
 [dependencies]
 lintel-core = { path = "../../../lintel/crates/lintel-core" }
 lintel-i18n = { path = "../../../lintel/crates/lintel-i18n" }
 lintel-scene = { path = "../../../lintel/crates/lintel-scene" }
-lintel-shell = { path = "../../../lintel/crates/lintel-shell", default-features = false }
+lintel-shell = { path = "../../../lintel/crates/lintel-shell" }
 lintel-text = { path = "../../../lintel/crates/lintel-text" }
 lintel-tokens = { path = "../../../lintel/crates/lintel-tokens" }
 lintel-widgets = { path = "../../../lintel/crates/lintel-widgets" }
@@ -69,3 +69,11 @@ winit = { path = "../../../lintel/third_party/winit" }
 lto = "thin"
 strip = "symbols"
 codegen-units = 1
+
+# A debug build must stay usable: Lintel draws every frame on the CPU as the fallback, and that raster step takes 150 ms
+# a frame unoptimised. Dependencies (Lintel's crates, the rasteriser, the text shaper) are optimised in every profile;
+# the app's own crate stays at opt-level 0 so a debugger still follows it (RMX-318). The `*` matches every package that is not a
+# member of this workspace, so Lintel's path crates are covered too, and the CPU renderer stays fast in a debug build
+# whichever renderer REMIX_RENDERER picks (RMX-322).
+[profile.dev.package."*"]
+opt-level = 2

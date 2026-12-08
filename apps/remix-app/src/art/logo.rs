@@ -115,6 +115,21 @@ pub fn window_icon() -> Option<WindowIcon> {
 	)
 }
 
+/// The window icon as a picture, for the app menu button in the title bar. Built once: the pixels are shared, so each
+/// frame only clones a handle.
+pub fn title_icon() -> Option<lintel_scene::image::Image> {
+	static ICON: std::sync::OnceLock<Option<lintel_scene::image::Image>> =
+		std::sync::OnceLock::new();
+	ICON.get_or_init(|| {
+		lintel_scene::image::Image::from_rgba8(
+			ICON_SIDE,
+			ICON_SIDE,
+			include_bytes!("../../assets/window-icon.rgba").as_slice(),
+		)
+	})
+	.clone()
+}
+
 /// The logo as a widget `side` logical pixels square. Decoration: no node in the accessibility tree.
 #[derive(Copy, Clone, Debug)]
 pub struct Logo {

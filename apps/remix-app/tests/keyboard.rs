@@ -246,12 +246,16 @@ fn every_screen_is_reached_by_tab_in_a_committed_order() {
 		);
 		let stops = tab_stops(&mut ui);
 		assert!(!stops.is_empty(), "{screen:?} has no Tab stop");
-		// The title bar, then the sidebar, then the content, as they are laid out.
+		// The title bar, then the sidebar, then the content's own controls, as they are laid out. The content's scroll
+		// view is a stop only when it holds nothing to focus, so no frame is drawn around the whole content area.
 		let sidebar = stops.iter().position(|stop| stop == "List: Screens");
-		let content = stops.iter().position(|stop| stop.starts_with("ScrollView"));
 		assert!(
-			sidebar.is_some() && sidebar < content,
+			sidebar.is_some_and(|at| at + 1 < stops.len()),
 			"{screen:?}: the sidebar is not before the content in {stops:?}"
+		);
+		assert!(
+			!stops.iter().any(|stop| stop.starts_with("ScrollView")),
+			"{screen:?}: the scroll view is a stop although the content has controls: {stops:?}"
 		);
 		// Every button, box and field in the tree is a stop of its own.
 		let update = ui.runtime().accessibility();
@@ -540,4 +544,10 @@ fn f6_cycles_the_sidebar_and_the_content_and_the_regions_are_landmarks() {
 		backward.push(region_of(&focused_line(&mut ui)));
 	}
 	assert_eq!(backward, ["content", "sidebar", "content"]);
+	// F6 lands on a control of the content, never on the content's scroll view, so no frame is drawn around the region.
+	let landing = focused_line(&mut ui);
+	assert!(
+		!landing.starts_with("ScrollView") && !landing.is_empty(),
+		"{landing}"
+	);
 }
