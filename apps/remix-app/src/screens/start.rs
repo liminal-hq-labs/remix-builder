@@ -10,10 +10,10 @@
 use std::path::Path;
 
 use lintel_core::element::Element;
-use lintel_core::layout::{Align, Dim, Space, column, row};
+use lintel_core::layout::{Align, Dim, Space, column, row, wrap_grid};
 use lintel_core::reference::{Label, LabelTone};
 use lintel_widgets::button::{Button, ButtonVariant};
-use lintel_widgets::card::card;
+use lintel_widgets::card::card_footer;
 use lintel_widgets::file_picker::FilePicker;
 use lintel_widgets::heading::Heading;
 use lintel_widgets::separator::Separator;
@@ -27,8 +27,11 @@ use crate::i18n::{Key, msg, t, ui};
 use crate::ui::{FIELD_WIDTH, field_row, note, para, section, sized, title};
 use crate::widgets::image::ImageView;
 
-/// A card's width.
+/// The narrowest a card is: the grid fits as many columns of at least this width as it has room for and shares the rest.
 const CARD_WIDTH: f32 = 205.0;
+
+/// The picture's width in a card (the card's width less its padding).
+const PICTURE_WIDTH: f32 = CARD_WIDTH - 40.0;
 
 /// The logo beside the heading.
 const LOGO_SIDE: f32 = 64.0;
@@ -67,44 +70,42 @@ impl RemixBuilder {
 		};
 		let alt = t(msg::START_PATTERN_ALT).arg("name", &name).ui();
 		let mut body: Vec<Element<Msg>> = vec![
-			ImageView::new(
-				self.pattern_art
-					.get(&pattern.id)
-					.cloned()
-					.unwrap_or_else(placeholder),
-				alt,
-			)
-			.width(CARD_WIDTH - 40.0)
-			.into(),
-			Heading::card_title(lintel_i18n::UiText::data(name.clone())).into(),
 			Element::from(
-				Label::new(lintel_i18n::UiText::data(summary))
-					.style("ui-sm")
-					.tone(LabelTone::Muted),
+				ImageView::new(
+					self.pattern_art
+						.get(&pattern.id)
+						.cloned()
+						.unwrap_or_else(placeholder),
+					alt,
+				)
+				.width(PICTURE_WIDTH),
 			)
-			.width(Dim::Px(CARD_WIDTH - 40.0)),
+			.align_self(Align::Start),
+			Heading::card_title(lintel_i18n::UiText::data(name.clone())).into(),
+			Label::new(lintel_i18n::UiText::data(summary))
+				.style("ui-sm")
+				.tone(LabelTone::Muted)
+				.into(),
 		];
 		if unavailable {
 			body.push(
-				Element::from(Label::new(ui(msg::PATTERN_UNAVAILABLE)).style("ui-sm"))
-					.width(Dim::Px(CARD_WIDTH - 40.0)),
+				Label::new(ui(msg::PATTERN_UNAVAILABLE))
+					.style("ui-sm")
+					.into(),
 			);
 		}
-		body.push(
-			Element::from(
-				Button::new(lintel_i18n::UiText::data(label))
-					.variant(if selected {
-						ButtonVariant::Primary
-					} else {
-						ButtonVariant::Secondary
-					})
-					.on_press(Msg::PickPattern(index)),
-			)
-			.disabled(unavailable),
-		);
-		card(body)
-			.width(Dim::Px(CARD_WIDTH))
-			.key(("pattern", index))
+		// The button is the card's footer, so the buttons of a row line up whatever the text above them.
+		let action = Element::from(
+			Button::new(lintel_i18n::UiText::data(label))
+				.variant(if selected {
+					ButtonVariant::Primary
+				} else {
+					ButtonVariant::Secondary
+				})
+				.on_press(Msg::PickPattern(index)),
+		)
+		.disabled(unavailable);
+		card_footer(body, action).key(("pattern", index))
 	}
 
 	fn base_value(&self) -> lintel_i18n::UiText {
@@ -140,15 +141,6 @@ impl RemixBuilder {
 			.enumerate()
 			.map(|(index, pattern)| self.pattern_card(index, pattern))
 			.collect();
-		let mut lines: Vec<Element<Msg>> = Vec::new();
-		let mut cards = cards.into_iter().peekable();
-		while cards.peek().is_some() {
-			lines.push(
-				row(cards.by_ref().take(4))
-					.gap(Space::S3)
-					.align(Align::Start),
-			);
-		}
 		let mut body: Vec<Element<Msg>> = vec![
 			row([
 				Logo::new(LOGO_SIDE).into(),
@@ -158,7 +150,8 @@ impl RemixBuilder {
 			.align(Align::Center),
 			section(ui(msg::START_PATTERNS)),
 		];
-		body.push(column(lines).gap(Space::S3));
+		// As many columns as fit, each row as tall as its tallest card.
+		body.push(wrap_grid(CARD_WIDTH, cards).gap(Space::S3));
 		body.push(field_row(
 			ui(msg::START_NAME),
 			sized(
