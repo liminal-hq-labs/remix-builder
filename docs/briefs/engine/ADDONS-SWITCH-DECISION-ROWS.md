@@ -1,0 +1,10 @@
+# The add-on switch: decision rows for the lead
+
+Numbered by the lead on integration; the `RMX-?` ids are placeholders.
+
+| Id | Decision | Choice and why |
+|---|---|---|
+| RMX-? | With the kit feature `addons-switch`, the add-on groups (`gecko`, `winevdm`) may be removed on the `iso` target | The fork's switch (its `addons.c`, SETUP-57 and SETUP-58) skips an add-on whose installer is missing when `OfferAddons` is 0, so the "Optional Components" box cannot appear. Without the feature the `iso` rule stays: kept on the disc, `key.unsupported` for `trim.remove`. Swap: `addons_allowed` in `trim/resolve.py`. |
+| RMX-? | The remix writes `OfferAddons` = 0 (`REG_DWORD`) under `HKLM\Software\Liminal HQ\Afterglow Setup` whenever the kit has the feature and the trim leaves an add-on group off, on every target | One `remixreg.inf` serves the published disc, the test install CD and the `v86` image, and the unattended targets never ask, so writing it there changes nothing they do and the three outputs hold one registry. A trim without an add-on group writes nothing. The payload row is labelled `trim.addons` and the installed-disk check reads it back. OWNER DECISION: write it on the unattended targets too \| written \| `switch_wanted` in `trim/resolve.py` (add a `target == "iso"` test). |
+| RMX-? | The ten Porchlight preview images are matched by name to the `afterglow-porchlight` component in the component table | The CI disc `afterglow-2db526c.iso` added `afterglow-preview-*.bmp` (five palettes, dark and light) under `Program Files/Afterglow/Porchlight/images/`; the table is the source for a kit made without the fork's checkout, and the licence inventory now covers every path of that disc and its cabinet. Swap: `match_names` in `data/fork-components.toml`. |
+| RMX-? | `quill-tryme` is unchanged and moves to the CI disc's kit | It keeps `compact`, which does not name WineVDM, so the Windows 3.x shortcut stays valid, and it now also writes `OfferAddons` = 0 because `compact` removes Gecko. Resolved and built as a disc against the new kit; the full `v86` image was not rebuilt. Swap: `patterns/quill-tryme.toml`. |

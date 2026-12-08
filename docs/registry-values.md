@@ -68,6 +68,18 @@ The fork's welcome tour, Porchlight (`AGPORCH.EXE`), starts at each user's logon
 - **`off` uses the trim.** It adds the internal `porchlight` group, so the program is never installed (RMX-244). `menu` and `off` need the kit feature `porchlight`.
 - **Not verified:** any of it on a built fork disc; the fork has no release yet.
 
+## Optional components (the add-on switch)
+
+The fork's Setup offers to download Gecko and WineVDM when their installers are missing from the disc. It reads one machine value to skip that quietly (its `addons.c`, SETUP-57 and SETUP-58).
+
+| Written when | Registry value it writes | What the fork does |
+|---|---|---|
+| the kit has `addons-switch` and the trim leaves an add-on group (`gecko`, `winevdm`) off, on any target | `HKLM\Software\Liminal HQ\Afterglow Setup` `OfferAddons` = 0 (`REG_DWORD`), one `AddReg` line in `remixreg.inf`, `source` `trim.addons` in the payload manifest | with the value a DWORD equal to 0 and the add-on's installer missing, the add-on is skipped with no question, no `rapps.exe` and no error box; with both skipped the "Optional Components" box never appears. Absent, non-zero or not a DWORD is the stock offer; an installer that is present is installed as before; one that is present but fails keeps the offer |
+
+- **Where it is read.** Syssetup's second stage, after text-mode Setup has applied `remixreg.inf` through `txtsetup.sif` `[HiveInfs.Install]`. The fork's own disc does not set it, and the key needs no default.
+- **Checked.** The installed-disk check reads it from the installed SOFTWARE hive like any other row of `install.registry`; a missing value, another type or another number is a `registry` difference and fails the run.
+- **Verified** under QEMU with KVM on `afterglow-2db526c.iso`, attended and unattended ([trim.md](trim.md), "Verified on a boot").
+
 ## What is not proposed here
 
 The other fork defaults a remix might want — the caption height, the pointer sets, the logon saver, the balloon tips — are not mapped yet. Each becomes a key in the same way: the value the fork reads, the default that writes nothing, and the base kinds it applies to.

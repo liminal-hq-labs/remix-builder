@@ -16,6 +16,9 @@ from .data import Data, Entry
 
 FULL = "full"
 ADDONS_SWITCH = "addons-switch"
+# The machine value the fork's Setup reads (`addons.c`, SETUP-57): `OfferAddons` 0 skips an add-on whose installer is missing, quietly.
+ADDONS_KEY = "Software\\Liminal HQ\\Afterglow Setup"
+ADDONS_VALUE = "OfferAddons"
 ROOTS = ("c:\\reactos\\", "c:\\program files\\")
 ISO_ADDON_WHY = (
 	"Setup would ask to download it on a disc installed by hand, because its installer is missing; "
@@ -71,6 +74,15 @@ def features_of(kit) -> frozenset[str] | None:
 
 def addons_allowed(target: str, features) -> bool:
 	return target == "v86" or (features is not None and ADDONS_SWITCH in features)
+
+
+def switch_wanted(selection: Selection, features) -> bool:
+	"""Whether the remix writes `OfferAddons = 0`: the kit has the fork's switch and the selection leaves at least one add-on group off, on
+	any target (the test install CD and the `v86` image are unattended and never ask, so the value is harmless there and the three
+	outputs hold the same registry)."""
+	if features is None or ADDONS_SWITCH not in features:
+		return False
+	return any(selection.data.groups[group_id].addon for group_id in selection.groups)
 
 
 def _missing(group, features) -> str | None:
@@ -304,5 +316,14 @@ def words(inputs: Inputs, kit, data: Data | None = None) -> str:
 			f". {names} {'stay' if many else 'stays'} on this disc: without {'them' if many else 'it'} Setup would ask to download "
 			f"{'them' if many else 'it'} (the fork's {ADDONS_SWITCH} switch lifts this); a remix for the v86 target leaves "
 			f"{'them' if many else 'it'} off"
+		)
+	elif switch_wanted(selection, features_of(kit)):
+		left = [selection.data.groups[group_id].title for group_id in selection.groups if selection.data.groups[group_id].addon]
+		many = len(left) > 1
+		text += (
+			f". {' and '.join(left)} {'are add-ons' if many else 'is an add-on'} Setup would offer to download once "
+			f"{'their installers are' if many else 'its installer is'} gone, so the remix also writes {ADDONS_VALUE} = 0 (REG_DWORD) under "
+			f"HKLM\\{ADDONS_KEY} in remixreg.inf, and the fork's Setup then skips {'them' if many else 'it'} without asking, "
+			"on every target"
 		)
 	return text

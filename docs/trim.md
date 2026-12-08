@@ -31,7 +31,7 @@ Order: the profile's groups, minus `keep`, plus `remove`, plus the internal grou
 
 | Group | What | Files | Installed | `v86` parts | |
 |---|---|---:|---:|---:|---|
-| `gecko` | Wine Gecko, the browser engine | 1 | 85.6 MB | 49.9 MB | add-on |
+| `gecko` | Wine Gecko, the browser engine | 1 | 85.6 MB | 49.9 MB | add-on (see the add-on rule) |
 | `winevdm` | WineVDM, Windows 3.x support | 1 | 29.0 MB | 3.8 MB | add-on, not in `compact` |
 | `droid` | Droid Sans Fallback and its notice | 2 | 3.1 MB | 1.2 MB | |
 | `games` | Solitaire, Spider Solitaire, WineMine | 4 | 3.3 MB | 1.1 MB | |
@@ -49,13 +49,17 @@ Kept always: `iexplore.exe` (the Internet Browser item and the web handlers run 
 
 ## The add-on rule
 
-Gecko and WineVDM are installed by Setup's second stage from `wine_gecko-2.40-x86.msi` and `winevdm_setup.exe`. When the installer is missing it falls back to the internet: an unattended install never asks (consent is `RappsDownload`, which is off), but a person installing the disc by hand is asked "Optional components are available… Would you like to download and install them?".
+Gecko and WineVDM are installed by Setup's second stage from `wine_gecko-2.40-x86.msi` and `winevdm_setup.exe`. When the installer is missing it falls back to the internet: an unattended install never asks (consent is `RappsDownload`, which is off), but a person installing the disc by hand is asked "Optional components are available… Would you like to download and install them?". The fork has a switch for exactly this (its `addons.c`, SETUP-57 and SETUP-58): `HKLM\SOFTWARE\Liminal HQ\Afterglow Setup` `OfferAddons` (`REG_DWORD`). When the value is a DWORD equal to `0` and an add-on's installer is missing, Setup skips that add-on quietly: no question, no `rapps.exe`, no error box, and if both are skipped the "Optional Components" box never appears. Absent, non-zero or not a DWORD is the stock behaviour (the download offer); an installer that is present is installed whatever the value says; an installer that is present but fails keeps the offer, on purpose.
 
-- **`iso` target** (the default): the `gecko` and `winevdm` groups are kept, even when a profile names them, and `explain` says why. Naming one in `trim.remove` is `key.unsupported`. The test install CD of an `iso` remix is the same tree, so it keeps them too.
-- **`v86` target**: the install is unattended and the image has no installer to run, so the groups apply.
-- **Lifting the rule** needs the fork to skip a missing add-on quietly. The proposal (not done; the fork is not touched): `syssetup` reads `HKLM\SOFTWARE\Liminal HQ\Afterglow Setup` `OfferAddons` (`REG_DWORD`), and when it is `0` and the local installer is missing, skips the add-on without asking. The remix would write it through `remixreg.inf`. `probe` reports the kit feature `addons-switch` when the fork's `README-AFTERGLOW.txt` documents `OfferAddons`; with the feature the `iso` target applies the groups too.
+`probe` reports the kit feature `addons-switch` when the fork's `README-AFTERGLOW.txt` documents `OfferAddons`.
 
-`quill-tryme` is a `v86` remix with `profile = "compact"`. WineVDM stays on its disc: `compact` does not name it, and the Windows 3.x shortcut points at `C:\Program Files\otvdm\otvdmw.exe`, so any recipe that removes `winevdm` while that shortcut exists is `trim.needed`.
+- **`iso` target, kit with `addons-switch`:** the add-on groups (`gecko` and `winevdm`, the two groups the data marks `addon`) are removed like any other, including by a profile, and `trim.remove` may name them. The remix writes `OfferAddons` = 0 through `remixreg.inf`.
+- **`iso` target, kit without the feature** (or no kit to ask): the rule stays as it was. The add-on groups are kept even when a profile names them, `explain` says why, naming one in `trim.remove` is `key.unsupported`, and nothing is written. The test install CD of an `iso` remix is the same tree, so it keeps them too.
+- **`v86` target:** the install is unattended and the image has no installer to run, so the groups apply with or without the feature.
+- **When the value is written.** Whenever the kit has `addons-switch` and the trim leaves at least one add-on group off, on every target: the published disc, the test install CD (one `remixreg.inf` serves both) and the `v86` image. Only the `iso` target's published disc can ask a person the question, but the unattended targets never ask, so writing it there changes nothing they do and keeps one rule and one registry for the three outputs. A trim with no add-on group (`droid` alone, say), a remix that trims nothing, and a kit without the feature write nothing. The value sits in `remixreg.inf` as `HKLM,"Software\Liminal HQ\Afterglow Setup","OfferAddons",0x00010001,0x00000000`, labelled `trim.addons` in the payload manifest's `install.registry`, which `remix-verify` and `remix-image` read back from the installed SOFTWARE hive like every other value. The fork's own disc does not set it, and the key needs no default: writing the value creates the key.
+- **A remix that keeps one add-on** (WineVDM for a Windows 3.x shortcut, with Gecko left off) still writes the value: the kept installer is installed as before, whatever the value says, and only the missing one is skipped.
+
+`quill-tryme` is a `v86` remix with `profile = "compact"`. WineVDM stays on its disc: `compact` does not name it, and the Windows 3.x shortcut points at `C:\Program Files\otvdm\otvdmw.exe`, so any recipe that removes `winevdm` while that shortcut exists is `trim.needed`. With the switch in the kit it also gets `OfferAddons` = 0, because `compact` removes Gecko; WineVDM's installer is still on its disc, so it is installed as before.
 
 ## Refusals
 
@@ -100,11 +104,18 @@ Under QEMU with KVM (never VirtualBox), on `afterglow-19688d0.iso`, each by an u
 - **`quill-tryme`** (`compact` on the `v86` target): the install passes the same checks inside `remix-image`, the cold boot reaches the desktop at 256 MB with Quill open on its demo letter, and Quill's own `check-state.sh` and `check-clean.ts` pass. WineVDM and both Quill shortcuts are in place.
 - The same check run against the untrimmed image finds 65 left-off files, two folders and two registry values, so it does not pass by finding nothing.
 
+On `afterglow-2db526c.iso` (fork PR #126, the first disc with the add-on switch), a remix on the `iso` target with `compact` plus `winevdm` removed (eight groups, both add-ons) was installed twice under QEMU with KVM:
+
+- **Unattended, by `remix-verify`:** the install reaches the first logon with its nonce, the installed SOFTWARE hive holds `OfferAddons` = 0 (the one `install.registry` row is read back and matches), no file or folder of the trim is on the disk, and none of the 100 shortcuts checked dangles. This run never asks about add-ons with or without the value, so by itself it does not prove the switch.
+- **Attended, by keystrokes:** the published disc was installed by hand (text-mode Setup, then the graphical wizard stepped with Alt+N). At the point where the "Optional Components" box appears, the wizard of the remix went on to "Completing the ReactOS Setup Wizard" and restarted by itself, with no box. A control disc from the same base, with both installers left off through `trim.files` and no value written, shows the box at that point. The installed disk of the attended remix passes the same registry and trim checks as the unattended one.
+
+The evidence and what each frame does not show are in `~/Documents/Liminal HQ/Remix builder/addons-switch/NOTES.md`.
+
 The first trimmed image had an empty "Games" folder in every profile's Start menu, which the install check found and the audit did not: the fix is in item 2 of "How it works".
 
 ## Not verified
 
-- A published disc installed by hand (where the add-on question would appear if the groups were removed; the `iso` rule prevents it).
+- A disc installed by hand on real hardware or VirtualBox, and the `Yes` path of the add-on question (an offline guest cannot download).
 - Real hardware without the trimmed network or file-system drivers, and VirtualBox (QEMU only).
 - Hidden references the audit does not read: the driver INFs and other INFs inside `reactos.cab`, and binaries that load a removed DLL by name. The groups are conservative for that reason, and a real boot is the check.
 - `trim.files` removals outside the named groups.

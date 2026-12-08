@@ -132,7 +132,7 @@ def _trim_selection(resolved):
 	return selection if selection else None
 
 
-def _trim_section(page: "_Page", selection) -> None:
+def _trim_section(page: "_Page", selection, features=None) -> None:
 	"""The part of `REMIX-CHANGES.txt` that says what is left off the installed system, and which ReactOS files were changed to do it."""
 	data = selection.data
 	groups = [data.groups[group_id] for group_id in selection.groups]
@@ -159,6 +159,13 @@ def _trim_section(page: "_Page", selection) -> None:
 	changed += [f"inf/{name} (in remix.cab)" for name in sorted(infs) if name.casefold() not in removed]
 	for name in changed:
 		page.para(name, indent=" " * 4, first="  - ")
+	if trimresolve.switch_wanted(selection, features):
+		page.blank()
+		left = ", ".join(data.groups[group_id].title for group_id in selection.groups if data.groups[group_id].addon)
+		page.para(
+			f"Add-ons left off: {left}. The remix sets {trimresolve.ADDONS_VALUE} to 0 under HKLM\\{trimresolve.ADDONS_KEY}, so Setup "
+			"does not ask to download what was left off."
+		)
 	if selection.kept_addons:
 		page.blank()
 		kept = ", ".join(data.groups[group_id].title for group_id in selection.kept_addons)
@@ -185,7 +192,7 @@ def render_changes(resolved) -> bytes:
 			page.para(f"Where: {change.where}", indent=" " * 4)
 	selection = _trim_selection(resolved)
 	if selection:
-		_trim_section(page, selection)
+		_trim_section(page, selection, trimresolve.features_of(resolved.kit))
 	return page.bytes()
 
 
