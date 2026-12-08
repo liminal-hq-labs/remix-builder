@@ -6,7 +6,7 @@ The app is built on Lintel, Liminal HQ's Rust UI toolkit (Lintel's own decisions
 
 - **Local only.** Lintel has no remote and nothing is published (its UIK-2: "local on `main` only, no remote"). The app takes it as a path dependency on a clone beside this repository: `~/source/liminal-hq-labs/lintel` next to `~/source/liminal-hq-labs/remix-builder`, so `apps/remix-app/Cargo.toml` names `../../../lintel/crates/…`.
 - **Its own workspace.** `apps/remix-app` is excluded from the root workspace (RMX-1.2), because Cargo loads every member's manifest and CI has no Lintel clone, and because Lintel's `[patch.crates-io] winit` (its UIK-202, a small Wayland patch) applies only at a workspace root; the app's root repeats the patch against `lintel/third_party/winit`.
-- **CPU only for now.** The app turns off `lintel-shell`'s and `lintel-render`'s default `gpu` feature, so a build needs no wgpu or vello. The GPU backend is one feature away when the app wants it.
+- **Both renderers (RMX-322).** The app keeps `lintel-shell`'s default `gpu` feature, so the binary carries wgpu and vello as well as the CPU rasteriser. The renderer is chosen at run time; see "Renderers" below.
 - **Not in CI.** CI builds the root workspace only. The app is checked locally with `cargo check --manifest-path apps/remix-app/Cargo.toml`.
 - **When Lintel gets a remote,** the path becomes a git dependency at a pinned commit, the app can rejoin the root workspace, and CI builds it (a swap noted in RMX-1.2).
 - **If Lintel stalls,** RMX-27 holds: there is no interim GUI, the CLI path to the first demo does not wait, and only the app's screens are re-cut on the fallback.
@@ -49,8 +49,23 @@ Nothing in Lintel was patched from here; each item has a workaround in the app, 
 11. **A scroll view that scrolls sideways** when its content is wider than the window, so a wide table is reachable at 200% in a small window.
 12. **Menu items' accessibility nodes should carry their shortcut** (AccessKit `keyboard_shortcut`); the key is drawn but not in the tree, so a screen reader does not say "Ctrl+B".
 
+## Renderers
+
+`REMIX_RENDERER=auto|cpu|gpu` picks the renderer for one run (default `auto`); it outranks Lintel's own `LINTEL_RENDERER`. `auto` uses the GPU when a hardware adapter works and can present to the window, and the CPU otherwise (no adapter, a software adapter such as lavapipe, or a window the adapter cannot present to, as on Xvfb). `gpu` insists on the GPU, software adapters included, and still falls back to the CPU, saying why, if it cannot present. `cpu` never touches the GPU. `REMIX_FRAME_STATS=1` prints the renderer in use and the reason on its first line (`frame-stats: renderer: CPU (… cannot present to this window, so the CPU backend)`). Dialog windows draw on the CPU either way, and the golden and screenshot tests are CPU.
+
+The switch works the same in a debug and a release build. When to use which:
+
+| Build | Renderer | Use it for |
+|---|---|---|
+| Release | GPU (auto) | What people run. Smooth at large windows and 2x scale. |
+| Release | CPU | A machine with no usable GPU or a flaky driver; the same pixels as the goldens. |
+| Debug | CPU | Developing the app: the app's own crate is at opt-level 0 for the debugger, every dependency (Lintel's crates, the rasteriser, the text shaper) at opt-level 2 (`[profile.dev.package."*"]`), so a frame takes a few milliseconds. The default for work under Xvfb. |
+| Debug | GPU | Checking the GPU path while developing; shader and driver work, not app logic. |
+
+Measured on Xvfb, `REMIX_RENDERER=cpu`, `REMIX_FRAME_STATS=1`: the debug build's render step takes 0.8 to 2.6 ms a frame and its slowest redraw is 8.1 ms (the first); the release build's is 0.7 to 2.4 ms and 7.4 ms. Xvfb has no DRI3, so the GPU cannot present there and `auto` falls back to the CPU; the GPU drawing itself was not seen.
+
 ## Not verified
 
-- The app on Wayland, on a real GNOME or KDE session, on Windows, with the GPU backend or with a screen reader. Only an Xvfb run with the CPU renderer was looked at.
+- The app on Wayland, on a real GNOME or KDE session, on Windows, with the GPU backend actually drawing (Xvfb cannot present a GPU frame) or with a screen reader. Only Xvfb runs, on the CPU renderer, were looked at.
 - Lintel's widget behaviour beyond what its own `docs/progress.md` claims; this page did not re-run Lintel's tests.
 - Budgets: measured on Xvfb with the CPU renderer only (first frame under 100 ms, 37 MB resident, a 16.6 MB binary); not on a desktop session.
