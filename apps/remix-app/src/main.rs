@@ -5,7 +5,8 @@
 
 //! The Remix Builder binary. `--version` and `--help` answer without opening a window. `--folder DIR` opens a remix,
 //! `--screen NAME` starts on a screen, `--locale TAG` picks a locale (`en-CA`, `en-XA`, `ar-XB`) and `--theme
-//! dark|light` overrides the saved theme.
+//! dark|light` overrides the saved theme. `REMIX_RENDERER=auto|cpu|gpu` picks the renderer (auto: the GPU when a hardware
+//! adapter works, else the CPU).
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -94,6 +95,20 @@ fn main() -> ExitCode {
 			return ExitCode::from(2);
 		}
 	};
+	// `REMIX_RENDERER=auto|cpu|gpu` picks the renderer; the default is auto. Lintel's `--renderer` flag outranks its
+	// `LINTEL_RENDERER` variable, so this one wins over both.
+	match std::env::var("REMIX_RENDERER") {
+		Ok(value) if !value.trim().is_empty() => match value.trim().to_ascii_lowercase().as_str() {
+			word @ ("auto" | "cpu" | "gpu") => lintel_shell::render::set_renderer_flag(word),
+			other => {
+				eprintln!(
+					"{NAME}: REMIX_RENDERER={other:?} is not a renderer; use auto, cpu or gpu"
+				);
+				return ExitCode::from(2);
+			}
+		},
+		_ => {}
+	}
 	let settings = Settings::load();
 	// `--theme` is for this run only: it is not written to the settings file.
 	let choice = options.theme.unwrap_or(settings.theme);
