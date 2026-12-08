@@ -39,9 +39,9 @@ const LINK_FOLDERS: [&str; 3] = [
 const EMPTY_BY_DESIGN: [&str; 2] = ["startup", "administrative tools"];
 
 /// The nonce a build of this lock on this kit carries in its `REMIX.CMD` and its `remix.log`: sixteen hex digits from the lock's
-/// SHA-256 and the kit's. (The disc assembler has its own copy; the two must agree.)
+/// SHA-256 and the kit's (the disc assembler's own function).
 pub fn nonce(lock_sha256: &str, kit_sha256: &str) -> String {
-	sha256_bytes(format!("{lock_sha256}\n{kit_sha256}\n").as_bytes())[..16].to_string()
+	crate::delta::firstlogon::nonce(lock_sha256, kit_sha256)
 }
 
 /// The nonce of a payload manifest.
@@ -367,68 +367,9 @@ fn link_target_on_disk(present: &BTreeSet<String>, target: &str) -> Option<bool>
 }
 
 /// The path a shortcut points at (`C:\ReactOS\system32\sol.exe`): the LinkInfo block's local base path when there is one, else the
-/// relative path in the string data; `None` when the link holds no path or is not a link. Minimal on purpose.
+/// relative path in the string data; `None` when the link holds no path or is not a link (the shortcut reader's own function).
 pub fn link_target(data: &[u8]) -> Option<String> {
-	const HEADER: usize = 0x4C;
-	let word = |at: usize| -> Option<u32> {
-		data.get(at..at + 4)
-			.map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-	};
-	let short = |at: usize| -> Option<usize> {
-		data.get(at..at + 2)
-			.map(|b| usize::from(u16::from_le_bytes([b[0], b[1]])))
-	};
-	let cstring = |at: usize| -> String {
-		let rest = data.get(at..).unwrap_or_default();
-		let end = rest
-			.iter()
-			.position(|byte| *byte == 0)
-			.unwrap_or(rest.len());
-		rest[..end].iter().map(|byte| char::from(*byte)).collect()
-	};
-	if data.len() < HEADER || word(0)? as usize != HEADER {
-		return None;
-	}
-	let flags = word(0x14)?;
-	let mut position = HEADER;
-	if flags & 1 != 0 {
-		position += 2 + short(position)?;
-	}
-	if flags & 2 != 0 {
-		let size = word(position)? as usize;
-		let info_flags = word(position + 8)?;
-		let base_offset = word(position + 16)? as usize;
-		let suffix_offset = word(position + 24)? as usize;
-		if info_flags & 1 != 0 && base_offset != 0 && base_offset < size {
-			let base = cstring(position + base_offset);
-			let suffix = if suffix_offset != 0 && suffix_offset < size {
-				cstring(position + suffix_offset)
-			} else {
-				String::new()
-			};
-			return Some(base + &suffix);
-		}
-		position += size;
-	}
-	let wide = flags & 0x80 != 0;
-	let mut strings = Vec::new();
-	for bit in [4u32, 8] {
-		if flags & bit != 0 {
-			let count = short(position)?;
-			position += 2;
-			let width = if wide { 2 } else { 1 };
-			let raw = data.get(position..position + count * width)?;
-			position += count * width;
-			strings.push(if wide {
-				super::hive::utf16(raw)
-			} else {
-				raw.iter().map(|byte| char::from(*byte)).collect()
-			});
-		} else {
-			strings.push(String::new());
-		}
-	}
-	Some(strings.remove(1)).filter(|path| !path.is_empty())
+	crate::recipe::lnk_read::target(data)
 }
 
 /// What the trim promised, against the installed disk: no removed file, nothing under a folder the install should not have made, no

@@ -1,0 +1,179 @@
+# WP-RMX-R5: what `remix-iso` refuses, each with its code and the same events and standard error in both engines.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+[[case]]
+name = "refused-key"
+lock = "none"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"mouse.no_such_key" = true
+
+[[case]]
+name = "no-lock"
+base = "delta"
+install_cd = "no"
+lock = "none"
+expect_exit = 1
+
+[[case]]
+name = "drifted-lock"
+base = "delta"
+install_cd = "no"
+lock = "drift"
+expect_exit = 1
+
+[[case]]
+name = "base-disc-missing"
+lock = "none"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"base.iso_path" = "/nonexistent/gone.iso"
+
+[[case]]
+name = "base-disc-not-named"
+lock = "none"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"base.iso_path" = ""
+
+[[case]]
+name = "files-at-the-root-of-the-drive"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[[case.tables.files]]
+source = "files/a.txt"
+destination = 'C:\a.txt'
+
+[case.files]
+"files/a.txt" = "a"
+
+[[case]]
+name = "a-file-the-base-cabinet-installs"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[[case.tables.files]]
+source = "files/hello.txt"
+destination = 'C:\ReactOS\hello.txt'
+
+[case.files]
+"files/hello.txt" = "other"
+
+[[case]]
+name = "one-name-with-two-contents"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[[case.tables.files]]
+source = "files/a/same.txt"
+destination = 'C:\ReactOS\system32\same.txt'
+
+[[case.tables.files]]
+source = "files/b/same.txt"
+destination = 'C:\ReactOS\Fonts\same.txt'
+
+[case.files]
+"files/a/same.txt" = "one"
+"files/b/same.txt" = "two"
+
+[[case]]
+name = "a-wallpaper-named-like-a-base-one"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[[case.tables."wallpapers.extra"]]
+source = "wallpapers/ember.bmp"
+name = "Ember"
+
+[case.files]
+"wallpapers/ember.bmp" = "@bmp"
+
+[[case]]
+name = "unattended-answers-on-the-published-tree"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+disc_edits = { "i386/unattend.inf" = "[Unattend]\r\nUnattendSetupEnabled = yes\r\n" }
+
+[[case]]
+name = "a-name-freeloader-would-overflow"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+disc_edits = { "i386/nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" = "x" }
+
+[[case]]
+name = "a-link-that-is-not-ascii"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[[case.tables.shortcuts]]
+name = "Quill"
+target = 'C:\Quill\QUILL32.EXE'
+description = "caf\u00e9"
+
+[[case]]
+name = "a-logon-value-the-first-logon-cannot-write"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"registry.logon_files" = ["reg/l.reg"]
+
+[case.files]
+"reg/l.reg" = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Q]\r\n\"Blob\"=hex:01,02\r\n"
+
+[[case]]
+name = "a-registry-file-an-inf-cannot-say"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"registry.files" = ["reg/bad.reg"]
+
+[case.files]
+"reg/bad.reg" = "Windows Registry Editor Version 5.00\r\n\r\n[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Q]\r\n"
+
+[[case]]
+name = "another-fork-disc-than-the-kit-describes"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"base.iso_path" = "{other_iso}"
+
+[[case]]
+name = "a-disc-that-is-not-a-fork-disc"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"base.iso_path" = "{rl_iso}"
+
+[[case]]
+name = "a-disc-file-that-is-not-the-kits"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+kit_mode = "disc-tree"

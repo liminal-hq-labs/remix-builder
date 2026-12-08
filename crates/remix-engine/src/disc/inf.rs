@@ -149,16 +149,19 @@ impl InfFile {
 			rest = &tail[eol.len()..];
 		}
 		// The most common line end; a tie goes to the one seen first (Python's `max` over a set leaves a tie to the hash order).
+		let mut counts: Vec<(&str, usize)> = Vec::new();
+		for line in lines.iter().filter(|line| !line.eol.is_empty()) {
+			match counts.iter_mut().find(|(kind, _)| *kind == line.eol) {
+				Some((_, count)) => *count += 1,
+				None => counts.push((line.eol.as_str(), 1)),
+			}
+		}
 		let mut eol = "\r\n".to_string();
 		let mut best = 0;
-		for line in &lines {
-			if line.eol.is_empty() {
-				continue;
-			}
-			let count = lines.iter().filter(|other| other.eol == line.eol).count();
+		for (kind, count) in counts {
 			if count > best {
 				best = count;
-				eol = line.eol.clone();
+				eol = kind.to_string();
 			}
 		}
 		Ok(Self { utf16, lines, eol })

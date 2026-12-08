@@ -519,7 +519,7 @@ mod tests {
 		assert!(!stub(&["schema", "--json"]));
 		assert!(!stub(&["kit", "--iso", "i", "--out", "o"]));
 		assert!(!stub(&["inventory", "--kit", "k", "--out", "o"]));
-		assert!(stub(&[
+		assert!(!stub(&[
 			"remix-iso",
 			"--dir",
 			"r",
@@ -527,6 +527,17 @@ mod tests {
 			"k",
 			"--out",
 			"s"
+		]));
+		assert!(stub(&[
+			"remix-image",
+			"--dir",
+			"r",
+			"--kit",
+			"k",
+			"--build",
+			"b",
+			"--out",
+			"o"
 		]));
 	}
 

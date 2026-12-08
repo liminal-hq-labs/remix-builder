@@ -2,6 +2,32 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-07 — The Rust `remix-iso` (WP-RMX-R5)
+
+### Done
+
+- **`remix-engine remix-iso` in Rust** writes the same stage folder as the Python engine, byte for byte, the ISOs included: the seven stages with the same ids, numbers, titles, progress and artefact events and the same refusal codes. `disc::isowrite` (writer detection, the command line per writer, the sort file and path list, `fix_times`, the descriptor and record dates, the hybrid boot record, FreeLoader's name check, the read-back and the `.part` file), `disc::cab_write` (`gcab -c -z`, `check_members`, `remix.inf`), `delta::{plan,build,edits,firstlogon,hiveinf,regtoinf,lnk,payload,theme}`, `recipe::{trim_resolve,trim_apply,trim_filter,lnk_read}`. The stage is the cached extraction made again with hard links (RMX-331); no `unsafe`; no `cp`.
+- **The add-on switch** (`ADDONS-SWITCH-FOR-R5.md`): `OfferAddons` = 0 in `remixreg.inf` for the disc and the install CD, the payload row, and the words in `explain` and `REMIX-CHANGES.txt` (RMX-333).
+- **`-sysid LINUX`** on every write, so a macOS or Windows host writes the Linux bytes (RMX-330).
+- **`remix-verify`** builds a missing or stale install CD with this assembler (closes R6-7, RMX-334).
+- **Parity cases** (`tests/r5_parity.rs`, `tests/r5-cases/`): 50 cases, 71 runs (a case that can build runs without and with `--install-cd`), the exit code, the event lines, standard error and the whole stage folder compared against the Python engine: `minimal`, both fixtures (`minimal`, `sunset`), a remix with every kind of key, a trim (`compact`, every group, `trim.files`), the add-on switch on `iso` and `v86`, with and without the kit feature, `TZ=Asia/Tokyo`, and 22 refusals with their codes.
+
+### Evidence
+
+On this machine, cdrtools `mkisofs` 3.02a09: `quill-tryme` on `afterglow-19688d0.iso` gives the ISO SHA-256 `c8595651bfd435672227c0529bb0e8e838c4cb96290e2ccf0445693d8b35e9b7` from both engines, and a `compact` trim with WineVDM left off on `afterglow-2db526c.iso` (kit with `addons-switch`) gives `e52f323187acfd968e79e6795819f58fde220e21803fd4bc1af08617746b9e61` from both; the whole stage folders are equal, the install CDs included. Warm runs of the `compact` remix with the install CD, release build: Python 8.7 to 8.9 s, Rust 7.3 s (three runs each); `quill-tryme`: 6.1 s and 6.1 s in a build with optimization level 2. The stage uses hard links, so it costs no second copy of the 434 MB disc. Kept where the run was made (`/mnt/games/scratch/remix-builder/r5-proxy`, not in the repository); the hashes above are the record.
+
+### Not verified
+
+macOS and Windows (no run there; the writer's path spelling is `PathFlavour`, RMX-337, and the Windows answer is R10 and R11's); `genisoimage` as the writer (the parity runs used cdrtools, the writer the goldens use); the `RLIMIT_AS` parts of `test_delta_build.py` (the Rust engine reads no whole disc into memory, but no test caps it here); `zstd` and QEMU are not involved in this package. The Python `disc` tests that boot a disc (`test_delta_disc.py`, `test_trim_disc.py`) are not ported: the proxy-disc test above stands in for the build half, and the boot half is `remix-verify`'s.
+
+### Owner decisions waiting
+
+- OWNER DECISION: which path spelling the Windows ISO writer gets | `Native` until R10 and R11 say which build of `mkisofs` ships | `PathFlavour::default()` in `crates/remix-engine/src/delta/build.rs` (RMX-337).
+
+### Next
+
+WP-RMX-R7 (`remix-image`) can read the stage folder and the payload manifest this writes; R9 moves the Python goldens to Rust.
+
 ## 2026-12-07 — Quill's own wallpaper
 
 ### Done

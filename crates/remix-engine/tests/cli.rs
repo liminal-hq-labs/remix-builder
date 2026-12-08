@@ -10,28 +10,21 @@ mod common;
 use common::{binary, engine, have_any_tool, have_tools, run};
 use serde_json::Value;
 
-const STUBS: [(&str, &str, &[&str]); 2] = [
-	(
-		"remix-iso",
-		"WP-RMX-R5",
-		&["remix-iso", "--dir", "x", "--kit", "k", "--out", "y"],
-	),
-	(
+const STUBS: [(&str, &str, &[&str]); 1] = [(
+	"remix-image",
+	"WP-RMX-R7",
+	&[
 		"remix-image",
-		"WP-RMX-R7",
-		&[
-			"remix-image",
-			"--dir",
-			"x",
-			"--kit",
-			"k",
-			"--build",
-			"b",
-			"--out",
-			"y",
-		],
-	),
-];
+		"--dir",
+		"x",
+		"--kit",
+		"k",
+		"--build",
+		"b",
+		"--out",
+		"y",
+	],
+)];
 
 fn work() -> tempfile::TempDir {
 	tempfile::tempdir().unwrap()
@@ -57,7 +50,17 @@ fn a_stub_does_not_need_a_usable_work_folder() {
 	std::fs::create_dir(folder.path().join(".git")).unwrap();
 	let output = run(
 		&folder.path().join("inside"),
-		&["remix-iso", "--dir", "x", "--kit", "k", "--out", "y"],
+		&[
+			"remix-image",
+			"--dir",
+			"x",
+			"--kit",
+			"k",
+			"--build",
+			"b",
+			"--out",
+			"y",
+		],
 	);
 	assert_eq!(output.status.code(), Some(1));
 	assert!(String::from_utf8_lossy(&output.stderr).contains("not built yet"));

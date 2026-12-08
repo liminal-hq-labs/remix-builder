@@ -1511,6 +1511,10 @@ pub mod trim {
 	pub const FULL: &str = "full";
 	/// The kit feature that lets a disc skip a missing add-on installer without asking.
 	pub const ADDONS_SWITCH: &str = "addons-switch";
+	/// The machine value the fork's Setup reads (`OfferAddons` 0 skips an add-on whose installer is missing, quietly): its key.
+	pub const ADDONS_KEY: &str = "Software\\Liminal HQ\\Afterglow Setup";
+	/// The machine value the fork's Setup reads: its name.
+	pub const ADDONS_VALUE: &str = "OfferAddons";
 	/// The folders a `trim.files` path may start with.
 	pub const ROOTS: [&str; 2] = ["c:\\reactos\\", "c:\\program files\\"];
 	const ISO_ADDON_WHY: &str = "Setup would ask to download it on a disc installed by hand, because its installer is missing; the fork's switch (addons-switch) lifts this";
@@ -1594,6 +1598,17 @@ pub mod trim {
 		target == "v86" || features.is_some_and(|set| set.contains(ADDONS_SWITCH))
 	}
 
+	/// Whether the remix writes `OfferAddons = 0`: the kit has the fork's switch and the selection leaves at least one add-on group off, on any
+	/// target (the test install CD and the `v86` image are unattended and never ask, so the value is harmless there and the three outputs hold
+	/// the same registry).
+	pub fn switch_wanted(selection: &Selection, features: Option<&BTreeSet<String>>) -> bool {
+		features.is_some_and(|set| set.contains(ADDONS_SWITCH))
+			&& selection
+				.groups
+				.iter()
+				.any(|id| selection.data.group(id).is_some_and(|group| group.addon))
+	}
+
 	fn missing<'a>(needs: &'a [String], features: Option<&BTreeSet<String>>) -> Option<&'a String> {
 		needs
 			.iter()
@@ -1601,7 +1616,7 @@ pub mod trim {
 	}
 
 	/// The Windows path's parts as `PureWindowsPath(path).parts[1:]` reads them.
-	fn windows_parts(path: &str) -> Vec<String> {
+	pub fn windows_parts(path: &str) -> Vec<String> {
 		path.replace('/', "\\")
 			.split('\\')
 			.filter(|part| !part.is_empty() && *part != ".")
@@ -1869,6 +1884,22 @@ pub mod trim {
 			);
 			text.push_str(&format!(
 				". {names} {stay} on this disc: without {them} Setup would ask to download {it} (the fork's {ADDONS_SWITCH} switch lifts this); a remix for the v86 target leaves {it} off"
+			));
+		} else if switch_wanted(&selection, features_of(kit)) {
+			let left = selection
+				.groups
+				.iter()
+				.filter_map(|id| selection.data.group(id))
+				.filter(|group| group.addon)
+				.map(|group| group.title.clone())
+				.collect::<Vec<_>>();
+			let many = left.len() > 1;
+			text.push_str(&format!(
+				". {} {} Setup would offer to download once {} gone, so the remix also writes {ADDONS_VALUE} = 0 (REG_DWORD) under HKLM\\{ADDONS_KEY} in remixreg.inf, and the fork's Setup then skips {} without asking, on every target",
+				left.join(" and "),
+				if many { "are add-ons" } else { "is an add-on" },
+				if many { "their installers are" } else { "its installer is" },
+				if many { "them" } else { "it" },
 			));
 		}
 		text
