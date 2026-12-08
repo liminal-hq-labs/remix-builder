@@ -1,6 +1,6 @@
 Window name="Sunset — Remix Builder" focused bounds=(0,0 1920x1000)
   TitleBar bounds=(0,0 1920x40)
-    Button name="Menu" actions=[Click,Focus] bounds=(8,4 32x32)
+    Button name="Menu" actions=[Click,Focus] bounds=(8,4 214x32)
     Label value="Sunset — Remix Builder" bounds=(813,0 294x39)
     Group name="Window controls" bounds=(1824,0 88x40)
       Button name="Minimise" actions=[Click,Focus] bounds=(1824,6 28x28)
