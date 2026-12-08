@@ -40,6 +40,8 @@ lintel-shell = { path = "../../../lintel/crates/lintel-shell" }
 lintel-text = { path = "../../../lintel/crates/lintel-text" }
 lintel-tokens = { path = "../../../lintel/crates/lintel-tokens" }
 lintel-widgets = { path = "../../../lintel/crates/lintel-widgets" }
+# Only with the `drive` feature (dev builds, RMX-347): the actions the app registers for Lintel's drive interface.
+lintel-drive = { path = "../../../lintel/crates/lintel-drive", optional = true }
 
 # The app's own crates. All five are named now, so WP-RMX-11 never edits this manifest.
 remix-events = { path = "../../crates/remix-events" }
@@ -54,6 +56,11 @@ serde_json = "1"
 toml_edit = "0.25"
 # The accessibility node types the app-local widgets describe themselves with; the version Lintel's core uses.
 accesskit = "=0.25.2"
+
+[features]
+# Lintel's drive interface, for agents and tests: compiled in only when asked for, never in a release or packaged build
+# (`scripts/check-no-drive.sh` fails a binary that holds it) and off at run time unless `LINTEL_DRIVE=1` (RMX-347).
+drive = ["lintel-shell/drive", "dep:lintel-drive"]
 
 [dev-dependencies]
 # The headless harness for the goldens (it carries the GPU backend and the PNG encoder, which the binary must not).

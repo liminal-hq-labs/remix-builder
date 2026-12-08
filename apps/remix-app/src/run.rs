@@ -223,6 +223,18 @@ impl BuildRun {
 
 	fn push(&mut self, out: &mut Vec<(Severity, String)>, severity: Severity, line: String) {
 		self.lines += 1;
+		// A drive build keeps the run's lines in the interface's log ring, where `logs` and `wait_for` can see them.
+		#[cfg(feature = "drive")]
+		lintel_drive::log::push(
+			match severity {
+				Severity::Debug => lintel_drive::protocol::LogLevel::Debug,
+				Severity::Warning => lintel_drive::protocol::LogLevel::Warn,
+				Severity::Error => lintel_drive::protocol::LogLevel::Error,
+				_ => lintel_drive::protocol::LogLevel::Info,
+			},
+			"remix",
+			line.clone(),
+		);
 		out.push((severity, line));
 	}
 

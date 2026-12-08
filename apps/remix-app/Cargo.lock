@@ -1391,6 +1391,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "lintel-drive"
+version = "0.0.0"
+dependencies = [
+ "accesskit",
+ "getrandom 0.4.3",
+ "lintel-core",
+ "lintel-render",
+ "lintel-scene",
+ "png 0.17.16",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "lintel-i18n"
 version = "0.0.0"
 dependencies = [
@@ -1427,6 +1441,7 @@ dependencies = [
  "arboard",
  "libc",
  "lintel-core",
+ "lintel-drive",
  "lintel-render",
  "lintel-scene",
  "lintel-tokens",
@@ -1444,7 +1459,9 @@ dependencies = [
 name = "lintel-test"
 version = "0.0.0"
 dependencies = [
+ "accesskit",
  "lintel-core",
+ "lintel-drive",
  "lintel-i18n",
  "lintel-render",
  "lintel-scene",
@@ -1452,6 +1469,7 @@ dependencies = [
  "lintel-tokens",
  "lintel-widgets",
  "png 0.17.16",
+ "serde_json",
 ]
 
 [[package]]
@@ -2389,6 +2407,7 @@ version = "0.1.0"
 dependencies = [
  "accesskit",
  "lintel-core",
+ "lintel-drive",
  "lintel-i18n",
  "lintel-scene",
  "lintel-shell",

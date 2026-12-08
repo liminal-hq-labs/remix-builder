@@ -52,6 +52,8 @@ app="$target/release/remix-builder"
 	echo "build.sh: no release binary at $app" >&2
 	exit 1
 }
+# A packaged build never carries the drive interface (RMX-349).
+bash "$root/scripts/check-no-drive.sh" "$app" >&2
 if [ "$(wc -c <"$app")" -ge "$app_budget" ]; then
 	echo "build.sh: remix-builder is $(wc -c <"$app") bytes; the budget is under $app_budget" >&2
 	exit 1

@@ -149,6 +149,9 @@ fn main() -> ExitCode {
 				eprintln!("{NAME}: window ready after {:?}", started.elapsed());
 			}
 		})),
+		// A drive build (dev only) offers the app's named actions to an agent that turned the interface on.
+		#[cfg(feature = "drive")]
+		drive: Some(Box::new(remix_app::drive::actions())),
 	};
 	match lintel_shell::run(app, ShellText::new(), shell_options) {
 		Ok(()) => ExitCode::SUCCESS,

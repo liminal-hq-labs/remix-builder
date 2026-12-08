@@ -6,7 +6,7 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 
 ### Done
 
-- **`remix-engine remix-image` in Rust** makes the same `v86` output as the Python engine: `parts/` (every part and `manifest.json` with `indent=1`, the key order of INTERFACES.md and no trailing newline), `image.json`, `build-manifest.json` (canonical; `built` the one wall-clock field), the same four stages with their ids, numbers, titles and progress events, the `--extra` rules and the same refusal codes. `image::{partition, fatwalk, hivenormal, normalform, zerofree, parts, coldboot, build}`: the normal form (version 1, the fixed epoch, the FAT dates, the hives' times, free cells and checksum), zeroing free clusters, the sparse copy and the holes in Rust (RMX-339), the cold boot with an injected clock, host and desktop rule (RMX-341), the parts on a scoped pool of `zstd` 1.5.7 processes (RMX-342), and the install forwarded from R6's driver as `image_install` and `image_logon` of four (RMX-340).
+- **`remix-engine remix-image` in Rust** makes the same `v86` output as the Python engine: `parts/` (every part and `manifest.json` with `indent=1`, the key order of INTERFACES.md and no trailing newline), `image.json`, `build-manifest.json` (canonical; `built` the one wall-clock field), the same four stages with their ids, numbers, titles and progress events, the `--extra` rules and the same refusal codes. `image::{partition, fatwalk, hivenormal, normalform, zerofree, parts, coldboot, build}`: the normal form (version 1, the fixed epoch, the FAT dates, the hives' times, free cells and checksum), zeroing free clusters, the sparse copy and the holes in Rust (RMX-339), the cold boot with an injected clock, host and desktop rule (RMX-349), the parts on a scoped pool of `zstd` 1.5.7 processes (RMX-342), and the install forwarded from R6's driver as `image_install` and `image_logon` of four (RMX-348).
 - **Parity** (`tests/r7_parity.rs`, `tests/r7-cases/`, RMX-343): 20 cases, each on both engines against the fake QEMU and a prepared FAT disk: four images built (audio, a larger chunk at level 19, the add-ons switch with its `OfferAddons` row on the disk, extra facts), each read by Quill's own reader, and 16 refusals and failures; the exit code, the event lines, the `[code]` of standard error and every output file are equal but for `built` and the timings. One more test runs the zeroing, the normal form and the parts on a 64 MiB disk on both engines and compares the images and every part. Mutating the Rust normal form by one tick fails the suite, so the comparison does bite.
 - **Unit tests** (`cargo test -p remix-engine --lib image::`, 32): the ports of `test_image_normal.py`, `test_image_parts.py` and the pipeline's own rules of `test_image_build.py`, with the shared helpers in `remix-engine-testkit::image`.
 - **`remix-engine` has no stub left**: `cli.rs`'s and `tests/cli.rs`'s stub tests are gone.
@@ -31,6 +31,32 @@ A real build on macOS or Windows (no KVM there; the TCG path is the fake's only)
 ### Next
 
 R8 (`scripts/build-v86.sh` and the engine's switch), R9 (the Python goldens move to Rust).
+
+## 2026-12-08 — Driving the app through Lintel's drive interface (WP-RMX-DRIVE)
+
+### Done
+
+- **A `drive` feature** in `apps/remix-app` (Lintel's drive interface, off in release) and five named actions in `src/drive.rs`: `model.summary`, `build.state`, `screen.go`, `scheme.set` and `folder.open`, each a read through `Session` or one of the app's own messages (RMX-347). The build's lines go into the drive log ring.
+- **`.mcp.json`** at the root registers Lintel's `lintel-mcp` (RMX-348); `docs/drive.md` is the agent recipe, and `apps/remix-app/tests/drive/nine_screens.py` runs it.
+- **`scripts/check-no-drive.sh`** fails a binary that holds the interface; `packaging/app/build.sh` runs it on the release binary (RMX-349). The release app is 24,094,184 bytes and holds no drive string; the drive build is the control and holds all three.
+- **Proof**: the real app driven through `lintel-mcp` on a private Xvfb display: the Start page's seven cards are all 281 px tall, a batch clicked the nine screens with a heading, a named and non-overlapping sidebar and a picture each, and a scheme was set through the model. Pictures and notes in `~/Documents/Liminal HQ/Remix builder/WP-RMX-10/drive/`.
+- Tests: `apps/remix-app/tests/drive_actions.rs` (six, with `--features drive`), `scripts/tests/test_check_no_drive.py` (four).
+
+### Not verified
+
+- A window manager's decorations and popups (Xvfb has none); the GPU renderer under a driven run; Windows and macOS; a build, check or fetch under drive (no action starts one).
+- The app's full test suite is not green on a clean `main` either: `screens::the_frame_and_start_draw_with_no_remix_open` and `locales::every_screen_and_dialog_draws_in_the_pseudo_locales_and_at_large_text_without_clipping` (accessibility goldens that predate Lintel's card groups, UIK-248) and `edits::a_scripted_session_replays_with_the_command_line_into_the_same_folder` (needs a built `remix`). Not touched here.
+- A debug build made without `--features drive` ignores `LINTEL_DRIVE`; `lintel-mcp` now says so when an app never listens.
+
+### Owner decisions waiting
+
+- OWNER DECISION: check in `.mcp.json` | yes, as asked | delete `.mcp.json` (RMX-348).
+- OWNER DECISION: which actions the app registers | `model.summary`, `build.state`, `screen.go`, `scheme.set` (an edit through the model, undoable) and `folder.open` (under `REMIX_WORK`, `REMIX_TEST_TMP` or the temporary folder); nothing starts a build | `apps/remix-app/src/drive.rs` (RMX-347).
+- OWNER DECISION: where `lintel-mcp` lives | Lintel, generic, as the plan said, with the path in `.mcp.json` overridable by `LINTEL_MCP_BIN` | `.mcp.json`.
+
+### Next
+
+- Recorded drive scripts for start → appearance → apps → build with the fake `remix` (`tests/fake-remix.py`), once Lintel has `run_script`; refresh the three stale goldens.
 
 ## 2026-12-07 — The Rust `remix-iso` (WP-RMX-R5)
 

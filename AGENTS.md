@@ -101,6 +101,7 @@ Use `#` comments for shell, YAML, TOML and Dockerfiles, and an XML comment for S
 - **The folder is the interface.** The app edits a remix folder through `remix-model`, the same library the CLI uses, and journals each edit as a `remix` command; the app never builds in-process and never runs QEMU or the engine itself, only `remix check`, `remix build`, `remix doctor` and `remix licences fetch` as child processes, plus the desktop's opener (RMX-8, RMX-213, PLAN §4.4).
 - **No UI in the crates.** `remix-model`, `remix-cli`, `remix-licence`, `remix-preview`, `remix-events` and `remix-sources` have no toolkit dependency, so they build on every host and survive a toolkit change (RMX-27).
 - **The checker is independent.** `remix-licence` checks the package the engine writes without sharing its code, so the generator cannot mark its own homework (RMX-35, RMX-74).
+- **The drive interface is dev only.** `apps/remix-app`'s `drive` feature compiles Lintel's drive interface and the app's five named actions (`src/drive.rs`); it is off in release and packaged builds, `scripts/check-no-drive.sh` fails a binary that holds it, a command action is one of the app's own messages (so the model's rules hold) and none starts a build (RMX-347, RMX-349). `.mcp.json` registers Lintel's `lintel-mcp` for agents here (RMX-348).
 - **No network surprises.** Nothing connects at start; every download is shown with its size and asked for first; `--offline` never opens a socket; the engine never opens one at all (RMX-23).
 - **Owned folders only.** `remix` writes only inside a folder that holds `.remix/owned` or an empty folder it then marks (SPEC "Safety").
 
@@ -112,7 +113,8 @@ Use `#` comments for shell, YAML, TOML and Dockerfiles, and an XML comment for S
 - `docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:stable scripts/*.sh` — shell scripts
 - `python3 scripts/check-ids.py` and `python3 -m unittest discover -s scripts/tests` — decision ids and the CI gate
 - `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` — the root workspace
-- `cargo check --manifest-path apps/remix-app/Cargo.toml` — the app, locally only (needs Lintel beside this repository)
+- `cargo check --manifest-path apps/remix-app/Cargo.toml` — the app, locally only (needs Lintel beside this repository); add `--features drive` for the drive build (RMX-347, [docs/drive.md](docs/drive.md))
+- `bash scripts/check-no-drive.sh BINARY` — a release or packaged binary holds no drive interface (`--control` for a drive build); `python3 -m unittest discover -s scripts/tests` covers it (RMX-349)
 - `cd engine && ruff check . && ruff format --check . && (ulimit -v 4000000; timeout 600 python3 -m pytest -q)` — the engine (`-m disc` runs the tests that need the proxy disc)
 - `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint` — workflows
 

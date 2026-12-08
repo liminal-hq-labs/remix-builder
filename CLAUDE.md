@@ -18,6 +18,7 @@ Remix Builder is a Liminal HQ Labs experiment: the `remix` command line, a small
 - **Decision ids.** `RMX-n`, reserved with `scripts/next-id.sh RMX COUNT OWNER` (fetch first); append rows at the end of `docs/decisions.md`. Owner calls are recorded as `OWNER DECISION: question | default taken | where to swap`.
 - **Headers.** SPDX header on every source, script, YAML, TOML and SVG file: summary line, blank, "(c) Copyright 2026 Liminal HQ, Scott Morris", `SPDX-License-Identifier: Apache-2.0 OR MIT`.
 - **CI.** One job per check; `CI result` is the one required check and a test keeps its `needs` complete. Shared images come from `liminal-hq/.github`, with one exception: this repository's own `ghcr.io/liminal-hq-labs/remix-builder-ci` (`docker/ci`, `docs/ci-image.md`), built on `ci-rust` and pinned by digest (RMX-261); a pin bump is publish, then pin. CI changes go through a pull request (RMX-287). Dependabot is off unless the project opts in.
+- **Drive.** The app's `drive` feature (Lintel's drive interface and five named actions, `apps/remix-app/src/drive.rs`) is dev only: off in release, `scripts/check-no-drive.sh BINARY` fails a binary that holds it, no action starts a build, and a command is one of the app's own messages. `.mcp.json` registers `lintel-mcp`; GUI runs only headless or under `xvfb-run` (RMX-347 to RMX-349, `docs/drive.md`).
 - **Docs.** Update `SPEC.md` and `docs/decisions.md` in the same change as the behaviour.
 
 ## Commands
@@ -30,6 +31,7 @@ python3 scripts/check-ids.py && python3 -m unittest discover -s scripts/tests
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-cargo check --manifest-path apps/remix-app/Cargo.toml   # local only, needs ../lintel
+cargo check --manifest-path apps/remix-app/Cargo.toml   # local only, needs ../lintel; --features drive for the drive build
+bash scripts/check-no-drive.sh target/release/remix-builder
 cd engine && ruff check . && ruff format --check . && (ulimit -v 4000000; timeout 600 python3 -m pytest -q)
 ```

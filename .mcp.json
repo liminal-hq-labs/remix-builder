@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"lintel": {
+			"command": "${LINTEL_MCP_BIN:-${HOME}/source/liminal-hq-labs/lintel/target/debug/lintel-mcp}",
+			"args": []
+		}
+	}
+}
