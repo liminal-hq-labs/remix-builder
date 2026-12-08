@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! The named, typed actions an agent can call besides using the widgets (`docs/drive.md`). They exist only in a build with
-//! the `drive` feature and do nothing unless `LINTEL_DRIVE=1` (RMX-339).
+//! the `drive` feature and do nothing unless `LINTEL_DRIVE=1` (RMX-347).
 //!
 //! Queries read the app through `&RemixBuilder`, and the recipe only through [`Session`](crate::session::Session)
 //! (`remix-model`). A command is one of the app's own messages, so it goes through `update` like a click: a scheme is set

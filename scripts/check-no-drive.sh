@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that an app binary holds none of Lintel's drive interface (RMX-341).
+# Checks that an app binary holds none of Lintel's drive interface (RMX-349).
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT

@@ -1,6 +1,6 @@
 # Driving the app
 
-An agent or a test can look at the Remix Builder app and use it through Lintel's drive interface: the widget tree, queries with built-in layout checks, typed batches, screenshots, input and a few named actions the app registers. It exists only in a dev build, runs only when asked for and never touches the desktop. How the interface works is Lintel's `docs/drive.md` and `docs/drive-mcp.md`; this page is what the app adds (RMX-339 to RMX-341).
+An agent or a test can look at the Remix Builder app and use it through Lintel's drive interface: the widget tree, queries with built-in layout checks, typed batches, screenshots, input and a few named actions the app registers. It exists only in a dev build, runs only when asked for and never touches the desktop. How the interface works is Lintel's `docs/drive.md` and `docs/drive-mcp.md`; this page is what the app adds (RMX-347 to RMX-349).
 
 ## What is compiled in
 

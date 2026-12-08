@@ -32,7 +32,7 @@ Packaging (WP-RMX-13), ready for Quill: Quill's Try ReactOS page runs a remix of
 | WP-RMX-13 | Packaging | Rust | [WP-RMX-13](briefs/rust/WP-RMX-13.md) | 2.5 days | **done**, no AppImage or MSI built (RMX-231 to RMX-234) | WP-RMX-7 and WP-RMX-20 (CLI bundle); WP-RMX-11 (app packages) |
 | WP-RMX-14a | Trim on the fork disc, the engine | engine | [WP-RMX-14](briefs/engine/WP-RMX-14.md) | 5 days | **done**: `[trim]`, the groups and profiles, the audit, boots of `minimal`, every group and `quill-tryme` (RMX-236 to RMX-249) | the owner's go |
 | WP-RMX-14b | Trim on the fork disc, Rust and S5 | Rust (app) | [WP-RMX-14](briefs/engine/WP-RMX-14.md) | 2 days | **done**: `trim-on-disc` an engine capability, `remix init --pattern minimal`, S5 System trim (RMX-279 to RMX-285) | WP-RMX-14a |
-| WP-RMX-DRIVE | Drive Remix Builder | Rust (app) | [docs/drive.md](drive.md) | 1 day | **done** (RMX-339 to RMX-341); needs Lintel's WP-UIK-D6 and D9 | WP-RMX-10 and WP-RMX-11 |
+| WP-RMX-DRIVE | Drive Remix Builder | Rust (app) | [docs/drive.md](drive.md) | 1 day | **done** (RMX-347 to RMX-349); needs Lintel's WP-UIK-D6 and D9 | WP-RMX-10 and WP-RMX-11 |
 | WP-RMX-16 | WSL 2 and container engines | both | none yet | — | **later**: Build on Windows and macOS (RMX-16) | the owner's go |
 
 About 19 builder-days of engine work and 28 of Rust in the plan, plus about half a day of lead review per package, and about 7 more for the trim. Its brief, [briefs/engine/WP-RMX-14.md](briefs/engine/WP-RMX-14.md), was written on the owner's go and split in two; the measurements are [briefs/engine/WP-RMX-14A-MEASURED.md](briefs/engine/WP-RMX-14A-MEASURED.md).
