@@ -1,6 +1,6 @@
 # The fork disc's licence components as a table, for a kit made without the fork's checkout: valid for the proxy disc (fork commit
-# 65534646eb6cc9f537c4d5b64d4a4278086bc17d) and for the CI disc `afterglow-2db526c.iso` (fork PR #126; its Porchlight images are matched
-# by name). With a checkout, `inventory.py` reads the pins, licences and file lists from the fork
+# 65534646eb6cc9f537c4d5b64d4a4278086bc17d) and for the CI discs `afterglow-2db526c.iso` (fork PR #126) and `afterglow-00e24ee.iso` (fork
+# commit `00e24ee`); their Porchlight images are matched by name.
 # instead and says `"from": "checkout"`; this table says `"from": "table"`.
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris

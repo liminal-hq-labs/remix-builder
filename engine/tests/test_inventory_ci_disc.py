@@ -1,6 +1,6 @@
-# The inventory of the CI disc `afterglow-2db526c.iso` (fork PR #126): every file on the disc and in its cabinet belongs to exactly one
-# component, including the Porchlight images added after the proxy disc. Marked `disc`: needs that disc (REMIX_CI_ISO or the scratch
-# folder).
+# The inventory of the CI disc `afterglow-00e24ee.iso` (fork commit `00e24ee`, the latest disc a remix starts from, RMX-355): every
+# file on the disc and in its cabinet belongs to exactly one component, including the Porchlight images added after the proxy disc.
+# Marked `disc`: needs that disc (REMIX_CI_ISO or the scratch folder).
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
@@ -17,7 +17,7 @@ from remix_engine.hashing import sha256_file
 
 pytestmark = pytest.mark.disc
 
-CI_DEFAULT = Path("/mnt/games/scratch/remix-builder/base/afterglow-2db526c.iso")
+CI_DEFAULT = Path("/mnt/games/scratch/remix-builder/base/afterglow-00e24ee.iso")
 WORK = Path(os.environ.get("REMIX_WORK", "/mnt/games/scratch/remix-builder/work"))
 SCHEMES = ("aurora", "dusk", "ember", "graphite", "indigo")
 
