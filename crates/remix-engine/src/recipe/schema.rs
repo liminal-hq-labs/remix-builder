@@ -35,7 +35,6 @@ const FITS: [&str; 5] = ["fill", "fit", "stretch", "centre", "tile"];
 
 const DESKTOP: &str = "Control Panel\\Desktop";
 const MOUSE: &str = "Control Panel\\Mouse";
-const ADVANCED: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced";
 const EXPLORER: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer";
 /// The regitems the desktop draws: My Computer, My Documents, My Network Places, Recycle Bin, Internet Explorer.
 const DESKTOP_REGITEMS: [&str; 5] = [
@@ -67,6 +66,9 @@ pub struct RegWrite {
 	pub kind: &'static str,
 	/// The text written for a resolved value.
 	pub data: RegData,
+	/// `(key, value)`: written only when that key resolves to that value (the hive a hidden-icons value goes to follows
+	/// `desktop.hide_icons_for`).
+	pub when: Option<(&'static str, &'static str)>,
 }
 
 /// The explain sentence of a scalar key, from its value.
@@ -387,6 +389,7 @@ fn reg(root: &'static str, key: &str, name: &str, kind: &'static str, data: RegD
 		name: name.to_string(),
 		kind,
 		data,
+		when: None,
 	}
 }
 
@@ -425,22 +428,20 @@ fn field(key: &str, kind: &'static str, default: Value) -> Spec {
 }
 
 fn scalars(trim: &trimdata::Data) -> Vec<Spec> {
-	let mut hide = vec![reg(
-		"HKCU",
-		ADVANCED,
-		"HideIcons",
-		"REG_DWORD",
-		flag("1", None),
-	)];
-	for panel in ["NewStartPanel", "ClassicStartMenu"] {
-		for clsid in DESKTOP_REGITEMS {
-			hide.push(reg(
-				"HKCU",
-				&format!("{EXPLORER}\\HideDesktopIcons\\{panel}"),
-				clsid,
-				"REG_DWORD",
-				flag("1", None),
-			));
+	let mut hide = Vec::new();
+	for (root, scope) in [("HKCU", "current_user"), ("HKLM", "all_users")] {
+		for panel in ["NewStartPanel", "ClassicStartMenu"] {
+			for clsid in DESKTOP_REGITEMS {
+				let mut write = reg(
+					root,
+					&format!("{EXPLORER}\\HideDesktopIcons\\{panel}"),
+					clsid,
+					"REG_DWORD",
+					flag("1", None),
+				);
+				write.when = Some(("desktop.hide_icons_for", scope));
+				hide.push(write);
+			}
 		}
 	}
 	let mut trim_choices = vec!["full".to_string()];
@@ -599,9 +600,23 @@ fn scalars(trim: &trimdata::Data) -> Vec<Spec> {
 			"Hide the desktop's icons",
 		)
 		.at("i386/remixreg.inf", |_| {
-			"The desktop shows only its own shortcuts for every new user: the stock icons are hidden and the stock links deleted".into()
+			"The desktop shows only its own shortcuts: the stock icons are hidden and the stock links deleted".into()
 		})
 		.regs(hide),
+		Spec::new(
+			"desktop.hide_icons_for",
+			"enum",
+			json!("current_user"),
+			"Whose desktop hides the stock icons: the person who uses the system, or everyone who uses it",
+		)
+		.choices(&["current_user", "all_users"])
+		.at("i386/remixreg.inf", |v| {
+			if text(v) == "all_users" {
+				"The stock icons are hidden for everyone who uses the system".into()
+			} else {
+				"The stock icons are hidden for the person who uses the system".into()
+			}
+		}),
 		Spec::new(
 			"desktop.icon_size",
 			"int",
@@ -1373,7 +1388,11 @@ pub fn registry_targets() -> Vec<RegTarget> {
 
 /// The registry values a key writes at `value` (empty at its default, or for a value that writes nothing). `startup` rows write one
 /// `Run` value each. Each item names the key that owns it in `source`.
-pub fn registry_writes(key: &str, value: &Value) -> Vec<Value> {
+pub fn registry_writes(
+	key: &str,
+	value: &Value,
+	other: Option<&dyn Fn(&str) -> Value>,
+) -> Vec<Value> {
 	if key == "startup" {
 		return value
 			.as_array()
@@ -1393,6 +1412,11 @@ pub fn registry_writes(key: &str, value: &Value) -> Vec<Value> {
 	spec.regs
 		.iter()
 		.filter_map(|write| {
+			if let Some((when_key, when_value)) = write.when
+				&& other.is_none_or(|resolve| resolve(when_key) != json!(when_value))
+			{
+				return None;
+			}
 			(write.data)(value).map(|data| {
 				json!({"root": write.root, "key": write.key, "name": write.name, "type": write.kind, "data": data, "source": key})
 			})
@@ -1984,10 +2008,10 @@ mod tests {
 			"Autostart"
 		));
 		let unique: std::collections::BTreeSet<_> = targets.iter().collect();
-		assert_eq!((targets.len(), unique.len()), (22, 22));
-		assert!(registry_writes("typography.contrast", &json!(1400)).is_empty());
+		assert_eq!((targets.len(), unique.len()), (31, 31));
+		assert!(registry_writes("typography.contrast", &json!(1400), None).is_empty());
 		assert_eq!(
-			registry_writes("typography.contrast", &json!(1600)),
+			registry_writes("typography.contrast", &json!(1600), None),
 			[json!({
 				"root": "HKCU",
 				"key": "Control Panel\\Desktop",
@@ -1998,13 +2022,13 @@ mod tests {
 			})]
 		);
 		let data = |key: &str, value: Value| -> Vec<String> {
-			registry_writes(key, &value)
+			registry_writes(key, &value, None)
 				.iter()
 				.map(|write| write["data"].as_str().unwrap().to_string())
 				.collect()
 		};
 		assert_eq!(data("mouse.linear", json!(true)), ["0", "0", "0"]);
-		let smoothing = registry_writes("typography.smoothing", &json!("cleartype"));
+		let smoothing = registry_writes("typography.smoothing", &json!("cleartype"), None);
 		let pairs: Vec<(&str, &str)> = smoothing
 			.iter()
 			.map(|write| {
@@ -2019,7 +2043,11 @@ mod tests {
 		assert_eq!(data("welcome.tour", json!("menu")), ["0"]);
 		assert_eq!(data("typography.hinting", json!("none")), ["0"]);
 		assert_eq!(data("typography.stem_darkening", json!(false)), ["0"]);
-		let run = registry_writes("startup", &json!([{"name": "Quill", "command": "q.exe"}]));
+		let run = registry_writes(
+			"startup",
+			&json!([{"name": "Quill", "command": "q.exe"}]),
+			None,
+		);
 		assert_eq!(
 			(&run[0]["name"], &run[0]["data"]),
 			(&json!("Quill"), &json!("q.exe"))

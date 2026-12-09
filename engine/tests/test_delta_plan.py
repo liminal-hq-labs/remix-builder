@@ -108,6 +108,20 @@ def test_the_defaults_write_nothing(base):
 	assert disc_files(result.iso)["i386/remixreg.inf"][2:].decode("utf-16-le").endswith("[AddReg]\r\n")
 
 
+def test_hide_icons_for_all_users_writes_the_machine_hive_instead(base):
+	folder = base.remix(
+		{"desktop.hide_icons": True, "desktop.hide_icons_for": "all_users", "typography.smoothing": "standard", "mouse.linear": False}
+	)
+	result = remix_iso.build(folder, base.kit, base.stage(), work=base.work)
+	text = disc_files(result.iso)["i386/remixreg.inf"][2:].decode("utf-16-le")
+	for panel in ("NewStartPanel", "ClassicStartMenu"):
+		assert (
+			f'HKLM,"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\{panel}","{{645FF040-5081-101B-9F08-00AA002F954E}}",0x00010001,0x00000001'
+			in text
+		)
+	assert 'HKCU,"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons' not in text
+
+
 def test_hide_icons_writes_the_per_item_values_in_both_start_styles_and_removes_the_stock_links(base):
 	folder = base.remix(
 		{"desktop.hide_icons": True, "desktop.remove_links": ["Command Prompt"], "typography.smoothing": "standard", "mouse.linear": False}
@@ -124,7 +138,8 @@ def test_hide_icons_writes_the_per_item_values_in_both_start_styles_and_removes_
 				f'HKCU,"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\{panel}","{clsid}",0x00010001,0x00000001'
 				in text
 			)
-	assert '"HideIcons",0x00010001,0x00000001' in text
+	assert '"HideIcons"' not in text
+	assert 'HKLM,"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons' not in text
 	document = json.loads(result.payload.read_text())
 	ids = [action["id"] for action in document["install"]["first_logon"]["actions"]]
 	assert ids == ["remove-link-01", "remove-link-02", "remove-link-03", "remove-link-04"]

@@ -20,3 +20,7 @@ Own shortcuts (copied to All Users\Desktop at the first logon) stay visible: the
 
 - Which of the three desktops held the links was not read from the disk; All Users alone was proven not to be enough.
 - The fork does not need a change. If the owner wants `HideIcons` itself to work, `CDefView` would have to honour `FWF_NOICONS` for the desktop (hide the list view's items); it was not applied.
+
+## Later fork discs (RMX-362, RMX-363)
+
+Since fork #125 the shell honours `HideIcons = 1` and hides the whole icon view, the remix's own shortcuts included, so `desktop.hide_icons` writes only the per-item `HideDesktopIcons` values, which the namespace filter reads and which never touch shortcuts in the Desktop folders. `desktop.hide_icons_for` chooses `HKCU` (default) or `HKLM` for them.

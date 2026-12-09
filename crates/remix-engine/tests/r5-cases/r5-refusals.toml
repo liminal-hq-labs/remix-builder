@@ -177,3 +177,24 @@ base = "delta"
 install_cd = "no"
 expect_exit = 1
 kit_mode = "disc-tree"
+
+[[case]]
+name = "hide-icons-for-without-hide-icons"
+lock = "none"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"desktop.hide_icons_for" = "all_users"
+
+[[case]]
+name = "hide-icons-for-a-bad-value"
+lock = "none"
+base = "delta"
+install_cd = "no"
+expect_exit = 1
+
+[case.sets]
+"desktop.hide_icons" = true
+"desktop.hide_icons_for" = "everyone"

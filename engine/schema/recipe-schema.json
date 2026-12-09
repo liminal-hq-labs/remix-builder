@@ -302,6 +302,24 @@
       "bases": [
         "afterglow-fork"
       ],
+      "choices": [
+        "current_user",
+        "all_users"
+      ],
+      "default": "current_user",
+      "key": "desktop.hide_icons_for",
+      "kind": "value",
+      "lock": "keys",
+      "needs": [],
+      "required": false,
+      "summary": "Whose desktop hides the stock icons: the person who uses the system, or everyone who uses it",
+      "test_only": false,
+      "type": "enum"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
       "default": 32,
       "key": "desktop.icon_size",
       "kind": "value",

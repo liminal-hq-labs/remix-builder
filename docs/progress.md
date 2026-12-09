@@ -26,6 +26,19 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 
 - Review the before and after table; merge the engine pull request, then check the Appearance choice in a built remix.
 
+## 2026-12-08 — Hide only the stock desktop icons (RMX-362, RMX-363)
+
+### Done
+
+- **`desktop.hide_icons` no longer writes `HideIcons` (RMX-362).** It writes the five per-item `HideDesktopIcons` values under both Start menu styles, which the fork's namespace filter reads and which leave the remix's own shortcuts alone. Both engines, byte for byte (Python changed minimally: the oracle's `HideIcons` write is gone).
+- **`desktop.hide_icons_for` (RMX-363).** `current_user` (default, `HKCU`) or `all_users` (`HKLM`), refused without `desktop.hide_icons = true`. Schema, `explain` wording, lock, parity and refusal cases in both engines.
+
+### Owner decisions
+
+- OWNER DECISION: which hive the hidden-icons values go to | `current_user` (`HKCU`) | `default` of `desktop.hide_icons_for` in `schema.py` and `recipe/schema.rs`.
+- OWNER DECISION: a separate key to hide the whole icon view (`HideIcons`) | no | not offered; add a key in both schemas if wanted.
+- The app has no control for `desktop.hide_icons_for`; queue one if wanted.
+
 ## 2026-12-08 — Quill try-me on the latest fork disc (WP-RMX-14)
 
 ### Done
@@ -39,7 +52,7 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 
 ### Finding
 
-- **The desktop shows no icons at all** on `2db526c` and `00e24ee`, Quill's two shortcuts included, because the shell honours `HideIcons = 1` (fork #125) and `desktop.hide_icons` writes it (RMX-356). The migration plan expected the two shortcuts. With `hide_icons = false` they show, with the five stock items. The pattern cannot fix it alone (a `HideIcons` override from `logon_files` fails the installed-disk check); it needs an engine change.
+- **The desktop shows no icons at all** on `2db526c` and `00e24ee`, Quill's two shortcuts included, because the shell honours `HideIcons = 1` (fork #125) and `desktop.hide_icons` writes it (RMX-356). The migration plan expected the two shortcuts. With `hide_icons = false` they show, with the five stock items. The pattern cannot fix it alone (a `HideIcons` override from `logon_files` fails the installed-disk check); it needs an engine change. **Resolved by RMX-362 and RMX-363:** `desktop.hide_icons` now writes only the per-item values, and Quill's shortcuts show again.
 
 ### Not verified
 
@@ -50,11 +63,11 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 ### Owner decisions waiting
 
 - OWNER DECISION: which fork disc a remix starts from | the latest that passed the fork's CI | `[base] iso_sha256`, `engine/tests/test_inventory_ci_disc.py`, `docs/quill.md` "Pin" (RMX-355).
-- OWNER DECISION: how `hide_icons` works on a shell that honours `HideIcons` | not changed; Quill's shortcuts stay hidden on the new disc | `engine/src/remix_engine/delta/plan.py`, the Rust `delta`, `patterns/quill-tryme.toml` (RMX-356).
+- OWNER DECISION: how `hide_icons` works on a shell that honours `HideIcons` | resolved: the per-item values only (RMX-362) | `schema.py`, `recipe/schema.rs`
 
 ### Next
 
-- Decide RMX-356 and fix `hide_icons`, then repeat the picture; Quill's pull request that pins the new disc (`[base] iso_sha256`, `base.pin`) and moves its state.
+- Repeat the picture on the new engine (done, `WP-RMX-14/hide-stock/`); Quill's pull request that pins the new disc (`[base] iso_sha256`, `base.pin`) and moves its state.
 
 ## 2026-12-08 — First-use fixes from QA report 1, batch B (QA-8, QA-9, QA-10, QA-12, QA-13)
 
