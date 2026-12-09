@@ -268,8 +268,10 @@ fn the_base_disc_comes_first_and_a_missing_one_is_said_beside_create() {
 #[test]
 fn a_missing_name_marks_the_name_field_and_clears_once_typed() {
 	let fixture = fixture();
-	let mut settings = remix_app::config::Settings::default();
-	settings.base_disc = Some(fixture.iso.to_string_lossy().to_string());
+	let settings = remix_app::config::Settings {
+		base_disc: Some(fixture.iso.to_string_lossy().to_string()),
+		..Default::default()
+	};
 	let mut ui = shown_tall(
 		RemixBuilder::new(settings, false).with_inline_preview(),
 		ThemeId::Afterglow,

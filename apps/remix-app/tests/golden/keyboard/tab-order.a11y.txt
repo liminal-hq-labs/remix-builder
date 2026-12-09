@@ -5,7 +5,6 @@ Start
 	Button: Close
 	List: Screens
 	Button: Dismiss
-	Button: Choose…
 	Button: ✓ Afterglow, selected
 	Button: Use Dark
 	Button: Use Kiosk
@@ -13,6 +12,7 @@ Start
 	Button: Use Quill-style
 	Button: Use Quill try-me
 	Button: Use Retro
+	Button: Choose…
 	TextInput: Name
 	TextInput: Folder
 	Button: Browse…
