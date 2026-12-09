@@ -15,6 +15,7 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 ### Not verified
 
 - The app is not built in CI: everything above ran locally only. A real compositor's close button (the drive run invokes the in-window Close), Windows, macOS, and a build of the disc (none was started).
+
 ## 2026-12-08 — Menu icons
 
 ### Done
