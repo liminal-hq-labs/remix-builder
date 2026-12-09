@@ -281,6 +281,16 @@ fn files_shortcuts_programs_and_components_are_added_and_removed() {
 		"{commands:?}"
 	);
 	assert_eq!(session(&ui).entries("files").len(), 1);
+	// The recipe holds the engine's form; the screen shows the folder the person typed.
+	assert_eq!(
+		session(&ui).entries("files")[0]["destination"],
+		"C:\\Sunset\\TOOL.EXE"
+	);
+	assert!(
+		ui.app().notice().is_none_or(|notice| !notice.error),
+		"{:?}",
+		ui.app().notice()
+	);
 	ui.dispatch(Msg::ShortcutAnswered(Some(add_shortcut::Request {
 		name: "Tool".to_string(),
 		target: "C:\\Sunset\\TOOL.EXE".to_string(),
@@ -307,6 +317,21 @@ fn files_shortcuts_programs_and_components_are_added_and_removed() {
 		declared: add_files::Declared::None,
 	})));
 	assert!(ui.app().notice().is_some_and(|notice| notice.error));
+	// Another drive and a way out of the system drive are refused, and nothing is added.
+	for folder in ["D:\\Sunset", "..\\up", "Sunset\\..\\..", "CON"] {
+		let tool = fixture.dir.path().join("TOOL.EXE");
+		ui.dispatch(Msg::FilesAnswered(Some(add_files::Request {
+			files: vec![tool],
+			folder: folder.to_string(),
+			relative: Vec::new(),
+			declared: add_files::Declared::None,
+		})));
+		assert!(
+			ui.app().notice().is_some_and(|notice| notice.error),
+			"{folder}"
+		);
+	}
+	assert_eq!(session(&ui).entries("files").len(), 1);
 }
 
 /// The folder's files by path, without `out/`, and their bytes.

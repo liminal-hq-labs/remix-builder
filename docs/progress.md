@@ -2,6 +2,25 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-09 — A remix with a file of its own can be locked (RMX-367, RMX-368)
+
+### Done
+
+- **The model stores the engine's form (RMX-367).** `remix add file SRC Sam/readme.txt` used to store `Sam/readme.txt`, which `remix lock` refused ("must be a Windows path under C:\\"). It now stores `C:\Sam\readme.txt` and keeps the file at `files/Sam/readme.txt`; the person types the folder after `C:\`, as the app's "Put them in" says. Bad forms are refused in plain words in the model.
+- **Old recipes open (RMX-368).** The next edit rewrites a relative destination; `remove file`, the licence commands and the app read either form.
+- **Tests.** `remix-model` (the `destination` module, add, migrate, refusals), `crates/remix-cli/tests/add_file.rs` (`remix add file`, then the Python engine's `explain` and `lock`), the app's Add files dialog and the Files tab, and refusal rows for the relative and UNC forms in `engine/tests/test_recipe.py`, `recipe.rs` and the `r3` cases (both engines).
+- **The licence tab's file list** showed `C:\C:\Program Files\Quill\...` for a destination in the stored form; it now reads either form through `destination::relative`, and the licence goldens were regenerated.
+- **End to end** on a fresh remix of `afterglow-00e24ee.iso`: a file and two files in a folder added, `remix lock` and `remix check` ready, `remix-iso` wrote the disc and its payload lists first-logon copies to `C:\Sam` and `C:\Sam\Tools`.
+
+### Not verified
+
+- The engines still accept a device name such as `CON.TXT`; only the model refuses it.
+- `remix build` through the licence package failed on the proxy base disc's kit (`inventory.json` not readable by `remix-licence`); that is not from this change and was not investigated.
+
+### Owner decisions
+
+- OWNER DECISION: migrate old relative destinations on read or on the next edit | on the next edit | `Tx::migrate_destinations` in `crates/remix-model/src/folder.rs`.
+
 ## 2026-12-08 — Hide only the stock desktop icons (RMX-362, RMX-363)
 
 ### Done

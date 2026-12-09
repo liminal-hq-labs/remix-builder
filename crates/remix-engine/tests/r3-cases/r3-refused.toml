@@ -1442,6 +1442,81 @@ kit = 'all'
 compare = ['exit', 'stderr', 'file:remix.lock.json']
 
 [[case]]
+name = 'explain-row-file-relative'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "Sam\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'explain-row-file-relative-slash'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "Sam/a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'explain-row-file-unc'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "\\\\server\\share\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+
+[[case]]
+name = 'lock-row-file-relative'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "Sam\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'lock-row-file-relative-slash'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "Sam/a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'lock-row-file-unc'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[[files]]
+source = "files/a.txt"
+destination = "\\\\server\\share\\a.txt"
+'''
+files = { "files/a.txt" = 'a', "files/b.txt" = 'b', "wallpapers/pic.bmp" = 'BM' }
+bmp = { "wallpapers/pic.bmp" = 24 }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
 name = 'explain-row-file-trailing-dot-part'
 argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
 recipe = '''

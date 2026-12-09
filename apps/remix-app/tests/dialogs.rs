@@ -109,6 +109,24 @@ fn the_destination_is_below_the_drive_and_keeps_a_folders_layout() {
 }
 
 #[test]
+fn the_folder_typed_in_the_dialog_is_what_the_request_carries() {
+	let (heard, answer) = sink::<Option<add_files::Request>>();
+	let dialog = AddFiles::new(Vec::new(), answer).with_files(vec![PathBuf::from("/tmp/TOOL.EXE")]);
+	let mut ui = window(dialog, add_files::SIZE, ThemeId::Afterglow, "en-CA");
+	ui.click_named("Folder on drive C:");
+	ui.type_text("Sunset");
+	ui.click_named("Add");
+	let request = heard.lock().unwrap()[0].clone().expect("a request");
+	assert_eq!(request.folder, "Sunset");
+	let destinations: Vec<String> = request
+		.destinations()
+		.into_iter()
+		.map(|(_, to)| to)
+		.collect();
+	assert_eq!(destinations, ["Sunset\\TOOL.EXE"]);
+}
+
+#[test]
 fn the_download_dialog_lists_sizes_and_defaults_to_cancel() {
 	let (heard, answer) = sink::<bool>();
 	let dialog = Consent::new(
