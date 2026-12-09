@@ -5,8 +5,8 @@
 
 //! A remix with a file of its own can be locked. `remix add file` runs the model's edit and the
 //! engine (`engine/src`, run by Python 3.12) locks and explains the folder it wrote, so the model
-//! and the engine cannot disagree about the destination form again. A host without Python 3.12
-//! prints a SKIPPED line and passes.
+//! and the engine cannot disagree about the destination form again. A host without Python 3.12, and Windows (the Python engine
+//! needs `fcntl`), prints a SKIPPED line and passes.
 
 mod common;
 
@@ -17,6 +17,10 @@ use common::{World, manifest};
 use serde_json::Value;
 
 fn python_ok() -> bool {
+	// The Python engine needs `fcntl`, so it runs on Unix hosts only.
+	if cfg!(windows) {
+		return false;
+	}
 	Command::new("python3")
 		.args(["-c", "import sys; sys.exit(sys.version_info < (3, 12))"])
 		.output()
