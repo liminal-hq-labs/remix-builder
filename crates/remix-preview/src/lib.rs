@@ -65,8 +65,10 @@ pub struct DesktopSpec {
 	pub wallpaper: Option<Vec<u8>>,
 	/// How the wallpaper is placed.
 	pub fit: Fit,
-	/// The desktop icons, top to bottom. Empty shows two stand-ins.
+	/// The desktop icons, top to bottom. Empty shows two stand-ins, unless `hide_stock_icons` is set.
 	pub icons: Vec<DesktopIcon>,
+	/// The recipe hides the stock desktop icons: draw only `icons`, and an empty desktop when there are none.
+	pub hide_stock_icons: bool,
 }
 
 impl Default for DesktopSpec {
@@ -77,6 +79,7 @@ impl Default for DesktopSpec {
 			wallpaper: None,
 			fit: Fit::Fill,
 			icons: Vec::new(),
+			hide_stock_icons: false,
 		}
 	}
 }
