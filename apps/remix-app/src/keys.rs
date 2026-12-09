@@ -24,6 +24,8 @@ pub enum Action {
 	New,
 	/// Open a remix folder.
 	Open,
+	/// Keep what was typed.
+	Save,
 	/// Quit.
 	Quit,
 	/// Undo an edit.
@@ -155,6 +157,12 @@ pub fn table() -> Vec<Entry> {
 			How::Menu,
 		),
 		entry(
+			Action::Save,
+			Some(Shortcut::ctrl('s')),
+			msg::KEYS_SAVE,
+			How::Menu,
+		),
+		entry(
 			Action::Quit,
 			Some(Shortcut::ctrl('q')),
 			msg::KEYS_QUIT,
@@ -204,6 +212,7 @@ pub fn message(action: Action) -> Option<Msg> {
 		Action::Go(screen) => Msg::Go(screen),
 		Action::New => Msg::Go(Screen::Start),
 		Action::Open => Msg::OpenFolder,
+		Action::Save => Msg::Save,
 		Action::Quit => Msg::Quit,
 		Action::Undo => Msg::Undo,
 		Action::Redo => Msg::Redo,

@@ -109,6 +109,12 @@ impl RemixBuilder {
 					.icon(RibbonIcon::Recent)
 					.into(),
 				MenuEntry::Separator,
+				MenuItem::new(ui(msg::MENU_SAVE), Msg::Save)
+					.icon(RibbonIcon::Save)
+					.shortcut(keys::shortcut(Action::Save))
+					.enabled(self.has_unsaved())
+					.into(),
+				MenuEntry::Separator,
 				MenuItem::new(ui(msg::MENU_SHOW_COMMANDS), Msg::ShowCommands)
 					.icon(RibbonIcon::Commands)
 					.enabled(has)

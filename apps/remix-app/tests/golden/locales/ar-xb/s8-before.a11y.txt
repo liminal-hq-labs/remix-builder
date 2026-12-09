@@ -28,7 +28,7 @@ Window name="\u{202b}\u{200f}Sunset\u{200f} — Remix Builder\u{202c}" focused b
       Heading name="\u{202b}Before building\u{202c}" level=2 bounds=(36,157 904x24)
       Label value="✓" bounds=(920,197 20x20)
       Label value="\u{202b}Ready\u{202c}" bounds=(822,197 90x20)
-      Label value="Recipe and lock agree" bounds=(174,197 640x20)
+      Label value="\u{202b}Your remix is up to date and ready to build\u{202c}" bounds=(174,197 640x20)
       Label value="✓" bounds=(920,233 20x20)
       Label value="\u{202b}Ready\u{202c}" bounds=(822,233 90x20)
       Label value="Licence checks pass · 1 warning (see Licences and sources)" bounds=(174,233 640x20)

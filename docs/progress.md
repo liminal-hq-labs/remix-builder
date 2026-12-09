@@ -32,6 +32,20 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 
 - Decide RMX-356 and fix `hide_icons`, then repeat the picture; Quill's pull request that pins the new disc (`[base] iso_sha256`, `base.pin`) and moves its state.
 
+## 2026-12-08 — First-use fixes from QA report 1, batch A (QA-2, QA-5, QA-6, QA-17)
+
+### Done
+
+- **The remix prepares itself (QA-2, RMX-351).** The check runs `remix lock` once when it finds the lock missing or out of date, then looks again; the screen says "Getting your remix ready to build…" and the two lock items are in plain words. A failed `lock` is a notice. Any edit clears the last check.
+- **Text is kept (QA-6, RMX-352).** Fields commit on Enter and on losing the focus; File → Save (`Ctrl+S`) is off when nothing is pending; closing or Quit asks "Save your changes?" only when something is unsaved (D7). Needs two Lintel changes, merged to Lintel's local main: `TextField::on_blur` and `App::close_requested` (UIK-253, UIK-254).
+- **Start (QA-3 to QA-5, RMX-353).** The base disc, name, folder and Create sit together; a problem is said beside Create and on its field, and the row is focused and scrolled into view. With a remix open the patterns are headed "Start a new remix" and say the open remix is not changed.
+- **Build keys (QA-17, RMX-354).** Ctrl+B, Ctrl+Shift+B and the Build menu wait for a passing check as the buttons do and say why; a line beside the disabled buttons says why too.
+- Tests: `apps/remix-app/tests/qa_a.rs` (14), new goldens (`start/missing-disc`, `build/before-stale`, `dialogs/save`) and re-recorded Start, Check and build, tab-order and locale goldens; `tests/drive/qa_a.py` drives the real app, `remix` and engine under Xvfb.
+
+### Not verified
+
+- The app is not built in CI: everything above ran locally only. A real compositor's close button (the drive run invokes the in-window Close), Windows, macOS, and a build of the disc (none was started).
+
 ## 2026-12-08 — Menu icons
 
 ### Done

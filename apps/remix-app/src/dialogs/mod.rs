@@ -15,6 +15,7 @@ pub mod consent;
 pub mod error;
 pub mod fetch;
 pub mod preferences;
+pub mod save;
 
 use std::sync::Arc;
 
@@ -265,6 +266,22 @@ pub fn open_cancel(app: &RemixBuilder) -> Task<Msg> {
 		Msg::CancelAnswered,
 		move |slot| {
 			cancel::CancelBuild::new(Arc::new(move |answer| {
+				slot.send(answer);
+			}))
+		},
+	)
+}
+
+/// Opens D7, asking what to do with unsaved changes.
+pub fn open_save(app: &RemixBuilder) -> Task<Msg> {
+	open_child(
+		app,
+		save::SIZE,
+		Some(s(msg::SAVE_CANCEL)),
+		save::Answer::Cancel,
+		Msg::SaveAnswered,
+		move |slot| {
+			save::SaveChanges::new(Arc::new(move |answer| {
 				slot.send(answer);
 			}))
 		},

@@ -1,0 +1,10 @@
+# Dialog D7 (save changes before closing).
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+"save.title" = "Save your changes?"
+"save.body" = "You have changes that are not saved yet. Do you want to save them before closing?"
+"save.save" = "Save"
+"save.discard" = "Don't save"
+"save.cancel" = "Cancel"

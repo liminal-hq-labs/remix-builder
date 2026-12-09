@@ -6,6 +6,7 @@
 "keys.goto" = "Go to a screen"
 "keys.new" = "Make a new remix"
 "keys.open" = "Open a remix folder"
+"keys.save" = "Save your changes"
 "keys.quit" = "Quit"
 "keys.undo" = "Undo an edit"
 "keys.redo" = "Redo an edit"
