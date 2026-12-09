@@ -52,7 +52,7 @@ remix licences include ID...|--all        # sets [sources] include; `exclude ID.
 remix licences fetch [ID...|--all]        # download into the cache after showing sizes; SHA-256 checked; resumable
 remix licences check [DIR]                # the section 3.3 checks on out/licences/ or a package folder
 remix check [--test-boot]                # everything that can fail before a build (schema, lock, files present, included sources fetched, disk space, tools), then the warnings
-remix lock                                # write remix.lock.json
+remix lock                                # write remix.lock.json (makes the base kit first if it is not cached)
 remix build [--test-boot] [--events]      # check, then remix-engine remix-iso, the licence package, (with --test-boot) the QEMU test, and for remix.target = "v86" remix-image into out/v86/
 remix verify [--events]                   # the QEMU test boot of the last build: install from the test CD, first logon, screenshots, payload check
 remix journal                             # print the commands that recreate this folder from its pattern

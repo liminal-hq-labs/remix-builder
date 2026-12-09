@@ -443,6 +443,22 @@ fn a_missing_kit_is_made_with_the_engine_and_kept() {
 }
 
 #[test]
+fn locking_a_remix_whose_kit_is_not_made_makes_the_kit_first() {
+	let fixture = Fixture::new();
+	let kit = fixture
+		.world
+		.root
+		.join(format!("work/kits/{}.tar", fixture.iso_sha));
+	std::fs::remove_file(&kit).unwrap();
+	let output = fixture.run(&["lock"]);
+	assert_eq!(output.status.code(), Some(0), "{output:?}");
+	assert!(
+		kit.is_file(),
+		"the kit is made before the lock records its hash"
+	);
+}
+
+#[test]
 fn a_build_in_words_prints_plain_text_on_standard_error_and_one_line_on_standard_output() {
 	let fixture = Fixture::new();
 	let output = fixture.run(&["build"]);

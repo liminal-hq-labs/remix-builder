@@ -163,11 +163,11 @@ The shape in `docs/licences.md`, made exact:
     {"id": "reactos", "name": "ReactOS 0.4.16", "origin": "reactos", "version": "0.4.16-release 822e8647", "licence": "GPL-2.0-or-later", "licence_texts": ["COPYING", "COPYING.LIB", "COPYING3", "COPYING3.LIB", "COPYING.ARM"], "copyright": "ReactOS Team and contributors", "source": "https://github.com/reactos/reactos/tree/822e8647792a2c43f033e3e00ed273d59f163c7b", "paths": ["i386/**", "reactos/**", "loader/**"], "credits": [], "declared": true}
   ],
   "files": [{"path": "reactos/system32/AGLOGON.SCR", "component": "afterglow-savers"}],
-  "undeclared": []
+  "undeclared": [{"path": "C:/Sam/readme.txt", "source": "files/Sam/readme.txt", "group": "Your files (licence not declared)"}]
 }
 ```
 
-`from` is `checkout` (read from the fork at the kit's commit) or `table` (the engine's committed table). `origin` is one of `reactos`, `wine`, `winevdm`, `wine-gecko`, `droid`, `afterglow-fork`, `afterglow-themes`, `afterglow-savers`, `afterglow-porchlight`, `afterfetch`, `afterglow-ui-font`, `remix`. `paths` are globs over disc paths and installed paths (`C:/ReactOS/...`); `files` lists only paths that more than one glob would match, to say which wins. Every disc file and every `cab-tree.json` file must resolve to exactly one component (the `LIC-UNKNOWN` rule).
+`undeclared` lists the user's files with no licence declared; `remix-licence` reads each entry's `source` (a bare string is read too). `from` is `checkout` (read from the fork at the kit's commit) or `table` (the engine's committed table). `origin` is one of `reactos`, `wine`, `winevdm`, `wine-gecko`, `droid`, `afterglow-fork`, `afterglow-themes`, `afterglow-savers`, `afterglow-porchlight`, `afterfetch`, `afterglow-ui-font`, `remix`. `paths` are globs over disc paths and installed paths (`C:/ReactOS/...`); `files` lists only paths that more than one glob would match, to say which wins. Every disc file and every `cab-tree.json` file must resolve to exactly one component (the `LIC-UNKNOWN` rule).
 
 ## `remix.lock.json` (WP-RMX-1)
 
