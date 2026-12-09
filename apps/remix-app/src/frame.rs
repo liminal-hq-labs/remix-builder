@@ -19,6 +19,7 @@ use lintel_widgets::button::Button;
 use lintel_widgets::menu_model::{
 	AppMark, Menu, MenuEntry, MenuHeader, MenuItem, MenuModel, Menus, MnemonicMode,
 };
+use lintel_widgets::ribbon::RibbonIcon;
 use lintel_widgets::scroll::scroll_view;
 use lintel_widgets::sidebar::{SidebarItem, sidebar};
 use lintel_widgets::status_bar::StatusBar;
@@ -97,19 +98,27 @@ impl RemixBuilder {
 			ui(msg::MENU_FILE),
 			[
 				MenuItem::new(ui(msg::MENU_NEW), Msg::Go(Screen::Start))
+					.icon(RibbonIcon::Page)
 					.shortcut(keys::shortcut(Action::New))
 					.into(),
 				MenuItem::new(ui(msg::MENU_OPEN), Msg::OpenFolder)
+					.icon(RibbonIcon::Open)
 					.shortcut(keys::shortcut(Action::Open))
 					.into(),
-				Menu::new(ui(msg::MENU_OPEN_RECENT), recent).into(),
+				Menu::new(ui(msg::MENU_OPEN_RECENT), recent)
+					.icon(RibbonIcon::Recent)
+					.into(),
 				MenuEntry::Separator,
 				MenuItem::new(ui(msg::MENU_SHOW_COMMANDS), Msg::ShowCommands)
+					.icon(RibbonIcon::Commands)
 					.enabled(has)
 					.into(),
 				MenuEntry::Separator,
-				MenuItem::new(ui(msg::MENU_PREFERENCES), Msg::OpenPreferences).into(),
+				MenuItem::new(ui(msg::MENU_PREFERENCES), Msg::OpenPreferences)
+					.icon(RibbonIcon::Preferences)
+					.into(),
 				MenuItem::new(ui(msg::MENU_QUIT), Msg::Quit)
+					.icon(RibbonIcon::Quit)
 					.shortcut(keys::shortcut(Action::Quit))
 					.into(),
 			],
@@ -118,10 +127,12 @@ impl RemixBuilder {
 			ui(msg::MENU_EDIT),
 			[
 				MenuItem::new(undo, Msg::Undo)
+					.icon(RibbonIcon::Undo)
 					.shortcut(keys::shortcut(Action::Undo))
 					.enabled(can_undo)
 					.into(),
 				MenuItem::new(redo, Msg::Redo)
+					.icon(RibbonIcon::Redo)
 					.shortcut(keys::shortcut(Action::Redo))
 					.enabled(can_redo)
 					.into(),
@@ -134,6 +145,7 @@ impl RemixBuilder {
 				self.menu_bar,
 				Msg::MenuBar(!self.menu_bar),
 			)
+			.icon(RibbonIcon::MenuBar)
 			.into()],
 		);
 		let open = self.session.is_some();
@@ -142,17 +154,21 @@ impl RemixBuilder {
 			ui(msg::MENU_BUILD),
 			[
 				MenuItem::new(ui(msg::MENU_CHECK), Msg::Go(Screen::Build))
+					.icon(RibbonIcon::Check)
 					.enabled(open && !running)
 					.into(),
 				MenuItem::new(ui(msg::MENU_BUILD_ONLY), Msg::StartBuild(false))
+					.icon(RibbonIcon::Build)
 					.shortcut(keys::shortcut(Action::Build))
 					.enabled(open && !running)
 					.into(),
 				MenuItem::new(ui(msg::MENU_BUILD_AND_BOOT), Msg::StartBuild(true))
+					.icon(RibbonIcon::Play)
 					.shortcut(keys::shortcut(Action::BuildAndBoot))
 					.enabled(open && !running)
 					.into(),
 				MenuItem::new(ui(msg::MENU_CANCEL_BUILD), Msg::AskCancel)
+					.icon(RibbonIcon::Stop)
 					.shortcut(keys::shortcut(Action::Cancel))
 					.enabled(running)
 					.into(),
@@ -161,8 +177,12 @@ impl RemixBuilder {
 		let help = Menu::new(
 			ui(msg::MENU_HELP),
 			[
-				MenuItem::new(ui(msg::MENU_SHORTCUTS), Msg::ShowShortcuts).into(),
-				MenuItem::new(ui(msg::MENU_ABOUT), Msg::ShowAbout).into(),
+				MenuItem::new(ui(msg::MENU_SHORTCUTS), Msg::ShowShortcuts)
+					.icon(RibbonIcon::Keyboard)
+					.into(),
+				MenuItem::new(ui(msg::MENU_ABOUT), Msg::ShowAbout)
+					.icon(RibbonIcon::About)
+					.into(),
 			],
 		);
 		MenuModel::new([file, edit, view, build, help])
@@ -179,13 +199,22 @@ impl RemixBuilder {
 				self.menu_bar,
 				Msg::MenuBar(!self.menu_bar),
 			)
+			.icon(RibbonIcon::MenuBar)
 			.into(),
 			MenuEntry::Separator,
-			MenuItem::new(ui(msg::MENU_PREFERENCES), Msg::OpenPreferences).into(),
-			MenuItem::new(ui(msg::MENU_SHORTCUTS), Msg::ShowShortcuts).into(),
-			MenuItem::new(ui(msg::MENU_ABOUT), Msg::ShowAbout).into(),
+			MenuItem::new(ui(msg::MENU_PREFERENCES), Msg::OpenPreferences)
+				.icon(RibbonIcon::Preferences)
+				.into(),
+			MenuItem::new(ui(msg::MENU_SHORTCUTS), Msg::ShowShortcuts)
+				.icon(RibbonIcon::Keyboard)
+				.into(),
+			MenuItem::new(ui(msg::MENU_ABOUT), Msg::ShowAbout)
+				.icon(RibbonIcon::About)
+				.into(),
 			MenuEntry::Separator,
-			MenuItem::new(ui(msg::MENU_QUIT), Msg::Quit).into(),
+			MenuItem::new(ui(msg::MENU_QUIT), Msg::Quit)
+				.icon(RibbonIcon::Quit)
+				.into(),
 		]
 	}
 
