@@ -62,7 +62,7 @@ class Session:
 	def action(self, name, params=None):
 		error, result, _ = self.tool("lintel_call_action", {"name": name, "params": params or {}})
 		check(f"action {name}", not error, result)
-		return result
+		return {} if error else result
 
 	def click(self, selector):
 		# A click needs the target on screen, so a person's scroll is a focus here, which scrolls it into view.
