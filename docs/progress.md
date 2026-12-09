@@ -2,6 +2,19 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-08 — Hide only the stock desktop icons (RMX-362, RMX-363)
+
+### Done
+
+- **`desktop.hide_icons` no longer writes `HideIcons` (RMX-362).** It writes the five per-item `HideDesktopIcons` values under both Start menu styles, which the fork's namespace filter reads and which leave the remix's own shortcuts alone. Both engines, byte for byte (Python changed minimally: the oracle's `HideIcons` write is gone).
+- **`desktop.hide_icons_for` (RMX-363).** `current_user` (default, `HKCU`) or `all_users` (`HKLM`), refused without `desktop.hide_icons = true`. Schema, `explain` wording, lock, parity and refusal cases in both engines.
+
+### Owner decisions
+
+- OWNER DECISION: which hive the hidden-icons values go to | `current_user` (`HKCU`) | `default` of `desktop.hide_icons_for` in `schema.py` and `recipe/schema.rs`.
+- OWNER DECISION: a separate key to hide the whole icon view (`HideIcons`) | no | not offered; add a key in both schemas if wanted.
+- The app has no control for `desktop.hide_icons_for`; queue one if wanted.
+
 ## 2026-12-08 — First-use fixes from QA report 1, batch B (QA-8, QA-9, QA-10, QA-12, QA-13)
 
 ### Done

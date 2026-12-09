@@ -33,7 +33,7 @@ def key_ops(resolved) -> list[RegOp]:
 	ops = []
 	for spec in schema.SCALARS:
 		if spec.regs:
-			ops += [_op(write) for write in schema.registry_writes(spec.key, resolved.value(spec.key))]
+			ops += [_op(write) for write in schema.registry_writes(spec.key, resolved.value(spec.key), resolved)]
 	ops += [_op(write) for write in schema.registry_writes("startup", resolved.tables("startup"))]
 	return ops
 

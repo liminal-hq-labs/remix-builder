@@ -508,6 +508,8 @@ class _Collector:
 			inputs = trimresolve.Inputs.of(self.values.__getitem__)
 			for key, code, message in trimresolve.problems(inputs, self.kit, trimresolve.datamod.load()):
 				self.refuse(key, code, message)
+		if "desktop.hide_icons_for" in self.present and not self.values["desktop.hide_icons"]:
+			self.refuse("desktop.hide_icons_for", "key.invalid", "only applies when desktop.hide_icons is true")
 		size, chunk = self.values["image.size_mib"], self.values["image.chunk"]
 		touched = "image.size_mib" in self.present or "image.chunk" in self.present
 		if touched and (size * 1048576) % chunk:

@@ -36,7 +36,6 @@ FIT_WORDS = {
 
 DESKTOP = "Control Panel\\Desktop"
 MOUSE = "Control Panel\\Mouse"
-ADVANCED = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced"
 EXPLORER = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer"
 # The regitems the desktop draws: My Computer, My Documents, My Network Places, Recycle Bin, Internet Explorer.
 DESKTOP_REGITEMS = (
@@ -62,6 +61,8 @@ class RegWrite:
 	name: str
 	type: str
 	data: Callable[[object], str | None]
+	# `(key, value)`: written only when that key resolves to that value (`desktop.hide_icons_for` picks the hive).
+	when: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -134,8 +135,8 @@ def files_where(rows: list) -> str:
 	return {"cabinet": "remix.cab", "first-logon": "first logon"}[next(iter(hows))] if len(hows) == 1 else "remix.cab and first logon"
 
 
-def _reg(root, key, name, kind, data):
-	return RegWrite(root, key, name, kind, data)
+def _reg(root, key, name, kind, data, when=None):
+	return RegWrite(root, key, name, kind, data, when)
 
 
 def _flag(on: str = "1", off: str | None = None):
@@ -259,16 +260,25 @@ SCALARS: tuple[Spec, ...] = (
 		False,
 		"Hide the desktop's icons",
 		where="i386/remixreg.inf",
-		words=lambda v: (
-			"The desktop shows only its own shortcuts for every new user: the stock icons are hidden and the stock links deleted"
+		words=lambda v: "The desktop shows only its own shortcuts: the stock icons are hidden and the stock links deleted",
+		regs=tuple(
+			_reg(root, f"{EXPLORER}\\HideDesktopIcons\\{panel}", clsid, "REG_DWORD", _flag(), ("desktop.hide_icons_for", scope))
+			for root, scope in (("HKCU", "current_user"), ("HKLM", "all_users"))
+			for panel in ("NewStartPanel", "ClassicStartMenu")
+			for clsid in DESKTOP_REGITEMS
 		),
-		regs=(
-			_reg("HKCU", ADVANCED, "HideIcons", "REG_DWORD", _flag()),
-			*(
-				_reg("HKCU", f"{EXPLORER}\\HideDesktopIcons\\{panel}", clsid, "REG_DWORD", _flag())
-				for panel in ("NewStartPanel", "ClassicStartMenu")
-				for clsid in DESKTOP_REGITEMS
-			),
+	),
+	Spec(
+		"desktop.hide_icons_for",
+		"enum",
+		"current_user",
+		"Whose desktop hides the stock icons: the person who uses the system, or everyone who uses it",
+		choices=("current_user", "all_users"),
+		where="i386/remixreg.inf",
+		words=lambda v: (
+			"The stock icons are hidden for everyone who uses the system"
+			if v == "all_users"
+			else "The stock icons are hidden for the person who uses the system"
 		),
 	),
 	Spec(
@@ -796,7 +806,7 @@ def registry_targets() -> list[tuple[str, str, str]]:
 	return seen
 
 
-def registry_writes(key: str, value) -> list[dict]:
+def registry_writes(key: str, value, resolved=None) -> list[dict]:
 	"""The registry values a key writes at `value` (empty at its default, or for a value that writes nothing). `startup` rows
 	write one `Run` value each. Each item names the key that owns it in `source`."""
 	if key == "startup":
@@ -806,6 +816,8 @@ def registry_writes(key: str, value) -> list[dict]:
 		return []
 	writes = []
 	for write in spec.regs:
+		if write.when is not None and (resolved is None or resolved.value(write.when[0]) != write.when[1]):
+			continue
 		data = write.data(value)
 		if data is not None:
 			writes.append({"root": write.root, "key": write.key, "name": write.name, "type": write.type, "data": data, "source": key})

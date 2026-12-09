@@ -22,6 +22,7 @@ SCALARS = {
 	"wallpapers.default": ("Ember", ["a/b", "x" * 65, 3]),
 	"wallpapers.fit": ("tile", ["zoom", 1]),
 	"desktop.hide_icons": (True, ["yes", 1]),
+	"desktop.hide_icons_for": ("all_users", ["everyone", "HKLM", 1]),
 	"desktop.icon_size": (48, [15, 49, True, 32.5, "32"]),
 	"desktop.remove_links": (["Command Prompt"], ["Command Prompt", ["a/b"], ["a", "a"], [3]]),
 	"mouse.linear": (True, ["on", 1]),
@@ -75,6 +76,8 @@ def sets_for(key, value):
 		extra = {}
 	if key == "trim.keep":
 		extra = {"trim.profile": "compact"}
+	if key == "desktop.hide_icons_for":
+		extra = {"desktop.hide_icons": True}
 	return {**extra, key: value}
 
 
@@ -119,6 +122,15 @@ def test_each_bad_value_is_refused_naming_the_key(tmp_path, key, bad):
 	error = refusal(tmp_path, sets_for(key, bad))
 	assert key in error.message and error.subject == key
 	assert error.code in {"key.invalid", "key.unsupported", "file.missing"}
+
+
+@pytest.mark.parametrize(
+	"sets", [{"desktop.hide_icons_for": "all_users"}, {"desktop.hide_icons": False, "desktop.hide_icons_for": "current_user"}]
+)
+def test_hide_icons_for_without_hide_icons_is_refused(tmp_path, sets):
+	error = refusal(tmp_path, sets)
+	assert error.code == "key.invalid" and error.subject == "desktop.hide_icons_for"
+	assert "only applies when desktop.hide_icons is true" in error.message
 
 
 def test_the_base_keys_resolve_and_are_refused(tmp_path):

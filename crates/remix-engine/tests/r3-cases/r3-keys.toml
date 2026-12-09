@@ -700,6 +700,73 @@ kit = 'all'
 compare = ['exit', 'stderr', 'file:remix.lock.json']
 
 [[case]]
+name = 'explain-good-all-users-desktop.hide_icons_for'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+hide_icons = true
+hide_icons_for = "all_users"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-all-users-desktop.hide_icons_for'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+hide_icons = true
+hide_icons_for = "all_users"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-everyone-desktop.hide_icons_for'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+hide_icons = true
+hide_icons_for = "everyone"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-everyone-desktop.hide_icons_for'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+hide_icons = true
+hide_icons_for = "everyone"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-without-hide-icons-desktop.hide_icons_for'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[desktop]
+hide_icons_for = "all_users"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-without-hide-icons-desktop.hide_icons_for'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[desktop]
+hide_icons_for = "all_users"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
 name = 'explain-good-desktop.icon_size-48'
 argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
 recipe = '''
