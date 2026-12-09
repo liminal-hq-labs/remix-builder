@@ -27,6 +27,9 @@ const APP_ID: &str = "hq.liminal.RemixBuilder";
 /// The window's logical size: the 220 px sidebar and 960 px of content the screens are drawn for.
 const SIZE: (f64, f64) = (1180.0, 760.0);
 
+/// The window's smallest logical size: the 220 px sidebar and enough content for every screen to reflow to one column.
+const MIN_SIZE: (f64, f64) = (720.0, 520.0);
+
 fn usage() -> String {
 	format!(
 		"{NAME} {VERSION} — Remix Builder: make your own remix of Afterglow for ReactOS\n\
@@ -137,6 +140,7 @@ fn main() -> ExitCode {
 			app_id: APP_ID.to_string(),
 			icon: remix_app::art::logo::window_icon(),
 			size: SIZE,
+			min_size: MIN_SIZE,
 			// `REMIX_FRAME_STATS=1` prints frame timings and the renderer to stderr once a second.
 			frame_stats: std::env::var_os("REMIX_FRAME_STATS").is_some_and(|value| value != "0"),
 			..WindowConfig::default()

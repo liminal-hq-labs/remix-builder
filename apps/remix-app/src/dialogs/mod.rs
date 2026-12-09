@@ -16,6 +16,7 @@ pub mod error;
 pub mod fetch;
 pub mod preferences;
 pub mod save;
+pub mod text_window;
 
 use std::sync::Arc;
 
@@ -24,7 +25,7 @@ use lintel_core::element::Element;
 use lintel_core::task::Task;
 use lintel_shell::dialog_window::{AnswerSlot, DialogWindow, open};
 use lintel_tokens::Theme;
-use lintel_widgets::dialog::{DialogAnswer, DialogSpec, MessageDialog};
+use lintel_widgets::dialog::{DialogAnswer, DialogSpec};
 use lintel_widgets::window_buttons::ControlsStyle;
 
 use crate::app::{Msg, RemixBuilder};
@@ -144,27 +145,6 @@ pub fn open_preferences(app: &RemixBuilder) -> Task<Msg> {
 	)
 }
 
-fn message_window(app: &RemixBuilder, spec: DialogSpec) -> Task<Msg> {
-	let focus = spec.default_label();
-	let size = spec.window_size();
-	open_child(
-		app,
-		size,
-		focus,
-		DialogAnswer::Dismissed,
-		|_| Msg::Noop,
-		move |slot| {
-			MessageDialog::new(
-				spec,
-				STYLE,
-				Arc::new(move |answer| {
-					slot.send(answer);
-				}),
-			)
-		},
-	)
-}
-
 /// `spec` made wide enough for its longest line. Lintel's message dialog does not wrap its message, so a longer
 /// translation would run past the window; this allows nine logical pixels a character, which holds the pseudo-locales.
 fn widened(spec: DialogSpec, lines: &[String]) -> DialogSpec {
@@ -182,26 +162,28 @@ fn widened(spec: DialogSpec, lines: &[String]) -> DialogSpec {
 	}
 }
 
-/// What the commands window says: the journal as commands.
-pub fn commands_spec(commands: &[String]) -> DialogSpec {
-	let detail = if commands.is_empty() {
+/// The lines the commands window lists: the journal as commands.
+pub fn commands_text(commands: &[String]) -> lintel_i18n::UiText {
+	lintel_i18n::UiText::data(if commands.is_empty() {
 		s(msg::COMMANDS_NONE)
 	} else {
 		commands.join("\n")
-	};
+	})
+}
+
+/// The commands window's frame, as tall as its lines up to [`text_window::MAX_HEIGHT`].
+pub fn commands_spec(commands: &[String]) -> DialogSpec {
 	widened(
 		DialogSpec::info(ui(msg::COMMANDS_TITLE), ui(msg::COMMANDS_NOTE))
-			.detail(lintel_i18n::UiText::data(detail))
-			.size((720.0, 420.0)),
+			.size((720.0, text_window::height_for(commands.len().max(1)))),
 		&[s(msg::COMMANDS_NOTE)],
 	)
 }
 
-/// What the keyboard shortcuts window says: the keyboard map.
+/// The keyboard shortcuts window's frame, as tall as the keyboard map up to [`text_window::MAX_HEIGHT`].
 pub fn shortcuts_spec() -> DialogSpec {
 	DialogSpec::info(ui(msg::MENU_SHORTCUTS), ui(msg::COMMON_SHORTCUTS_NOTE))
-		.detail(crate::keys::help_text())
-		.size((560.0, 420.0))
+		.size((560.0, text_window::height_for(crate::keys::help().len())))
 }
 
 /// What the About window's frame is: widened for the longest line it holds.
@@ -212,14 +194,36 @@ pub fn about_spec() -> DialogSpec {
 	)
 }
 
+/// A window of `spec` over `text`, whose lines scroll.
+fn text_window(app: &RemixBuilder, spec: DialogSpec, text: lintel_i18n::UiText) -> Task<Msg> {
+	let focus = spec.default_label();
+	let size = spec.window_size();
+	open_child(
+		app,
+		size,
+		focus,
+		DialogAnswer::Dismissed,
+		|_| Msg::Noop,
+		move |slot| {
+			text_window::TextWindow::new(
+				spec,
+				text,
+				Arc::new(move |answer| {
+					slot.send(answer);
+				}),
+			)
+		},
+	)
+}
+
 /// Opens the window that lists the journal as commands.
 pub fn open_commands(app: &RemixBuilder, commands: Vec<String>) -> Task<Msg> {
-	message_window(app, commands_spec(&commands))
+	text_window(app, commands_spec(&commands), commands_text(&commands))
 }
 
 /// Opens the keyboard shortcuts window.
 pub fn open_shortcuts(app: &RemixBuilder) -> Task<Msg> {
-	message_window(app, shortcuts_spec())
+	text_window(app, shortcuts_spec(), crate::keys::help_text())
 }
 
 /// Opens the About window.

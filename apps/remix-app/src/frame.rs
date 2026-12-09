@@ -41,6 +41,10 @@ pub const SIDEBAR_WIDTH: f32 = 220.0;
 pub const TITLE_HEIGHT: f32 = 40.0;
 /// The status bar's height.
 pub const STATUS_HEIGHT: f32 = 28.0;
+/// The window's width before the shell reports one.
+pub const DEFAULT_WIDTH: f32 = 1180.0;
+/// What the content column keeps for its padding and the scroll view's gutter.
+const CONTENT_INSET: f32 = 56.0;
 
 impl RemixBuilder {
 	/// How many warnings or problems the sidebar badges a screen with. WP-RMX-11 fills these in from the checks.
@@ -320,15 +324,21 @@ impl RemixBuilder {
 	fn notice_bar(&self) -> Option<Element<Msg>> {
 		let Notice { text, error } = self.notice.as_ref()?;
 		let text = text.resolve();
-		let mark = if *error { "✕" } else { "✓" };
+		let mark = if *error { "×" } else { "✓" };
 		let word = s(msg::APPS_DISMISS);
 		Some(
 			row([
-				Label::new(UiText::data(mark)).into(),
-				Element::from(Label::new(UiText::data(text))).width(Dim::Px(CONTENT_WIDTH - 220.0)),
-				Button::new(UiText::data(word))
-					.on_press(Msg::Dismiss)
-					.into(),
+				if *error {
+					Label::new(UiText::data(mark)).tone(LabelTone::Error)
+				} else {
+					Label::new(UiText::data(mark))
+				}
+				.into(),
+				Element::from(Label::new(UiText::data(text)))
+					.max_width(Dim::Px(CONTENT_WIDTH - 220.0))
+					.min_width(Dim::Px(0.0))
+					.grow(1.0),
+				Element::from(Button::new(UiText::data(word)).on_press(Msg::Dismiss)).shrink(0.0),
 			])
 			.gap(Space::S3)
 			.align(Align::Center)
@@ -339,6 +349,7 @@ impl RemixBuilder {
 	/// The window's content.
 	pub(crate) fn window(&self) -> Element<Msg> {
 		crate::widgets::table::set_text_scale(self.appearance.clamped_text_scale());
+		crate::ui::set_room((self.width - self.sidebar_width() - CONTENT_INSET).min(CONTENT_WIDTH));
 		let mut menus = Menus::new(self.menu_model(), &self.menus, Msg::Menu)
 			.bar_visible(self.menu_bar)
 			.mnemonics(MnemonicMode::OnAlt)
@@ -364,16 +375,24 @@ impl RemixBuilder {
 		}
 		content.push(self.screen_view());
 		// The scroll view has a node of its own, so the landmark goes on a column around it.
-		let page =
-			column([
-				scroll_view(self.screen_title(), column(content).align(Align::Stretch))
-					.grow(1.0)
+		let page = column([
+			// The view puts its child in a row that never shrinks it, so the child is held to the view's own width here:
+			// the page reflows to the window instead of running past it.
+			scroll_view(
+				self.screen_title(),
+				column(content)
+					.align(Align::Stretch)
+					.max_width(Dim::Percent(100.0))
 					.min_width(Dim::Px(0.0)),
-			])
+			)
+			.key(("page", self.screen, self.page_visits))
 			.grow(1.0)
-			.align(Align::Stretch)
-			.min_width(Dim::Px(0.0))
-			.region(Region::new("content", ui(msg::REGION_CONTENT)).landmark(Landmark::Main));
+			.min_width(Dim::Px(0.0)),
+		])
+		.grow(1.0)
+		.align(Align::Stretch)
+		.min_width(Dim::Px(0.0))
+		.region(Region::new("content", ui(msg::REGION_CONTENT)).landmark(Landmark::Main));
 		top.push(
 			row([self.nav(), page])
 				.grow(1.0)

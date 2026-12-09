@@ -25,6 +25,7 @@
 "pattern.unavailable" = "Needs something this base disc does not have"
 "start.name" = "Name"
 "start.folder" = "Folder"
+"start.folder_none" = "No folder chosen"
 "start.choose" = "Choose…"
 "start.create" = "Create remix"
 "start.open_heading" = "Or open a remix folder"

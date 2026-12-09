@@ -8,7 +8,7 @@
 //! preview is `remix-preview`'s mock, drawn off the UI thread and always labelled "Preview, not a screenshot".
 
 use lintel_core::element::Element;
-use lintel_core::layout::{Align, Dim, Padding, Space, column, row};
+use lintel_core::layout::{Align, Dim, Padding, Space, column, row, wrap_grid};
 use lintel_core::reference::{Label, LabelTone};
 use lintel_i18n::UiText;
 use lintel_widgets::heading::Heading;
@@ -21,6 +21,9 @@ use crate::widgets::image::ImageView;
 
 /// The width the preview is drawn at.
 const PREVIEW_WIDTH: f32 = 420.0;
+
+/// The narrowest a column of the page is before the preview goes under the settings.
+const SIDE_MIN_WIDTH: f32 = 430.0;
 
 /// The words for a scheme id.
 pub fn scheme_name(id: &str) -> UiText {
@@ -136,7 +139,7 @@ impl RemixBuilder {
 			top: Space::None,
 			bottom: Space::None,
 		})
-		.width(Dim::Px(420.0))
+		.max_width(Dim::Px(420.0))
 	}
 
 	pub(crate) fn appearance_view(&self) -> Element<Msg> {
@@ -207,15 +210,15 @@ impl RemixBuilder {
 		));
 		self.page(vec![
 			title(ui(msg::APPEARANCE_HEADING)),
-			row([
-				column(left)
-					.gap(Space::S3)
-					.width(Dim::Px(460.0))
-					.shrink(0.0),
-				self.preview_panel(),
-			])
-			.gap(Space::S6)
-			.align(Align::Start),
+			// Two columns while the page is wide enough for both, one under the other when it is not.
+			wrap_grid(
+				SIDE_MIN_WIDTH,
+				[
+					column(left).gap(Space::S3).align_self(Align::Start),
+					self.preview_panel().align_self(Align::Start),
+				],
+			)
+			.gap(Space::S6),
 		])
 	}
 }

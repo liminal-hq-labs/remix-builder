@@ -38,7 +38,9 @@ impl RemixBuilder {
 			.map(|session| session.root().join("out").join("licences"));
 		let has_package = package.as_ref().is_some_and(|path| path.is_dir());
 		let head = row([
-			title(ui(msg::LICENCES_HEADING)).grow(1.0),
+			title(ui(msg::LICENCES_HEADING))
+				.grow(1.0)
+				.min_width(lintel_core::layout::Dim::Px(0.0)),
 			Button::new(ui(msg::LICENCES_CHECK_AGAIN))
 				.on_press(Msg::LicRefresh)
 				.into(),
@@ -135,7 +137,10 @@ impl RemixBuilder {
 			.map(|file| {
 				let action: Element<Msg> = if file.component.is_none() {
 					Element::from(
-						Button::new(t(msg::LICENCES_DECLARE_FOR).arg("file", &file.dest).ui())
+						Button::new(ui(msg::LICENCES_DECLARE))
+							.accessible_name(
+								t(msg::LICENCES_DECLARE_FOR).arg("file", &file.dest).ui(),
+							)
 							.on_press(Msg::Declare(file.key.clone())),
 					)
 				} else {
@@ -164,7 +169,7 @@ impl RemixBuilder {
 					Col::fixed(ui(msg::LICENCES_COL_COMPONENT), 150.0),
 					Col::fixed(ui(msg::LICENCES_COL_LICENCE), 130.0),
 					Col::fixed(ui(msg::LICENCES_COL_SOURCE_NOTE), 130.0),
-					Col::fixed(ui(msg::LICENCES_COL_ACTION), 150.0),
+					Col::action(ui(msg::LICENCES_COL_ACTION), 130.0),
 				],
 				rows,
 			));
@@ -289,7 +294,7 @@ impl RemixBuilder {
 		for (check, state) in &data.checks {
 			let word = match state {
 				CheckState::Passed => ("✓", ui(msg::CHECK_PASSED)),
-				CheckState::Failed => ("✕", ui(msg::CHECK_FAILED)),
+				CheckState::Failed => ("×", ui(msg::CHECK_FAILED)),
 				CheckState::NotRun => ("○", ui(msg::CHECK_NOT_RUN)),
 			};
 			parts.push(status_row(word.0, word.1, check_text(*check)));
@@ -337,13 +342,15 @@ fn check_text(check: remix_licence::Check) -> UiText {
 /// A status row: a mark, a word (never colour alone) and the text.
 pub(crate) fn status_row(mark: &'static str, word: UiText, text: UiText) -> Element<Msg> {
 	row([
-		Element::from(Label::new(UiText::data(mark))).width(lintel_core::layout::Dim::Px(20.0)),
+		Element::from(Label::new(UiText::data(mark)))
+			.width(lintel_core::layout::Dim::Px(20.0))
+			.shrink(0.0),
 		Element::from(Label::new(word).tone(LabelTone::Secondary))
 			.width(lintel_core::layout::Dim::Px(crate::widgets::table::scaled(
 				90.0,
 			)))
 			.shrink(0.0),
-		Element::from(Label::new(text)).width(lintel_core::layout::Dim::Px(640.0)),
+		crate::ui::flexible(Label::new(text), 640.0).min_width(lintel_core::layout::Dim::Px(0.0)),
 	])
 	.gap(Space::S2)
 	.align(Align::Start)

@@ -28,6 +28,7 @@
 "licences.files_none" = "You have not added any files or wallpapers."
 "licences.not_declared" = "no licence details"
 "licences.packaged_mark" = "✓P = source included in the licence folder"
+"licences.declare" = "Add licence…"
 "licences.declare_for" = "Add licence… {file}"
 "licences.declare_optional" = "Adding licence details is optional. Files without them still go on the disc and are listed as yours."
 

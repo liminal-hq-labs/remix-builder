@@ -8,7 +8,8 @@
 //! `remix remove`, and every edit can be undone.
 
 use lintel_core::element::Element;
-use lintel_core::layout::{Align, Dim, Space, column, row};
+use lintel_core::layout::{Align, Dim, Space, column, row, wrap_grid};
+use lintel_core::reference::{Label, LabelTone};
 use lintel_i18n::UiText;
 use lintel_widgets::button::{Button, ButtonVariant};
 use lintel_widgets::checkbox::Checkbox;
@@ -19,7 +20,7 @@ use remix_model::ItemKind;
 use crate::app::{Msg, RemixBuilder, STARTUP_COMMAND, STARTUP_NAME};
 use crate::i18n::{msg, t, ui};
 use crate::session::Session;
-use crate::ui::{note, section, sized, title};
+use crate::ui::{flexible, note, section, sized, title};
 use crate::widgets::table::{Col, table, text};
 
 /// The stock desktop links a remix may take off, as the recipe names them.
@@ -28,6 +29,9 @@ const STOCK_LINKS: [(&str, crate::i18n::Key); 3] = [
 	("Command Prompt", msg::APPS_STOCK_CMD),
 	("Install ReactOS", msg::APPS_STOCK_INSTALL),
 ];
+
+/// The narrowest a column of stock links is before they wrap.
+const STOCK_COLUMN: f32 = 170.0;
 
 fn size_text(bytes: u64) -> String {
 	if bytes >= 1024 * 1024 {
@@ -90,7 +94,7 @@ impl RemixBuilder {
 					Col::fixed(ui(msg::APPS_COL_FROM), 200.0),
 					Col::fixed(ui(msg::APPS_COL_COMPONENT), 130.0),
 					Col::fixed(ui(msg::APPS_COL_SIZE), 70.0),
-					Col::fixed(ui(msg::APPS_COL_ACTION), 90.0),
+					Col::action(ui(msg::APPS_COL_ACTION), 90.0),
 				],
 				rows,
 			));
@@ -134,13 +138,13 @@ impl RemixBuilder {
 					Col::fixed(ui(msg::APPS_COL_NAME), 180.0),
 					Col::flexible(ui(msg::APPS_COL_RUNS)),
 					Col::fixed(ui(msg::APPS_COL_ON), 100.0),
-					Col::fixed(ui(msg::APPS_COL_ACTION), 90.0),
+					Col::action(ui(msg::APPS_COL_ACTION), 90.0),
 				],
 				rows,
 			));
 		}
 		if session.has_key("desktop.remove_links") {
-			let mut checks: Vec<Element<Msg>> = vec![note(ui(msg::APPS_REMOVE_STOCK))];
+			let mut checks: Vec<Element<Msg>> = Vec::new();
 			for (link, label) in STOCK_LINKS {
 				checks.push(
 					Element::from(
@@ -150,7 +154,14 @@ impl RemixBuilder {
 					.disabled(self.key_disabled("desktop.remove_links")),
 				);
 			}
-			parts.push(row(checks).gap(Space::S4).align(Align::Center));
+			// Three in a row while there is room, then wrapping.
+			parts.push(
+				column([
+					note(ui(msg::APPS_REMOVE_STOCK)),
+					wrap_grid(STOCK_COLUMN, checks).gap(Space::S3),
+				])
+				.gap(Space::S2),
+			);
 		}
 		parts
 	}
@@ -169,30 +180,57 @@ impl RemixBuilder {
 			})
 			.collect();
 		let draft = |key: &'static str| self.drafts.get(key).cloned().unwrap_or_default();
-		let mut parts: Vec<Element<Msg>> = vec![
-			row([
-				sized(
-					TextField::new(ui(msg::APPS_PROGRAM_NAME), draft(STARTUP_NAME))
-						.placeholder(ui(msg::APPS_PROGRAM_NAME_HINT))
-						.on_change(|text| Msg::Draft(STARTUP_NAME, text))
-						.on_submit(Msg::AddStartup),
-					200.0,
-				),
-				sized(
-					TextField::new(ui(msg::APPS_PROGRAM_COMMAND), draft(STARTUP_COMMAND))
-						.placeholder(ui(msg::APPS_PROGRAM_COMMAND_HINT))
-						.on_change(|text| Msg::Draft(STARTUP_COMMAND, text))
-						.on_submit(Msg::AddStartup),
-					320.0,
-				),
+		// Each field has its label above it, so what to type is on screen whatever the field holds.
+		let labelled = |label: UiText, field: Element<Msg>, width: f32| {
+			let stack = column([
+				Element::from(Label::new(label).tone(LabelTone::Secondary)),
+				field,
+			])
+			.gap(Space::S1);
+			if crate::ui::narrow() {
+				flexible(stack, width)
+			} else {
+				sized(stack, width)
+			}
+		};
+		// Side by side while there is room; in a narrow window each field has a line of its own.
+		let line = |fields: Vec<Element<Msg>>| {
+			if crate::ui::narrow() {
+				column(fields).gap(Space::S3).align(Align::Stretch)
+			} else {
+				row(fields).gap(Space::S2).align(Align::End)
+			}
+		};
+		let mut parts: Vec<Element<Msg>> = vec![line(vec![
+			labelled(
+				ui(msg::APPS_PROGRAM_NAME),
+				TextField::new(ui(msg::APPS_PROGRAM_NAME), draft(STARTUP_NAME))
+					.placeholder(ui(msg::APPS_PROGRAM_NAME_HINT))
+					.on_change(|text| Msg::Draft(STARTUP_NAME, text))
+					.on_submit(Msg::AddStartup)
+					.into(),
+				200.0,
+			),
+			labelled(
+				ui(msg::APPS_PROGRAM_COMMAND),
+				TextField::new(ui(msg::APPS_PROGRAM_COMMAND), draft(STARTUP_COMMAND))
+					.placeholder(ui(msg::APPS_PROGRAM_COMMAND_HINT))
+					.on_change(|text| Msg::Draft(STARTUP_COMMAND, text))
+					.on_submit(Msg::AddStartup)
+					.into(),
+				320.0,
+			),
+			Element::from(
 				Button::new(ui(msg::APPS_ADD_PROGRAM))
 					.variant(ButtonVariant::Primary)
-					.on_press(Msg::AddStartup)
-					.into(),
-			])
-			.gap(Space::S2)
-			.align(Align::Center),
-		];
+					.on_press(Msg::AddStartup),
+			)
+			.align_self(if crate::ui::narrow() {
+				Align::Start
+			} else {
+				Align::End
+			}),
+		])];
 		if entries.is_empty() {
 			parts.push(note(ui(msg::APPS_STARTUP_NONE)));
 		} else {
@@ -201,7 +239,7 @@ impl RemixBuilder {
 				&[
 					Col::fixed(ui(msg::APPS_PROGRAM_NAME), 200.0),
 					Col::flexible(ui(msg::APPS_PROGRAM_COMMAND)),
-					Col::fixed(ui(msg::APPS_COL_ACTION), 90.0),
+					Col::action(ui(msg::APPS_COL_ACTION), 90.0),
 				],
 				rows,
 			));
@@ -270,7 +308,7 @@ impl RemixBuilder {
 					Col::fixed(ui(msg::APPS_COL_COPYRIGHT), 150.0),
 					Col::fixed(ui(msg::APPS_COL_SOURCE), 90.0),
 					Col::fixed(ui(msg::APPS_COL_FILES), 50.0),
-					Col::fixed(ui(msg::APPS_COL_ACTION), 90.0),
+					Col::action(ui(msg::APPS_COL_ACTION), 90.0),
 				],
 				rows,
 			));

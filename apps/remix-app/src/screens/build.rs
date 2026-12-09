@@ -10,7 +10,7 @@
 //! the same screen every time.
 
 use lintel_core::element::Element;
-use lintel_core::layout::{Align, Dim, Space, column, row};
+use lintel_core::layout::{Align, Dim, Space, column, row, wrap_grid};
 use lintel_core::reference::{Label, LabelTone};
 use lintel_i18n::UiText;
 use lintel_widgets::button::{Button, ButtonVariant};
@@ -26,6 +26,9 @@ use crate::report::{CheckReport, clock, size_text};
 use crate::run::{BuildRun, LogFilter, RunKind, stage_key};
 use crate::ui::{note, para, section, sized, title};
 use crate::widgets::image::ImageView;
+
+/// The narrowest a column of the running view is before the test-boot picture goes under the stages.
+const TOP_MIN_WIDTH: f32 = 340.0;
 
 /// The log's height.
 pub const LOG_HEIGHT: f32 = 260.0;
@@ -47,6 +50,8 @@ impl RemixBuilder {
 			section(ui(msg::BUILD_BEFORE)),
 		];
 		let Some(check) = &self.check else {
+			// While something runs the page says so and offers nothing to press; the button comes back with "not checked yet".
+			let running = self.preparing || self.checking;
 			parts.push(note(if self.preparing {
 				ui(msg::BUILD_PREPARING)
 			} else if self.checking {
@@ -54,10 +59,12 @@ impl RemixBuilder {
 			} else {
 				ui(msg::BUILD_NOT_CHECKED)
 			}));
-			parts.push(
-				Element::from(Button::new(ui(msg::BUILD_CHECK_NOW)).on_press(Msg::Check))
-					.align_self(Align::Start),
-			);
+			if !running {
+				parts.push(
+					Element::from(Button::new(ui(msg::BUILD_CHECK_NOW)).on_press(Msg::Check))
+						.align_self(Align::Start),
+				);
+			}
 			return self.page(parts);
 		};
 		parts.extend(check_rows(check));
@@ -155,7 +162,7 @@ impl RemixBuilder {
 					Some(Outcome::Failed | Outcome::Cancelled)
 				);
 			let (mark, word) = if (current && failed) || stopped {
-				("✕", ui(msg::BUILD_STAGE_FAILED))
+				("×", ui(msg::BUILD_STAGE_FAILED))
 			} else if current && !ended {
 				("●", ui(msg::BUILD_STAGE_NOW))
 			} else {
@@ -177,7 +184,9 @@ impl RemixBuilder {
 				.unwrap_or_default();
 			left.push(
 				row([
-					Element::from(Label::new(UiText::data(mark))).width(Dim::Px(18.0)),
+					Element::from(Label::new(UiText::data(mark)))
+						.width(Dim::Px(18.0))
+						.shrink(0.0),
 					Element::from(Label::new(
 						t(msg::BUILD_STAGE_LINE)
 							.arg("n", stage.n)
@@ -185,7 +194,8 @@ impl RemixBuilder {
 							.arg("word", word.resolve())
 							.ui(),
 					))
-					.width(Dim::Px(290.0)),
+					.max_width(Dim::Px(290.0))
+					.grow(1.0),
 					Element::from(Label::new(UiText::data(clock(run.stage_seconds(index)))))
 						.width(Dim::Px(48.0)),
 					Element::from(
@@ -218,7 +228,7 @@ impl RemixBuilder {
 					.into(),
 			});
 		}
-		let mut top: Vec<Element<Msg>> = vec![column(left).gap(Space::S2).width(Dim::Px(500.0))];
+		let mut top: Vec<Element<Msg>> = vec![column(left).gap(Space::S2)];
 		if let Some(picture) = &self.shot {
 			top.push(
 				column([
@@ -230,7 +240,10 @@ impl RemixBuilder {
 				.gap(Space::S1),
 			);
 		}
-		let top = row(top).gap(Space::S4).align(Align::Start);
+		// The stages and the picture sit side by side while the page is wide enough, one above the other when it is not.
+		let top = wrap_grid(TOP_MIN_WIDTH, top)
+			.gap(Space::S4)
+			.align(Align::Start);
 
 		let filters = [
 			(LogFilter::All, msg::LOG_ALL),
@@ -352,7 +365,7 @@ fn check_rows(check: &CheckReport) -> Vec<Element<Msg>> {
 	for item in &check.items {
 		let (mark, word) = match item.state.as_str() {
 			"ready" => ("✓", ui(msg::BUILD_READY)),
-			"failed" => ("✕", ui(msg::BUILD_PROBLEM)),
+			"failed" => ("×", ui(msg::BUILD_PROBLEM)),
 			_ => ("–", ui(msg::BUILD_SKIPPED)),
 		};
 		rows.push(status_row(mark, word, UiText::data(item_words(item))));

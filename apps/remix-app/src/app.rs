@@ -430,6 +430,10 @@ pub struct RemixBuilder {
 	pub(crate) notice: Option<Notice>,
 	pub(crate) drafts: BTreeMap<&'static str, String>,
 	pub(crate) open_dropdown: Option<&'static str>,
+	/// How many times the person has moved to another screen: the page's scroll view is keyed by it, so every screen opens at its top.
+	pub(crate) page_visits: u32,
+	/// The window's logical width, kept so a table that does not fit stacks each row.
+	pub(crate) width: f32,
 	pub(crate) patterns: Vec<Pattern>,
 	/// The desktop picture of each pattern's card, by pattern id; a card without one shows a neutral placeholder.
 	pub(crate) pattern_art: std::collections::HashMap<String, crate::widgets::image::Picture>,
@@ -500,8 +504,20 @@ pub fn theme_request(choice: ThemeChoice) -> ThemeRequest {
 
 fn home() -> PathBuf {
 	std::env::var_os("HOME")
+		.or_else(|| std::env::var_os("USERPROFILE"))
 		.map(PathBuf::from)
 		.unwrap_or_default()
+}
+
+/// The folder a new remix goes in unless the person chooses another: `Remix Builder` in their documents folder (the desktop's
+/// own `XDG_DOCUMENTS_DIR`, else `Documents` in the home folder), where they will look for it, and not a folder of its own in
+/// the home folder.
+pub(crate) fn remixes_folder() -> PathBuf {
+	std::env::var_os("XDG_DOCUMENTS_DIR")
+		.map(PathBuf::from)
+		.filter(|path| path.is_absolute())
+		.unwrap_or_else(|| home().join("Documents"))
+		.join("Remix Builder")
 }
 
 fn slug(name: &str) -> String {
@@ -539,6 +555,8 @@ impl RemixBuilder {
 			notice: None,
 			drafts: BTreeMap::new(),
 			open_dropdown: None,
+			page_visits: 0,
+			width: crate::frame::DEFAULT_WIDTH,
 			patterns: remix_model::patterns::all(),
 			pattern_art: std::collections::HashMap::new(),
 			pattern: 0,
@@ -753,6 +771,15 @@ impl RemixBuilder {
 			self.drafts.remove(key);
 			return;
 		}
+		// A remix with no title would be called by its folder's name; say so and keep the title it has.
+		if key == "remix.title" && draft.trim().is_empty() {
+			self.drafts.remove(key);
+			self.notice = Some(Notice {
+				text: Words::Text(t(msg::BRANDING_TITLE_NEEDED)),
+				error: true,
+			});
+			return;
+		}
 		let value = if key.starts_with("boot.") {
 			if draft.is_empty() {
 				String::new()
@@ -858,6 +885,9 @@ impl RemixBuilder {
 	fn go(&mut self, screen: Screen) -> Task<Msg> {
 		self.flush_drafts();
 		self.open_dropdown = None;
+		if self.screen != screen {
+			self.page_visits = self.page_visits.wrapping_add(1);
+		}
 		self.screen = screen;
 		let entered = self.entered(screen);
 		if matches!(screen, Screen::Appearance | Screen::Wallpapers)
@@ -1036,7 +1066,7 @@ impl App for RemixBuilder {
 			Msg::PickPattern(index) => self.pattern = index,
 			Msg::NewName(name) => {
 				if !self.folder_edited {
-					let folder = home().join("Remixes").join(slug(&name));
+					let folder = remixes_folder().join(slug(&name));
 					self.new_folder = if slug(&name).is_empty() {
 						String::new()
 					} else {
@@ -1315,6 +1345,11 @@ impl App for RemixBuilder {
 
 	fn view(&self) -> Element<Msg> {
 		self.window()
+	}
+
+	fn width_changed(&mut self, width: f32) -> bool {
+		self.width = width;
+		true
 	}
 
 	fn close_requested(&mut self) -> Option<Msg> {

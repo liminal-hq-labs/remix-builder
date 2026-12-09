@@ -119,7 +119,7 @@ impl App for ErrorDialog {
 		let width = SIZE.0 as f32 - 60.0;
 		let mut rows: Vec<Element<DialogMsg>> = vec![
 			Element::from(
-				Label::new(UiText::data(format!("✕ {}", self.title))).style("app-subheading"),
+				Label::new(UiText::data(format!("× {}", self.title))).style("app-subheading"),
 			)
 			.width(Dim::Px(width)),
 		];
