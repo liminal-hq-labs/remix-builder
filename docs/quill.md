@@ -18,12 +18,13 @@
 - [Measured, part B](#measured-part-b)
 - [Measured, trim](#measured-trim)
 - [State size](#state-size)
+- [Measured, the latest fork disc](#measured-the-latest-fork-disc)
 - [What the v86 target still needs](#what-the-v86-target-still-needs)
 - [Changing the contract](#changing-the-contract)
 
 ## Status
 
-Parts A and B of WP-RMX-19 are done on this machine. The pattern `patterns/quill-tryme.toml` resolves and builds, `scripts/build-v86.sh` makes `DIST`, and Quill's own `build-state.sh`, `check-state.sh` and `tools/stage-web.py` ran against it unchanged: all three succeed, and the page, served locally, restores the state and shows Quill's demo letter on the Afterglow desktop. [Measured](#measured-part-b) has the numbers and what did not pass. Not done: Pages deployment, mobile browsers, a public URL, and Quill's own pull requests ([What Quill changes](#what-quill-changes-to-adopt-it)).
+Parts A and B of WP-RMX-19 are done on this machine. The pattern `patterns/quill-tryme.toml` resolves and builds, `scripts/build-v86.sh` makes `DIST`, and Quill's own `build-state.sh`, `check-state.sh` and `tools/stage-web.py` ran against it unchanged: all three succeed, and the page, served locally, restores the state and shows Quill's demo letter on the Afterglow desktop. [Measured](#measured-part-b) has the numbers and what did not pass. Not done: Pages deployment, mobile browsers, a public URL, and Quill's own pull requests ([What Quill changes](#what-quill-changes-to-adopt-it)). Since then the full `v86` image has been rebuilt and the harness run on the latest fork disc, `afterglow-00e24ee.iso` ([Measured, the latest fork disc](#measured-the-latest-fork-disc)).
 
 ## Who supplies what
 
@@ -42,7 +43,7 @@ The builder never builds Quill and never makes the state.
 
 Quill pins this repository by tag and commit in `site/try-reactos/remix-builder.pin`, two lines in the way `qagrr/reactos-liminal.pin` is today: the first non-comment line the tag, the second the full 40-digit commit. The base disc is pinned by SHA-256 in the remix folder's `remix.toml`, `[base] iso_sha256`, and recorded again in the lock and in `build-manifest.json` (`pinned.base.iso_sha256`). Moving either is a Quill pull request.
 
-The base is the fork's disc, `kind = "afterglow-fork"`. Until the fork has a release it is the local fork disc named in `docs/briefs/engine/FORK-DISC.md`; a public build needs a released disc and a `fork_commit` in its kit (`remix.distribution = "public"`). The kit base moves to the fork's CI disc `afterglow-2db526c.iso` (fork PR #126), which adds the add-on switch ([trim.md](trim.md), "The add-on rule"): `quill-tryme` resolves and builds its remix disc against that kit with the same trim (the `compact` groups, WineVDM kept) and now also writes `OfferAddons` = 0 because `compact` leaves Gecko off, which changes nothing in the unattended install and adds one registry value. The full `v86` image has not been rebuilt on that disc, so the measurements below are still those of `afterglow-19688d0.iso`.
+The base is the fork's disc, `kind = "afterglow-fork"`. Until the fork has a release it is the local fork disc named in `docs/briefs/engine/FORK-DISC.md`; a public build needs a released disc and a `fork_commit` in its kit (`remix.distribution = "public"`). A remix starts from the latest fork disc (RMX-355). That is now `afterglow-00e24ee.iso`: fork `afterglow/0.4.16` at `00e24ee39e5628460f1f109fb3f0577bd3a022ab`, 434,110,464 bytes, SHA-256 `4b67a156a8148569c13c5966bb10e89b8acab60f5ce40ca0fc586d18d9ad4feb`, kept at `/mnt/games/scratch/remix-builder/base/` (the fork's CI artefact `bootcd.iso.xz` expires after a week). Its kit is made once with `remix-engine kit --iso ISO --fork-commit 00e24ee39e5628460f1f109fb3f0577bd3a022ab --out KIT.tar` and passed to `build-v86.sh` with `--kit`, so `kit.json`, `SOURCE.txt` and `build-manifest.json` `pinned.base.fork_commit` name the commit (`build-v86.sh` makes a kit without a commit when it is left to do it, and has no option for one). The Python and Rust `kit` commands give the same bytes. The disc carries the add-on switch ([trim.md](trim.md), "The add-on rule"), so `quill-tryme` also writes `OfferAddons` = 0 because `compact` leaves Gecko off. Earlier discs are still listed in [FORK-DISC.md](briefs/engine/FORK-DISC.md).
 
 ## Input: the remix folder
 
@@ -60,7 +61,7 @@ Quill's own script fills three folders from its build before each build:
 
 The pattern ships placeholder text in each so it resolves before Quill's script runs; `remix check` and the lock hash whatever is there. The three components are `quill` (`Apache-2.0 OR MIT`, `https://github.com/liminal-hq-labs/quill`), `v86-host-link` (`Apache-2.0 OR MIT`, the licence files in that repository) and `ghostwriter` (`Apache-2.0 OR MIT`, `https://github.com/liminal-hq-labs/afterglow-savers`, at the commit Quill's build pins).
 
-What the recipe sets, in the words of `remix explain`: `remix.target = "v86"`, `remix.distribution = "public"`, `[image]` `size_mib = 4096`, `chunk = 8388608`, `level = 19`, `audio = "ac97"`, `memory_mb = 256`; `desktop.icon_size = 32`, `desktop.hide_icons = true`, `desktop.remove_links` the fork's three stock links; `mouse.linear = true`; `welcome.tour = "menu"`; three `[[startup]]` entries (`Quill` opening `C:\Quill\DEMO.QLD`, `HostLink`, `HostLinkTray`); two desktop shortcuts, "Quill" (`QUILLDESK.ICO`) and "Quill (Windows 3.x, slow)" (through `C:\Program Files\otvdm\otvdmw.exe`, read from an installed disk, `QUILL31DESK.ICO`). With `desktop.hide_icons` the four stock links are removed too, so the desktop shows only the two shortcuts. The recipe leaves English (Canada) to the fork's defaults.
+What the recipe sets, in the words of `remix explain`: `remix.target = "v86"`, `remix.distribution = "public"`, `[image]` `size_mib = 4096`, `chunk = 8388608`, `level = 19`, `audio = "ac97"`, `memory_mb = 256`; `desktop.icon_size = 32`, `desktop.hide_icons = true`, `desktop.remove_links` the fork's three stock links; `mouse.linear = true`; `welcome.tour = "menu"`; three `[[startup]]` entries (`Quill` opening `C:\Quill\DEMO.QLD`, `HostLink`, `HostLinkTray`); two desktop shortcuts, "Quill" (`QUILLDESK.ICO`) and "Quill (Windows 3.x, slow)" (through `C:\Program Files\otvdm\otvdmw.exe`, read from an installed disk, `QUILL31DESK.ICO`). With `desktop.hide_icons` the four stock links are removed too, so the desktop shows only the two shortcuts. That held on `19688d0`; on `2db526c` and later the shell honours `HideIcons` and the desktop shows no icons at all (RMX-356, [Measured, the latest fork disc](#measured-the-latest-fork-disc)). The recipe leaves English (Canada) to the fork's defaults.
 
 Two things the pattern holds back, each with its reason:
 
@@ -314,6 +315,31 @@ The page, the emulator and the BIOS are 2,769,001 bytes of every first visit and
 
 Levers measured above and not used, none touching the wallpaper: FreeSans and `Fixedsys Excelsior` unregistered (about -0.17 MB, but FreeSans is the `System` font substitute), `EventLog` off (-0.06 MB), `Tcpip`, `Afd`, `Netio` and `Ndisuio` off (-0.08 MB, untested without a network stack), and no sound card (-0.19 MB). Together they are at most about 0.5 MB, which gives about 16.3 MB from the landed 16.79 MB. The 2.77 MB of the page, the emulator and the BIOS is the other place to look (a host that compresses the emulator's files would lower it). What it does not show: a real network (the harness is local and unthrottled), and Quill's print path beyond the dialog opening with the spooler off.
 
+## Measured, the latest fork disc
+
+Run on 2026-12-08 with the full `v86` image of `quill-tryme` built on `afterglow-00e24ee.iso` (see [Pin](#pin)) and, as the control, on `afterglow-2db526c.iso` (the disc before it), the same hour, one machine with KVM, the Python engine, `scripts/build-with-remix.sh` on this repository's `main`, Quill `fa30e237` (programs built from a scratch clone) and Quill's own harness, unchanged. The evidence (pictures, manifests, logs, `remix-verify` reports) is in `~/Documents/Liminal HQ/Remix builder/WP-RMX-14/new-disc/`, with a note on what each shows.
+
+| What | 2db526c (control) | 00e24ee |
+|---|---:|---:|
+| Parts (512, 473 zero) | 53,181,459 | 53,124,505 |
+| State, `zstd -22 --ultra` | 13,975,651 | 13,977,856 |
+| First visit, to a live desktop (28 requests, three runs identical) | 16,744,652 | 16,746,857 |
+| Session total (File > Open, Start menu, Run, paging) | 30,112,351 | 30,103,551 |
+| Parts fetched after the desktop | 13,367,939 | 13,356,934 |
+| `build-state.sh`, `check-state.sh` (three runs, `failures: []`) | pass | pass |
+| `stage-web.py` and `--check`, `check-clean.ts` | not run | pass |
+| `remix-verify` | | verified: 25 files, 42 registry values, 33 first-logon actions |
+
+The image on `19688d0` measured 53,173,676 bytes of parts, a 14,021,334 byte state and a first visit of 16,790,335. All three agree within 0.1 MB, which is the noise of a rebuild (about 0.02 to 0.05 MB), so no size change is claimed for any fork change; the first visit is a comparison and not a limit. The new disc's build is 78, 76, 1 and 25 seconds for the install, logon, normal form and parts stages.
+
+What the fork's commits between the two discs (#127 to #133) change for Quill is visible in two pictures: a maximised Quill on `2db526c` shows a second, stale set of caption buttons, and after Restore the window's right edge and menu band are left half repainted; on `00e24ee` the maximised window shows one set and the restored window is whole (#127, #128). The frame clipped to the windows in front (#129), the warning icon's room (#130) and the Porchlight tour fixes (#132, #133) were not exercised: nothing overlaps Quill's window in the saved state, no warning dialog was opened, and the recipe keeps the tour off the desktop. The faster logon saver, savers off by default, Afterfetch and the add-on switch arrived before `2db526c`; the two installed disks list the same 1,690 files by name.
+
+The Rust engine gives the same kit, lock, `explain`, remix disc and install CD as the Python one on this remix (equal bytes), and its `remix-verify` report equals Python's in every field but the screenshots' bytes (RMX-345). The Rust `remix-image` was not run on this disc.
+
+**Finding (RMX-356): the desktop shows no icons at all.** On both `2db526c` and `00e24ee` the shell honours `Advanced\HideIcons = 1` (fork #125), which `desktop.hide_icons = true` writes, and hides every desktop icon, so Quill's two shortcuts are gone as well; the image on `19688d0` showed them. With `desktop.hide_icons = false` and "Applications Manager" added to `desktop.remove_links` the two shortcuts show, with the five stock items (My Documents, My Computer, My Network Places, Internet Browser, Recycle Bin) that the per-item `HideDesktopIcons` values hide; setting `HideIcons` back to 0 from `[registry] logon_files` is refused by the build's installed-disk check. **Resolved (RMX-362, RMX-363):** `desktop.hide_icons` hides through the per-item values only and leaves `HideIcons` out; the same remix then shows Quill's two shortcuts and none of the five stock icons (`WP-RMX-14/hide-stock/`).
+
+Not run on the new disc: `check-host-link.ts`, `check-clipboard.ts`, `check-win16.sh`, Firefox, a real network, the deployed page and mobile browsers. Nothing was published or deployed.
+
 ## What the v86 target still needs
 
 Done, since part A listed twelve things: the image (`remix-image`, WP-RMX-15) and the unattended install; automatic logon (the fork leaves it on); the normal form, parts, manifests and the Quill reader fixture; the sound card driver (`ac97` in `[image]`); `desktop.hide_icons` and the four stock links; the installed path of `otvdmw.exe` (`C:\Program Files\otvdm\otvdmw.exe`, read from the installed disk, so the Windows 3.x shortcut is in the pattern); the real wallpaper, programs and host-link helpers; `scripts/build-v86.sh` and its shellcheck; and part B.
@@ -326,6 +352,7 @@ Still owed:
 4. **Size.** Done by the trim (WP-RMX-14a) and the [state size](#state-size) work: parts 53.1 MB (the planning default was 80 MB), first visit 16.79 MB with `[registry] logon_files`, the two `Run` values deleted and Quill's own wallpaper (evidence in `~/Documents/Liminal HQ/Remix builder/Quill state size/run-values/`, and `full-quality/` before the `Run` values; 15.94 MB with the ordered dither, not adopted).
 5. **Quill's own pull requests** ([What Quill changes](#what-quill-changes-to-adopt-it)).
 6. **The four quick-launch icons** the fork's taskbar shows, which the old QAGRR desktop did not.
+7. **The two desktop shortcuts were hidden by `hide_icons`** on discs from `2db526c` on; fixed by RMX-362 and RMX-363 (RMX-356, [Measured, the latest fork disc](#measured-the-latest-fork-disc)).
 
 ## Changing the contract
 

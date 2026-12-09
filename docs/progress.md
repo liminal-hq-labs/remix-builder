@@ -15,6 +15,36 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 - OWNER DECISION: a separate key to hide the whole icon view (`HideIcons`) | no | not offered; add a key in both schemas if wanted.
 - The app has no control for `desktop.hide_icons_for`; queue one if wanted.
 
+## 2026-12-08 — Quill try-me on the latest fork disc (WP-RMX-14)
+
+### Done
+
+- **The disc.** `afterglow-00e24ee.iso` (fork `afterglow/0.4.16` at `00e24ee39e5628460f1f109fb3f0577bd3a022ab`, CI run 48128017504, 434,110,464 bytes, SHA-256 `4b67a156a8148569c13c5966bb10e89b8acab60f5ce40ca0fc586d18d9ad4feb`), copied out of the expiring artefact to `/mnt/games/scratch/remix-builder/base/`. A remix starts from the latest fork disc (RMX-355, answering RMX-58).
+- **A full `v86` image of `quill-tryme` on it**, with a kit made by `remix-engine kit --fork-commit` (so `SOURCE.txt` and `build-manifest.json` name the commit), and the `2db526c` image built the same hour as the control: parts 53,124,505 against 53,181,459, state 13,977,856 against 13,975,651, first visit 16,746,857 against 16,744,652 (28 requests). All within the noise of a rebuild; no size change is claimed (the first visit is a comparison, not a limit).
+- **Checks on the new disc:** `remix-verify` verified (25 files, 42 registry values, 33 first-logon actions); Quill's `build-state.sh`, `check-state.sh` (three runs, `failures: []`), `stage-web.py` and `--check`, and `check-clean.ts` pass. On the control: `build-state.sh` and `check-state.sh` three times.
+- **Rust against Python:** the kit, `remix.lock.json`, `explain --json`, the remix ISO and the install CD are byte for byte equal; the two `remix-verify` reports are equal but for the screenshots' bytes (RMX-345).
+- **What the fork's fixes do for Quill:** on `2db526c` a maximised Quill shows a second, stale set of caption buttons and a restored one is half repainted; on `00e24ee` both are clean (#127, #128). Pictures and a note of what each shows and does not verify are in `~/Documents/Liminal HQ/Remix builder/WP-RMX-14/new-disc/`.
+- **The base pin:** `engine/tests/test_inventory_ci_disc.py` (`-m disc`, passes) and the fork components table's note move to the new disc; `docs/briefs/engine/FORK-DISC.md` lists it; `docs/quill.md` has the pin and a "Measured, the latest fork disc" section.
+
+### Finding
+
+- **The desktop shows no icons at all** on `2db526c` and `00e24ee`, Quill's two shortcuts included, because the shell honours `HideIcons = 1` (fork #125) and `desktop.hide_icons` writes it (RMX-356). The migration plan expected the two shortcuts. With `hide_icons = false` they show, with the five stock items. The pattern cannot fix it alone (a `HideIcons` override from `logon_files` fails the installed-disk check); it needs an engine change. **Resolved by RMX-362 and RMX-363:** `desktop.hide_icons` now writes only the per-item values, and Quill's shortcuts show again.
+
+### Not verified
+
+- `check-host-link.ts`, `check-clipboard.ts`, `check-win16.sh`, Firefox, a real network, a browser on the deployed page, mobile; `stage-web.py` and `check-clean.ts` on the control; the Rust `remix-image` on this disc.
+- The frame clipped to windows in front (#129), the warning icon's room (#130) and the Porchlight tour pins (#132, #133): nothing in the saved state exercises them. The faster logon saver, savers off by default and Afterfetch are not in the `2db526c` to `00e24ee` range; the two installed disks list the same 1,690 files.
+- The measurements are one build of each disc; the state is not reproducible byte for byte. Nothing was pushed to Quill or deployed.
+
+### Owner decisions waiting
+
+- OWNER DECISION: which fork disc a remix starts from | the latest that passed the fork's CI | `[base] iso_sha256`, `engine/tests/test_inventory_ci_disc.py`, `docs/quill.md` "Pin" (RMX-355).
+- OWNER DECISION: how `hide_icons` works on a shell that honours `HideIcons` | resolved: the per-item values only (RMX-362) | `schema.py`, `recipe/schema.rs`
+
+### Next
+
+- Repeat the picture on the new engine (done, `WP-RMX-14/hide-stock/`); Quill's pull request that pins the new disc (`[base] iso_sha256`, `base.pin`) and moves its state.
+
 ## 2026-12-08 — First-use fixes from QA report 1, batch B (QA-8, QA-9, QA-10, QA-12, QA-13)
 
 ### Done

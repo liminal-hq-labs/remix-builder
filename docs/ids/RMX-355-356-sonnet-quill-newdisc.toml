@@ -1,0 +1,11 @@
+# Decision-id block RMX-355 to RMX-356. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+prefix = "RMX"
+first = 355
+last = 356
+owner = "sonnet-quill-newdisc"
+status = "in use"
+source = "docs/decisions.md"
