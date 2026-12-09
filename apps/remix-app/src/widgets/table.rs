@@ -109,9 +109,48 @@ fn sized<Msg: 'static>(cell: Element<Msg>, width: Option<f32>) -> Element<Msg> {
 	}
 }
 
+/// About how wide a character of body text is, in logical pixels, with some to spare.
+const CHAR_WIDTH: f32 = 7.8;
+
+/// What a stacked cell has besides its text: the heading beside it, the gap and the page's padding, in logical pixels.
+const CELL_CLEARANCE: f32 = 150.0;
+
+/// How many characters of one unbroken word fit a line of a cell in the room the content has: at least 12.
+fn line_limit(room: f32) -> usize {
+	(((room - CELL_CLEARANCE) / CHAR_WIDTH).floor().max(12.0)) as usize
+}
+
+/// `value` with a line break after a slash, dot, dash, underscore, question mark, ampersand or equals sign wherever a word with
+/// no space would run past `limit` characters, so a long address or path wraps in a narrow cell instead of running past the
+/// window. Text shaping breaks a line only at a space, so the break is put in the text itself.
+fn breakable(value: &str, limit: usize) -> String {
+	let mut out = String::with_capacity(value.len() + 8);
+	for (index, word) in value.split(' ').enumerate() {
+		if index > 0 {
+			out.push(' ');
+		}
+		let mut run = 0;
+		let last = word.chars().count().saturating_sub(1);
+		for (at, c) in word.chars().enumerate() {
+			out.push(c);
+			run += 1;
+			let separator = matches!(c, '/' | '\\' | '.' | '-' | '_' | '?' | '&' | '=');
+			if at < last && (run >= limit || (run >= limit / 2 && separator)) {
+				out.push('\n');
+				run = 0;
+			}
+		}
+	}
+	out
+}
+
 /// A text cell.
 pub fn text<Msg: 'static>(value: impl Into<String>) -> Element<Msg> {
-	Label::new(UiText::data(value)).into()
+	Label::new(UiText::data(breakable(
+		&value.into(),
+		line_limit(crate::ui::room()),
+	)))
+	.into()
 }
 
 /// A muted text cell.
@@ -196,11 +235,43 @@ fn stacked_table<Msg: 'static>(
 			column(lines)
 				.gap(Space::S1)
 				.padding(Padding::symmetric(Space::S2, Space::S2))
-				.align(Align::Stretch),
+				.align(Align::Stretch)
+				.min_width(Dim::Px(0.0)),
 		);
 		children.push(Separator::horizontal().into());
 	}
 	Element::new(TableRoot { label, rows: count })
-		.child(column(children).align(Align::Stretch).grow(1.0))
+		.child(
+			column(children)
+				.align(Align::Stretch)
+				.grow(1.0)
+				.min_width(Dim::Px(0.0)),
+		)
 		.min_width(Dim::Px(0.0))
+}
+
+#[cfg(test)]
+mod tests {
+	use super::{breakable, line_limit};
+
+	#[test]
+	fn a_short_word_is_left_alone_and_a_long_one_breaks_after_a_separator() {
+		assert_eq!(breakable("Sunset tools", 20), "Sunset tools");
+		assert_eq!(breakable("C:\\Sam\\readme.txt", 40), "C:\\Sam\\readme.txt");
+		let url =
+			"https://github.com/reactos/reactos/tree/822e8647792a2c43f033e3e00ed273d59f163c7b";
+		let broken = breakable(url, 32);
+		assert!(broken.lines().count() > 2, "{broken}");
+		assert!(
+			broken.lines().all(|line| line.chars().count() <= 32),
+			"{broken}"
+		);
+		assert_eq!(broken.replace('\n', ""), url);
+	}
+
+	#[test]
+	fn the_limit_follows_the_room_and_never_drops_below_twelve() {
+		assert!(line_limit(900.0) > line_limit(400.0));
+		assert_eq!(line_limit(100.0), 12);
+	}
 }

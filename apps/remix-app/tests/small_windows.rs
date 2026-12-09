@@ -291,3 +291,53 @@ fn the_keyboard_shortcuts_window_fits_the_smallest_main_window_and_scrolls() {
 			< remix_app::dialogs::text_window::MAX_HEIGHT
 	);
 }
+
+/// A table of one long address in a window that cannot hold its columns.
+struct LongAddress;
+
+impl App for LongAddress {
+	type Msg = Msg;
+
+	fn update(&mut self, _message: Msg) -> lintel_core::task::Task<Msg> {
+		lintel_core::task::Task::none()
+	}
+
+	fn view(&self) -> lintel_core::element::Element<Msg> {
+		use lintel_core::layout::{Align, column};
+		use remix_app::widgets::table::{Col, table, text};
+		remix_app::ui::set_room(400.0);
+		column([table(
+			lintel_i18n::UiText::data("Software"),
+			&[
+				Col::flexible(lintel_i18n::UiText::data("Name")),
+				Col::fixed(lintel_i18n::UiText::data("Licence"), 220.0),
+				Col::fixed(lintel_i18n::UiText::data("Source code"), 300.0),
+			],
+			vec![vec![
+				text("ReactOS 0.4.16"),
+				text("GPL-2.0-or-later"),
+				text(
+					"https://github.com/reactos/reactos/tree/822e8647792a2c43f033e3e00ed273d59f163c7b",
+				),
+			]],
+		)])
+		.align(Align::Stretch)
+	}
+
+	fn title(&self) -> lintel_i18n::UiText {
+		lintel_i18n::UiText::data("Table")
+	}
+}
+
+#[test]
+fn a_long_address_in_a_stacked_table_wraps_inside_the_window() {
+	let _turn = locale_turn();
+	let mut ui = shown_sized(LongAddress, ThemeId::Afterglow, "en-CA", 420.0, 400.0);
+	let found = reaching(&mut ui);
+	assert!(
+		found.is_empty(),
+		"the address reaches past the window: {found:?}"
+	);
+	let spilled = overflow(&mut ui);
+	assert!(spilled.is_empty(), "the address spills: {spilled:?}");
+}
