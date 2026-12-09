@@ -132,7 +132,7 @@ impl RemixBuilder {
 				&[
 					Col::fixed(ui(msg::WALLPAPERS_COL_PICTURE), 90.0),
 					Col::flexible(ui(msg::WALLPAPERS_NAME)),
-					Col::fixed(ui(msg::APPS_COL_ACTION), 100.0),
+					Col::action(ui(msg::APPS_COL_ACTION), 100.0),
 				],
 				rows,
 			));

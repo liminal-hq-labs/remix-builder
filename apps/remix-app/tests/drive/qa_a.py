@@ -31,7 +31,7 @@ from nine_screens import Mcp, check, failures  # noqa: E402
 
 
 class Session:
-	def __init__(self, args, env_extra, settings):
+	def __init__(self, args, env_extra, settings, start=None):
 		self.args = args
 		env = dict(os.environ)
 		app = Path(args.app).resolve()
@@ -47,7 +47,9 @@ class Session:
 			"REMIX_TEST_TMP": str(Path(args.scratch)),
 		}
 		app_env.update(env_extra)
-		error, started, _ = self.mcp.tool("lintel_session", {"action": "start", "command": str(app), "display": "xvfb", "env": app_env, "ready_timeout_ms": 60000})
+		options = {"display": "xvfb", **(start or {})}
+		options = {key: value for key, value in options.items() if value is not None}
+		error, started, _ = self.mcp.tool("lintel_session", {"action": "start", "command": str(app), "env": app_env, "ready_timeout_ms": 60000, **options})
 		if error:
 			raise SystemExit(f"could not start the app: {started}")
 
@@ -83,7 +85,7 @@ class Session:
 
 	def texts(self):
 		error, tree, _ = self.tool("lintel_tree", {})
-		return json.dumps(tree) if not error else ""
+		return json.dumps(tree, ensure_ascii=False) if not error else ""
 
 	def visible(self, selector):
 		error, result, _ = self.tool("lintel_query", {"select": {**selector, "state": {"visible": True}}, "fields": ["name", "bounds"]})

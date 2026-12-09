@@ -57,8 +57,19 @@ pub fn spec_for(pattern: &Pattern) -> DesktopSpec {
 	DesktopSpec {
 		scheme: scheme_of(pattern),
 		fit: fit_of(&text_of(pattern, "wallpapers", "fit").unwrap_or_default()),
+		hide_stock_icons: hides_icons(pattern),
 		..DesktopSpec::default()
 	}
+}
+
+/// Whether the pattern takes the standard desktop icons off, so its card shows the desktop without them.
+fn hides_icons(pattern: &Pattern) -> bool {
+	pattern
+		.recipe
+		.get("desktop")
+		.and_then(|table| table.get("hide_icons"))
+		.and_then(|item| item.as_bool())
+		.unwrap_or(false)
 }
 
 fn kept() -> &'static Mutex<HashMap<String, Picture>> {
@@ -70,7 +81,7 @@ fn kept() -> &'static Mutex<HashMap<String, Picture>> {
 /// has no colours for).
 pub fn pattern_picture(pattern: &Pattern) -> Option<Picture> {
 	let spec = spec_for(pattern);
-	let key = format!("{}/{:?}", spec.scheme, spec.fit);
+	let key = format!("{}/{:?}/{}", spec.scheme, spec.fit, spec.hide_stock_icons);
 	if let Some(picture) = kept().lock().ok()?.get(&key) {
 		return Some(picture.clone());
 	}

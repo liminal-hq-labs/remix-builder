@@ -472,14 +472,22 @@ fn esc_closes_every_dialog_without_saying_yes() {
 	ui.press(Key::Escape);
 	assert_eq!(heard.lock().unwrap().len(), 1, "About");
 
-	for (name, spec) in [
-		("shortcuts", remix_app::dialogs::shortcuts_spec()),
-		("commands", remix_app::dialogs::commands_spec(&[])),
+	for (name, spec, text) in [
+		(
+			"shortcuts",
+			remix_app::dialogs::shortcuts_spec(),
+			remix_app::keys::help_text(),
+		),
+		(
+			"commands",
+			remix_app::dialogs::commands_spec(&[]),
+			remix_app::dialogs::commands_text(&[]),
+		),
 	] {
 		let (heard, answer) = sink::<lintel_widgets::dialog::DialogAnswer>();
 		let size = spec.window_size();
 		let mut ui = window(
-			lintel_widgets::dialog::MessageDialog::new(spec, remix_app::dialogs::STYLE, answer),
+			remix_app::dialogs::text_window::TextWindow::new(spec, text, answer),
 			size,
 		);
 		ui.press(Key::Escape);

@@ -409,15 +409,33 @@ pub fn dialog_probe(case: &str, locale: &str, scale: f32) -> Box<dyn Probe> {
 				scale,
 			))
 		}
-		"shortcuts" | "about" | "commands" => {
-			let spec = match case {
-				"shortcuts" => remix_app::dialogs::shortcuts_spec(),
-				"about" => remix_app::dialogs::about_spec(),
-				_ => remix_app::dialogs::commands_spec(&[
-					"remix set appearance.scheme ember".to_string(),
-					"remix add wallpaper Lake.bmp --default".to_string(),
-				]),
+		"shortcuts" | "commands" => {
+			let commands = [
+				"remix set appearance.scheme ember".to_string(),
+				"remix add wallpaper Lake.bmp --default".to_string(),
+			];
+			let (spec, text) = if case == "shortcuts" {
+				(
+					remix_app::dialogs::shortcuts_spec(),
+					remix_app::keys::help_text(),
+				)
+			} else {
+				(
+					remix_app::dialogs::commands_spec(&commands),
+					remix_app::dialogs::commands_text(&commands),
+				)
 			};
+			let size = spec.window_size();
+			let (_, answer) = sink::<lintel_widgets::dialog::DialogAnswer>();
+			Box::new(window(
+				remix_app::dialogs::text_window::TextWindow::new(spec, text, answer),
+				size,
+				locale,
+				scale,
+			))
+		}
+		"about" => {
+			let spec = remix_app::dialogs::about_spec();
 			let size = spec.window_size();
 			let (_, answer) = sink::<lintel_widgets::dialog::DialogAnswer>();
 			Box::new(window(

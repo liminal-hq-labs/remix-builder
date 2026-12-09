@@ -47,7 +47,7 @@ impl RemixBuilder {
 		let boot = if receipt.boot_passed() {
 			("✓", ui(msg::RESULT_BOOT_PASSED))
 		} else if failed {
-			("✕", ui(msg::RESULT_BOOT_FAILED))
+			("×", ui(msg::RESULT_BOOT_FAILED))
 		} else {
 			("–", ui(msg::RESULT_BOOT_SKIPPED))
 		};
@@ -179,8 +179,10 @@ impl RemixBuilder {
 
 fn value_row(label: crate::i18n::Key, value: UiText, action: Option<Element<Msg>>) -> Element<Msg> {
 	let mut cells: Vec<Element<Msg>> = vec![
-		Element::from(Label::new(ui(label)).tone(LabelTone::Secondary)).width(Dim::Px(100.0)),
-		Element::from(Label::new(value)).width(Dim::Px(560.0)),
+		Element::from(Label::new(ui(label)).tone(LabelTone::Secondary))
+			.width(Dim::Px(100.0))
+			.shrink(0.0),
+		crate::ui::flexible(Label::new(value), 560.0).min_width(Dim::Px(0.0)),
 	];
 	if let Some(action) = action {
 		cells.push(action);

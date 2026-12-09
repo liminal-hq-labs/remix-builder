@@ -26,7 +26,7 @@ use crate::app::{Msg, RemixBuilder, StartProblem};
 use crate::art::logo::Logo;
 use crate::art::previews::placeholder;
 use crate::i18n::{Key, msg, t, ui};
-use crate::ui::{FIELD_WIDTH, field_row, note, para, section, sized, title};
+use crate::ui::{FIELD_WIDTH, field_row, flexible, note, para, section, sized, title};
 use crate::widgets::image::ImageView;
 
 /// The narrowest a card is: the grid fits as many columns of at least this width as it has room for and shares the rest.
@@ -171,8 +171,8 @@ impl RemixBuilder {
 				Element::from(Label::new(ui(msg::START_BASE)).tone(LabelTone::Secondary))
 					.width(Dim::Px(crate::ui::LABEL_WIDTH))
 					.shrink(0.0),
-				Element::from(Label::new(self.base_value())).width(Dim::Px(430.0)),
-				button,
+				flexible(Label::new(self.base_value()), 430.0).min_width(Dim::Px(0.0)),
+				button.shrink(0.0),
 			])
 			.gap(Space::S3)
 			.align(Align::Center),
@@ -189,7 +189,9 @@ impl RemixBuilder {
 		let mut body: Vec<Element<Msg>> = vec![
 			row([
 				Logo::new(LOGO_SIDE).into(),
-				column([title(ui(msg::START_HEADING)), para(ui(msg::START_LEDE))]).gap(Space::S1),
+				column([title(ui(msg::START_HEADING)), para(ui(msg::START_LEDE))])
+					.gap(Space::S1)
+					.min_width(Dim::Px(0.0)),
 			])
 			.gap(Space::S4)
 			.align(Align::Center),
@@ -222,12 +224,17 @@ impl RemixBuilder {
 		body.push(
 			self.at_fault(
 				StartProblem::Folder,
-				sized(
-					FilePicker::new(ui(msg::START_FOLDER), self.new_folder.clone())
-						.invalid(self.start_problem == Some(StartProblem::Folder))
-						.on_change(Msg::NewFolder)
-						.on_browse(Msg::ChooseNewFolder),
-					FIELD_WIDTH + 160.0,
+				field_row(
+					ui(msg::START_FOLDER),
+					sized(
+						FilePicker::new(ui(msg::START_FOLDER), self.new_folder.clone())
+							.on_submit(Msg::Create)
+							.placeholder(ui(msg::START_FOLDER_NONE))
+							.invalid(self.start_problem == Some(StartProblem::Folder))
+							.on_change(Msg::NewFolder)
+							.on_browse(Msg::ChooseNewFolder),
+						FIELD_WIDTH + 160.0,
+					),
 				),
 			),
 		);
@@ -243,12 +250,12 @@ impl RemixBuilder {
 			action.push(
 				Element::from(
 					Label::new(UiText::data(format!(
-						"✕ {}",
+						"× {}",
 						crate::i18n::s(problem.words())
 					)))
 					.tone(LabelTone::Secondary),
 				)
-				.width(Dim::Px(520.0)),
+				.max_width(Dim::Px(520.0)),
 			);
 		}
 		body.push(

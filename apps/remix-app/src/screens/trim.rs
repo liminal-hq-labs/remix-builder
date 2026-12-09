@@ -9,7 +9,7 @@
 //! A group the kit cannot leave off, and an add-on on a disc for the `iso` target, is shown off with the reason.
 
 use lintel_core::element::Element;
-use lintel_core::layout::{Align, Dim, Space, column, row};
+use lintel_core::layout::{Align, Dim, Space, column, wrap_grid};
 use lintel_i18n::UiText;
 use lintel_widgets::checkbox::Checkbox;
 use lintel_widgets::radio::{RadioGroup, RadioOption};
@@ -74,7 +74,8 @@ impl RemixBuilder {
 		let id = group.id.clone();
 		let check = Checkbox::new(UiText::data(&group.title), shown)
 			.on_change(move |on| Msg::TrimGroup(list, id.clone(), on));
-		let mut parts: Vec<Element<Msg>> = vec![Element::from(check).disabled(off)];
+		let mut parts: Vec<Element<Msg>> =
+			vec![Element::from(check).disabled(off).min_width(Dim::Px(0.0))];
 		parts.push(note_in(
 			t(msg::TRIM_GROUP_NOTE)
 				.arg("summary", &group.summary)
@@ -144,7 +145,9 @@ impl RemixBuilder {
 			title(ui(msg::TRIM_HEADING)),
 			para(ui(msg::TRIM_INTRO)),
 			section(ui(msg::TRIM_PROFILE)),
-			Element::from(radios).disabled(self.key_disabled("trim.profile")),
+			Element::from(radios)
+				.disabled(self.key_disabled("trim.profile"))
+				.min_width(Dim::Px(0.0)),
 		];
 		if let Some(reason) = self.avail_note("trim.profile") {
 			parts.push(note(reason));
@@ -180,17 +183,9 @@ impl RemixBuilder {
 				right.push(self.trim_row(session, TrimList::Keep, group, ticked));
 			}
 		}
-		let list = |body: Vec<Element<Msg>>| {
-			column(body)
-				.gap(Space::S3)
-				.width(Dim::Px(LIST_WIDTH))
-				.shrink(0.0)
-		};
-		parts.push(
-			row([list(left), list(right)])
-				.gap(Space::S6)
-				.align(Align::Start),
-		);
+		let list = |body: Vec<Element<Msg>>| column(body).gap(Space::S3).align_self(Align::Start);
+		// Side by side while the page is wide enough for both, one under the other when it is not.
+		parts.push(wrap_grid(LIST_WIDTH, [list(left), list(right)]).gap(Space::S6));
 		if session.features().is_none() && data.groups.iter().any(|group| !group.needs.is_empty()) {
 			parts.push(note(ui(msg::TRIM_CHECKED_AT_BUILD)));
 		}

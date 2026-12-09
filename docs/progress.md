@@ -2,6 +2,33 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-09 — Small windows and layout (WP-RMX-10 QA batch D)
+
+### Done
+
+- **Every page reflows (RMX-370, RMX-371).** The content column follows the window, with a smallest window of 720 by 520. QA-11, with `ui::room`, `wrap_grid` for cards and two-column pages, stacked tables and label-above-control form rows. `small_windows.rs` draws every screen and tab at 900 by 600 and 720 by 520 and fails if anything reaches past the window or spills its text.
+- **Keyboard shortcuts and Commands windows (RMX-372).** QA-16: sized to their lines, capped at 480 px and scrolling above the OK button.
+- **QA-15, QA-18, QA-28 (RMX-373).** A page opens at its top, the error mark is `×`, no Check button beside "Checking…".
+- **QA-21.** The Add licence buttons are one line and named for their file (Lintel `Button::accessible_name`, UIK-259).
+- **QA-23, QA-25, QA-26, QA-27 (RMX-374, RMX-375).** Labels above the Start at logon fields; the folder field's label, placeholder and default; the Dark card's picture shows no icons; an empty remix title is refused. QA-33's Enter in the folder field submits.
+- **Lintel.** UIK-259 and UIK-260 (radio options wrap), merged to Lintel's local `main`.
+- **Evidence.** `~/Documents/Liminal HQ/Remix builder/WP-RMX-10/qa/fixes-d/` holds before and after frames of every page at 1180 by 760, 900 by 600, the smallest size and 2x, with a README.
+
+### Not verified
+
+- The smallest window size on a real window manager (Xvfb has none, so the 900 by 600 and 720 by 520 runs are headless, where Lintel resizes the window); the GPU renderer; Windows and macOS.
+- QA-19's neutral disabled button is Lintel's (UIK-256) and was only looked at in the frames.
+
+### Skipped, and why
+
+- QA-29 (thumbnails of the disc's wallpapers, the wallpaper row's wording): the disc's wallpapers are in a kit the app does not read until the first build, so there is nothing to draw yet.
+- QA-30, QA-31 (menu highlight, arrow keys across a radio grid): Lintel menu and radio-grid work, not layout.
+- QA-32 (success notices fading), QA-34, QA-35 (Appearance's read-only facts, a time-zone drop-down), QA-36, QA-38: design and settings changes beyond this batch.
+
+### Owner decisions
+
+- OWNER DECISION: where a new remix goes by default | `Remix Builder/<name>` in the documents folder | `remixes_folder` in `apps/remix-app/src/app.rs`.
+
 ## 2026-12-09 — A remix with a file of its own can be locked (RMX-367, RMX-368)
 
 ### Done

@@ -5,6 +5,7 @@
 
 "branding.heading" = "Boot and branding"
 "branding.title" = "Remix title"
+"branding.title_needed" = "Your remix needs a title. The earlier title is kept."
 "branding.author" = "Author"
 "branding.contact" = "Contact"
 "branding.contact_hint" = "Optional, but a good idea if you share your remix publicly"

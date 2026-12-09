@@ -785,6 +785,13 @@ impl RemixBuilder {
 		self
 	}
 
+	/// Starts with a check running and no answer yet, as the build screen first shows.
+	pub fn with_check_running(mut self) -> RemixBuilder {
+		self.check = None;
+		self.checking = true;
+		self
+	}
+
 	/// Reads S7's data and the receipt now, as opening those screens does.
 	pub fn refreshed(mut self) -> RemixBuilder {
 		self.reload_lic();

@@ -48,6 +48,8 @@ python3 apps/remix-app/tests/drive/nine_screens.py --remix /tmp/remix-drive-demo
 
 `apps/remix-app/tests/drive/qa_c.py` does the same for the plain-language pass: the nine pages with a check that no internal word is on screen, Appearance's "whose desktop" choice (against a schema that has `desktop.hide_icons_for`), a refused disc label, Add files with nothing chosen, the warnings naming a file as Your files does, the check list, and the Keyboard shortcuts, Preferences and About windows. It needs the same real `remix`, engine and base disc.
 
+`apps/remix-app/tests/drive/qa_d.py` does the same for small windows and layout: every page, with each tab of Apps and files and of Licences and sources, at 1180 by 760 and at 2x on Xvfb and at 900 by 600 and the smallest size headless (Lintel resizes only a headless window), checking that nothing reaches past the window's edge, no control overlaps another and every control is named; then the Keyboard shortcuts window's OK button, the Add licence buttons, the Check button while a check runs, a page opening at its top, the Folder field's label and default, an empty remix title and the labels on Start at logon. It needs the same real `remix`, engine and base disc.
+
 In the harness the same JSON runs with no process at all: `apps/remix-app/tests/drive_actions.rs` (needs `--features drive`) calls each action through `Harness::with_actions` and runs the card check as a drive query.
 
 ## Not covered

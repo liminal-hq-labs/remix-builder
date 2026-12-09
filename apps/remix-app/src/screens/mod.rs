@@ -53,6 +53,7 @@ impl RemixBuilder {
 			.gap(Space::S4)
 			.padding(Padding::all(Space::S5))
 			.align(Align::Stretch)
+			.min_width(Dim::Px(0.0))
 			.max_width(Dim::Px(crate::ui::CONTENT_WIDTH))
 	}
 
@@ -134,7 +135,8 @@ impl RemixBuilder {
 			Element::from(
 				Checkbox::new(ui(label), on).on_change(move |on| Msg::Set(key, on.to_string())),
 			)
-			.disabled(self.key_disabled(key)),
+			.disabled(self.key_disabled(key))
+			.min_width(Dim::Px(0.0)),
 		];
 		if let Some(reason) = self.avail_note(key) {
 			parts.push(note(reason));

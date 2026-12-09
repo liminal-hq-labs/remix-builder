@@ -33,7 +33,7 @@ impl RemixBuilder {
 				RadioOption::new(ui(msg::BRANDING_COMMERCIAL)),
 			],
 		)
-		.horizontal(true)
+		.horizontal(!crate::ui::narrow())
 		.selected(selected)
 		.on_select(move |index| Msg::Set("remix.distribution", choices[index.min(2)].to_string()));
 		let boot_key = session.first_key(&["boot.media_title"]);
@@ -104,7 +104,7 @@ impl RemixBuilder {
 			Element::from(
 				Label::new(ui(msg::BRANDING_UNOFFICIAL_QUOTE)).tone(LabelTone::Secondary),
 			)
-			.width(lintel_core::layout::Dim::Px(crate::ui::TEXT_WIDTH)),
+			.max_width(lintel_core::layout::Dim::Px(crate::ui::TEXT_WIDTH)),
 		);
 		self.page(body).gap(Space::S3)
 	}
