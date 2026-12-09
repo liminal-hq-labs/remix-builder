@@ -59,9 +59,14 @@ def is_owned_file(path: Path) -> bool:
 	return path.is_file() and _sidecar(path).is_file()
 
 
-def validate_output(out: Path, inputs: list[Path], work: Path, kind: str, overwrite: bool = False) -> Path:
+def validate_output(
+	out: Path, inputs: list[Path], work: Path, kind: str, overwrite: bool = False, may_hold_output: list[Path] | None = None
+) -> Path:
 	"""Check an output (`kind` is "dir" or "file") against its inputs and the protected paths before anything is written. Returns
-	the resolved output path, which is the one to write."""
+	the resolved output path, which is the one to write. An input in `may_hold_output` is a folder the output may sit inside (the
+	remix folder and the build's stage, where `remix build` writes the image before it promotes the stage whole), never the output
+	itself or a folder the output holds."""
+	holders = [path.expanduser().resolve() for path in (may_hold_output or [])]
 	resolved = out.expanduser().resolve()
 	if _is_within(resolved, REPO) or _is_within(REPO, resolved):
 		raise UnsafePathError(f"the output {resolved} overlaps the protected path {REPO}")
@@ -72,7 +77,7 @@ def validate_output(out: Path, inputs: list[Path], work: Path, kind: str, overwr
 		resolved_source = source.expanduser().resolve()
 		if resolved == resolved_source:
 			raise UnsafePathError(f"the output and the input are the same path: {resolved}")
-		if _is_within(resolved_source, resolved) or _is_within(resolved, resolved_source):
+		if _is_within(resolved_source, resolved) or (_is_within(resolved, resolved_source) and resolved_source not in holders):
 			raise UnsafePathError(f"the output {resolved} and the input {resolved_source} overlap")
 		if resolved.exists() and _same_file(resolved, resolved_source):
 			raise UnsafePathError(f"the output {resolved} is a link to the input {resolved_source}")

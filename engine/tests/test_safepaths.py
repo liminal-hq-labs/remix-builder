@@ -41,6 +41,19 @@ def test_an_output_that_holds_the_input_or_sits_inside_it_is_refused(tmp_path, w
 		validate_output(source / "out", [source], work, "dir")
 
 
+def test_an_output_may_sit_inside_a_folder_named_as_its_holder(tmp_path, work):
+	remix = tmp_path / "remix"
+	stage = remix / ".out.rmx-stage-x"
+	stage.mkdir(parents=True)
+	holders = [remix, stage]
+	assert validate_output(stage / "v86", [remix, stage], work, "dir", may_hold_output=holders) == (stage / "v86").resolve()
+	for out in (stage, remix):  # the holder itself, or a folder holding it, is still refused
+		with pytest.raises(UnsafePathError, match="overlap|same path"):
+			validate_output(out, [remix, stage], work, "dir", may_hold_output=holders)
+	with pytest.raises(UnsafePathError, match="overlap"):
+		validate_output(stage / "v86", [remix, stage], work, "dir")
+
+
 def test_the_work_folder_and_the_repository_are_protected(tmp_path, work):
 	with pytest.raises(UnsafePathError, match="work folder"):
 		validate_output(work, [], work, "dir")

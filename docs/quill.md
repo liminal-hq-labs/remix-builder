@@ -1,6 +1,6 @@
 # The Quill contract
 
-`quill-contract/1`. What Quill supplies to this repository, what it takes back, and how its Try ReactOS page and harness call the builder. Quill (`liminal-hq-labs/quill`, its page in `site/try-reactos/`) depends on this document and on `docs/briefs/engine/INTERFACES.md` ("The `v86` output"), never on a Rust crate or a Python module here (RMX-151). A change to anything below is a new contract number with a section that says what changed (see [Changing the contract](#changing-the-contract)).
+`quill-contract/2`. What Quill supplies to this repository, what it takes back, and how its Try ReactOS page and harness call the builder. Quill (`liminal-hq-labs/quill`, its page in `site/try-reactos/`) depends on this document and on `docs/briefs/engine/INTERFACES.md` ("The `v86` output"), never on a Rust crate or a Python module here (RMX-151). A change to anything below is a new contract number with a section that says what changed (see [Changing the contract](#changing-the-contract)).
 
 ## Table of contents
 
@@ -21,6 +21,7 @@
 - [Measured, the latest fork disc](#measured-the-latest-fork-disc)
 - [What the v86 target still needs](#what-the-v86-target-still-needs)
 - [Changing the contract](#changing-the-contract)
+- [What changed in `quill-contract/2`](#what-changed-in-quill-contract2)
 
 ## Status
 
@@ -82,7 +83,7 @@ remix-engine remix-image --dir REMIX --kit KIT.tar --build STAGE --out DIST [--e
 The stable entry point for Quill is a thin script that runs these in order (`kit` only when no kit is cached) and writes nothing outside `--out` and the work folder:
 
 ```text
-scripts/build-v86.sh --remix DIR --iso ISO --out DIST [--kit KIT.tar] [--work DIR] [--extra quill_commit=SHA] [--events FILE] [--shots DIR] [--keep-image]
+scripts/build-v86.sh --remix DIR --iso ISO --out DIST [--kit KIT.tar] [--fork-commit SHA] [--notices DIR] [--work DIR] [--extra quill_commit=SHA] [--events FILE] [--shots DIR] [--keep-image]
 ```
 
 | Option | Meaning |
@@ -94,6 +95,8 @@ scripts/build-v86.sh --remix DIR --iso ISO --out DIST [--kit KIT.tar] [--work DI
 | `--extra KEY=VALUE` | Recorded in `build-manifest.json` `pinned.extra`. Keys `[a-z0-9_]+`, values printable ASCII up to 200 characters. Quill passes `quill_commit`. |
 | `--events FILE` | Keep the event stream (below) in a file. |
 | `--kit KIT.tar` | The base kit; default `WORK/kits/<disc sha256>.tar`, made from `--iso` when it is not there. |
+| `--fork-commit SHA` | The fork commit the disc was built from (7 to 40 lowercase hexadecimal digits). Passed to `remix-engine kit` when the script makes the kit, so the kit records it and a `public` remix (which needs it) locks and builds. A kit that is there, cached or given, must record that commit, or the script stops with exit 2. |
+| `--notices DIR` | Keep the licence package the build wrote (`SOURCE.txt`, `REMIX-README.txt`, `REMIX-CHANGES.txt`, `CREDITS.txt`, `inventory.json` and `LICENSES/`) in `DIR`, outside every git repository, once the whole build has succeeded. Nothing else is written there. |
 | `--shots DIR` | Copy the install's pictures and the cold boot's desktop to a folder to look at. |
 | `--keep-image` | Keep the installed raw disk under the work folder (to read it with mtools). |
 
@@ -180,7 +183,7 @@ The target size is the same as QAGRR's: a 4 GiB image in 512 parts of 8 MiB, zst
 
 | What | Version | Where it is fixed |
 |---|---|---|
-| Contract | `quill-contract/1` | this page |
+| Contract | `quill-contract/2` | this page |
 | `parts/manifest.json` | `normalForm` 1 | INTERFACES.md; moves only with the contract |
 | `build-manifest.json` | `schema` 1 | INTERFACES.md; moves only with the contract |
 | `image.json` | `schema` 1, `normal_form` 1 | INTERFACES.md |
@@ -193,7 +196,7 @@ Quill's saved state is tied to its parts: a state restored over a different disk
 
 ## Guarantees
 
-Under `quill-contract/1` the guest on `DIST`:
+Under `quill-contract/2` the guest on `DIST`:
 
 - Boots to the desktop with no logon prompt, and starts `Quill`, `HostLink` and `HostLinkTray` from the `Run` key, in that order of listing (the host link does not depend on the order).
 - Has `serial.sys` on the disk and COM1 free for the host link: nothing else owns the port.
@@ -357,3 +360,13 @@ Still owed:
 ## Changing the contract
 
 A change that Quill can see (a command line, an exit code, a file name, a field in either manifest, the guarantees, the version table) is `quill-contract/2` with a section here saying what changed and why, a decision row, and the same change in INTERFACES.md. `normalForm` and `build-manifest.json` `schema` move only with a new contract number. A change that Quill cannot see (the engine's internals, the install's timing, the order of events) is not a contract change.
+
+## What changed in `quill-contract/2`
+
+Two options on `scripts/build-v86.sh`, passed through by `scripts/build-with-remix.sh`, so a public remix has its source named and its licence package reaches the page that serves its binaries (RMX-377, RMX-378). Nothing else Quill reads moved: `normalForm` is 1, `build-manifest.json` `schema` is 1, `image.json` is unchanged, and the exit codes are the same.
+
+- **`--fork-commit SHA`.** The kit records the fork commit, `SOURCE.txt` names it, and `remix.distribution = "public"` works. A kit with no commit, or another, is refused with exit 2 before any slow step.
+- **`--notices DIR`.** The licence package is copied to `DIR` when the build succeeds, instead of being deleted with the stage. Quill packs it with the data.
+- **`build-with-remix.sh`** also takes `--ghostwriter-sha256 SUM`. Without it the sum is read from `site/try-reactos/vendor/afterglow-savers/SHA256SUMS` in the Quill checkout, else from `qagrr/qagrr.toml` as before.
+
+A caller that passes neither option runs as under `quill-contract/1`, except that a `public` remix still needs the commit.

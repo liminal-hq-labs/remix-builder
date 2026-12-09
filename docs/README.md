@@ -12,7 +12,7 @@
 | [iso.md](iso.md) | The disc writer: how the remix disc is written the way the fork's build does, and read back |
 | [trim.md](trim.md) | Trim on the disc: how groups are left off the installed system, the keys, the add-on rule, the audit, what was measured and booted |
 | [v86.md](v86.md) | The `v86` image: `remix-image`, its two machines, COM1, the normal form, the parts and their size |
-| [quill.md](quill.md) | `quill-contract/1`: what Quill runs, what it gets in `out/v86/`, the measured end-to-end run, the trim and the state size |
+| [quill.md](quill.md) | `quill-contract/2`: what Quill runs, what it gets in `out/v86/`, the measured end-to-end run, the trim and the state size |
 | [release-kit.md](release-kit.md) | How a fork release would carry the base kit |
 | [events.md](events.md) | The JSON-lines event protocol between the engine, `remix` and the app, and the error codes |
 | [briefs/engine/INTERFACES.md](briefs/engine/INTERFACES.md) | The contract between the engine, `remix`, the app and Quill: commands, events, the kit, the inventory, the lock, the payload manifest, the licence package, the `v86` output |

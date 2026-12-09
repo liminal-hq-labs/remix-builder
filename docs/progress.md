@@ -2,6 +2,17 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-09 — `quill-contract/2` and `remix build` on the v86 pattern (WP-RB-1)
+
+### Done
+
+- **`--fork-commit` and `--notices` (RMX-377, RMX-378).** `build-v86.sh` makes the kit with the commit, refuses a kit that records another, and keeps the licence package in `--notices DIR`; `build-with-remix.sh` passes both on and takes the `AGQUILL.SCR` sum from `--ghostwriter-sha256`, Quill's vendored `SHA256SUMS` or `qagrr.toml`. `docs/quill.md` and INTERFACES.md say what changed; `scripts/tests/test_build_v86.py` covers it against a fake engine.
+- **`remix build` on `quill-tryme` (RMX-379, RMX-380).** It stopped at "Finish the licence package" with six `LIC-MATCH` errors: the check compared the package with the base disc's notices, and the remix disc also holds each component's licence files (`<id>-<file>`). Then `remix-image` refused its output inside the stage. Both fixed with tests; `remix build` and `remix verify` complete on the alpha 1 disc.
+
+### Not verified
+
+- A hosted runner; Quill's own use of the options (WP-QL-2).
+
 ## 2026-12-09 — Small windows and layout (WP-RMX-10 QA batch D)
 
 ### Done
