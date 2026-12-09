@@ -17,11 +17,11 @@ use std::sync::{Arc, OnceLock};
 use lintel_core::app::App;
 use lintel_core::appearance::Appearance;
 use lintel_core::element::Element;
-use lintel_core::task::{Command, Task};
+use lintel_core::task::{Command, Task, ThemeRequest};
 use lintel_i18n::UiText;
 use lintel_shell::dialog_window::{FileDialogRequest, pick_in_background};
 use lintel_shell::proxy::ShellProxy;
-use lintel_tokens::ThemeId;
+use lintel_tokens::{Scheme, ThemeId};
 use lintel_widgets::menu_model::{MenuEvent, MenuState};
 use remix_model::{ComponentSpec, ItemKind, ModelError, Pattern, SafetyContext, ShortcutSpec};
 
@@ -421,6 +421,8 @@ pub struct RemixBuilder {
 	pub(crate) menu_bar: bool,
 	pub(crate) appearance: Appearance,
 	pub(crate) theme: ThemeId,
+	/// The theme choice in force: the saved one, or `--theme` for this run.
+	pub(crate) choice: ThemeChoice,
 	pub(crate) shell: Arc<OnceLock<Arc<ShellProxy>>>,
 	pub(crate) notice: Option<Notice>,
 	pub(crate) drafts: BTreeMap<&'static str, String>,
@@ -471,11 +473,25 @@ fn is_form_draft(key: &str) -> bool {
 	key.starts_with("startup.")
 }
 
-/// The theme a choice names.
+/// The theme a choice names while the desktop has not said whether it is light or dark.
 pub fn theme_id(choice: ThemeChoice) -> ThemeId {
+	resolved_theme(choice, None)
+}
+
+/// The theme a choice names: "Follow the system" is the desktop's scheme when the desktop reports one, and dark when it does not.
+pub fn resolved_theme(choice: ThemeChoice, desktop: Option<Scheme>) -> ThemeId {
 	match choice {
 		ThemeChoice::Light => ThemeId::AfterglowLight,
-		ThemeChoice::Dark | ThemeChoice::System => ThemeId::Afterglow,
+		ThemeChoice::Dark => ThemeId::Afterglow,
+		ThemeChoice::System => desktop.map_or(ThemeId::Afterglow, ThemeId::for_system),
+	}
+}
+
+/// What the window's runtime is asked to do for a choice.
+pub fn theme_request(choice: ThemeChoice) -> ThemeRequest {
+	match choice {
+		ThemeChoice::System => ThemeRequest::System,
+		other => ThemeRequest::Fixed(resolved_theme(other, None)),
 	}
 }
 
@@ -508,6 +524,7 @@ impl RemixBuilder {
 	pub fn new(settings: Settings, persist: bool) -> RemixBuilder {
 		let theme = theme_id(settings.theme);
 		RemixBuilder {
+			choice: settings.theme,
 			settings,
 			session: None,
 			screen: Screen::Start,
@@ -571,9 +588,10 @@ impl RemixBuilder {
 		self
 	}
 
-	/// Uses `theme` for the dialogs this run opens, without changing the saved setting.
-	pub fn with_theme(mut self, theme: ThemeId) -> RemixBuilder {
-		self.theme = theme;
+	/// Uses `choice` as the theme for this run, without changing the saved setting.
+	pub fn with_theme_choice(mut self, choice: ThemeChoice) -> RemixBuilder {
+		self.choice = choice;
+		self.theme = resolved_theme(choice, self.appearance.scheme);
 		self
 	}
 
@@ -1218,8 +1236,10 @@ impl App for RemixBuilder {
 						recent: keep,
 						..settings
 					};
-					self.theme = theme_id(self.settings.theme);
+					self.choice = self.settings.theme;
+					self.theme = resolved_theme(self.choice, self.appearance.scheme);
 					self.save_settings();
+					return Task::command(Command::set_theme(theme_request(self.choice)));
 				}
 			}
 			Msg::ShowCommands => return self.open_commands(),
@@ -1299,6 +1319,17 @@ impl App for RemixBuilder {
 
 	fn appearance_changed(&mut self, appearance: &Appearance) -> Task<Msg> {
 		self.appearance = appearance.clone();
+		// The window follows the saved choice again: the shell's own "follow the desktop" would otherwise turn a
+		// chosen dark theme light when the desktop is light.
+		self.theme = resolved_theme(self.choice, appearance.scheme);
+		let theme = Task::command(Command::set_theme(theme_request(self.choice)));
+		self.appearance_work().and(theme)
+	}
+}
+
+impl RemixBuilder {
+	/// The work the first appearance report starts: the pattern pictures and the first preview.
+	fn appearance_work(&mut self) -> Task<Msg> {
 		// The same moment draws the pattern cards' pictures, off the UI thread, once.
 		if self.pattern_art.is_empty() && !self.pattern_art_asked {
 			self.pattern_art_asked = true;

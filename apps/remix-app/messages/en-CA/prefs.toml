@@ -14,6 +14,7 @@
 "prefs.theme_system" = "Follow the system"
 "prefs.theme_dark" = "Dark"
 "prefs.theme_light" = "Light"
+"prefs.theme_system_unknown" = "Your desktop does not say whether it is light or dark, so Follow the system uses dark."
 "prefs.reduced_motion" = "Reduce motion"
 "prefs.engine" = "Build engine"
 "prefs.engine_linux" = "This computer"

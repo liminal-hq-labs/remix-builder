@@ -20,6 +20,7 @@ pub mod save;
 use std::sync::Arc;
 
 use lintel_core::app::App;
+use lintel_core::element::Element;
 use lintel_core::task::Task;
 use lintel_shell::dialog_window::{AnswerSlot, DialogWindow, open};
 use lintel_tokens::Theme;
@@ -42,6 +43,12 @@ pub const STYLE: ControlsStyle = if cfg!(windows) {
 pub fn scaled(size: (f64, f64), app: &RemixBuilder) -> (f64, f64) {
 	let scale = f64::from(app.appearance.clamped_text_scale().clamp(1.0, 2.0));
 	(size.0 * scale, size.1 * scale)
+}
+
+/// A dialog's form in a view that scrolls when the window is too short for it (a longer form, larger text), so the
+/// buttons under it are always on screen.
+pub fn scrolling<Msg: 'static>(label: lintel_i18n::UiText, form: Element<Msg>) -> Element<Msg> {
+	lintel_widgets::scroll::scroll_view(label, form).shrink(1.0)
 }
 
 /// Opens `make`'s app in a modal child window of `size` over the main window. Its answer, or `dismissed` when the
@@ -118,6 +125,7 @@ pub fn open_add_shortcut(app: &RemixBuilder) -> Task<Msg> {
 /// Opens Preferences.
 pub fn open_preferences(app: &RemixBuilder) -> Task<Msg> {
 	let settings = app.settings.clone();
+	let known = app.appearance.scheme.is_some();
 	open_child(
 		app,
 		preferences::SIZE,
@@ -131,6 +139,7 @@ pub fn open_preferences(app: &RemixBuilder) -> Task<Msg> {
 					slot.send(answer);
 				}),
 			)
+			.desktop_scheme_known(known)
 		},
 	)
 }

@@ -13,7 +13,7 @@ use std::sync::Arc;
 use lintel_core::app::App;
 use lintel_core::element::Element;
 use lintel_core::layout::{Align, Dim, Space, column, row};
-use lintel_core::reference::Label;
+use lintel_core::reference::{Label, LabelTone};
 use lintel_core::task::{Command, Task};
 use lintel_core::window_controls::WindowAction;
 use lintel_i18n::UiText;
@@ -28,7 +28,7 @@ use crate::i18n::{msg, s, ui};
 use crate::ui::{FIELD_WIDTH, field_row, note_in, sized};
 
 /// The window's size.
-pub const SIZE: (f64, f64) = (560.0, 440.0);
+pub const SIZE: (f64, f64) = (560.0, 540.0);
 
 /// What D3 collects.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -79,7 +79,22 @@ pub struct AddShortcut {
 	arguments: String,
 	start_in: String,
 	icon: Option<PathBuf>,
-	error: Option<UiText>,
+	/// What the last Add found missing, beside its field.
+	missing: Missing,
+}
+
+/// Which required fields the last Add found empty.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Missing {
+	/// The name is empty.
+	pub name: bool,
+	/// What it runs is empty.
+	pub runs: bool,
+}
+
+/// A message about a field, in the error colour right under it; the field's own outline is red too.
+fn problem(key: crate::i18n::Key, width: f32) -> Element<DialogMsg> {
+	Element::from(Label::new(ui(key)).style("ui-sm").tone(LabelTone::Error)).width(Dim::Px(width))
 }
 
 impl AddShortcut {
@@ -92,16 +107,22 @@ impl AddShortcut {
 			arguments: String::new(),
 			start_in: String::new(),
 			icon: None,
-			error: None,
+			missing: Missing::default(),
 		}
 	}
 
-	fn request(&self) -> Result<Request, UiText> {
-		if self.name.trim().is_empty() {
-			return Err(ui(msg::SHORTCUT_ERROR_NAME));
+	/// The required fields that are empty.
+	pub fn missing(&self) -> Missing {
+		Missing {
+			name: self.name.trim().is_empty(),
+			runs: self.runs.trim().is_empty(),
 		}
-		if self.runs.trim().is_empty() {
-			return Err(ui(msg::SHORTCUT_ERROR_RUNS));
+	}
+
+	fn request(&self) -> Result<Request, Missing> {
+		let missing = self.missing();
+		if missing != Missing::default() {
+			return Err(missing);
 		}
 		let some = |text: &str| Some(text.trim().to_string()).filter(|text| !text.is_empty());
 		Ok(Request {
@@ -119,15 +140,18 @@ impl App for AddShortcut {
 
 	fn update(&mut self, message: DialogMsg) -> Task<DialogMsg> {
 		match message {
-			DialogMsg::Field(field, text) => {
-				self.error = None;
-				match field {
-					Field::Name => self.name = text,
-					Field::Runs => self.runs = text,
-					Field::Arguments => self.arguments = text,
-					Field::StartIn => self.start_in = text,
+			DialogMsg::Field(field, text) => match field {
+				Field::Name => {
+					self.name = text;
+					self.missing.name = false;
 				}
-			}
+				Field::Runs => {
+					self.runs = text;
+					self.missing.runs = false;
+				}
+				Field::Arguments => self.arguments = text,
+				Field::StartIn => self.start_in = text,
+			},
 			DialogMsg::ChooseIcon => {
 				return Task::spawn(|proxy| {
 					pick_in_background(choosers::icon(s(msg::SHORTCUT_ICON_FILE)), move |path| {
@@ -146,7 +170,7 @@ impl App for AddShortcut {
 						(self.sink)(Some(request));
 						return Task::command(Command::Window(WindowAction::Close));
 					}
-					Err(error) => self.error = Some(error),
+					Err(missing) => self.missing = missing,
 				}
 			}
 		}
@@ -154,28 +178,57 @@ impl App for AddShortcut {
 	}
 
 	fn view(&self) -> Element<DialogMsg> {
-		let text = |label: crate::i18n::Key, value: &str, field: Field| {
+		let text = |label: crate::i18n::Key, value: &str, field: Field, invalid: bool| {
 			field_row(
 				ui(label),
 				sized(
 					TextField::new(ui(label), value.to_string())
+						.invalid(invalid)
 						.on_change(move |text| DialogMsg::Field(field, text)),
 					FIELD_WIDTH,
 				),
 			)
 		};
+		let width = SIZE.0 as f32 - 60.0;
 		let icon_label = self
 			.icon
 			.as_ref()
 			.and_then(|path| path.file_name())
 			.map(|name| UiText::data(name.to_string_lossy().to_string()))
 			.unwrap_or_else(|| ui(msg::SHORTCUT_ICON_PROGRAM));
-		let mut rows: Vec<Element<DialogMsg>> = vec![
-			text(msg::SHORTCUT_NAME, &self.name, Field::Name),
-			text(msg::SHORTCUT_RUNS, &self.runs, Field::Runs),
-			note_in(ui(msg::SHORTCUT_BROWSE_NOTE), SIZE.0 as f32 - 60.0),
-			text(msg::SHORTCUT_ARGUMENTS, &self.arguments, Field::Arguments),
-			text(msg::SHORTCUT_START_IN, &self.start_in, Field::StartIn),
+		let mut rows: Vec<Element<DialogMsg>> = Vec::new();
+		rows.push(text(
+			msg::SHORTCUT_NAME,
+			&self.name,
+			Field::Name,
+			self.missing.name,
+		));
+		if self.missing.name {
+			rows.push(problem(msg::SHORTCUT_ERROR_NAME, width));
+		}
+		rows.push(text(
+			msg::SHORTCUT_RUNS,
+			&self.runs,
+			Field::Runs,
+			self.missing.runs,
+		));
+		if self.missing.runs {
+			rows.push(problem(msg::SHORTCUT_ERROR_RUNS, width));
+		}
+		rows.push(note_in(ui(msg::SHORTCUT_RUNS_NOTE), width));
+		rows.extend([
+			text(
+				msg::SHORTCUT_ARGUMENTS,
+				&self.arguments,
+				Field::Arguments,
+				false,
+			),
+			text(
+				msg::SHORTCUT_START_IN,
+				&self.start_in,
+				Field::StartIn,
+				false,
+			),
 			field_row(
 				ui(msg::SHORTCUT_ICON),
 				row([
@@ -187,10 +240,7 @@ impl App for AddShortcut {
 				.gap(Space::S2)
 				.align(Align::Center),
 			),
-		];
-		if let Some(error) = &self.error {
-			rows.push(note_in(error.clone(), SIZE.0 as f32 - 60.0));
-		}
+		]);
 		let spec = DialogSpec::custom(ui(msg::SHORTCUT_TITLE))
 			.size(SIZE)
 			.button(DialogButton::new(CANCEL, ui(msg::COMMON_CANCEL)))
@@ -198,7 +248,10 @@ impl App for AddShortcut {
 			.default_button(ACTION);
 		Dialog::new(spec, DialogMsg::Answer)
 			.controls_style(STYLE)
-			.content(column(rows).gap(Space::S3))
+			.content(super::scrolling(
+				ui(msg::SHORTCUT_TITLE),
+				column(rows).gap(Space::S3),
+			))
 			.into()
 	}
 

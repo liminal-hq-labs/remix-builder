@@ -61,6 +61,7 @@ pub enum DialogMsg {
 pub struct Preferences {
 	settings: Settings,
 	memory_open: bool,
+	desktop_scheme_known: bool,
 	sink: Arc<dyn Fn(Option<Settings>) + Send + Sync>,
 }
 
@@ -73,8 +74,16 @@ impl Preferences {
 		Preferences {
 			settings,
 			memory_open: false,
+			desktop_scheme_known: true,
 			sink,
 		}
+	}
+
+	/// Says whether the desktop reports a light or dark setting. When it does not, "Follow the system" shows a note that
+	/// it uses dark.
+	pub fn desktop_scheme_known(mut self, known: bool) -> Preferences {
+		self.desktop_scheme_known = known;
+		self
 	}
 }
 
@@ -146,7 +155,7 @@ impl App for Preferences {
 		let caption = |text: UiText| -> Element<DialogMsg> {
 			Label::new(text).tone(LabelTone::Secondary).into()
 		};
-		let rows: Vec<Element<DialogMsg>> = vec![
+		let mut rows: Vec<Element<DialogMsg>> = vec![
 			caption(ui(msg::PREFS_WORK_FOLDER)),
 			sized(
 				FilePicker::new(ui(msg::PREFS_WORK_FOLDER), work)
@@ -189,6 +198,13 @@ impl App for Preferences {
 				note_in(engine, SIZE.0 as f32 - 240.0),
 			),
 		];
+		if self.settings.theme == ThemeChoice::System && !self.desktop_scheme_known {
+			// Right under the theme choices.
+			rows.insert(
+				7,
+				note_in(ui(msg::PREFS_THEME_SYSTEM_UNKNOWN), SIZE.0 as f32 - 60.0),
+			);
+		}
 		let spec = DialogSpec::custom(ui(msg::PREFS_TITLE))
 			.size(SIZE)
 			.button(DialogButton::new(CANCEL, ui(msg::COMMON_CANCEL)))
@@ -196,7 +212,10 @@ impl App for Preferences {
 			.default_button(ACTION);
 		Dialog::new(spec, DialogMsg::Answer)
 			.controls_style(STYLE)
-			.content(column(rows).gap(Space::S3))
+			.content(super::scrolling(
+				ui(msg::PREFS_TITLE),
+				column(rows).gap(Space::S3),
+			))
 			.into()
 	}
 
