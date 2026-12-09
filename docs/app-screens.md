@@ -1,6 +1,6 @@
 # The app
 
-Remix Builder, the native app on [Lintel](lintel.md): how it behaves, then every screen as a wireframe with every string it needs. Written from the remix builder plan of 2026-12-03 and its `SCREENS.md` (both in `~/Documents/Liminal HQ/Remix builder/`, which stay outside the repository); numbers such as 3.3 or §4 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
+Remix Builder, the native app on [Lintel](lintel.md): how it behaves, then every screen as a wireframe with every string it needs. The strings below are the plan's first wording; the words the app now shows are in `apps/remix-app/messages/en-CA/` and follow the [glossary](app-glossary.md) (RMX-364). Written from the remix builder plan of 2026-12-03 and its `SCREENS.md` (both in `~/Documents/Liminal HQ/Remix builder/`, which stay outside the repository); numbers such as 3.3 or §4 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
 
 Native, on the Liminal HQ Rust UI toolkit, in the Liminal HQ style the toolkit review describes: dark first (Afterglow tokens from `tokens.json`), a 40 px header bar with GNOME-style round buttons on the right, a 220 px sidebar, a 28 px status bar, dialogs as child windows, every string from a message catalogue, sentence case, Canadian English. The screens and their strings follow, under "Screens and strings".
 

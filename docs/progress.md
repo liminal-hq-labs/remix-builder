@@ -2,6 +2,30 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-09 — Plain-language pass (WP-RMX-10 QA batch C)
+
+### Done
+
+- **Every string the app shows was rewritten** (RMX-364): the 15 catalogue files, the error catalogue, the check list's rows, the licence warnings, the Add files dialog and the Keyboard shortcuts window. A glossary ([app-glossary.md](app-glossary.md)) lists the banned words, their plain wording and the allowed technical words; `tests/plain_words.rs` fails when a banned word is in a primary message.
+- **Refusals name the field and say what is allowed** (`plain.rs`); the check list and the warnings use the pages' own names (QA-7, QA-14, QA-20, QA-22, QA-24, QA-35, QA-37).
+- **Appearance asks whose desktop hides the standard icons** (RMX-365), against the schema of the engine pull request that adds `desktop.hide_icons_for`.
+- **Evidence:** screenshots of the nine pages and a before and after table are in `~/Documents/Liminal HQ/Remix builder/WP-RMX-10/qa/fixes-c/`.
+
+### Not verified
+
+- The Appearance choice against the engine's merged schema (the control is tested against the key as the engine pull request defines it); a real build; the wording with Sam or anyone else; right-to-left or other languages beyond the pseudo-locales.
+- The time zone drop-down (QA-35) and the thumbnails of the disc's wallpapers (QA-29) are not done: they are features, not wording.
+
+### Owner decisions waiting
+
+- OWNER DECISION: which hive a new remix hides the icons for | `current_user` | the `default` in the schema (RMX-365).
+- OWNER DECISION: time zone stays a text box with a hint | a text box | `install.time_zone` on Boot and branding (RMX-366).
+- OWNER DECISION: the tab names "Licence details" and "Software" | as given | `apps.tab_components`, `licences.tab_components` (RMX-366).
+
+### Next
+
+- Review the before and after table; merge the engine pull request, then check the Appearance choice in a built remix.
+
 ## 2026-12-08 — Quill try-me on the latest fork disc (WP-RMX-14)
 
 ### Done
