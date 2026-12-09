@@ -254,7 +254,7 @@ fn the_base_disc_comes_first_and_a_missing_one_is_said_beside_create() {
 	);
 	let text = ui.a11y_text();
 	assert!(
-		text.contains("Choose the Afterglow disc above before making your remix."),
+		text.contains("Choose the base disc before making your remix."),
 		"{text}"
 	);
 	assert_eq!(

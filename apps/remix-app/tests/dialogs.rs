@@ -61,7 +61,7 @@ fn add_files_draws_and_answers_with_what_was_chosen() {
 	]);
 	let mut ui = window(dialog, add_files::SIZE, ThemeId::Afterglow, "en-CA");
 	assert_shown(&mut ui, "dialogs/add-files", &[1.0, 2.0]);
-	ui.click_named("New component");
+	ui.click_named("Add new licence details");
 	ui.click_named("Name");
 	ui.type_text("Sunset tools");
 	assert_shown(&mut ui, "dialogs/add-files-new", &[1.0]);
@@ -185,7 +185,7 @@ fn preferences_edit_a_copy_and_answer_on_ok() {
 	assert_shown(&mut ui, "dialogs/preferences", &[1.0, 2.0]);
 	ui.click_named("Light");
 	ui.click_named("Reduce motion");
-	ui.click_named("Never download; use only files already here");
+	ui.click_named("Never download; use only files already on this computer");
 	ui.click_named("OK");
 	let heard = heard.lock().unwrap();
 	let settings = heard[0].clone().expect("settings");

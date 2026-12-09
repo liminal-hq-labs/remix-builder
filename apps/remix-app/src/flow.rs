@@ -240,7 +240,10 @@ impl RemixBuilder {
 	pub(crate) fn flow(&mut self, message: Msg) -> Task<Msg> {
 		match message {
 			Msg::LicTab(tab) => self.lic_tab = tab,
-			Msg::LicRefresh => self.reload_lic(),
+			Msg::LicRefresh => {
+				self.reload_lic();
+				self.say(msg::LICENCES_CHECKED, false);
+			}
 			Msg::OpenPackage => {
 				if let Some(session) = self.session.as_ref() {
 					child::open_path(&session.root().join("out").join("licences"));

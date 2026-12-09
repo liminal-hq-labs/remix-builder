@@ -71,7 +71,7 @@ fn progress_is_announced_politely_at_most_every_ten_seconds() {
 	);
 	assert_eq!(
 		first.announce.as_deref(),
-		Some("Stage 1 of 9, Check the folder and this computer")
+		Some("Stage 1 of 9, Check the remix and this computer")
 	);
 	// Two more stages inside the ten seconds say nothing.
 	let quiet = run.apply(vec![stage("folder", 2, 9, "Read")], Duration::from_secs(5));
@@ -85,7 +85,7 @@ fn progress_is_announced_politely_at_most_every_ten_seconds() {
 	);
 	assert_eq!(
 		due.announce.as_deref(),
-		Some("Stage 5 of 9, Write the cabinet")
+		Some("Stage 5 of 9, Pack the installer files")
 	);
 	// A stage the catalogue does not know is spoken in the engine's words.
 	let later = run.apply(
@@ -98,7 +98,7 @@ fn progress_is_announced_politely_at_most_every_ten_seconds() {
 	let first = open.apply(vec![stage("iso", 4, 0, "Write")], Duration::from_secs(1));
 	assert_eq!(
 		first.announce.as_deref(),
-		Some("Stage 4, Write and read back the disc")
+		Some("Stage 4, Write the disc and check it")
 	);
 }
 
@@ -137,7 +137,10 @@ fn the_live_regions_carry_the_words_to_the_tree() {
 	let events = stream("build-error.jsonl");
 	ui.dispatch(Msg::RunBatch(1, events, Duration::from_secs(3)));
 	let text = ui.a11y_text();
-	assert!(text.contains("Stage 2 of 9, Check the folder"), "{text}");
+	assert!(
+		text.contains("Stage 2 of 9, Check the remix folder"),
+		"{text}"
+	);
 	assert!(text.contains("Not enough disk space"), "{text}");
 }
 

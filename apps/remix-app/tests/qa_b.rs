@@ -215,9 +215,9 @@ fn add_files_dialog() -> AddFiles {
 fn add_files_keeps_add_and_cancel_in_view_with_a_source_address() {
 	let _turn = common::locale_turn();
 	let mut ui = window(add_files_dialog(), add_files::SIZE, ThemeId::Afterglow);
-	ui.click_named("New component");
-	ui.click_named("At");
-	assert!(ui.a11y_text().contains("Source address"));
+	ui.click_named("Add new licence details");
+	ui.click_named("It is online");
+	assert!(ui.a11y_text().contains("Web address"));
 	in_window(&mut ui, "Add");
 	in_window(&mut ui, "Cancel");
 	assert_shown(&mut ui, "dialogs/add-files-source", &[1.0]);
@@ -229,8 +229,8 @@ fn add_files_keeps_its_buttons_in_view_at_200_percent_text_and_the_form_scrolls(
 	let size = (add_files::SIZE.0 * 2.0, add_files::SIZE.1 * 2.0);
 	let mut ui = window(add_files_dialog(), size, ThemeId::Afterglow);
 	ui.event(appearance(None, 2.0));
-	ui.click_named("New component");
-	ui.click_named("At");
+	ui.click_named("Add new licence details");
+	ui.click_named("It is online");
 	in_window(&mut ui, "Add");
 	in_window(&mut ui, "Cancel");
 	// A window that is much too short for the form still shows the buttons; the form scrolls under them.
@@ -239,8 +239,8 @@ fn add_files_keeps_its_buttons_in_view_at_200_percent_text_and_the_form_scrolls(
 		(add_files::SIZE.0, 380.0),
 		ThemeId::Afterglow,
 	);
-	short.click_named("New component");
-	short.click_named("At");
+	short.click_named("Add new licence details");
+	short.click_named("It is online");
 	in_window(&mut short, "Add");
 	in_window(&mut short, "Cancel");
 }
@@ -353,13 +353,13 @@ fn ticking_hide_the_stock_icons_redraws_the_preview_without_them() {
 		.unwrap()
 	};
 	assert_eq!(before, plain(false), "the stock icons show to begin with");
-	ui.click_named("Hide the stock desktop icons");
+	ui.click_named("Hide the standard desktop icons");
 	ui.pump();
 	assert!(ui.app().session().unwrap().flag("desktop.hide_icons"));
 	let after = ui.app().preview().picture.clone().expect("a preview");
 	assert_ne!(before, after, "the preview was drawn again");
 	assert_eq!(after, plain(true), "an empty desktop, not the stand-ins");
-	ui.click_named("Hide the stock desktop icons");
+	ui.click_named("Hide the standard desktop icons");
 	ui.pump();
 	assert_eq!(ui.app().preview().picture.clone().unwrap(), before);
 }

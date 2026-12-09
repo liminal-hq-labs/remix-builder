@@ -125,7 +125,7 @@ def main():
 		s.click({"role": "Button", "name": "Create remix"})
 		s.settle()
 		s.shot("1-create-without-disc")
-		said = s.visible({"role": "Label", "value": "Choose the Afterglow disc above before making your remix.", "match": "contains"})
+		said = s.visible({"role": "Label", "value": "Choose the base disc before making your remix.", "match": "contains"})
 		check("the problem is on screen beside Create, without scrolling", len(said) >= 1, "not visible")
 		create = s.visible({"role": "Button", "name": "Create remix"})
 		check("the Create button is on screen", len(create) == 1, create)

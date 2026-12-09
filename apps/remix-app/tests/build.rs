@@ -142,11 +142,11 @@ fn a_failed_build_shows_the_error_in_words() {
 	let text = window.a11y_text();
 	assert!(text.contains("Not enough disk space"), "{text}");
 	assert!(
-		text.contains("The build needs 18 GB free on /home and there are 9 GB."),
+		text.contains("The build needs 18 GB of free space on /home, but only 9 GB is free."),
 		"{text}"
 	);
 	assert_shown(&mut window, "dialogs/error", &[1.0, 2.0]);
-	window.click_named("Details");
+	window.click_named("Show details");
 	assert_shown(&mut window, "dialogs/error-details", &[1.0]);
 	window.click_named("Open Preferences");
 	assert_eq!(
@@ -166,7 +166,7 @@ fn a_failed_build_shows_the_error_in_words() {
 	);
 	let text = window.a11y_text();
 	assert!(
-		text.contains("Something went wrong that Remix Builder does not have words for yet."),
+		text.contains("Something went wrong that Remix Builder cannot explain yet."),
 		"{text}"
 	);
 	assert!(text.contains("the engine said this"), "{text}");
@@ -317,7 +317,7 @@ fn the_log_keeps_200000_lines_follows_the_tail_and_scrolls_inside_a_frame() {
 
 	// Scroll up through the log and time what a frame costs: layout, paint and the accessibility tree, as the shell
 	// does for every wheel notch.
-	let at = ui.rect_named("Open file");
+	let at = ui.rect_named("Open log file");
 	let (x, y) = (at.x0 - 300.0, at.y1 + 120.0);
 	let mut times = Vec::new();
 	for _ in 0..60 {
@@ -466,7 +466,10 @@ fn a_child_that_will_not_stop_has_its_group_killed_after_the_grace_period() {
 	}
 	assert!(alive(other.id()), "an unrelated child survives");
 	let notice = ui.app().notice().expect("a notice").text.resolve();
-	assert!(notice.contains("did not stop in 30 seconds"), "{notice}");
+	assert!(
+		notice.contains("did not stop within 30 seconds"),
+		"{notice}"
+	);
 	let _ = other.kill();
 	let _ = other.wait();
 	remix_app::child::override_grace(None);

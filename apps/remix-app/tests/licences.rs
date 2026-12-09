@@ -233,7 +233,7 @@ fn the_fetch_dialog_lists_each_file_and_answers() {
 		.build(dialog);
 	remix_app::i18n::set_locale("en-CA");
 	assert_shown(&mut ui, "dialogs/fetch", &[1.0, 2.0]);
-	ui.click_named("Fetch");
+	ui.click_named("Download");
 	assert_eq!(heard.lock().unwrap().as_slice(), [true]);
 }
 
