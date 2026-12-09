@@ -2,6 +2,25 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-08 — First-use fixes from QA report 1, batch B (QA-8, QA-9, QA-10, QA-12, QA-13)
+
+### Done
+
+- **The theme applies at once (QA-8, RMX-357).** OK in Preferences changes the open window; Follow the system follows the desktop's light or dark setting (through Lintel's new `Command::SetTheme`, UIK-255) and Preferences says when the desktop reports none. Dark stays dark on a light desktop.
+- **Dialog buttons stay in view (QA-9, RMX-358).** Add files, Add shortcut and Preferences scroll their form under the buttons, at 200% text too (Lintel UIK-257).
+- **The shortcut form (QA-10, RMX-359).** No Browse button: the programs are on the installed system, so "Runs" became "Program" with an example path, and each empty required field is named in the error colour under it.
+- **Light-theme contrast (QA-12, RMX-360).** Unselected sidebar text and disabled buttons fixed in Lintel (UIK-256), with contrast tests over every theme, state and button variant.
+- **The preview hides the stock icons (QA-13, RMX-361)** in the app and in `remix preview`.
+- Tests: `apps/remix-app/tests/qa_b.rs` (12), a `remix-preview` test, new goldens (`dialogs/add-files-source`, `dialogs/add-shortcut-missing`) and re-recorded light-theme, dialog and menu goldens; a drive script `tests/drive/qa_b.py`. Evidence: `~/Documents/Liminal HQ/Remix builder/WP-RMX-10/qa/fixes-b/`.
+
+### Not verified
+
+- A real desktop's light or dark change: the scheme was injected in tests and through the drive interface. The window's ground colour behind the frame keeps the theme the window opened with (Lintel UIK-255). A build of the disc was not started. Windows and macOS.
+
+### Owner decisions
+
+- OWNER DECISION: should Add shortcut offer a list of the programs the disc installs | default taken: no, the kit holds no list the app can read | swap: a drop-down beside Program in `dialogs/add_shortcut.rs` (RMX-359).
+
 ## 2026-12-08 — First-use fixes from QA report 1, batch A (QA-2, QA-5, QA-6, QA-17)
 
 ### Done

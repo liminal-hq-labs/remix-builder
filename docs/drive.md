@@ -44,6 +44,8 @@ python3 apps/remix-app/tests/drive/nine_screens.py --remix /tmp/remix-drive-demo
 
 `apps/remix-app/tests/drive/qa_a.py` drives the first-use fixes against a real `remix`, the engine and a base disc, on a private Xvfb display: Create with no base disc, a new remix that prepares itself, Tab and Ctrl+S keeping typed text with the close question, and Ctrl+B after a failed check. It runs locally only.
 
+`apps/remix-app/tests/drive/qa_b.py` does the same for the second batch: Preferences' theme changing the open window, Add files keeping its buttons on screen with a source address, Add shortcut's inline messages and the Appearance preview hiding the stock icons.
+
 In the harness the same JSON runs with no process at all: `apps/remix-app/tests/drive_actions.rs` (needs `--features drive`) calls each action through `Harness::with_actions` and runs the card check as a drive query.
 
 ## Not covered
