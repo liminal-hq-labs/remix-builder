@@ -15,6 +15,24 @@ A phase log, newest first. Each entry says what is done, what is not verified, t
 ### Not verified
 
 - The app is not built in CI: everything above ran locally only. A real compositor's close button (the drive run invokes the in-window Close), Windows, macOS, and a build of the disc (none was started).
+## 2026-12-08 — Menu icons
+
+### Done
+
+- **Every menu item has an icon** (RMX-350), in the menu bar and the app menu, from Lintel's new menu icons (UIK-252): nine new glyphs there (Build, Check, Preferences, Keyboard, About, Stop, Play, Recent, Commands) beside the existing Open, Save, Undo, Redo, Quit, Page and Menu bar. The app menu's header is unchanged.
+- **Goldens** in `apps/remix-app/tests/golden/menu-icons/` (every bar menu in light, the File menu with its submenu and the app menu in dark, the app menu at 200% text and mirrored); `keyboard/build-menu` re-taken (the panel is 24 px wider for the icon column).
+
+### Evidence
+
+`~/Documents/Liminal HQ/Remix builder/WP-RMX-10/menu-icons/` with a README on what each shows.
+
+### Not verified
+
+A real window and the popup-surface path; Windows and macOS; a screen reader (the names are unchanged, by test). The menus do not follow the 200% text setting yet, in Lintel's menu code (before and after this change).
+
+### Owner decisions
+
+- OWNER DECISION: which glyph stands for each command | default taken: RMX-350's table | swap: the `.icon(…)` calls in `apps/remix-app/src/frame.rs`.
 
 ## 2026-12-08 — The Rust `remix-image` (WP-RMX-R7)
 
