@@ -395,3 +395,13 @@ pub fn unnamed_interactive<A: App>(ui: &mut Harness<A>) -> Vec<String> {
 		.map(|(id, node)| format!("{:?} (node {})", node.role(), id.0))
 		.collect()
 }
+
+/// How many visible labels say exactly `text`: a label's words are its value, not its name.
+pub fn labels_saying<A: App>(ui: &mut Harness<A>, text: &str) -> usize {
+	ui.runtime()
+		.accessibility()
+		.nodes
+		.iter()
+		.filter(|(_, node)| node.role() == accesskit::Role::Label && node.value() == Some(text))
+		.count()
+}

@@ -47,7 +47,7 @@ Window name="\u{202b}\u{200f}Sunset\u{200f} — Remix Builder\u{202c}" focused b
       TextInput name="\u{202b}Boot menu name\u{202c}" value="" actions=[Focus,SetValue] bounds=(438,524 340x38)
       Label value="\u{202b}Letters and ordinary characters only، up to 30 characters. Your name goes in the brackets، for example ReactOS (Sam's Retro Desk).\u{202c}" bounds=(300,566 640x36)
       Label value="\u{202b}Language and regional formats\u{202c}" bounds=(790,614 150x39)
-      Label value="\u{202b}Chosen by the person installing، during Setup. A remix cannot set them.\u{202c}" bounds=(138,624 640x18)
+      Label value="\u{202b}Chosen by the person installing، during Setup. A remix cannot set them.\u{202c}" bounds=(371,624 407x18)
       Heading name="\u{202b}For the test boot only\u{202c}" level=2 bounds=(36,665 904x24)
       Label value="\u{202b}These answer Setup's questions on the test disc only. The disc you share asks the person installing.\u{202c}" bounds=(300,701 640x18)
       Label value="\u{202b}Computer name\u{202c}" bounds=(790,740 150x20)
