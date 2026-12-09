@@ -46,6 +46,8 @@ python3 apps/remix-app/tests/drive/nine_screens.py --remix /tmp/remix-drive-demo
 
 `apps/remix-app/tests/drive/qa_b.py` does the same for the second batch: Preferences' theme changing the open window, Add files keeping its buttons on screen with a source address, Add shortcut's inline messages and the Appearance preview hiding the stock icons.
 
+`apps/remix-app/tests/drive/qa_c.py` does the same for the plain-language pass: the nine pages with a check that no internal word is on screen, Appearance's "whose desktop" choice (against a schema that has `desktop.hide_icons_for`), a refused disc label, Add files with nothing chosen, the warnings naming a file as Your files does, the check list, and the Keyboard shortcuts, Preferences and About windows. It needs the same real `remix`, engine and base disc.
+
 In the harness the same JSON runs with no process at all: `apps/remix-app/tests/drive_actions.rs` (needs `--features drive`) calls each action through `Harness::with_actions` and runs the card check as a drive query.
 
 ## Not covered

@@ -88,9 +88,13 @@ pub struct SourceRow {
 pub struct WarningRow {
 	/// `WARN-*`.
 	pub code: String,
-	/// What it is about.
+	/// What it is about, as the tool names it (a path in the package, a component id).
 	pub subject: String,
-	/// The sentence.
+	/// What it is about, as the page names it: the same name the Your files and Software tables use.
+	pub name: String,
+	/// The licence the warning names, for a licence the tool does not know.
+	pub licence: String,
+	/// The tool's own sentence.
 	pub text: String,
 }
 
@@ -213,6 +217,29 @@ pub fn facts(session: &Session) -> RecipeFacts {
 			.collect(),
 		user_files,
 	}
+}
+
+/// What a warning's subject is called on the pages: a file as it is installed, a wallpaper by its name, a component by its
+/// name. The tool's own subjects are paths in its package (`files/Sam/readme.txt`) and ids, which no page shows.
+fn subject_name(session: &Session, data: &LicData, subject: &str) -> String {
+	if let Some(destination) = subject.strip_prefix("files/") {
+		return format!("C:\\{}", destination.replace('/', "\\"));
+	}
+	let wallpaper = session
+		.entries("wallpapers.extra")
+		.into_iter()
+		.find(|entry| {
+			let name = entry.get("name");
+			entry.get("source").map(String::as_str) == Some(subject)
+				|| name.is_some_and(|name| subject == format!("wallpapers/{name}"))
+		});
+	if let Some(name) = wallpaper.and_then(|entry| entry.get("name").cloned()) {
+		return name;
+	}
+	data.components
+		.iter()
+		.find(|component| component.id == subject)
+		.map_or_else(|| subject.to_string(), |component| component.name.clone())
 }
 
 /// Reads everything S7 shows. `work` is the work folder (its `sources/` is the cache, its `kits/` the kit cache).
@@ -362,14 +389,27 @@ pub fn load(session: &Session, work: &Path) -> LicData {
 		}
 	}
 
-	data.warnings = warnings(&facts(session), &inventory)
+	let facts = facts(session);
+	let found: Vec<WarningRow> = warnings(&facts, &inventory)
 		.into_iter()
-		.map(|finding| WarningRow {
-			code: finding.code.to_string(),
-			subject: finding.subject,
-			text: finding.text,
+		.map(|finding| {
+			let name = subject_name(session, &data, &finding.subject);
+			let licence = data
+				.components
+				.iter()
+				.find(|component| component.id == finding.subject)
+				.map(|component| component.licence.clone())
+				.unwrap_or_default();
+			WarningRow {
+				code: finding.code.to_string(),
+				subject: finding.subject,
+				name,
+				licence,
+				text: finding.text,
+			}
 		})
 		.collect();
+	data.warnings = found;
 
 	let receipt = crate::report::Receipt::read(session.root());
 	data.checks = Check::ALL

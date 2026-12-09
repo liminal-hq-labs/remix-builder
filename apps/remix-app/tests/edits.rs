@@ -83,11 +83,11 @@ fn the_trim_screen_edits_the_profile_and_the_two_lists_one_command_each() {
 	// The summary line is the iso target's: the disc keeps its size, and Gecko stays on it.
 	let text = ui.a11y_text();
 	assert!(
-		text.contains("Disc: same size · Installed: about"),
+		text.contains("Disc: same size · Installed system: about"),
 		"{text}"
 	);
 	assert!(
-		text.contains("Staying on this disc: Browser engine (Wine Gecko)"),
+		text.contains("Stays on this disc: Browser engine (Wine Gecko)"),
 		"{text}"
 	);
 
@@ -147,7 +147,7 @@ fn an_add_on_stays_on_the_iso_target_and_a_v86_remix_can_leave_it_off() {
 	));
 	assert_eq!(session(&ui).list("trim.remove"), ["gecko"]);
 	let text = ui.a11y_text();
-	assert!(text.contains("Image parts: about"), "{text}");
+	assert!(text.contains("Web image: about"), "{text}");
 }
 
 #[test]
@@ -163,8 +163,10 @@ fn the_preview_redraws_with_the_scheme_and_is_labelled() {
 	assert!(
 		ui.names()
 			.iter()
-			.any(|name| name == "Preview, not a screenshot")
-			|| ui.a11y_text().contains("Preview, not a screenshot")
+			.any(|name| name == "A picture of how it will look, not a screenshot")
+			|| ui
+				.a11y_text()
+				.contains("A picture of how it will look, not a screenshot")
 	);
 }
 
@@ -232,7 +234,7 @@ fn keys_the_schema_or_the_kit_cannot_apply_are_shown_off_with_the_reason() {
 	let mut ui = shown(app, ThemeId::Afterglow, "en-CA");
 	let text = ui.a11y_text();
 	assert!(text.contains("Checked when you build"), "{text}");
-	assert!(text.contains("Hide the stock desktop icons"), "{text}");
+	assert!(text.contains("Hide the standard desktop icons"), "{text}");
 	assert_eq!(
 		session(&ui).avail("typography.contrast"),
 		remix_app::session::Avail::Unchecked

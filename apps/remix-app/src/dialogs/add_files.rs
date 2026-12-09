@@ -194,6 +194,8 @@ pub struct AddFiles {
 	text: Option<PathBuf>,
 	source_mode: usize,
 	url: String,
+	/// Add was pressed with nothing to add.
+	missing_files: bool,
 }
 
 impl AddFiles {
@@ -217,6 +219,7 @@ impl AddFiles {
 			text: None,
 			source_mode: 0,
 			url: String::new(),
+			missing_files: false,
 		}
 	}
 
@@ -288,10 +291,14 @@ impl AddFiles {
 				ui(msg::ADD_FILES_FILES),
 				lintel_core::layout::row([
 					Element::from(Label::new(UiText::data(files_text)))
-						.width(lintel_core::layout::Dim::Px(280.0)),
-					Button::new(ui(msg::ADD_FILES_CHANGE))
-						.on_press(DialogMsg::Edit(Edit::ChooseFiles))
-						.into(),
+						.width(lintel_core::layout::Dim::Px(250.0)),
+					Button::new(ui(if self.files.is_empty() {
+						msg::ADD_FILES_CHANGE
+					} else {
+						msg::ADD_FILES_CHANGE_FILES
+					}))
+					.on_press(DialogMsg::Edit(Edit::ChooseFiles))
+					.into(),
 				])
 				.gap(Space::S2)
 				.align(lintel_core::layout::Align::Center),
@@ -304,7 +311,19 @@ impl AddFiles {
 					FIELD_WIDTH,
 				),
 			),
+			note_in(ui(msg::ADD_FILES_PUT_IN_HINT), SIZE.0 as f32 - 60.0),
 		];
+		if self.missing_files {
+			rows.insert(
+				1,
+				Element::from(
+					Label::new(ui(msg::ADD_FILES_ERROR_FILES))
+						.style("ui-sm")
+						.tone(LabelTone::Error),
+				)
+				.width(lintel_core::layout::Dim::Px(SIZE.0 as f32 - 60.0)),
+			);
+		}
 		if let Some(file) = self.files.iter().find(|file| looks_microsoft(file)) {
 			let name = file
 				.file_name()
@@ -323,8 +342,12 @@ impl AddFiles {
 				ui(msg::ADD_FILES_WHO),
 				[
 					RadioOption::new(ui(msg::ADD_FILES_SKIP)),
-					RadioOption::new(ui(msg::ADD_FILES_EXISTING))
-						.disabled(self.components.is_empty()),
+					RadioOption::new(ui(if self.components.is_empty() {
+						msg::ADD_FILES_EXISTING_NONE
+					} else {
+						msg::ADD_FILES_EXISTING
+					}))
+					.disabled(self.components.is_empty()),
 					RadioOption::new(ui(msg::ADD_FILES_NEW)),
 				],
 			)
@@ -441,6 +464,7 @@ impl App for AddFiles {
 					None
 				};
 				if answer.confirmed() && request.is_none() {
+					self.missing_files = true;
 					return Task::none();
 				}
 				(self.sink)(request);
@@ -461,6 +485,7 @@ impl App for AddFiles {
 				Edit::Files(files) => {
 					if !files.is_empty() {
 						self.files = files;
+						self.missing_files = false;
 					}
 				}
 				Edit::Folder(text) => self.folder = text,

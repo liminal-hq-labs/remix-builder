@@ -56,6 +56,7 @@ impl RemixBuilder {
 				ui(msg::BRANDING_SHARING),
 				Element::from(sharing).disabled(self.key_disabled("remix.distribution")),
 			),
+			note(ui(msg::BRANDING_SHARING_NOTE)),
 			self.text_field(
 				"iso.volume",
 				msg::BRANDING_LABEL,
@@ -87,9 +88,17 @@ impl RemixBuilder {
 		));
 		body.push(section(ui(msg::BRANDING_TEST_ONLY)));
 		body.push(note(ui(msg::BRANDING_TEST_ONLY_NOTE)));
-		body.push(self.text_field("install.computer_name", msg::BRANDING_COMPUTER_NAME, None));
+		body.push(self.text_field(
+			"install.computer_name",
+			msg::BRANDING_COMPUTER_NAME,
+			Some(ui(msg::BRANDING_COMPUTER_NAME_HINT)),
+		));
 		body.push(self.text_field("install.owner_name", msg::BRANDING_OWNER, None));
-		body.push(self.text_field("install.time_zone", msg::BRANDING_TIME_ZONE, None));
+		body.push(self.text_field(
+			"install.time_zone",
+			msg::BRANDING_TIME_ZONE,
+			Some(ui(msg::BRANDING_TIME_ZONE_HINT)),
+		));
 		body.push(section(ui(msg::BRANDING_FIXED)));
 		body.push(
 			Element::from(

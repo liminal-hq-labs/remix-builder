@@ -339,7 +339,9 @@ fn the_human_output_says_what_to_do() {
 	let text = String::from_utf8_lossy(&output.stdout);
 	assert!(text.contains("PROBLEM"), "{text}");
 	assert!(
-		text.contains("Download it, or point to your copy"),
+		text.contains(
+			"Choose your copy of the base disc on Start, or let Remix Builder download it."
+		),
 		"{text}"
 	);
 	assert!(text.contains("Not ready to build"), "{text}");

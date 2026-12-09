@@ -1,0 +1,11 @@
+# Decision-id block RMX-364 to RMX-366. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+prefix = "RMX"
+first = 364
+last = 366
+owner = "Sonnet builder (WP-RMX-10 QA batch C)"
+status = "in use"
+source = "docs/decisions.md"

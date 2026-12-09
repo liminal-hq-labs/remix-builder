@@ -173,12 +173,14 @@ impl RemixBuilder {
 			row([
 				sized(
 					TextField::new(ui(msg::APPS_PROGRAM_NAME), draft(STARTUP_NAME))
+						.placeholder(ui(msg::APPS_PROGRAM_NAME_HINT))
 						.on_change(|text| Msg::Draft(STARTUP_NAME, text))
 						.on_submit(Msg::AddStartup),
 					200.0,
 				),
 				sized(
 					TextField::new(ui(msg::APPS_PROGRAM_COMMAND), draft(STARTUP_COMMAND))
+						.placeholder(ui(msg::APPS_PROGRAM_COMMAND_HINT))
 						.on_change(|text| Msg::Draft(STARTUP_COMMAND, text))
 						.on_submit(Msg::AddStartup),
 					320.0,

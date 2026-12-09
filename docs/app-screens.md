@@ -1,6 +1,6 @@
 # The app
 
-Remix Builder, the native app on [Lintel](lintel.md): how it behaves, then every screen as a wireframe with every string it needs. Written from the remix builder plan of 2026-12-03 and its `SCREENS.md` (both in `~/Documents/Liminal HQ/Remix builder/`, which stay outside the repository); numbers such as 3.3 or §4 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
+Remix Builder, the native app on [Lintel](lintel.md): how it behaves, then every screen as a wireframe with every string it needs. The strings below are the plan's first wording; the words the app now shows are in `apps/remix-app/messages/en-CA/` and follow the [glossary](app-glossary.md) (RMX-364). Written from the remix builder plan of 2026-12-03 and its `SCREENS.md` (both in `~/Documents/Liminal HQ/Remix builder/`, which stay outside the repository); numbers such as 3.3 or §4 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
 
 Native, on the Liminal HQ Rust UI toolkit, in the Liminal HQ style the toolkit review describes: dark first (Afterglow tokens from `tokens.json`), a 40 px header bar with GNOME-style round buttons on the right, a 220 px sidebar, a 28 px status bar, dialogs as child windows, every string from a message catalogue, sentence case, Canadian English. The screens and their strings follow, under "Screens and strings".
 
@@ -889,20 +889,20 @@ The error catalogue (`errors/catalogue.toml`), one title and one "what to do" pe
 
 | Code | Title | What to do |
 |---|---|---|
-| `disk.space` | Not enough disk space | The build needs {needed} free on {mount} and there are {free}. Free some space, or choose another work folder in Preferences. |
-| `tool.missing` | A tool is missing | {tool} is not installed. Install it ({package} on Ubuntu) and check again. |
-| `tool.version` | A tool is a different version | {tool} is {found}; the disc is pinned to {pinned}. The disc will boot the same but its bytes will differ. |
-| `kvm.absent` | The test boot would be very slow | This computer has no KVM, so installing in the test machine could take hours. Build without the test boot, or test on another computer. |
-| `base.mismatch` | The base disc is not the expected one | {file} does not match its SHA-256. Download it again, or pick the right file. |
-| `base.missing` | The base disc is not here | Download it, or point to your copy in Base disc settings. |
-| `file.missing` | A file is missing | {path} is in the recipe but not in the folder. Add it again or remove the entry. |
-| `licence.failed` | The licence package the tool made is incomplete | {check}: {detail}. This is the tool's own part, not your files; please report it. Details are in the log. |
-| `sources.unfetched` | A packaged source is not fetched | {name} is ticked in Sources but not downloaded, and downloads are off. Fetch it first, or untick it. |
+| `disk.space` | Not enough disk space | The build needs {needed} of free space on {mount}, but only {free} is free. Free some space, or choose another work folder in Preferences. |
+| `tool.missing` | A program the build needs is missing | {tool} is not installed. Install it (on Ubuntu: {package}) and check again. |
+| `tool.version` | A program is not the version expected | {tool} is version {found}, but the disc was made with {pinned}. The disc will start the same way, but its files may differ slightly. |
+| `kvm.absent` | The test boot would be very slow | This computer has no hardware virtualisation (KVM), so installing in the test machine could take hours. Build without the test boot, or test on another computer. |
+| `base.mismatch` | The base disc is not the expected one | {file} does not match the expected checksum (SHA-256). Download it again, or choose the right file. |
+| `base.missing` | The base disc is not here | Choose your copy of the base disc on Start, or let Remix Builder download it. |
+| `file.missing` | A file you added is missing | {path} is part of your remix but is not in the folder any more. Add it again, or remove it from the list. |
+| `licence.failed` | The licence files Remix Builder made are incomplete | {check}: {detail}. This is Remix Builder's own part, not your files; please report it. Details are in the build log. |
+| `sources.unfetched` | A source you chose is not downloaded | {name} is ticked in Sources but not downloaded, and downloads are off. Download it first, or untick it. |
 | `guard.mismatch` | The disc has a file the build does not expect | {file} is not the published one, so the build stopped instead of guessing. Use the published disc. |
 | `boot.timeout` | The test machine did not reach the desktop | It stopped at {stage} after {time}. The last picture and the log are in out/test-boot. |
-| `logon.failed` | The first-logon setup reported a problem | Action {action} ended with code {code}. See agsetup.log in out/test-boot. |
-| `build.locked` | This remix is already building | Another build (process {pid}) is using this folder. Wait for it or cancel it. |
-| `folder.unsafe` | Remix Builder will not write there | {path}: {reason}. |
+| `logon.failed` | The first start-up setup reported a problem | Step {action} ended with code {code}. See agsetup.log in out/test-boot. |
+| `build.locked` | This remix is already building | Another build (process {pid}) is using this folder. Wait for it, or cancel it. |
+| `folder.unsafe` | Remix Builder will not write there | Remix Builder will not change files in {path}: {reason}. Choose a folder you made for remixes, or an empty one. |
 | `memory.cap` | The build ran out of its memory allowance | The build is limited to {cap}. Close other programs, or raise the limit in Preferences. |
 
 ### Preferences (child window)
@@ -950,7 +950,7 @@ What `apps/remix-app` draws today, where it is not the wireframe above.
 - **S1.** The cards come from `remix-model`'s patterns, wrap into as many columns as fit (each at least 205 px wide, every card in a row as tall as the tallest, the button at the card's foot, RMX-323), and each is a drawn thumbnail in the pattern's scheme colours, a title, a sentence and a button ("Use Dark", "✓ Dark, selected"); a pattern the base cannot meet is off with the reason. Making a remix needs a base disc file, chosen with Change… and kept in Preferences' settings; hashing it is the only slow part and runs off the UI thread. Downloading a disc is asked for on the build screen. There is no engine probe, so the disc's kind is checked at build.
 - **S2.** The schemes are the schema's ten, in two columns (dark, then light). The display size is shown, not edited: the recipe has no key for it. Open full size is not built. Icon size, hide icons and linear mouse appear when the schema has the key (`desktop.*`, RMX-207).
 - **S3.** The disc's own wallpapers cannot be listed without a kit, so the screen says so and the default is chosen by name; select all and none, replace stock and the live-environment switch are keys the recipe no longer has. Your wallpapers are listed with a thumbnail. A PNG, JPEG or BMP can be added; the app converts it with `remix-preview` exactly as `remix add wallpaper` does (1024 × 768, placed by `wallpapers.fit` on the scheme's desktop colour), so the folder is the command line's byte for byte. Shortcut icons are listed, not changed: `remix-model` has no edit for an icon.
-- **S4.** Files go below the system drive (`Sunset\TOOL.EXE`), as `remix add file` takes them, so D1's "Put them in" is the folder after `C:\`; the model stores `C:\Sunset\TOOL.EXE`, which the Files tab and the licence tab show (RMX-367). Add folder… adds every file under a folder, keeping its layout. Programs at logon are two fields and a button on the tab, not a dialog. Add component… is D1 with no files.
+- **S4.** Files go below the system drive (`Sunset\TOOL.EXE`), as `remix add file` takes them, so D1's "Install in" is the folder after `C:\`; the model stores `C:\Sunset\TOOL.EXE`, which the Files tab and the licence tab show (RMX-367). Add folder… adds every file under a folder, keeping its layout. Programs at logon are two fields and a button on the tab, not a dialog. Add component… is D1 with no files.
 - **S5.** Built as the section above describes, from the schema's `trim` object. Two columns, Also remove and Keep, each group with the engine's summary and installed size. The sizes in the summary line are decimal (`74.6 MB`), not the engine's rounded `75 MB`. "Add list…" is gone. The verify report's `trim` object is not shown on S9 (the app reads only the receipt and the payload manifest). A group with a missing kit feature is not drawn in a screenshot yet (no kit in the runs): the logic is in `remix-model`'s tests and the app's edit tests.
 - **S6.** The boot menu is one name inside `ReactOS (…)` (`boot.media_title`); regional formats are a note, because the recipe has no key. Time zone is a text field.
 - **D1 to D3.** D3 has no Description or Window: the recipe's shortcut has no place for them yet. D2 lists what `remix --json check` says a build would download and starts the build on its yes.

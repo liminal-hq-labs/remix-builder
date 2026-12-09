@@ -18,6 +18,7 @@
 | [briefs/engine/INTERFACES.md](briefs/engine/INTERFACES.md) | The contract between the engine, `remix`, the app and Quill: commands, events, the kit, the inventory, the lock, the payload manifest, the licence package, the `v86` output |
 | [licences.md](licences.md) | The licence package, the checks that fail a build, the warnings that never do, the licence manager |
 | [app-screens.md](app-screens.md) | The app's behaviour, then every screen and dialog with its strings |
+| [app-glossary.md](app-glossary.md) | The words the app uses and the internal words it does not |
 | [lintel.md](lintel.md) | Lintel's real state, how the app depends on it, and its gaps |
 | [packaging.md](packaging.md) | Hosts, the CLI bundle, the Linux app packages and the AppImage, the Windows descriptor, and the plan's reconciliation with the toolkit plan |
 | [testing.md](testing.md) | The CI gates the plan sets, and where each runs today |

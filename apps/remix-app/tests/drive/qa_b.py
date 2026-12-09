@@ -10,7 +10,7 @@
      reports no light or dark setting (a private Xvfb display has no settings portal);
   2. Apps and files: Add files with a new component and a source address keeps Cancel and Add on screen;
   3. Apps and files: Add shortcut names each empty field beside it and has no Browse button;
-  4. Appearance: ticking "Hide the stock desktop icons" redraws the preview without them.
+  4. Appearance: ticking "Hide the standard desktop icons" redraws the preview without them.
 
 Usage:
 
@@ -110,8 +110,8 @@ def main():
 		s.click({"role": "Button", "name": "Add files…"})
 		s.settle(500)
 		w = child_windows(s)[-1]
-		s.click({"role": "RadioButton", "name": "New component", "window": w})
-		s.click({"role": "RadioButton", "name": "At", "window": w})
+		s.click({"role": "RadioButton", "name": "Add new licence details", "window": w})
+		s.click({"role": "RadioButton", "name": "It is online", "window": w})
 		s.settle()
 		for name in ("Add", "Cancel"):
 			found = s.visible({"role": "Button", "name": name, "window": w})
@@ -135,14 +135,14 @@ def main():
 	finally:
 		s.close()
 
-	print("4. The preview hides the stock icons")
+	print("4. The preview hides the standard icons")
 	s = Session(args, {}, {"name": "preview", "data": settings})
 	try:
 		s.action("folder.open", {"path": str(remix)})
 		s.action("screen.go", {"screen": "appearance"})
 		s.settle(800)
-		s.shot("4-preview-stock-icons")
-		s.click({"role": "CheckBox", "name": "Hide the stock desktop icons"})
+		s.shot("4-preview-standard-icons")
+		s.click({"role": "CheckBox", "name": "Hide the standard desktop icons"})
 		s.settle(1500)
 		s.shot("4-preview-icons-hidden")
 		check("the recipe says so", "hide_icons = true" in (remix / "remix.toml").read_text())
