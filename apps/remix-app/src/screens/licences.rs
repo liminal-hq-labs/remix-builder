@@ -273,7 +273,19 @@ impl RemixBuilder {
 	}
 
 	fn checks_panel(&self, data: &LicData) -> Vec<Element<Msg>> {
-		let mut parts: Vec<Element<Msg>> = vec![section(ui(msg::CHECKS_HEADING))];
+		let mut parts: Vec<Element<Msg>> = vec![section(ui(msg::WARNINGS_HEADING))];
+		if data.warnings.is_empty() {
+			parts.push(note(ui(msg::WARNINGS_NONE)));
+		}
+		for warning in &data.warnings {
+			parts.push(status_row(
+				"⚠",
+				ui(msg::WARNINGS_WORD),
+				UiText::data(warning_words(warning)),
+			));
+		}
+		parts.push(section(ui(msg::CHECKS_HEADING)));
+		parts.push(note(ui(msg::CHECKS_NOTE)));
 		for (check, state) in &data.checks {
 			let word = match state {
 				CheckState::Passed => ("✓", ui(msg::CHECK_PASSED)),
@@ -282,23 +294,31 @@ impl RemixBuilder {
 			};
 			parts.push(status_row(word.0, word.1, check_text(*check)));
 		}
-		parts.push(section(ui(msg::WARNINGS_HEADING)));
-		if data.warnings.is_empty() {
-			parts.push(note(ui(msg::WARNINGS_NONE)));
-		}
-		for warning in &data.warnings {
-			parts.push(status_row(
-				"⚠",
-				ui(msg::WARNINGS_WORD),
-				UiText::data(if warning.subject.is_empty() {
-					warning.text.clone()
-				} else {
-					format!("{} — {}", warning.subject, warning.text)
-				}),
-			));
-		}
 		parts
 	}
+}
+
+/// A warning in plain words, naming what it is about the way the other tables do. A code this does not know keeps the
+/// tool's own sentence.
+fn warning_words(warning: &crate::licdata::WarningRow) -> String {
+	let key = match warning.code.as_str() {
+		"WARN-UNDECLARED" => msg::WARN_UNDECLARED,
+		"WARN-NO-SOURCE" => msg::WARN_NO_SOURCE,
+		"WARN-NONCOMMERCIAL" => msg::WARN_NONCOMMERCIAL,
+		"WARN-LICENCE-UNKNOWN" => msg::WARN_LICENCE_UNKNOWN,
+		"WARN-CONTACT" => return crate::i18n::s(msg::WARN_CONTACT),
+		"WARN-MICROSOFT" => msg::WARN_MICROSOFT,
+		_ => {
+			return t(msg::WARN_OTHER)
+				.arg("name", &warning.name)
+				.arg("text", &warning.text)
+				.resolve();
+		}
+	};
+	t(key)
+		.arg("name", &warning.name)
+		.arg("licence", &warning.licence)
+		.resolve()
 }
 
 fn check_text(check: remix_licence::Check) -> UiText {

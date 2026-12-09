@@ -286,17 +286,65 @@ impl RemixBuilder {
 }
 
 /// The rows of "Before building": a mark and a word for each item, then the downloads it lists.
-/// What an item says: the engine's own sentence, except for the two items about the files `remix` keeps beside the
-/// recipe, which are not something a person made and are put in plain words.
+/// What an item says, in plain words. The engine's own sentence names files, tools and paths, so every item `remix check`
+/// makes has its words here; one this does not know keeps the engine's sentence, with the catalogue's title when it failed.
 fn item_words(item: &crate::report::CheckItem) -> String {
+	use crate::i18n::s;
+	let text = item.text.as_str();
 	let key = match (item.id.as_str(), item.state.as_str()) {
+		("folder", "ready") => msg::BUILD_ITEM_FOLDER_READY,
+		("folder", "failed") if item.code.as_deref() == Some("schema.drift") => {
+			msg::BUILD_ITEM_SCHEMA_FAILED
+		}
+		("engine", "ready") => msg::BUILD_ITEM_ENGINE_READY,
+		("engine", "failed") if item.code.as_deref() == Some("engine.missing") => {
+			msg::BUILD_ITEM_ENGINE_FAILED
+		}
 		("recipe_lock", "ready") => msg::BUILD_ITEM_LOCK_READY,
 		("recipe_lock", "failed") => msg::BUILD_ITEM_LOCK_FAILED,
-		("recipe_lock", _) | ("files", "skipped") => msg::BUILD_ITEM_NOT_CHECKED,
+		("recipe_lock", _) | ("files", "skipped") | ("doctor", "skipped") => {
+			msg::BUILD_ITEM_NOT_CHECKED
+		}
 		("files", "ready") => msg::BUILD_ITEM_FILES_READY,
-		_ => return item.text.clone(),
+		("doctor", "ready") => msg::BUILD_ITEM_DOCTOR_READY,
+		("disk", "ready") => {
+			let free = text
+				.strip_suffix(" free on the work folder")
+				.unwrap_or(text);
+			return t(msg::BUILD_ITEM_DISK_READY).arg("free", free).resolve();
+		}
+		("kvm", "ready") => msg::BUILD_ITEM_KVM_READY,
+		("kvm", "failed") => msg::BUILD_ITEM_KVM_FAILED,
+		("kvm", "skipped") => msg::BUILD_ITEM_KVM_SKIPPED,
+		("base", "ready") if text.contains("kit will be made") => msg::BUILD_ITEM_BASE_THERE,
+		("base", "ready") => msg::BUILD_ITEM_BASE_READ,
+		("sources", "ready") if text.starts_with("No sources") => msg::BUILD_ITEM_SOURCES_NONE,
+		("sources", "ready") if text.contains("still need downloading") => {
+			let count = text.split(' ').next().unwrap_or_default();
+			return t(msg::BUILD_ITEM_SOURCES_PENDING)
+				.arg("count", count)
+				.resolve();
+		}
+		("sources", "ready") => msg::BUILD_ITEM_SOURCES_READY,
+		("sources", "skipped") => msg::BUILD_ITEM_NOT_CHECKED,
+		_ => {
+			let entry = (item.state == "failed")
+				.then(|| {
+					item.code
+						.as_deref()
+						.and_then(remix_events::catalogue::lookup)
+				})
+				.flatten();
+			return match entry {
+				Some(entry) => t(msg::BUILD_ITEM_PROBLEM)
+					.arg("title", &entry.title)
+					.arg("what", text)
+					.resolve(),
+				None => item.text.clone(),
+			};
+		}
 	};
-	crate::i18n::s(key)
+	s(key)
 }
 
 fn check_rows(check: &CheckReport) -> Vec<Element<Msg>> {
@@ -327,4 +375,66 @@ fn check_rows(check: &CheckReport) -> Vec<Element<Msg>> {
 		));
 	}
 	rows
+}
+
+#[cfg(test)]
+mod tests {
+	use super::item_words;
+	use crate::report::CheckItem;
+
+	fn item(id: &str, state: &str, text: &str, code: Option<&str>) -> CheckItem {
+		CheckItem {
+			id: id.to_string(),
+			state: state.to_string(),
+			text: text.to_string(),
+			code: code.map(str::to_string),
+		}
+	}
+
+	#[test]
+	fn every_row_the_check_can_make_is_put_in_plain_words() {
+		for (item, said) in [
+			(
+				item(
+					"base",
+					"ready",
+					"The base disc is there; its kit will be made",
+					None,
+				),
+				"The base disc is there. Remix Builder will read it when you build.",
+			),
+			(
+				item("engine", "ready", "remix-engine 0.1.0 was found", None),
+				"The build engine is installed",
+			),
+			(
+				item("disk", "ready", "103.6 GB free on the work folder", None),
+				"103.6 GB free in the work folder",
+			),
+			(
+				item(
+					"kvm",
+					"failed",
+					"this computer has no KVM",
+					Some("kvm.absent"),
+				),
+				"This computer cannot run the test boot at full speed (it has no hardware virtualisation, called KVM). You can still build.",
+			),
+			(
+				item("sources", "ready", "No sources are packaged", None),
+				"No source code is included with the remix",
+			),
+			(
+				item(
+					"doctor",
+					"failed",
+					"xorriso is not installed",
+					Some("tool.missing"),
+				),
+				"A program the build needs is missing — xorriso is not installed",
+			),
+		] {
+			assert_eq!(item_words(&item), said);
+		}
+	}
 }

@@ -28,9 +28,9 @@ Appearance
 	Button: Dismiss
 	RadioButton: Dusk
 	RadioButton: Dusk light
-	ComboBox: Desktop icons
-	CheckBox: Hide the stock desktop icons
-	CheckBox: Linear mouse
+	ComboBox: Desktop icon size
+	CheckBox: Hide the standard desktop icons
+	CheckBox: Move the pointer in proportion to the mouse (no acceleration)
 Wallpapers
 	Button: Menu
 	Button: Minimise
@@ -97,7 +97,7 @@ Licences
 	List: Screens
 	Button: Dismiss
 	Button: Check again
-	TabList: Licence manager sections
+	TabList: Licences and sources sections
 Build
 	Button: Menu
 	Button: Minimise
@@ -105,7 +105,7 @@ Build
 	Button: Close
 	List: Screens
 	Button: Dismiss
-	Button: Check now
+	Button: Check
 Result
 	Button: Menu
 	Button: Minimise

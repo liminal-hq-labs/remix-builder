@@ -70,9 +70,7 @@ pub fn table_of(folder: &RemixFolder) -> toml::Table {
 /// A picture problem as the command's error: `image.unreadable`, or `key.invalid` for a scheme
 /// the preview has no colours for.
 pub fn error(what: &str, error: PreviewError) -> CliError {
-	CliError::new(error.code(), format!("{what}: {error}"))
-		.arg("path", what.to_string())
-		.detail(error.to_string())
+	CliError::new(error.code(), format!("{what}: {error}")).arg("path", what.to_string())
 }
 
 fn entries<'a>(table: &'a toml::Table, path: &[&str]) -> Vec<&'a toml::Table> {

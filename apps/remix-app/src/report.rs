@@ -364,14 +364,23 @@ pub fn clock(seconds: u64) -> String {
 }
 
 /// The words of an `error` event from the error catalogue: its title, what to do, and whether the catalogue knew
-/// the code.
+/// the code. An event that does not carry every argument the advice names (the engine's own refusals carry only their
+/// message) keeps the catalogue's title and says what happened in the event's own words, never a bare `{placeholder}`.
 pub fn error_words(error: &ErrorEvent) -> (String, String, bool) {
 	match remix_events::catalogue::lookup(&error.code) {
-		Some(entry) => (
-			entry.title.clone(),
-			remix_events::catalogue::render(&entry.what_to_do, &error.args),
-			true,
-		),
+		Some(entry) => {
+			let what = remix_events::catalogue::render(
+				&entry.what_to_do,
+				&crate::plain::plain_args(&error.code, error.args.clone()),
+			);
+			let unfilled = what.contains('{') && what.contains('}');
+			let what = if unfilled && !error.message.is_empty() {
+				error.message.clone()
+			} else {
+				what
+			};
+			(entry.title.clone(), what, true)
+		}
 		None => (error.code.clone(), error.message.clone(), false),
 	}
 }

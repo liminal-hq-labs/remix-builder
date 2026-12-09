@@ -1,6 +1,6 @@
 # The app
 
-Remix Builder, the native app on [Lintel](lintel.md): how it behaves, then every screen as a wireframe with every string it needs. Written from the remix builder plan of 2026-12-03 and its `SCREENS.md` (both in `~/Documents/Liminal HQ/Remix builder/`, which stay outside the repository); numbers such as 3.3 or §4 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
+Remix Builder, the native app on [Lintel](lintel.md): how it behaves, then every screen as a wireframe with every string it needs. The strings below are the plan's first wording; the words the app now shows are in `apps/remix-app/messages/en-CA/` and follow the [glossary](app-glossary.md) (RMX-364). Written from the remix builder plan of 2026-12-03 and its `SCREENS.md` (both in `~/Documents/Liminal HQ/Remix builder/`, which stay outside the repository); numbers such as 3.3 or §4 are the plan's sections, mapped in [README.md](README.md). This copy is the one to change.
 
 Native, on the Liminal HQ Rust UI toolkit, in the Liminal HQ style the toolkit review describes: dark first (Afterglow tokens from `tokens.json`), a 40 px header bar with GNOME-style round buttons on the right, a 220 px sidebar, a 28 px status bar, dialogs as child windows, every string from a message catalogue, sentence case, Canadian English. The screens and their strings follow, under "Screens and strings".
 
@@ -889,20 +889,20 @@ The error catalogue (`errors/catalogue.toml`), one title and one "what to do" pe
 
 | Code | Title | What to do |
 |---|---|---|
-| `disk.space` | Not enough disk space | The build needs {needed} free on {mount} and there are {free}. Free some space, or choose another work folder in Preferences. |
-| `tool.missing` | A tool is missing | {tool} is not installed. Install it ({package} on Ubuntu) and check again. |
-| `tool.version` | A tool is a different version | {tool} is {found}; the disc is pinned to {pinned}. The disc will boot the same but its bytes will differ. |
-| `kvm.absent` | The test boot would be very slow | This computer has no KVM, so installing in the test machine could take hours. Build without the test boot, or test on another computer. |
-| `base.mismatch` | The base disc is not the expected one | {file} does not match its SHA-256. Download it again, or pick the right file. |
-| `base.missing` | The base disc is not here | Download it, or point to your copy in Base disc settings. |
-| `file.missing` | A file is missing | {path} is in the recipe but not in the folder. Add it again or remove the entry. |
-| `licence.failed` | The licence package the tool made is incomplete | {check}: {detail}. This is the tool's own part, not your files; please report it. Details are in the log. |
-| `sources.unfetched` | A packaged source is not fetched | {name} is ticked in Sources but not downloaded, and downloads are off. Fetch it first, or untick it. |
+| `disk.space` | Not enough disk space | The build needs {needed} of free space on {mount}, but only {free} is free. Free some space, or choose another work folder in Preferences. |
+| `tool.missing` | A program the build needs is missing | {tool} is not installed. Install it (on Ubuntu: {package}) and check again. |
+| `tool.version` | A program is not the version expected | {tool} is version {found}, but the disc was made with {pinned}. The disc will start the same way, but its files may differ slightly. |
+| `kvm.absent` | The test boot would be very slow | This computer has no hardware virtualisation (KVM), so installing in the test machine could take hours. Build without the test boot, or test on another computer. |
+| `base.mismatch` | The base disc is not the expected one | {file} does not match the expected checksum (SHA-256). Download it again, or choose the right file. |
+| `base.missing` | The base disc is not here | Choose your copy of the base disc on Start, or let Remix Builder download it. |
+| `file.missing` | A file you added is missing | {path} is part of your remix but is not in the folder any more. Add it again, or remove it from the list. |
+| `licence.failed` | The licence files Remix Builder made are incomplete | {check}: {detail}. This is Remix Builder's own part, not your files; please report it. Details are in the build log. |
+| `sources.unfetched` | A source you chose is not downloaded | {name} is ticked in Sources but not downloaded, and downloads are off. Download it first, or untick it. |
 | `guard.mismatch` | The disc has a file the build does not expect | {file} is not the published one, so the build stopped instead of guessing. Use the published disc. |
 | `boot.timeout` | The test machine did not reach the desktop | It stopped at {stage} after {time}. The last picture and the log are in out/test-boot. |
-| `logon.failed` | The first-logon setup reported a problem | Action {action} ended with code {code}. See agsetup.log in out/test-boot. |
-| `build.locked` | This remix is already building | Another build (process {pid}) is using this folder. Wait for it or cancel it. |
-| `folder.unsafe` | Remix Builder will not write there | {path}: {reason}. |
+| `logon.failed` | The first start-up setup reported a problem | Step {action} ended with code {code}. See agsetup.log in out/test-boot. |
+| `build.locked` | This remix is already building | Another build (process {pid}) is using this folder. Wait for it, or cancel it. |
+| `folder.unsafe` | Remix Builder will not write there | Remix Builder will not change files in {path}: {reason}. Choose a folder you made for remixes, or an empty one. |
 | `memory.cap` | The build ran out of its memory allowance | The build is limited to {cap}. Close other programs, or raise the limit in Preferences. |
 
 ### Preferences (child window)

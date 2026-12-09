@@ -139,7 +139,10 @@ impl Failure {
 		match remix_events::catalogue::lookup(error.code()) {
 			Some(entry) => Failure {
 				title: entry.title.clone(),
-				what: remix_events::catalogue::render(&entry.what_to_do, &error.args()),
+				what: remix_events::catalogue::render(
+					&entry.what_to_do,
+					&crate::plain::plain_args(error.code(), error.args()),
+				),
 			},
 			None => Failure {
 				title: error.code().to_string(),
@@ -1005,7 +1008,16 @@ impl App for RemixBuilder {
 			Msg::Set(key, value) => {
 				self.open_dropdown = None;
 				self.drafts.remove(key);
-				return self.edit(|session| session.set(key, &value));
+				return self.edit(|session| {
+					// The recipe refuses "whose desktop" without the box ticked, so unticking drops it too.
+					if key == "desktop.hide_icons"
+						&& value == "false"
+						&& session.is_set("desktop.hide_icons_for")
+					{
+						session.unset("desktop.hide_icons_for")?;
+					}
+					session.set(key, &value)
+				});
 			}
 			Msg::Unset(key) => {
 				self.open_dropdown = None;

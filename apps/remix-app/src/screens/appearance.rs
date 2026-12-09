@@ -8,7 +8,7 @@
 //! preview is `remix-preview`'s mock, drawn off the UI thread and always labelled "Preview, not a screenshot".
 
 use lintel_core::element::Element;
-use lintel_core::layout::{Align, Dim, Space, column, row};
+use lintel_core::layout::{Align, Dim, Padding, Space, column, row};
 use lintel_core::reference::{Label, LabelTone};
 use lintel_i18n::UiText;
 use lintel_widgets::heading::Heading;
@@ -111,6 +111,34 @@ impl RemixBuilder {
 		.align(Align::Start)
 	}
 
+	/// Whose desktop hides the standard icons: shown only while the box above is ticked, since the recipe refuses it otherwise.
+	fn hide_for(&self, session: &crate::session::Session, key: &'static str) -> Element<Msg> {
+		let choices = ["current_user", "all_users"];
+		let current = session.string(key);
+		let selected = choices.iter().position(|choice| *choice == current);
+		let radios = RadioGroup::new(
+			ui(msg::APPEARANCE_HIDE_FOR),
+			[
+				RadioOption::new(ui(msg::APPEARANCE_HIDE_FOR_USER)),
+				RadioOption::new(ui(msg::APPEARANCE_HIDE_FOR_ALL)),
+			],
+		)
+		.selected(selected)
+		.on_select(move |index| Msg::Set(key, choices[index.min(1)].to_string()));
+		column([
+			Element::from(radios).disabled(self.key_disabled(key)),
+			note(ui(msg::APPEARANCE_HIDE_FOR_DETAILS)),
+		])
+		.gap(Space::S1)
+		.padding(Padding {
+			start: Space::S6,
+			end: Space::None,
+			top: Space::None,
+			bottom: Space::None,
+		})
+		.width(Dim::Px(420.0))
+	}
+
 	pub(crate) fn appearance_view(&self) -> Element<Msg> {
 		let Some(session) = self.session.as_ref() else {
 			return self.no_remix(ui(msg::APPEARANCE_HEADING));
@@ -164,6 +192,11 @@ impl RemixBuilder {
 		}
 		if let Some(key) = session.first_key(&["desktop.hide_icons"]) {
 			left.push(self.flag(key, msg::APPEARANCE_HIDE_ICONS));
+			if session.flag(key)
+				&& let Some(whose) = session.first_key(&["desktop.hide_icons_for"])
+			{
+				left.push(self.hide_for(session, whose));
+			}
 		}
 		if session.has_key("mouse.linear") {
 			left.push(self.flag("mouse.linear", msg::APPEARANCE_LINEAR_MOUSE));

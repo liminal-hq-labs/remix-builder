@@ -70,10 +70,10 @@ fn every_screen_and_dialog_draws_in_the_pseudo_locales_and_at_large_text_without
 		}
 	}
 	remix_app::i18n::set_locale("en-CA");
-	// The one spill left: S7's "Declare… {path}" button is named with the file's whole path so a screen reader can tell
+	// The one spill left: S7's "Add licence… {path}" button is named with the file's whole path so a screen reader can tell
 	// the rows apart, and at 200% that label is wider than the table (`docs/briefs/rust/WP-RMX-12-DECISION-ROWS.md`, RMX-12i).
 	failures.retain(|line| {
-		!(line.starts_with("locales/en-ca-200/s7-files:") && line.contains("(Declare…"))
+		!(line.starts_with("locales/en-ca-200/s7-files:") && line.contains("(Add licence…"))
 	});
 	assert!(
 		failures.is_empty(),

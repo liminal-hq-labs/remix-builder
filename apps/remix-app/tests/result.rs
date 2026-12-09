@@ -41,14 +41,14 @@ fn a_finished_build_is_read_back_from_out() {
 	let text = ui.a11y_text();
 	assert!(text.contains("Test boot passed"), "{text}");
 	assert!(
-		text.contains("2 files added, 1 changed, 0 removed against the base"),
+		text.contains("2 files added, 1 changed and 0 removed compared with the base disc"),
 		"{text}"
 	);
 	assert!(text.contains("487 MB"), "{text}");
 	assert_shown(&mut ui, "result/dark", &[1.0, 2.0]);
 	ui.dispatch(Msg::ShowChanges(true));
 	assert_shown(&mut ui, "result/changes", &[1.0]);
-	ui.click_named("Copy SHA-256");
+	ui.click_named("Copy checksum");
 	let commands = ui.take_commands();
 	assert!(
 		commands.iter().any(
@@ -79,7 +79,7 @@ fn an_edit_after_the_build_marks_the_result_stale() {
 	assert!(ui.app().result_is_stale());
 	let text = ui.a11y_text();
 	assert!(
-		text.contains("The folder changed after this build."),
+		text.contains("The remix changed after this build."),
 		"{text}"
 	);
 	assert_shown(&mut ui, "result/stale", &[1.0]);
