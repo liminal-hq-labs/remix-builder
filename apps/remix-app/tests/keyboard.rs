@@ -126,6 +126,10 @@ fn every_key_in_the_map_reaches_its_target() {
 		} else {
 			(&mut idle, &idle_heard)
 		};
+		if row.action == Action::Save {
+			// Save is on only while something typed is not saved.
+			ui.dispatch(Msg::Draft("remix.author", "Sam".into()));
+		}
 		let (key, modifiers) = chord(shortcut);
 		let before = heard.lock().unwrap().len();
 		ui.press_with(key, modifiers);

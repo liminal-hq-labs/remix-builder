@@ -42,6 +42,8 @@ The recipe for an agent:
 python3 apps/remix-app/tests/drive/nine_screens.py --remix /tmp/remix-drive-demo --out ~/Documents/"Liminal HQ"/"Remix builder"/WP-RMX-10/drive --display xvfb
 ```
 
+`apps/remix-app/tests/drive/qa_a.py` drives the first-use fixes against a real `remix`, the engine and a base disc, on a private Xvfb display: Create with no base disc, a new remix that prepares itself, Tab and Ctrl+S keeping typed text with the close question, and Ctrl+B after a failed check. It runs locally only.
+
 In the harness the same JSON runs with no process at all: `apps/remix-app/tests/drive_actions.rs` (needs `--features drive`) calls each action through `Harness::with_actions` and runs the card check as a drive query.
 
 ## Not covered

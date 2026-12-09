@@ -12,13 +12,13 @@ Start
 	Button: Use Quill-style
 	Button: Use Quill try-me
 	Button: Use Retro
+	Button: Choose…
 	TextInput: Name
 	TextInput: Folder
 	Button: Browse…
 	Button: Create remix
 	Button: Open folder…
 	Button: Sunset · /tmp/remix-app-tests/every_screen_is_reached_by_tab_in_a_committed_order/sunset
-	Button: Change…
 Appearance
 	Button: Menu
 	Button: Minimise

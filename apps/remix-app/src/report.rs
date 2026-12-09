@@ -61,6 +61,30 @@ pub struct CheckReport {
 }
 
 impl CheckReport {
+	/// Whether something failed that stops a build. The test boot's KVM item does not: a build can go ahead without it.
+	pub fn blocked(&self) -> bool {
+		self.items
+			.iter()
+			.any(|item| item.state == "failed" && item.id != "kvm")
+	}
+
+	/// Whether this computer cannot run the test boot.
+	pub fn no_kvm(&self) -> bool {
+		self.items
+			.iter()
+			.any(|item| item.id == "kvm" && item.state == "failed")
+	}
+
+	/// Whether the remix only needs preparing: what a build keeps beside the recipe is missing or out of date. Writing it
+	/// again (`remix lock`) is what fixes it.
+	pub fn needs_preparing(&self) -> bool {
+		self.items.iter().any(|item| {
+			item.id == "recipe_lock"
+				&& item.state == "failed"
+				&& item.code.as_deref() == Some("lock.drift")
+		})
+	}
+
 	/// Reads a `check` result's `data`.
 	pub fn from_data(data: &Value) -> CheckReport {
 		let list = |key: &str| {

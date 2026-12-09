@@ -31,6 +31,7 @@
 "menu.open_recent" = "Open recent"
 "menu.show_commands" = "Show as commands…"
 "menu.preferences" = "Preferences…"
+"menu.save" = "Save"
 "menu.quit" = "Quit"
 "menu.edit" = "Edit"
 "menu.undo" = "Undo {action}"

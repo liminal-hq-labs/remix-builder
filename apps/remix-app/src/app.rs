@@ -27,7 +27,7 @@ use remix_model::{ComponentSpec, ItemKind, ModelError, Pattern, SafetyContext, S
 
 use crate::choosers;
 use crate::config::{Settings, ThemeChoice};
-use crate::dialogs::{self, add_files, add_shortcut};
+use crate::dialogs::{self, add_files, add_shortcut, save};
 use crate::i18n::{Text, msg, s, t};
 use crate::preview::{self, PreviewState};
 use crate::session::Session;
@@ -205,6 +205,37 @@ impl TrimList {
 	}
 }
 
+/// What is wrong with the form that makes a new remix, shown beside the Create button and on the field at fault.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum StartProblem {
+	/// The name is empty.
+	Name,
+	/// No folder was chosen.
+	Folder,
+	/// No base disc was chosen.
+	Base,
+}
+
+impl StartProblem {
+	/// The focus region of the row at fault.
+	pub const fn region(self) -> &'static str {
+		match self {
+			StartProblem::Name => "start-name",
+			StartProblem::Folder => "start-folder",
+			StartProblem::Base => "start-base",
+		}
+	}
+
+	/// What to tell the person.
+	pub const fn words(self) -> crate::i18n::Key {
+		match self {
+			StartProblem::Name => msg::START_ERROR_NAME,
+			StartProblem::Folder => msg::START_ERROR_FOLDER,
+			StartProblem::Base => msg::START_BASE_NEEDED,
+		}
+	}
+}
+
 /// Everything that happens.
 #[derive(Clone, Debug)]
 pub enum Msg {
@@ -216,8 +247,12 @@ pub enum Msg {
 	Menu(MenuEvent),
 	/// Show or hide the menu bar.
 	MenuBar(bool),
-	/// Close the window.
+	/// Close the window, asking first when something typed is not saved.
 	Quit,
+	/// Keep what was typed (`Ctrl+S`).
+	Save,
+	/// D7 was answered.
+	SaveAnswered(save::Answer),
 	/// Take back the last edit.
 	Undo,
 	/// Put back the edit Undo took.
@@ -330,6 +365,8 @@ pub enum Msg {
 	// S8, check and build.
 	/// Run `remix check`.
 	Check,
+	/// The check found the remix needs preparing, and is doing it (run number n).
+	Preparing(u64),
 	/// `remix check` answered.
 	Checked(u64, Result<crate::report::CheckReport, String>),
 	/// Start a build, with the test boot or without.
@@ -396,6 +433,8 @@ pub struct RemixBuilder {
 	pub(crate) new_folder: String,
 	folder_edited: bool,
 	pub(crate) creating: bool,
+	/// What is wrong with the new-remix form, after Create was pressed.
+	pub(crate) start_problem: Option<StartProblem>,
 	pub(crate) apps_tab: usize,
 	pub(crate) preview: PreviewState,
 	inline_preview: bool,
@@ -407,6 +446,8 @@ pub struct RemixBuilder {
 	pub(crate) fetch: Option<crate::run::BuildRun>,
 	pub(crate) check: Option<crate::report::CheckReport>,
 	pub(crate) checking: bool,
+	/// The check is getting the remix ready (writing what a build needs) before it looks again.
+	pub(crate) preparing: bool,
 	pub(crate) check_error: Option<String>,
 	pub(crate) check_gen: u64,
 	pub(crate) run: Option<crate::run::BuildRun>,
@@ -485,6 +526,7 @@ impl RemixBuilder {
 			new_folder: String::new(),
 			folder_edited: false,
 			creating: false,
+			start_problem: None,
 			apps_tab: 0,
 			preview: PreviewState::default(),
 			inline_preview: false,
@@ -495,6 +537,7 @@ impl RemixBuilder {
 			fetch: None,
 			check: None,
 			checking: false,
+			preparing: false,
 			check_error: None,
 			check_gen: 0,
 			run: None,
@@ -556,6 +599,21 @@ impl RemixBuilder {
 	/// The screen showing.
 	pub fn screen(&self) -> Screen {
 		self.screen
+	}
+
+	/// What `remix check` last said, if it has.
+	pub fn check_report(&self) -> Option<&crate::report::CheckReport> {
+		self.check.as_ref()
+	}
+
+	/// Whether `remix check` is running (or getting the remix ready for it).
+	pub fn is_checking(&self) -> bool {
+		self.checking
+	}
+
+	/// What is wrong with the new-remix form, after Create was pressed.
+	pub fn start_problem(&self) -> Option<StartProblem> {
+		self.start_problem
 	}
 
 	/// The patterns the cards offer.
@@ -701,6 +759,10 @@ impl RemixBuilder {
 					self.drafts.remove(key);
 				}
 				self.notice = None;
+				// What was checked is no longer what the remix says; the build screen checks again when it opens.
+				if !self.checking {
+					self.check = None;
+				}
 				if let Some(run) = self.run.as_mut()
 					&& run.running()
 				{
@@ -879,9 +941,28 @@ impl App for RemixBuilder {
 			Msg::Menu(event) => self.menus.apply(event),
 			Msg::MenuBar(on) => self.menu_bar = on,
 			Msg::Quit => {
-				self.flush_drafts();
+				if self.has_unsaved() {
+					return dialogs::open_save(self);
+				}
 				return Task::command(Command::Quit);
 			}
+			Msg::Save => {
+				self.flush_drafts();
+				return self.request_preview();
+			}
+			Msg::SaveAnswered(answer) => match answer {
+				save::Answer::Save => {
+					self.flush_drafts();
+					if !self.has_unsaved() {
+						return Task::command(Command::Quit);
+					}
+				}
+				save::Answer::Discard => {
+					self.drafts.clear();
+					return Task::command(Command::Quit);
+				}
+				save::Answer::Cancel => {}
+			},
 			Msg::Undo => {
 				self.flush_drafts();
 				if let Some(session) = self.session.as_mut() {
@@ -933,10 +1014,16 @@ impl App for RemixBuilder {
 					};
 				}
 				self.new_name = name;
+				if self.start_problem == Some(StartProblem::Name) {
+					self.start_problem = None;
+				}
 			}
 			Msg::NewFolder(folder) => {
 				self.folder_edited = true;
 				self.new_folder = folder;
+				if self.start_problem == Some(StartProblem::Folder) {
+					self.start_problem = None;
+				}
 			}
 			Msg::ChooseNewFolder => {
 				return self.pick(choosers::folder(s(msg::START_CHOOSE)), Msg::NewFolderChosen);
@@ -945,6 +1032,9 @@ impl App for RemixBuilder {
 				if let Some(path) = path {
 					self.folder_edited = true;
 					self.new_folder = path.to_string_lossy().to_string();
+					if self.start_problem == Some(StartProblem::Folder) {
+						self.start_problem = None;
+					}
 				}
 			}
 			Msg::Create => return self.create(),
@@ -1002,6 +1092,9 @@ impl App for RemixBuilder {
 				if let Some(path) = path {
 					self.settings.base_disc = Some(path.to_string_lossy().to_string());
 					self.save_settings();
+					if self.start_problem == Some(StartProblem::Base) {
+						self.start_problem = None;
+					}
 				}
 			}
 			Msg::AddWallpaper => {
@@ -1149,6 +1242,7 @@ impl App for RemixBuilder {
 			| Msg::CancelFetch
 			| Msg::Declare(_)
 			| Msg::Check
+			| Msg::Preparing(_)
 			| Msg::Checked(..)
 			| Msg::StartBuild(_)
 			| Msg::DownloadAnswered(_)
@@ -1191,6 +1285,11 @@ impl App for RemixBuilder {
 		self.window()
 	}
 
+	fn close_requested(&mut self) -> Option<Msg> {
+		// Closing the window asks first only when something typed is not saved.
+		self.has_unsaved().then_some(Msg::Quit)
+	}
+
 	fn title(&self) -> UiText {
 		match &self.session {
 			Some(session) => t(msg::APP_WINDOW_TITLE).arg("remix", session.title()).ui(),
@@ -1228,25 +1327,28 @@ impl RemixBuilder {
 			return Task::none();
 		}
 		let name = self.new_name.trim().to_string();
-		if name.is_empty() {
-			self.notice = Some(Notice {
-				text: Words::Text(t(msg::START_ERROR_NAME)),
-				error: true,
-			});
-			return Task::none();
+		let iso = self.base_disc();
+		// The problem sits beside the Create button and on its field; focusing the row scrolls it into view. The disc
+		// comes first because it is the first step on the page.
+		let problem = if iso.is_none() {
+			Some(StartProblem::Base)
+		} else if name.is_empty() {
+			Some(StartProblem::Name)
+		} else if self.new_folder.trim().is_empty() {
+			Some(StartProblem::Folder)
+		} else {
+			None
+		};
+		if let Some(problem) = problem {
+			self.start_problem = Some(problem);
+			self.notice = None;
+			return Task::batch([
+				Task::command(Command::focus_region(problem.region())),
+				Task::command(Command::alert(UiText::data(t(problem.words()).resolve()))),
+			]);
 		}
-		if self.new_folder.trim().is_empty() {
-			self.notice = Some(Notice {
-				text: Words::Text(t(msg::START_ERROR_FOLDER)),
-				error: true,
-			});
-			return Task::none();
-		}
-		let Some(iso) = self.base_disc() else {
-			self.notice = Some(Notice {
-				text: Words::Text(t(msg::START_BASE_NEEDED)),
-				error: true,
-			});
+		self.start_problem = None;
+		let Some(iso) = iso else {
 			return Task::none();
 		};
 		let Some(pattern) = self.patterns.get(self.pattern).cloned() else {
