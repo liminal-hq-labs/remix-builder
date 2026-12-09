@@ -174,7 +174,10 @@ pub fn facts(session: &Session) -> RecipeFacts {
 		.iter()
 		.filter_map(|file| {
 			Some(UserFile {
-				path: format!("files/{}", get(file, "destination")?),
+				path: format!(
+					"files/{}",
+					remix_model::destination::relative(&get(file, "destination")?)
+				),
 				component: get(file, "component"),
 				source: get(file, "source").map(|source| root.join(source)),
 			})
@@ -325,6 +328,7 @@ pub fn load(session: &Session, work: &Path) -> LicData {
 		};
 		let component = get(&file, "component");
 		let (licence, note) = describe(&component);
+		let dest = remix_model::destination::relative(&dest);
 		data.files.push(FileRow {
 			key: dest.clone(),
 			dest: format!("C:\\{}", dest.replace('/', "\\")),

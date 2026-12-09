@@ -18,6 +18,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use sha2::{Digest, Sha256};
 use toml_edit::{Array, DocumentMut, Item, Table, Value};
 
+use crate::destination;
 use crate::error::ModelError;
 use crate::journal::{self, JournalEntry};
 use crate::kit::KitFiles;
@@ -524,6 +525,7 @@ impl RemixFolder {
 			doc: parse_doc(&self.recipe)?,
 			pending: BTreeMap::new(),
 		};
+		tx.migrate_destinations();
 		let value = f(&mut tx)?;
 		let recipe = tx.doc.to_string();
 		let mut sha256 = BTreeMap::new();
@@ -729,6 +731,29 @@ fn string_of(item: Option<&Item>) -> Option<String> {
 }
 
 impl Tx {
+	/// Rewrites a `[[files]]` destination written in the old relative form (`Quill/QUILL32.EXE`) as
+	/// the stored one (`C:\Quill\QUILL32.EXE`), so every edit leaves a recipe the engine accepts.
+	/// A destination that is not valid in either form is left alone for the engine to refuse.
+	fn migrate_destinations(&mut self) {
+		let Some(array) = self
+			.doc
+			.get_mut("files")
+			.and_then(Item::as_array_of_tables_mut)
+		else {
+			return;
+		};
+		for entry in array.iter_mut() {
+			let Some(old) = string_of(entry.get("destination")) else {
+				continue;
+			};
+			if let Ok(new) = destination::stored(&old)
+				&& new != old
+			{
+				tomledit::set_value(entry, "destination", Value::from(new));
+			}
+		}
+	}
+
 	fn exists(&self, relative: &str) -> bool {
 		match self.pending.get(relative) {
 			Some(Pending::Delete) => false,
@@ -891,7 +916,7 @@ impl Tx {
 		dest: &str,
 		component: Option<&str>,
 	) -> Result<Change, ModelError> {
-		let dest = normalize_destination(dest)?;
+		let dest = destination::stored(dest)?;
 		if !src.is_file() {
 			return Err(ModelError::FileMissing {
 				path: src.to_path_buf(),
@@ -901,7 +926,7 @@ impl Tx {
 		if self.entry_exists("files", &identity, &dest) {
 			return Err(ModelError::ItemExists { name: dest });
 		}
-		let relative = format!("{}/{dest}", layout::FILES);
+		let relative = format!("{}/{}", layout::FILES, destination::relative(&dest));
 		let record = self.record(&relative, src)?;
 		self.pending
 			.insert(relative.clone(), Pending::Copy(src.to_path_buf()));
@@ -923,7 +948,7 @@ impl Tx {
 			changes: vec![KeyChange {
 				key: "files".to_string(),
 				before: None,
-				after: Some(dest),
+				after: Some(destination::relative(&dest)),
 			}],
 			files: vec![record],
 		})
@@ -1192,11 +1217,16 @@ impl Tx {
 		dest_or_name: &str,
 		component: Option<&str>,
 	) -> Result<Change, ModelError> {
+		let as_stored = destination::stored(dest_or_name).ok();
 		for key in ["files", "wallpapers.extra"] {
 			let identity = self.identity_of(key);
+			let wanted = match (key, &as_stored) {
+				("files", Some(stored)) => stored.as_str(),
+				_ => dest_or_name,
+			};
 			let found = tomledit::entries(&self.doc, key)
 				.iter()
-				.position(|entry| string_of(entry.get(&identity)).as_deref() == Some(dest_or_name));
+				.position(|entry| string_of(entry.get(&identity)).as_deref() == Some(wanted));
 			let Some(index) = found else { continue };
 			let (parents, last) = crate::schema::split_key(key);
 			let mut table = self.doc.as_table_mut();
@@ -1237,7 +1267,7 @@ impl Tx {
 		let key = kind.key();
 		let identity = self.identity_of(key);
 		let name = if kind == ItemKind::File {
-			name.replace('\\', "/")
+			destination::stored(name).unwrap_or_else(|_| name.to_string())
 		} else {
 			name.to_string()
 		};
@@ -1263,7 +1293,11 @@ impl Tx {
 		tomledit::remove_entry(&mut self.doc, key, index);
 		let mut changes = vec![KeyChange {
 			key: key.to_string(),
-			before: Some(name.clone()),
+			before: Some(if kind == ItemKind::File {
+				destination::relative(&name)
+			} else {
+				name.clone()
+			}),
 			after: None,
 		}];
 		if kind == ItemKind::Wallpaper
@@ -1312,34 +1346,6 @@ impl Tx {
 		}
 		scan(self.doc.as_table(), path)
 	}
-}
-
-/// A destination on the installed disc, as a relative path with `/`.
-fn normalize_destination(dest: &str) -> Result<String, ModelError> {
-	let refuse = |reason: &str| ModelError::invalid("files.destination", reason);
-	let text = dest.replace('\\', "/");
-	let text = text.trim();
-	if text.is_empty() {
-		return Err(refuse("a destination is needed"));
-	}
-	if text.starts_with('/') || text.chars().nth(1) == Some(':') {
-		return Err(refuse(
-			"it must be a path below the system drive, not an absolute one or one with a drive letter",
-		));
-	}
-	let parts: Vec<&str> = text.split('/').collect();
-	if parts
-		.iter()
-		.any(|part| part.is_empty() || *part == "." || *part == "..")
-	{
-		return Err(refuse("it must not contain empty, . or .. parts"));
-	}
-	if parts.len() < 2 {
-		return Err(refuse(
-			"files at the root of the drive are refused; put it in a folder such as Quill/APP.EXE",
-		));
-	}
-	Ok(parts.join("/"))
 }
 
 /// A file name safe to keep in the folder.
@@ -1655,10 +1661,10 @@ mod tests {
 			fs::read(folder.root().join("files/Quill/QUILL32.EXE")).unwrap(),
 			b"binary"
 		);
-		assert!(
-			folder
-				.recipe_text()
-				.contains("destination = \"Quill/QUILL32.EXE\"")
+		let recipe: DocumentMut = folder.recipe_text().parse().unwrap();
+		assert_eq!(
+			recipe["files"][0]["destination"].as_str(),
+			Some("C:\\Quill\\QUILL32.EXE")
 		);
 		assert!(folder.recipe_text().contains("component = \"quill\""));
 		let again = folder
@@ -1684,23 +1690,64 @@ mod tests {
 	}
 
 	#[test]
-	fn destinations_are_safe() {
+	fn an_old_relative_destination_is_found_and_rewritten_on_the_next_edit() {
+		let env = env();
+		let mut folder = make(&env, "dark");
+		let src = env.root.join("NOTES.TXT");
+		fs::write(&src, b"notes").unwrap();
+		folder
+			.transaction(argv(&["add", "file"]), |tx| {
+				tx.add_file(&src, "Sunset/NOTES.TXT", None)
+			})
+			.unwrap();
+		// A recipe from before the stored form was fixed.
+		let old = folder
+			.recipe_text()
+			.replace("C:\\Sunset\\NOTES.TXT", "Sunset/NOTES.TXT")
+			.replace("'C:\\Sunset\\NOTES.TXT'", "\"Sunset/NOTES.TXT\"");
+		assert!(old.contains("Sunset/NOTES.TXT"), "{old}");
+		fs::write(folder.root().join("remix.toml"), old).unwrap();
+		let mut folder = RemixFolder::open(folder.root()).unwrap();
+		folder
+			.transaction(argv(&["set", "x"]), |tx| {
+				tx.set_component_of("Sunset/NOTES.TXT", Some("sunset"))
+			})
+			.unwrap();
+		let recipe: DocumentMut = folder.recipe_text().parse().unwrap();
+		assert_eq!(
+			recipe["files"][0]["destination"].as_str(),
+			Some("C:\\Sunset\\NOTES.TXT")
+		);
+		assert_eq!(recipe["files"][0]["component"].as_str(), Some("sunset"));
+		folder
+			.transaction(argv(&["remove"]), |tx| {
+				tx.remove(ItemKind::File, "Sunset\\NOTES.TXT")
+			})
+			.unwrap();
+		assert!(!folder.recipe_text().contains("[[files]]"));
+	}
+
+	#[test]
+	fn add_file_refuses_bad_destinations_without_touching_the_folder() {
+		let env = env();
+		let mut folder = make(&env, "dark");
+		let src = env.root.join("a.txt");
+		fs::write(&src, b"a").unwrap();
 		for bad in [
 			"",
-			"/etc/passwd",
-			"C:/x/y",
-			"../x/y",
-			"a/../b",
-			"a//b",
-			"ROOT.TXT",
-			"a/./b",
+			"../x/a.txt",
+			"D:\\x\\a.txt",
+			"a.txt",
+			"x/CON.txt",
+			"/etc/a",
 		] {
-			assert!(normalize_destination(bad).is_err(), "{bad}");
+			let error = folder
+				.transaction(argv(&["add", "file"]), |tx| tx.add_file(&src, bad, None))
+				.unwrap_err();
+			assert_eq!(error.code(), "key.invalid", "{bad}");
 		}
-		assert_eq!(
-			normalize_destination("ReactOS\\system32\\x.exe").unwrap(),
-			"ReactOS/system32/x.exe"
-		);
+		assert!(!folder.recipe_text().contains("[[files]]"));
+		assert!(!folder.root().join("files/x").exists());
 	}
 
 	#[test]

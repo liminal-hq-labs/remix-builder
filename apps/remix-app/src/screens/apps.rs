@@ -49,7 +49,12 @@ impl RemixBuilder {
 		let rows = entries
 			.iter()
 			.map(|entry| {
-				let destination = entry.get("destination").cloned().unwrap_or_default();
+				let raw = entry
+					.get("destination")
+					.map(String::as_str)
+					.unwrap_or_default();
+				let destination =
+					remix_model::destination::stored(raw).unwrap_or_else(|_| raw.to_string());
 				let source = entry.get("source").cloned().unwrap_or_default();
 				let bytes = std::fs::metadata(session.root().join(&source))
 					.map(|meta| meta.len())

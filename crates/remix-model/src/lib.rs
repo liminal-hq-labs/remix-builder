@@ -14,6 +14,7 @@
 //! The recipe's rules live in the engine; this crate embeds the schema the engine prints and
 //! validates against it (RMX-71). It has no toolkit dependency, so it builds on every host.
 
+pub mod destination;
 mod diff;
 mod error;
 mod folder;

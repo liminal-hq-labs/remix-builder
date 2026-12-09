@@ -3121,6 +3121,21 @@ mod tests {
 			),
 			(
 				"files",
+				json!({"source": "files/a.txt", "destination": "Sam\\a.txt"}),
+				"destination",
+			),
+			(
+				"files",
+				json!({"source": "files/a.txt", "destination": "Sam/a.txt"}),
+				"destination",
+			),
+			(
+				"files",
+				json!({"source": "files/a.txt", "destination": "\\\\server\\share\\a.txt"}),
+				"destination",
+			),
+			(
+				"files",
 				json!({"source": "files/missing.txt", "destination": "C:\\a.txt"}),
 				"source",
 			),

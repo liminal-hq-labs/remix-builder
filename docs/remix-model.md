@@ -68,7 +68,7 @@ The app writes exactly this folder, and the CLI's commands write the same bytes.
 my-remix/
   remix.toml                 the recipe (extends base:afterglow; tables in a canonical order; comments kept)
   remix.lock.json            the lock
-  files/                     the user's files, by destination path (files/Quill/QUILL32.EXE)
+  files/                     the user's files, by destination path (files/Quill/QUILL32.EXE; the recipe stores C:\Quill\QUILL32.EXE)
   wallpapers/                the user's source images as given (PNG, JPEG or BMP)
   icons/                     shortcut icons (.ico)
   reg/                       the user's own .reg files, and the generated remix-run.reg

@@ -129,7 +129,7 @@ pub fn read(folder: &RemixFolder) -> Result<Recipe, CliError> {
 	for table in tables(&root, &["files"]) {
 		if let Some(dest) = text(table, "destination") {
 			recipe.files.push(FileItem {
-				dest,
+				dest: remix_model::destination::relative(&dest),
 				source: text(table, "source").unwrap_or_default(),
 				component: text(table, "component"),
 			});
