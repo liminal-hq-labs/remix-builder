@@ -639,12 +639,59 @@ pub fn check_not_running(image: &Path) -> Result<(), FatCheckError> {
 	Ok(())
 }
 
-/// Opens the image, refuses one in use, locks it, validates it and returns the open file and its [`Volume`].
+/// An open image holding the host's lock on it. Dropping it unlocks the image explicitly: an open-file-description lock lasts until
+/// every duplicate of the description is closed, and a child another thread has forked but not yet exec'd holds one for that
+/// instant, so closing the file alone would leave the image looking in use to the next open.
+#[derive(Debug)]
+pub struct LockedImage {
+	file: File,
+}
+
+impl std::ops::Deref for LockedImage {
+	type Target = File;
+
+	fn deref(&self) -> &File {
+		&self.file
+	}
+}
+
+impl std::ops::DerefMut for LockedImage {
+	fn deref_mut(&mut self) -> &mut File {
+		&mut self.file
+	}
+}
+
+impl Drop for LockedImage {
+	fn drop(&mut self) {
+		unlock_whole_file(&self.file);
+	}
+}
+
+/// Releases the lock [`lock_whole_file`] took, whoever else still holds a copy of the descriptor. Best effort: the close that
+/// follows releases it anyway when no copy exists.
+#[cfg(target_os = "linux")]
+fn unlock_whole_file(disk: &File) {
+	use nix::fcntl::{FcntlArg, fcntl};
+	let request = nix::libc::flock {
+		l_type: nix::libc::F_UNLCK as _,
+		l_whence: nix::libc::SEEK_SET as _,
+		l_start: 0,
+		l_len: 0,
+		l_pid: 0,
+	};
+	let _ = fcntl(disk, FcntlArg::F_OFD_SETLK(&request));
+}
+
+/// macOS locks are per process and Windows locks by the open, so the close is the release there.
+#[cfg(not(target_os = "linux"))]
+fn unlock_whole_file(_disk: &File) {}
+
+/// Opens the image, refuses one in use, locks it, validates it and returns the locked image and its [`Volume`].
 pub fn open_checked(
 	image: &Path,
 	partition_offset: u64,
 	write: bool,
-) -> Result<(File, Volume), FatCheckError> {
+) -> Result<(LockedImage, Volume), FatCheckError> {
 	if !image.is_file() {
 		return Err(broke(
 			"unsupported image",
@@ -659,7 +706,7 @@ pub fn open_checked(
 		use std::os::windows::fs::OpenOptionsExt;
 		options.share_mode(0);
 	}
-	let mut disk = options.open(image).map_err(|error| {
+	let disk = options.open(image).map_err(|error| {
 		if cfg!(windows) && error.raw_os_error() == Some(32) {
 			in_use()
 		} else {
@@ -670,6 +717,7 @@ pub fn open_checked(
 		}
 	})?;
 	lock_whole_file(&disk, write)?;
+	let mut disk = LockedImage { file: disk };
 	let volume = validate_volume(&mut disk, partition_offset)?;
 	Ok((disk, volume))
 }
@@ -840,5 +888,30 @@ mod tests {
 			validate_image(&disk, PARTITION_OFFSET).is_ok()
 		});
 		assert!(freed);
+	}
+
+	/// A child another thread forks while the image is open holds a copy of the descriptor until it execs; dropping the image must
+	/// still release the lock at once.
+	#[cfg(target_os = "linux")]
+	#[test]
+	fn dropping_a_locked_image_unlocks_it_while_a_forked_child_holds_the_descriptor() {
+		if !tools_or_skip(&TOOLS) {
+			return;
+		}
+		let dir = tempfile::tempdir().unwrap();
+		let disk = image(dir.path());
+		let (locked, _) = open_checked(&disk, PARTITION_OFFSET, true).unwrap();
+		// A child that inherited the open file description, as the forked child would for its instant before the exec.
+		let copy = nix::unistd::dup(&*locked).unwrap();
+		let mut child = std::process::Command::new("sleep")
+			.arg("30")
+			.stdin(std::process::Stdio::from(copy))
+			.spawn()
+			.unwrap();
+		drop(locked);
+		let reopened = open_checked(&disk, PARTITION_OFFSET, true);
+		child.kill().unwrap();
+		child.wait().unwrap();
+		assert!(reopened.is_ok(), "{:?}", reopened.err());
 	}
 }
