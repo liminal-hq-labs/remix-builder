@@ -13,16 +13,47 @@ use remix_model::{Schema, layout};
 use serde_json::json;
 
 use super::explain::engine_args;
+use crate::build::preflight::{self, KitState};
 use crate::context::Ctx;
 use crate::engine::Engine;
 use crate::error::CliError;
 use crate::output::Reply;
+
+/// The lock records the kit's hash, so a disc whose kit is not made yet gets it made first;
+/// otherwise the first build makes the kit, finds the lock out of date and stops. A failure here
+/// is left for the build to report.
+fn make_kit_first(ctx: &Ctx, folder: &remix_model::RemixFolder, engine: &Engine) {
+	let KitState::Make(path) = preflight::kit_state(ctx, folder) else {
+		return;
+	};
+	let iso = folder.base().iso_path;
+	if !iso.is_file() {
+		return;
+	}
+	if let Some(parent) = path.parent()
+		&& std::fs::create_dir_all(parent).is_err()
+	{
+		return;
+	}
+	let args = vec![
+		OsString::from("kit"),
+		OsString::from("--iso"),
+		iso.into_os_string(),
+		OsString::from("--out"),
+		path.as_os_str().to_os_string(),
+	];
+	// A kit that cannot be made is the build's to report, in its own words.
+	if engine.run(ctx, "kit", &args).is_err() {
+		let _ = std::fs::remove_file(&path);
+	}
+}
 
 /// Runs `lock`.
 pub fn run(ctx: &Ctx) -> Result<Reply, CliError> {
 	let folder = ctx.open_folder(true)?;
 	let engine = Engine::connect(ctx)?;
 	let lock = Ctx::lock_path(&folder);
+	make_kit_first(ctx, &folder, &engine);
 	let before = hash_file(&lock).ok().map(|(sum, _)| sum);
 	let mut args = vec![OsString::from("lock")];
 	args.extend(engine_args(ctx, &folder));

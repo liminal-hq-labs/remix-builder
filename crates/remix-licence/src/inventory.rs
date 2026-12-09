@@ -109,9 +109,39 @@ pub struct Inventory {
 	/// Which component wins where globs overlap.
 	#[serde(default)]
 	pub files: Vec<FileOwner>,
-	/// User paths with no licence declared.
-	#[serde(default)]
+	/// The user's files with no licence declared, as the folder paths they came from (the engine
+	/// writes `{"path", "source", "group"}`; a bare string is read too).
+	#[serde(default, deserialize_with = "undeclared_sources")]
 	pub undeclared: Vec<String>,
+}
+
+/// Reads `undeclared`: each entry is a string, or the engine's object, whose `source` (the file's
+/// place in the remix folder, as `WARN-UNDECLARED` names it) is kept, else its `path`.
+fn undeclared_sources<'de, D>(deserializer: D) -> Result<Vec<String>, D::Error>
+where
+	D: serde::Deserializer<'de>,
+{
+	#[derive(Deserialize)]
+	#[serde(untagged)]
+	enum Entry {
+		Text(String),
+		Object {
+			#[serde(default)]
+			source: Option<String>,
+			#[serde(default)]
+			path: Option<String>,
+		},
+	}
+	let entries = Vec::<Entry>::deserialize(deserializer)?;
+	entries
+		.into_iter()
+		.map(|entry| match entry {
+			Entry::Text(text) => Ok(text),
+			Entry::Object { source, path } => source
+				.or(path)
+				.ok_or_else(|| serde::de::Error::custom("an undeclared entry names no file")),
+		})
+		.collect()
 }
 
 /// Why an inventory could not be read.
@@ -167,6 +197,17 @@ mod tests {
 		assert!(inventory.components[1].is_user());
 		assert!(!inventory.components[1].declared);
 		assert_eq!(inventory.undeclared, ["files/x"]);
+	}
+
+	#[test]
+	fn reads_the_engines_undeclared_objects() {
+		let text = r#"{"schema":1,"components":[],"undeclared":[{"group":"Your files (licence not declared)","path":"C:/Sam/a.txt","source":"files/Sam/a.txt"},{"path":"C:/Sam/b.txt"},"files/c"]}"#;
+		let inventory = Inventory::from_json(text).unwrap();
+		assert_eq!(
+			inventory.undeclared,
+			["files/Sam/a.txt", "C:/Sam/b.txt", "files/c"]
+		);
+		assert!(Inventory::from_json(r#"{"schema":1,"components":[],"undeclared":[{}]}"#).is_err());
 	}
 
 	#[test]
