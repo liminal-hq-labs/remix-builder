@@ -498,7 +498,7 @@ impl App for AddFiles {
 	fn view(&self) -> Element<DialogMsg> {
 		Dialog::new(self.spec(), DialogMsg::Answer)
 			.controls_style(STYLE)
-			.content(self.form())
+			.content(super::scrolling(ui(msg::ADD_FILES_TITLE), self.form()))
 			.into()
 	}
 

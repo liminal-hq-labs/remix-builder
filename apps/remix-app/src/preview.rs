@@ -37,7 +37,7 @@ pub fn fit_of(text: &str) -> Fit {
 }
 
 /// What the mock desktop shows for the open remix: its scheme, its default wallpaper if it is one of the user's,
-/// the fit, and the shortcuts on the desktop with their icons.
+/// the fit, the shortcuts on the desktop with their icons, and whether the stock icons are hidden.
 pub fn spec_for(session: &Session) -> DesktopSpec {
 	let fit = session.string("wallpapers.fit");
 	let default = session.string("wallpapers.default");
@@ -63,6 +63,7 @@ pub fn spec_for(session: &Session) -> DesktopSpec {
 		wallpaper,
 		fit: fit_of(&fit),
 		icons,
+		hide_stock_icons: session.flag("desktop.hide_icons"),
 		..DesktopSpec::default()
 	}
 }

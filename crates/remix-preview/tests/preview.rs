@@ -414,6 +414,7 @@ fn spec(scheme: &str, with_wallpaper: bool) -> DesktopSpec {
 				ico: None,
 			},
 		],
+		hide_stock_icons: false,
 	}
 }
 
@@ -452,6 +453,26 @@ fn every_scheme_renders_and_unknown_ones_are_refused() {
 	let mut s = spec("plum", false);
 	s.icons.clear();
 	assert_eq!(render_desktop(&s, 1).unwrap_err().code(), "key.invalid");
+}
+
+#[test]
+fn hiding_the_stock_icons_draws_an_empty_desktop_not_the_stand_ins() {
+	let mut shown = spec("dusk", false);
+	shown.icons.clear();
+	let mut hidden = shown.clone();
+	hidden.hide_stock_icons = true;
+	let with = render_desktop(&shown, 1).unwrap();
+	let without = render_desktop(&hidden, 1).unwrap();
+	assert_ne!(with.as_raw(), without.as_raw(), "the stand-ins go");
+	// The first icon's cell holds the desktop colour alone once the stand-ins are hidden.
+	let want = scheme_colours("dusk").unwrap().desktop;
+	for (x, y) in [(10, 10), (30, 30), (40, 60), (30, 110)] {
+		assert_eq!(without.get_pixel(x, y).0[..3], want, "({x}, {y})");
+	}
+	// The user's own icons stay.
+	hidden.icons = spec("dusk", false).icons;
+	let own = render_desktop(&hidden, 1).unwrap();
+	assert_ne!(own.as_raw(), without.as_raw());
 }
 
 // ---- Budget ----

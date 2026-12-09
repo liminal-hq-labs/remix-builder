@@ -819,7 +819,8 @@ While building:
 ```text
 ┌─ Add shortcut ─────────────────────────────────────────── ( ✕ )┐
 │  Name          [ Notepad                          ]            │
-│  Runs          [ C:\ReactOS\notepad.exe           ] [ Browse… ]│
+│  Program       [ C:\ReactOS\system32\notepad.exe  ]            │
+│                Its path once installed, for example …          │
 │  Arguments     [                                  ]            │
 │  Start in      [ C:\ReactOS                       ]            │
 │  Description   [                                  ]            │
@@ -833,9 +834,8 @@ While building:
 |---|---|
 | `shortcut.title` | Add shortcut |
 | `shortcut.name` | Name |
-| `shortcut.runs` | Runs |
-| `shortcut.browse` | Browse… |
-| `shortcut.browse_note` | Browse lists the files the disc will install. |
+| `shortcut.runs` | Program |
+| `shortcut.runs_note` | Its path once installed, for example C:\ReactOS\system32\notepad.exe |
 | `shortcut.arguments` | Arguments |
 | `shortcut.start_in` | Start in |
 | `shortcut.description` | Description |
@@ -918,6 +918,7 @@ The error catalogue (`errors/catalogue.toml`), one title and one "what to do" pe
 | `prefs.theme_system` | Follow the system |
 | `prefs.theme_dark` | Dark |
 | `prefs.theme_light` | Light |
+| `prefs.theme_system_unknown` | Your desktop does not say whether it is light or dark, so Follow the system uses dark. |
 | `prefs.reduced_motion` | Reduce motion |
 | `prefs.engine` | Build engine |
 | `prefs.engine_linux` | This computer |

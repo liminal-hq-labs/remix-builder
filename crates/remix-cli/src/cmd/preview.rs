@@ -227,6 +227,12 @@ pub fn run(ctx: &Ctx, out: Option<&Path>) -> Result<Reply, CliError> {
 		wallpaper,
 		fit,
 		icons,
+		hide_stock_icons: recipe
+			.get("desktop")
+			.and_then(toml::Value::as_table)
+			.and_then(|table| table.get("hide_icons"))
+			.and_then(toml::Value::as_bool)
+			.unwrap_or(false),
 	};
 	let mut writer = Writer {
 		out: out_dir.clone(),
