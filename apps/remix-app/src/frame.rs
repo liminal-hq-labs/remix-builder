@@ -104,6 +104,11 @@ impl RemixBuilder {
 					.into(),
 				Menu::new(ui(msg::MENU_OPEN_RECENT), recent).into(),
 				MenuEntry::Separator,
+				MenuItem::new(ui(msg::MENU_SAVE), Msg::Save)
+					.shortcut(keys::shortcut(Action::Save))
+					.enabled(self.has_unsaved())
+					.into(),
+				MenuEntry::Separator,
 				MenuItem::new(ui(msg::MENU_SHOW_COMMANDS), Msg::ShowCommands)
 					.enabled(has)
 					.into(),

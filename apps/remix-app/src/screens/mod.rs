@@ -91,7 +91,8 @@ impl RemixBuilder {
 			.is_none_or(|session| matches!(session.avail(key), Avail::Missing | Avail::Needs(_)))
 	}
 
-	/// A labelled single-line text field editing `key`: Enter commits it, as does leaving the screen.
+	/// A labelled single-line text field editing `key`: Enter commits it, and so does leaving the field (Tab or a click
+	/// elsewhere) or the screen.
 	pub(crate) fn text_field(
 		&self,
 		key: &'static str,
@@ -108,7 +109,8 @@ impl RemixBuilder {
 			.unwrap_or_else(|| self.committed_text(session, key));
 		let field = TextField::new(ui(label), value)
 			.on_change(move |text| Msg::Draft(key, text))
-			.on_submit(Msg::Commit(key));
+			.on_submit(Msg::Commit(key))
+			.on_blur(Msg::Commit(key));
 		let row = field_row(
 			ui(label),
 			sized(

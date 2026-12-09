@@ -5,6 +5,7 @@ Start
 	Button: Close
 	List: Screens
 	Button: Dismiss
+	Button: Choose…
 	Button: ✓ Afterglow, selected
 	Button: Use Dark
 	Button: Use Kiosk
@@ -18,7 +19,6 @@ Start
 	Button: Create remix
 	Button: Open folder…
 	Button: Sunset · /tmp/remix-app-tests/every_screen_is_reached_by_tab_in_a_committed_order/sunset
-	Button: Change…
 Appearance
 	Button: Menu
 	Button: Minimise

@@ -12,6 +12,8 @@ use std::path::Path;
 use lintel_core::element::Element;
 use lintel_core::layout::{Align, Dim, Space, column, row, wrap_grid};
 use lintel_core::reference::{Label, LabelTone};
+use lintel_core::region::Region;
+use lintel_i18n::UiText;
 use lintel_widgets::button::{Button, ButtonVariant};
 use lintel_widgets::card::card_footer;
 use lintel_widgets::file_picker::FilePicker;
@@ -20,7 +22,7 @@ use lintel_widgets::separator::Separator;
 use lintel_widgets::text_field::TextField;
 use remix_model::Pattern;
 
-use crate::app::{Msg, RemixBuilder};
+use crate::app::{Msg, RemixBuilder, StartProblem};
 use crate::art::logo::Logo;
 use crate::art::previews::placeholder;
 use crate::i18n::{Key, msg, t, ui};
@@ -134,6 +136,49 @@ impl RemixBuilder {
 		}
 	}
 
+	/// `row`, marked as a focus region when it is what is wrong, so the app can take the focus there and scroll it into view.
+	fn at_fault(&self, problem: StartProblem, row: Element<Msg>) -> Element<Msg> {
+		if self.start_problem == Some(problem) {
+			row.region(Region::new(problem.region(), ui(msg::START_PROBLEM_REGION)))
+		} else {
+			row
+		}
+	}
+
+	/// The first step: the base disc, with what it is and a button to choose it.
+	fn base_row(&self) -> Element<Msg> {
+		let chosen = self.settings.base_disc.is_some();
+		let invalid = self.start_problem == Some(StartProblem::Base);
+		let mut button = Element::from(
+			Button::new(ui(if chosen {
+				msg::START_BASE_CHANGE
+			} else {
+				msg::START_CHOOSE
+			}))
+			.variant(if invalid || !chosen {
+				ButtonVariant::Primary
+			} else {
+				ButtonVariant::Secondary
+			})
+			.on_press(Msg::ChooseBase),
+		);
+		if invalid {
+			button = button.key("base-invalid");
+		}
+		self.at_fault(
+			StartProblem::Base,
+			row([
+				Element::from(Label::new(ui(msg::START_BASE)).tone(LabelTone::Secondary))
+					.width(Dim::Px(crate::ui::LABEL_WIDTH))
+					.shrink(0.0),
+				Element::from(Label::new(self.base_value())).width(Dim::Px(430.0)),
+				button,
+			])
+			.gap(Space::S3)
+			.align(Align::Center),
+		)
+	}
+
 	pub(crate) fn start_view(&self) -> Element<Msg> {
 		let cards: Vec<Element<Msg>> = self
 			.patterns
@@ -148,33 +193,69 @@ impl RemixBuilder {
 			])
 			.gap(Space::S4)
 			.align(Align::Center),
-			section(ui(msg::START_PATTERNS)),
 		];
+		if self.session.is_some() {
+			body.push(section(ui(msg::START_NEW_HEADING)));
+			body.push(note(ui(msg::START_NEW_NOTE)));
+		} else {
+			body.push(section(ui(msg::START_PATTERNS)));
+		}
 		// As many columns as fit, each row as tall as its tallest card.
 		body.push(wrap_grid(CARD_WIDTH, cards).gap(Space::S3));
-		body.push(field_row(
-			ui(msg::START_NAME),
-			sized(
-				TextField::new(ui(msg::START_NAME), self.new_name.clone())
-					.on_change(Msg::NewName)
-					.on_submit(Msg::Create),
-				FIELD_WIDTH,
-			),
-		));
-		body.push(sized(
-			FilePicker::new(ui(msg::START_FOLDER), self.new_folder.clone())
-				.on_change(Msg::NewFolder)
-				.on_browse(Msg::ChooseNewFolder),
-			FIELD_WIDTH + 160.0,
-		));
+		// The base disc, name, folder and Create sit together, so what is wrong and its button share the screen.
+		body.push(self.base_row());
 		body.push(
-			Element::from(
-				Button::new(ui(msg::START_CREATE))
-					.variant(ButtonVariant::Primary)
-					.on_press(Msg::Create),
-			)
-			.disabled(self.creating)
-			.align_self(Align::Start),
+			self.at_fault(
+				StartProblem::Name,
+				field_row(
+					ui(msg::START_NAME),
+					sized(
+						TextField::new(ui(msg::START_NAME), self.new_name.clone())
+							.invalid(self.start_problem == Some(StartProblem::Name))
+							.on_change(Msg::NewName)
+							.on_submit(Msg::Create),
+						FIELD_WIDTH,
+					),
+				),
+			),
+		);
+		body.push(
+			self.at_fault(
+				StartProblem::Folder,
+				sized(
+					FilePicker::new(ui(msg::START_FOLDER), self.new_folder.clone())
+						.invalid(self.start_problem == Some(StartProblem::Folder))
+						.on_change(Msg::NewFolder)
+						.on_browse(Msg::ChooseNewFolder),
+					FIELD_WIDTH + 160.0,
+				),
+			),
+		);
+		let create = Element::from(
+			Button::new(ui(msg::START_CREATE))
+				.variant(ButtonVariant::Primary)
+				.on_press(Msg::Create),
+		)
+		.disabled(self.creating);
+		// What is wrong is said right beside the button that was pressed.
+		let mut action: Vec<Element<Msg>> = vec![create];
+		if let Some(problem) = self.start_problem {
+			action.push(
+				Element::from(
+					Label::new(UiText::data(format!(
+						"✕ {}",
+						crate::i18n::s(problem.words())
+					)))
+					.tone(LabelTone::Secondary),
+				)
+				.width(Dim::Px(520.0)),
+			);
+		}
+		body.push(
+			row(action)
+				.gap(Space::S3)
+				.align(Align::Center)
+				.align_self(Align::Start),
 		);
 		body.push(Separator::horizontal().into());
 		body.push(section(ui(msg::START_OPEN_HEADING)));
@@ -203,19 +284,6 @@ impl RemixBuilder {
 				.key(("recent", index)),
 			);
 		}
-		body.push(Separator::horizontal().into());
-		body.push(
-			row([
-				Element::from(Label::new(ui(msg::START_BASE)).tone(LabelTone::Secondary))
-					.width(Dim::Px(crate::ui::LABEL_WIDTH)),
-				Element::from(Label::new(self.base_value())).width(Dim::Px(430.0)),
-				Button::new(ui(msg::START_BASE_CHANGE))
-					.on_press(Msg::ChooseBase)
-					.into(),
-			])
-			.gap(Space::S3)
-			.align(Align::Center),
-		);
 		self.page(body)
 	}
 }

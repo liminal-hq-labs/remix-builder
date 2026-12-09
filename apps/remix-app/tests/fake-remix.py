@@ -3,13 +3,15 @@
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-"""`REMIX_BIN` points at this script. It understands what the app starts: `check`, `build [--test-boot]` and
+"""`REMIX_BIN` points at this script. It understands what the app starts: `check`, `lock`, `build [--test-boot]` and
 `licences fetch --yes ID…`, each as `--json`.
 
 Environment:
   FAKE_REMIX_STREAM   the JSON lines `build` replays (default: build-ok.jsonl beside this file)
   FAKE_REMIX_FETCH    the lines `licences fetch` replays
   FAKE_REMIX_CHECK    the file `check` prints
+  FAKE_REMIX_CHECK_STALE  the file `check` prints until `lock` has run in the folder
+  FAKE_REMIX_LOCK     ok | fail: whether `lock` writes its marker or fails
   FAKE_REMIX_MODE     normal | hang | cancel
                       hang   prints the first half of the stream, starts a grandchild in the same group, ignores SIGTERM and waits;
                       cancel prints the first half, waits, and on SIGTERM prints `done` cancelled and exits 130
@@ -97,7 +99,17 @@ def wait_for_signal():
 
 
 if args[:1] == ["check"]:
-	emit(Path(os.environ.get("FAKE_REMIX_CHECK", HERE / "streams" / "check-ok.json")).read_text(encoding="utf-8"))
+	stale = os.environ.get("FAKE_REMIX_CHECK_STALE")
+	if stale and not (Path(folder) / ".fake-locked").exists():
+		emit(Path(stale).read_text(encoding="utf-8"))
+	else:
+		emit(Path(os.environ.get("FAKE_REMIX_CHECK", HERE / "streams" / "check-ok.json")).read_text(encoding="utf-8"))
+elif args[:1] == ["lock"]:
+	if os.environ.get("FAKE_REMIX_LOCK") == "fail":
+		emit(json.dumps({"v": 1, "kind": "error", "code": "engine.failed", "message": "the engine stopped", "detail": None, "subject": None, "args": {"detail": "The engine stopped."}}, separators=(",", ":")))
+		sys.exit(1)
+	(Path(folder) / ".fake-locked").write_text("locked\n", encoding="utf-8")
+	emit(json.dumps({"v": 1, "kind": "result", "command": "lock", "data": {"lock": "remix.lock.json", "sha256": "0" * 64, "changed": True}}, separators=(",", ":")))
 elif args[:1] == ["build"]:
 	replay(os.environ.get("FAKE_REMIX_STREAM", HERE / "streams" / "build-ok.jsonl"), True)
 elif args[:2] == ["licences", "fetch"]:

@@ -47,7 +47,9 @@ impl RemixBuilder {
 			section(ui(msg::BUILD_BEFORE)),
 		];
 		let Some(check) = &self.check else {
-			parts.push(note(if self.checking {
+			parts.push(note(if self.preparing {
+				ui(msg::BUILD_PREPARING)
+			} else if self.checking {
 				ui(msg::BUILD_CHECKING)
 			} else {
 				ui(msg::BUILD_NOT_CHECKED)
@@ -59,14 +61,8 @@ impl RemixBuilder {
 			return self.page(parts);
 		};
 		parts.extend(check_rows(check));
-		let no_kvm = check
-			.items
-			.iter()
-			.any(|item| item.id == "kvm" && item.state == "failed");
-		let blocked = check
-			.items
-			.iter()
-			.any(|item| item.state == "failed" && item.id != "kvm");
+		let no_kvm = check.no_kvm();
+		let blocked = check.blocked();
 		if check.build_minutes > 0 {
 			parts.push(note(
 				t(msg::BUILD_ESTIMATE)
@@ -82,6 +78,9 @@ impl RemixBuilder {
 		let boot = Button::new(ui(msg::BUILD_BUILD_AND_BOOT))
 			.variant(ButtonVariant::Primary)
 			.on_press(Msg::StartBuild(true));
+		if blocked {
+			parts.push(note(ui(msg::BUILD_NOT_READY)));
+		}
 		parts.push(
 			row([
 				Element::from(build).disabled(blocked || self.checking),
@@ -287,6 +286,19 @@ impl RemixBuilder {
 }
 
 /// The rows of "Before building": a mark and a word for each item, then the downloads it lists.
+/// What an item says: the engine's own sentence, except for the two items about the files `remix` keeps beside the
+/// recipe, which are not something a person made and are put in plain words.
+fn item_words(item: &crate::report::CheckItem) -> String {
+	let key = match (item.id.as_str(), item.state.as_str()) {
+		("recipe_lock", "ready") => msg::BUILD_ITEM_LOCK_READY,
+		("recipe_lock", "failed") => msg::BUILD_ITEM_LOCK_FAILED,
+		("recipe_lock", _) | ("files", "skipped") => msg::BUILD_ITEM_NOT_CHECKED,
+		("files", "ready") => msg::BUILD_ITEM_FILES_READY,
+		_ => return item.text.clone(),
+	};
+	crate::i18n::s(key)
+}
+
 fn check_rows(check: &CheckReport) -> Vec<Element<Msg>> {
 	let mut rows: Vec<Element<Msg>> = Vec::new();
 	for item in &check.items {
@@ -295,7 +307,7 @@ fn check_rows(check: &CheckReport) -> Vec<Element<Msg>> {
 			"failed" => ("✕", ui(msg::BUILD_PROBLEM)),
 			_ => ("–", ui(msg::BUILD_SKIPPED)),
 		};
-		rows.push(status_row(mark, word, UiText::data(item.text.clone())));
+		rows.push(status_row(mark, word, UiText::data(item_words(item))));
 	}
 	for download in &check.downloads {
 		rows.push(status_row(

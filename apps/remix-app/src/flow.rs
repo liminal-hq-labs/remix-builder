@@ -120,25 +120,20 @@ impl RemixBuilder {
 		if cfg!(target_os = "linux") {
 			args.push("--test-boot".to_string());
 		}
+		let dir_args = self.args().unwrap_or_default();
 		self.checking = true;
+		self.preparing = false;
 		self.check_error = None;
 		self.check_gen += 1;
 		let generation = self.check_gen;
 		Task::spawn(move |proxy| {
-			let result = child::run_once(&args).and_then(|(_, events)| {
-				let mut report = None;
-				let mut failure = None;
-				for event in events {
-					match event {
-						Event::Result(result) if result.command == "check" => {
-							report = Some(CheckReport::from_data(&result.data));
-						}
-						Event::Error(error) => failure = Some(error.message),
-						_ => {}
-					}
-				}
-				report.ok_or_else(|| failure.unwrap_or_else(|| "no answer".to_string()))
-			});
+			let mut result = ask_check(&args);
+			// A remix that has changed since it was last prepared is prepared again here, so nobody has to know the
+			// step exists. The check then looks once more; if it still fails, its words are shown.
+			if result.as_ref().is_ok_and(CheckReport::needs_preparing) {
+				proxy.send(Msg::Preparing(generation));
+				result = prepare(&dir_args).and_then(|()| ask_check(&args));
+			}
 			proxy.send(Msg::Checked(generation, result));
 		})
 	}
@@ -335,15 +330,29 @@ impl RemixBuilder {
 				self.run = None;
 				return self.start_check();
 			}
+			Msg::Preparing(generation) => {
+				if generation == self.check_gen {
+					self.preparing = true;
+				}
+			}
 			Msg::Checked(generation, result) => {
 				if generation == self.check_gen {
 					self.checking = false;
+					self.preparing = false;
 					match result {
 						Ok(report) => self.check = Some(report),
 						Err(reason) => {
 							self.check = None;
+							self.notice = Some(Notice {
+								text: Words::Text(match reason.strip_prefix(PREPARE_FAILED) {
+									Some(why) => {
+										t(msg::BUILD_PREPARE_FAILED).arg("why", why.trim())
+									}
+									None => t(msg::BUILD_CHECK_FAILED),
+								}),
+								error: true,
+							});
 							self.check_error = Some(reason);
-							self.say(msg::BUILD_CHECK_FAILED, true);
 						}
 					}
 				}
@@ -356,6 +365,24 @@ impl RemixBuilder {
 					return Task::none();
 				}
 				self.flush_drafts();
+				// The shortcut and the menu follow the same rule as the buttons: a build waits for a check that passed.
+				let Some(check) = self.check.as_ref().filter(|_| !self.checking) else {
+					self.say(msg::BUILD_CHECK_FIRST, false);
+					if self.checking {
+						return Task::none();
+					}
+					// An ended run is on screen: the check replaces it, as Build again does.
+					self.run = None;
+					return self.start_check();
+				};
+				if check.blocked() {
+					self.say(msg::BUILD_BLOCKED_NOTICE, true);
+					return Task::none();
+				}
+				if test_boot && check.no_kvm() {
+					self.say(msg::BUILD_BOOT_UNAVAILABLE, true);
+					return Task::none();
+				}
 				let items = self.download_items();
 				if !items.is_empty() && !self.settings.offline {
 					self.pending_boot = Some(test_boot);
@@ -677,6 +704,47 @@ impl RemixBuilder {
 		self.session
 			.as_ref()
 			.map(|session| session.root().join("out"))
+	}
+}
+
+/// Starts what a failed preparation's reason begins with, so the notice can tell it from a check that could not run.
+const PREPARE_FAILED: &str = "prepare: ";
+
+/// Runs `remix check` and reads its answer.
+fn ask_check(args: &[String]) -> Result<CheckReport, String> {
+	child::run_once(args).and_then(|(_, events)| {
+		let mut report = None;
+		let mut failure = None;
+		for event in events {
+			match event {
+				Event::Result(result) if result.command == "check" => {
+					report = Some(CheckReport::from_data(&result.data));
+				}
+				Event::Error(error) => failure = Some(error.message),
+				_ => {}
+			}
+		}
+		report.ok_or_else(|| failure.unwrap_or_else(|| "no answer".to_string()))
+	})
+}
+
+/// Runs `remix lock`, which writes what a build keeps beside the recipe, and says why in plain words when it cannot.
+fn prepare(base: &[String]) -> Result<(), String> {
+	let mut args = base.to_vec();
+	args.push("lock".to_string());
+	let (code, events) =
+		child::run_once(&args).map_err(|reason| format!("{PREPARE_FAILED}{reason}"))?;
+	let failure = events.iter().find_map(|event| match event {
+		Event::Error(error) => Some(crate::report::error_words(error).1),
+		_ => None,
+	});
+	match (code, failure) {
+		(Some(0), None) => Ok(()),
+		(_, Some(why)) => Err(format!("{PREPARE_FAILED}{why}")),
+		_ => Err(format!(
+			"{PREPARE_FAILED}{}",
+			crate::i18n::s(msg::BUILD_PREPARE_UNKNOWN)
+		)),
 	}
 }
 
