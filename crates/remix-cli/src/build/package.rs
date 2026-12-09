@@ -111,6 +111,36 @@ fn extract_kit(kit: &KitFiles, into: &Path) -> Result<(), CliError> {
 	Ok(())
 }
 
+/// The names the remix's own licence texts have in `LICENSES/`, on the remix disc and in the package: the component's id, a
+/// hyphen and the file's own name (the engine's `text_name`).
+fn remix_text_names(facts: &RecipeFacts) -> Vec<String> {
+	facts
+		.user_components
+		.iter()
+		.flat_map(|component| {
+			component
+				.licence_files
+				.iter()
+				.map(|file| format!("LICENSES/{}-{file}", component.id))
+		})
+		.collect()
+}
+
+/// Adds the remix's own licence texts to `notices`, the disc's notices as the kit holds them: the engine writes the same texts into
+/// the remix disc's `LICENSES/`, so the remix disc has them and the base disc does not. The bytes are the package's (a text the
+/// package lacks is added empty, so `LIC-MATCH` names it).
+fn add_remix_texts(facts: &RecipeFacts, package: &Path, notices: &Path) -> Result<(), CliError> {
+	for name in remix_text_names(facts) {
+		let bytes = std::fs::read(package.join(&name)).unwrap_or_default();
+		let path = notices.join(&name);
+		if let Some(parent) = path.parent() {
+			std::fs::create_dir_all(parent).map_err(|error| io(parent, error))?;
+		}
+		std::fs::write(&path, bytes).map_err(|error| io(&path, error))?;
+	}
+	Ok(())
+}
+
 /// Finishes the package in `stage/licences/` and checks it. A failed `LIC-*` check is
 /// `licence.failed`.
 pub fn assemble(
@@ -164,6 +194,7 @@ pub fn assemble(
 	let disc_tree = scratch.path().join("disc-tree.json");
 	let cab_tree = scratch.path().join("cab-tree.json");
 	let notices = scratch.path().join("notices");
+	add_remix_texts(facts, &package, &notices)?;
 	let report = remix_licence::check(&PackageInput {
 		package: &package,
 		disc_tree: disc_tree.is_file().then_some(disc_tree.as_path()),
@@ -191,6 +222,53 @@ pub fn assemble(
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	#[test]
+	fn remix_texts_are_named_by_component_and_file() {
+		let facts = RecipeFacts {
+			user_components: vec![remix_licence::UserComponent {
+				id: "quill".to_string(),
+				licence_files: vec!["LICENSE-MIT".to_string(), "LICENSE-APACHE".to_string()],
+				..Default::default()
+			}],
+			..Default::default()
+		};
+		assert_eq!(
+			remix_text_names(&facts),
+			[
+				"LICENSES/quill-LICENSE-MIT",
+				"LICENSES/quill-LICENSE-APACHE"
+			]
+		);
+	}
+
+	#[test]
+	fn the_disc_notices_gain_the_remix_texts_from_the_package() {
+		let dir = tempfile::tempdir().unwrap();
+		let package = dir.path().join("package");
+		let notices = dir.path().join("notices");
+		std::fs::create_dir_all(package.join("LICENSES")).unwrap();
+		std::fs::create_dir_all(&notices).unwrap();
+		std::fs::write(package.join("LICENSES/quill-LICENSE-MIT"), b"mit").unwrap();
+		let facts = RecipeFacts {
+			user_components: vec![remix_licence::UserComponent {
+				id: "quill".to_string(),
+				licence_files: vec!["LICENSE-MIT".to_string(), "LICENSE-GONE".to_string()],
+				..Default::default()
+			}],
+			..Default::default()
+		};
+		add_remix_texts(&facts, &package, &notices).unwrap();
+		assert_eq!(
+			std::fs::read(notices.join("LICENSES/quill-LICENSE-MIT")).unwrap(),
+			b"mit"
+		);
+		assert!(
+			std::fs::read(notices.join("LICENSES/quill-LICENSE-GONE"))
+				.unwrap()
+				.is_empty()
+		);
+	}
 
 	#[test]
 	fn warnings_end_with_the_not_legal_advice_line() {

@@ -247,6 +247,12 @@ ASCII lines, CRLF: `remix: start NONCE`, `remix: status ACTION NONCE RC` (one pe
 
 When the payload has `install.trim`, the report adds `trim`: `{"removed_present": [], "absent_present": [], "registry_present": [], "dangling_links": [{"link": "…", "target": "…"}], "empty_folders": [], "links_checked": 97}`. Every list should be empty; the first entry that is not makes the run `failed` with `logon.failed`. A shortcut is checked when it is under `Documents and Settings/*/` in `Desktop`, `Start Menu` or the Quick Launch folder and its target is a path on the system drive; an empty `Startup` or `Administrative Tools` folder is how Setup leaves them and is not counted.
 
+## The `v86` script's options (`quill-contract/2`)
+
+`scripts/build-v86.sh --remix DIR --iso ISO --out DIST [--kit KIT.tar] [--fork-commit SHA] [--notices DIR] [--work DIR] [--extra K=V]... [--events FILE] [--shots DIR] [--keep-image]` runs `kit` (when no kit is cached), `lock`, `remix-iso --install-cd` and `remix-image`. `--fork-commit` is the kit's `--fork-commit` (with no `--fork` checkout) and is checked against the kit that is used: exit 2 when it records another commit. `--notices DIR` copies the stage's `SOURCE.txt`, `REMIX-README.txt`, `REMIX-CHANGES.txt`, `CREDITS.txt`, `inventory.json` and `LICENSES/` to `DIR` after `remix-image` succeeds; the engine's commands are unchanged. What Quill sees is in `docs/quill.md` "What changed in `quill-contract/2`" (RMX-377, RMX-378).
+
+The image of `remix build --target v86` is written to `STAGE/v86` inside the build's stage, which sits in the remix folder; `remix-image` accepts an output there and refuses one that is, or holds, the remix folder or the stage (RMX-380).
+
 ## The `v86` output (`out/v86/`, WP-RMX-15) — what Quill consumes
 
 ```text

@@ -259,7 +259,7 @@ def build(
 		raise EngineError("image.failed", f'remix-image makes the "v86" target; this remix has remix.target = "{target_name}"')
 	settings = settings_of(resolved)
 	accel = choose_accel(allow_tcg)
-	target = validate_output(out, [kit, remix_dir, stage], work, "dir")
+	target = validate_output(out, [kit, remix_dir, stage], work, "dir", may_hold_output=[remix_dir, stage])
 	opened = kitmod.open(kit)
 	timings = dict.fromkeys((name for name, _ in STAGES), 0)
 	with PathLock(ensure(work, "locks") / "qemu.lock", f"remix-image {remix_dir}"):

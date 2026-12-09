@@ -7,12 +7,16 @@
 set -euo pipefail
 
 # Usage: build-with-remix.sh --quill DIR --remix DIR --iso ISO --out DIST [--programs DIR] [--win16 DIR] [--ghostwriter FILE] [--afterglow-svg FILE]
+#                            [--ghostwriter-sha256 SUM] [--fork-commit SHA] [--notices DIR]
 #                            [--kit KIT.tar] [--work DIR] [--events FILE] [--shots DIR] [--keep-image] [--allow-stale-quill]
 #   --quill DIR         a Quill checkout, used read-only (the vendored host-link helpers, the demo documents, the icon and wallpaper tools)
 #   --remix DIR         a remix folder made from the pattern (`remix init --pattern quill-tryme DIR --base-iso ISO`); its files/, wallpapers/ are filled here
 #   --programs DIR      holds QUILL32.EXE, QUILLPIC.DLL and QUILLPDF.DLL (default QUILL/win9x/dist; win9x/build.sh makes them)
 #   --win16 DIR         holds QUILL.EXE (default QUILL/win16/out; win16/build.sh makes it)
 #   --ghostwriter FILE  AGQUILL.SCR, built from afterglow-savers; its SHA-256 must be the one in the Quill checkout's qagrr/qagrr.toml
+#   --ghostwriter-sha256 SUM  the SHA-256 AGQUILL.SCR must have; without it the sum is read from the Quill checkout's
+#                       site/try-reactos/vendor/afterglow-savers/SHA256SUMS (the file's own line), else from qagrr/qagrr.toml
+#   --fork-commit SHA, --notices DIR  passed to build-v86.sh (the commit the kit records; where the licence package is kept)
 #   --afterglow-svg FILE  the Afterglow dusk-dark-smooth wallpaper's SVG master the wallpaper is made from
 #   --allow-stale-quill accept programs older than the last commit that touched the sources
 #                       The wallpaper is Quill's own: `quillify.py --dither 1`, as Quill's prepare-afterglow.sh makes it. There is no dither option.
@@ -35,6 +39,7 @@ programs=
 win16=
 ghostwriter=
 svg=
+want_sum=
 allow_stale=0
 pass=()
 while [ $# -gt 0 ]; do
@@ -47,7 +52,7 @@ while [ $# -gt 0 ]; do
 		pass+=("$1")
 		shift
 		;;
-	--quill | --remix | --iso | --out | --programs | --win16 | --ghostwriter | --afterglow-svg | --kit | --work | --events | --shots | --extra)
+	--quill | --remix | --iso | --out | --programs | --win16 | --ghostwriter | --ghostwriter-sha256 | --afterglow-svg | --kit | --fork-commit | --notices | --work | --events | --shots | --extra)
 		[ $# -ge 2 ] || die "$1 needs a value"
 		case $1 in
 		--quill) quill=$2 ;;
@@ -57,6 +62,7 @@ while [ $# -gt 0 ]; do
 		--programs) programs=$2 ;;
 		--win16) win16=$2 ;;
 		--ghostwriter) ghostwriter=$2 ;;
+		--ghostwriter-sha256) want_sum=$2 ;;
 		--afterglow-svg) svg=$2 ;;
 		*) pass+=("$1" "$2") ;;
 		esac
@@ -89,12 +95,19 @@ fi
 
 # The pinned guest helpers, checked against their hashes first.
 bash "$quill/tools/check-v86-host-link.sh"
-sums=$(grep -E '"AGQUILL.SCR"' "$quill/site/try-reactos/qagrr/qagrr.toml" | sed -E 's/.*= "([0-9a-f]{64})".*/\1/')
-[ -z "$sums" ] || [ "$(sha256sum "$ghostwriter" | cut -d' ' -f1)" = "$sums" ] || die "$ghostwriter is not the AGQUILL.SCR Quill's qagrr.toml pins ($sums)" 1
+# The sum AGQUILL.SCR must have: the option, else Quill's vendored copy's SHA256SUMS, else qagrr.toml.
+try=$quill/site/try-reactos
+if [ -z "$want_sum" ] && [ -f "$try/vendor/afterglow-savers/SHA256SUMS" ]; then
+	want_sum=$(grep -E '(^|[ *])AGQUILL\.SCR$' "$try/vendor/afterglow-savers/SHA256SUMS" | head -n 1 | cut -d' ' -f1 || true)
+fi
+if [ -z "$want_sum" ] && [ -f "$try/qagrr/qagrr.toml" ]; then
+	want_sum=$(grep -E '"AGQUILL.SCR"' "$try/qagrr/qagrr.toml" | sed -E 's/.*= "([0-9a-f]{64})".*/\1/' || true)
+fi
+[ -z "$want_sum" ] || [[ $want_sum =~ ^[0-9a-f]{64}$ ]] || die "the AGQUILL.SCR sum '$want_sum' is not a SHA-256"
+[ -z "$want_sum" ] || [ "$(sha256sum "$ghostwriter" | cut -d' ' -f1)" = "$want_sum" ] || die "$ghostwriter is not the AGQUILL.SCR Quill pins ($want_sum)" 1
 
 files=$remix/files/Quill
 mkdir -p "$files" "$remix/files/system32" "$remix/wallpapers"
-try=$quill/site/try-reactos
 cp "$win16/QUILL.EXE" "$programs/QUILL32.EXE" "$programs/QUILLPIC.DLL" "$programs/QUILLPDF.DLL" "$files/"
 cp "$try"/vendor/v86-host-link/guest/*.EXE "$try"/vendor/v86-host-link/guest/*.DLL "$files/"
 cp "$try/demo/demo.qld" "$files/DEMO.QLD"
