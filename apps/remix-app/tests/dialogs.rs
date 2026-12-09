@@ -159,10 +159,10 @@ fn add_shortcut_refuses_an_empty_name_then_answers() {
 	assert_shown(&mut ui, "dialogs/add-shortcut", &[1.0, 2.0]);
 	ui.click_named("Add");
 	assert!(heard.lock().unwrap().is_empty());
-	assert!(ui.a11y_text().contains("Give the shortcut a name."));
+	assert!(ui.a11y_text().contains("Type a name for the shortcut."));
 	ui.click_named("Name");
 	ui.type_text("Notepad");
-	ui.click_named("Runs");
+	ui.click_named("Program");
 	ui.type_text("C:\\ReactOS\\notepad.exe");
 	assert_shown(&mut ui, "dialogs/add-shortcut-filled", &[1.0]);
 	ui.click_named("Add");

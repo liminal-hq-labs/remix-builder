@@ -450,7 +450,7 @@ pub fn render_desktop(spec: &DesktopSpec, scale: u32) -> Result<RgbaImage, Previ
 			ico: None,
 		})
 		.collect();
-	let icons = if spec.icons.is_empty() {
+	let icons = if spec.icons.is_empty() && !spec.hide_stock_icons {
 		&stand_ins
 	} else {
 		&spec.icons

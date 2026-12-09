@@ -123,7 +123,7 @@ fn main() -> ExitCode {
 			return ExitCode::FAILURE;
 		}
 	};
-	let mut app = RemixBuilder::new(settings, true).with_theme(theme_id(choice));
+	let mut app = RemixBuilder::new(settings, true).with_theme_choice(choice);
 	if let Some(folder) = &options.folder {
 		app = app.with_folder(folder);
 	}

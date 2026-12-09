@@ -82,8 +82,10 @@ fn the_app_menu_shows_its_icons_in_light_and_dark() {
 #[test]
 fn the_app_menu_at_200_percent_text() {
 	let _turn = locale_turn();
+	// The app's own choice matches the theme the window is drawn in, because the first appearance report asks the window
+	// for the app's choice.
 	let mut ui = shown_sized(
-		open_app("menu_icons_large"),
+		open_app("menu_icons_large").with_theme_choice(remix_app::config::ThemeChoice::Light),
 		ThemeId::AfterglowLight,
 		"en-CA",
 		1920.0,

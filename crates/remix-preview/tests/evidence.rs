@@ -75,6 +75,7 @@ fn evidence() {
 					ico: None,
 				},
 			],
+			hide_stock_icons: false,
 		};
 		std::fs::write(
 			dir.join(format!("mock-{id}@1x.png")),
