@@ -19,7 +19,8 @@ Every row is a recipe key. "Needs" names the kit `features` the key requires whe
 | Default wallpaper | `wallpapers.default`: a base wallpaper's name or an extra's name; the theme's own when unset | `themes-10` | a generated `remix.theme` in the cabinet | `keys` |
 | Wallpaper fit | `wallpapers.fit`: `fill` (default), `fit`, `stretch`, `centre`, `tile` | | `WallpaperStyle` and `TileWallpaper` in `remix.theme` | `keys` |
 | The user's own wallpapers | `[[wallpapers.extra]]` `source` (a 24-bit BMP in `wallpapers/`; the Rust side converts, RMX-34), `name`, `component`, `original` (the picture it came from) | | copied to `Web\Wallpaper` in the cabinet and the live folder | `wallpapers`: both files' SHA-256 |
-| Hide the desktop's icons | `desktop.hide_icons` (`false`) | | `HideDesktopIcons` values for the five desktop items, and the first logon deletes the four stock links (see [registry-values.md](registry-values.md)) | `keys` |
+| Hide the desktop's icons | `desktop.hide_icons` (`false`) | | `HideDesktopIcons` values for the five stock desktop items (the remix's own shortcuts stay), and the first logon deletes the four stock links (see [registry-values.md](registry-values.md)) | `keys` |
+| Whose desktop hides them | `desktop.hide_icons_for`: `current_user` (default) or `all_users`; refused unless `desktop.hide_icons` is true | | the same values under `HKCU` or under `HKLM` | `keys` |
 | Desktop icon size | `desktop.icon_size`, 16 to 48 (32) | | `Shell Icon Size` | `keys` |
 | Remove stock desktop links | `desktop.remove_links`, a list of link names | | the first logon deletes them from the All Users, the user's and the Default User desktops | `keys` |
 | Linear mouse | `mouse.linear` (`false`) | | `MouseSpeed`, `MouseThreshold1` and `MouseThreshold2` set to `0` | `keys` |

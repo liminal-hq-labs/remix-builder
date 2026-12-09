@@ -70,12 +70,16 @@ pub fn key_ops(resolved: &Resolved) -> Result<Vec<RegOp>, EngineError> {
 	let mut ops = Vec::new();
 	for spec in &schema().scalars {
 		if !spec.regs.is_empty() {
-			for write in registry_writes(&spec.key, &resolved.value(&spec.key)) {
+			for write in registry_writes(
+				&spec.key,
+				&resolved.value(&spec.key),
+				Some(&|key: &str| resolved.value(key)),
+			) {
 				ops.push(op(&write)?);
 			}
 		}
 	}
-	for write in registry_writes("startup", &Value::Array(resolved.tables("startup"))) {
+	for write in registry_writes("startup", &Value::Array(resolved.tables("startup")), None) {
 		ops.push(op(&write)?);
 	}
 	Ok(ops)

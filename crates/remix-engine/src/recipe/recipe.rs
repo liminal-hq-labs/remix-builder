@@ -1285,6 +1285,15 @@ impl<'a> Collector<'a> {
 				self.refuse(&key, code, message);
 			}
 		}
+		if self.present.contains("desktop.hide_icons_for")
+			&& self.values["desktop.hide_icons"].as_bool() != Some(true)
+		{
+			self.refuse(
+				"desktop.hide_icons_for",
+				"key.invalid",
+				"only applies when desktop.hide_icons is true".to_string(),
+			);
+		}
 		let size = self.values["image.size_mib"].as_i64().unwrap_or(0);
 		let chunk = self.values["image.chunk"].as_i64().unwrap_or(1);
 		let touched =
@@ -2159,6 +2168,11 @@ mod tests {
 				vec![json!("yes"), json!(1)],
 			),
 			(
+				"desktop.hide_icons_for",
+				Some(json!("all_users")),
+				vec![json!("everyone"), json!("HKLM"), json!(1)],
+			),
+			(
 				"desktop.icon_size",
 				Some(json!(48)),
 				vec![json!(15), json!(49), json!(true), json!(32.5), json!("32")],
@@ -2337,6 +2351,9 @@ mod tests {
 		}
 		if key == "trim.keep" {
 			sets.push(("trim.profile", json!("compact")));
+		}
+		if key == "desktop.hide_icons_for" {
+			sets.push(("desktop.hide_icons", json!(true)));
 		}
 		sets.push((key, value));
 		sets

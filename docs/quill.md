@@ -336,7 +336,7 @@ What the fork's commits between the two discs (#127 to #133) change for Quill is
 
 The Rust engine gives the same kit, lock, `explain`, remix disc and install CD as the Python one on this remix (equal bytes), and its `remix-verify` report equals Python's in every field but the screenshots' bytes (RMX-345). The Rust `remix-image` was not run on this disc.
 
-**Finding (RMX-356): the desktop shows no icons at all.** On both `2db526c` and `00e24ee` the shell honours `Advanced\HideIcons = 1` (fork #125), which `desktop.hide_icons = true` writes, and hides every desktop icon, so Quill's two shortcuts are gone as well; the image on `19688d0` showed them. With `desktop.hide_icons = false` and "Applications Manager" added to `desktop.remove_links` the two shortcuts show, with the five stock items (My Documents, My Computer, My Network Places, Internet Browser, Recycle Bin) that the per-item `HideDesktopIcons` values hide; setting `HideIcons` back to 0 from `[registry] logon_files` is refused by the build's installed-disk check. Fixing it is an engine change (hide through the per-item values and leave `HideIcons` out for a shell that honours it), not made here.
+**Finding (RMX-356): the desktop shows no icons at all.** On both `2db526c` and `00e24ee` the shell honours `Advanced\HideIcons = 1` (fork #125), which `desktop.hide_icons = true` writes, and hides every desktop icon, so Quill's two shortcuts are gone as well; the image on `19688d0` showed them. With `desktop.hide_icons = false` and "Applications Manager" added to `desktop.remove_links` the two shortcuts show, with the five stock items (My Documents, My Computer, My Network Places, Internet Browser, Recycle Bin) that the per-item `HideDesktopIcons` values hide; setting `HideIcons` back to 0 from `[registry] logon_files` is refused by the build's installed-disk check. **Resolved (RMX-362, RMX-363):** `desktop.hide_icons` hides through the per-item values only and leaves `HideIcons` out; the same remix then shows Quill's two shortcuts and none of the five stock icons (`WP-RMX-14/hide-stock/`).
 
 Not run on the new disc: `check-host-link.ts`, `check-clipboard.ts`, `check-win16.sh`, Firefox, a real network, the deployed page and mobile browsers. Nothing was published or deployed.
 
@@ -352,7 +352,7 @@ Still owed:
 4. **Size.** Done by the trim (WP-RMX-14a) and the [state size](#state-size) work: parts 53.1 MB (the planning default was 80 MB), first visit 16.79 MB with `[registry] logon_files`, the two `Run` values deleted and Quill's own wallpaper (evidence in `~/Documents/Liminal HQ/Remix builder/Quill state size/run-values/`, and `full-quality/` before the `Run` values; 15.94 MB with the ordered dither, not adopted).
 5. **Quill's own pull requests** ([What Quill changes](#what-quill-changes-to-adopt-it)).
 6. **The four quick-launch icons** the fork's taskbar shows, which the old QAGRR desktop did not.
-7. **The two desktop shortcuts are hidden by `hide_icons`** on discs from `2db526c` on (RMX-356, [Measured, the latest fork disc](#measured-the-latest-fork-disc)).
+7. **The two desktop shortcuts were hidden by `hide_icons`** on discs from `2db526c` on; fixed by RMX-362 and RMX-363 (RMX-356, [Measured, the latest fork disc](#measured-the-latest-fork-disc)).
 
 ## Changing the contract
 

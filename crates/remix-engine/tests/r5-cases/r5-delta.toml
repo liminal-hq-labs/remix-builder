@@ -87,6 +87,23 @@ base = "delta"
 "typography.smoothing" = "cleartype"
 
 [[case]]
+name = "hide-icons-for-all-users"
+base = "delta"
+
+[case.sets]
+"desktop.hide_icons" = true
+"desktop.hide_icons_for" = "all_users"
+"mouse.linear" = true
+
+[[case]]
+name = "hide-icons-for-the-current-user"
+base = "delta"
+
+[case.sets]
+"desktop.hide_icons" = true
+"desktop.hide_icons_for" = "current_user"
+
+[[case]]
 name = "boot-names"
 base = "delta"
 
