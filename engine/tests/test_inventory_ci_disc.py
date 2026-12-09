@@ -1,6 +1,6 @@
-# The inventory of the CI disc `afterglow-00e24ee.iso` (fork commit `00e24ee`, the latest disc a remix starts from, RMX-355): every file on the disc and in its cabinet belongs to exactly one
-# component, including the Porchlight images added after the proxy disc. Marked `disc`: needs that disc (REMIX_CI_ISO or the scratch
-# folder).
+# The inventory of the CI disc `afterglow-00e24ee.iso` (fork commit `00e24ee`, the latest disc a remix starts from, RMX-355): every
+# file on the disc and in its cabinet belongs to exactly one component, including the Porchlight images added after the proxy disc.
+# Marked `disc`: needs that disc (REMIX_CI_ISO or the scratch folder).
 #
 # (c) Copyright 2026 Liminal HQ, Scott Morris
 # SPDX-License-Identifier: Apache-2.0 OR MIT
