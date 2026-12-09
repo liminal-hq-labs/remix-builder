@@ -42,6 +42,11 @@ fn error_from_event(event: &ErrorEvent) -> CliError {
 	error.detail = event.detail.clone();
 	error.subject = event.subject.clone();
 	error.args = event.args.clone();
+	// An engine error often carries no `detail` placeholder; the catalogue's text may need one.
+	error
+		.args
+		.entry("detail".to_string())
+		.or_insert_with(|| event.message.clone());
 	error
 }
 
@@ -264,6 +269,22 @@ pub fn run_engine(
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	#[test]
+	fn an_engine_error_without_a_detail_placeholder_gets_its_message() {
+		let event = ErrorEvent {
+			code: "lock.drift".to_string(),
+			message: "the remix has drifted".to_string(),
+			detail: None,
+			subject: None,
+			args: Default::default(),
+			extra: Default::default(),
+		};
+		assert_eq!(
+			error_from_event(&event).args["detail"],
+			"the remix has drifted"
+		);
+	}
 
 	#[test]
 	fn sizes_are_shown_in_gibibytes() {
