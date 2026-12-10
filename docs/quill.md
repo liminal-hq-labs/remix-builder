@@ -200,7 +200,7 @@ Under `quill-contract/2` the guest on `DIST`:
 
 - Boots to the desktop with no logon prompt, and starts `Quill`, `HostLink` and `HostLinkTray` from the `Run` key, in that order of listing (the host link does not depend on the order).
 - Has `serial.sys` on the disk and COM1 free for the host link: nothing else owns the port.
-- Needs no network card, and the AC'97 driver is installed because the install saw the card (`[image] audio = "ac97"`).
+- Needs no network card. The AC'97 driver is installed for QEMU's card because the install saw it (`[image] audio = "ac97"`); v86's card is a new device to ReactOS, installed on the first v86 boot after the desktop, so Quill's state build restarts the guest before saving ([v86](v86.md)).
 - Has a linear mouse, the desktop icons hidden, the stock desktop links removed, no crash or error-reporting prompts, and a tour that does not start.
 - Shows the wallpaper "Quill Afterglow" and the desktop icon size of 32.
 - Has `C:\Quill\` with exactly the files Quill supplied, each hashed in `remix.lock.json`.
@@ -351,7 +351,7 @@ Still owed:
 
 1. **`[install]` answers on a `public` remix** (the computer name `QUILLDEMO`, the owner "Quill demo"): the pattern still leaves them out, and the guest shows `MYCOMPUTERNAME` as its domain. A WP-RMX-1 change or an owner decision.
 2. **`welcome.tour = "menu"`** is still refused by a kit without Porchlight; on the fork's kit (which has it) the tour does not open, as the cold-boot picture shows.
-3. **The sound card's registry values** (`ac97-record-mic`, `ac97-volume-control`): not added; the state's sound card registered and no sound was played.
+3. **The sound card's registry values** (`ac97-record-mic`, `ac97-volume-control`): not added. A state saved on the first v86 boot has the card registered and its driver running, but the programs started before plug and play installed v86's card report no sound card (Host Link Status: *No sound card*, *No volume control*); Quill's state build now restarts the guest before saving and checks the guest's own report (Quill SITE-168).
 4. **Size.** Done by the trim (WP-RMX-14a) and the [state size](#state-size) work: parts 53.1 MB (the planning default was 80 MB), first visit 16.79 MB with `[registry] logon_files`, the two `Run` values deleted and Quill's own wallpaper (evidence in `~/Documents/Liminal HQ/Remix builder/Quill state size/run-values/`, and `full-quality/` before the `Run` values; 15.94 MB with the ordered dither, not adopted).
 5. **Quill's own pull requests** ([What Quill changes](#what-quill-changes-to-adopt-it)).
 6. **The four quick-launch icons** the fork's taskbar shows, which the old QAGRR desktop did not.
