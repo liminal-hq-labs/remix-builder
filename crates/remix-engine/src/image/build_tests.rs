@@ -11,8 +11,8 @@ use remix_engine_testkit::tools_or_skip;
 use serde_json::json;
 
 use super::build::{
-	com1_residue, dict_repr, engine_commit, install_problem, list_outputs, validate_extra,
-	winlogon_values,
+	Settings, com1_residue, dict_repr, engine_commit, install_problem, list_outputs,
+	validate_extra, winlogon_values,
 };
 use crate::host::memory::Memory;
 use crate::host::process::SystemRunner;
@@ -233,4 +233,29 @@ fn the_output_listing_skips_the_manifest_and_the_marker_and_hashes_every_file() 
 	let names: Vec<&String> = listed.as_object().unwrap().keys().collect();
 	assert_eq!(names, ["image.json", "parts/a.zst"]);
 	assert_eq!(listed["parts/a.zst"]["bytes"], 3);
+}
+
+#[test]
+fn the_sound_card_never_depends_on_the_hosts_sound_system() {
+	// A card on a host backend that cannot open a stream never takes a sample, and the guest's shutdown waits for its sound.
+	let settings = |audio: &str| Settings {
+		size_mib: 4096,
+		chunk: 8_388_608,
+		level: 19,
+		audio: audio.into(),
+		memory_mb: 256,
+		title: "t".into(),
+		remix_sha256: "0".repeat(64),
+		pattern: "p".into(),
+	};
+	assert_eq!(
+		settings("ac97").devices(),
+		[
+			"-audiodev",
+			"none,id=remix-audio",
+			"-device",
+			"AC97,audiodev=remix-audio"
+		]
+	);
+	assert!(settings("none").devices().is_empty());
 }

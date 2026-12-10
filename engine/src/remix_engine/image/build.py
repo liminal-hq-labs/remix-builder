@@ -104,6 +104,9 @@ class _Stages:
 			self.events.artefact(kind_of, path, sha256)
 
 
+AC97_DEVICES = ("-audiodev", "none,id=remix-audio", "-device", "AC97,audiodev=remix-audio")
+
+
 @dataclass(frozen=True)
 class Settings:
 	"""What the recipe says about the image."""
@@ -119,7 +122,10 @@ class Settings:
 
 	@property
 	def devices(self) -> tuple[str, ...]:
-		return ("-device", "AC97") if self.audio == "ac97" else ()
+		"""The sound card, on QEMU's `none` backend: the guest's sound still plays in real time, and no host sound system is needed.
+		Left to QEMU, a host whose backend cannot open a stream (a CI runner has no sound device) gives a card that never takes a
+		sample, and the guest's shutdown waits for its logoff sound for ever (RMX-381)."""
+		return AC97_DEVICES if self.audio == "ac97" else ()
 
 
 @dataclass

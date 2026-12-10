@@ -180,7 +180,16 @@ def test_the_install_ran_with_the_sound_card_no_network_and_768_megabytes(machin
 	real = imagebuild.install
 	monkeypatch.setattr(imagebuild, "install", lambda *args, **options: seen.append(options) or real(*args, **options))
 	run(machine, base, remix)
-	assert seen[0]["devices"] == ("-device", "AC97") and seen[0]["memory_mb"] == 768 and seen[0]["expected_actions"] == 1
+	devices = ("-audiodev", "none,id=remix-audio", "-device", "AC97,audiodev=remix-audio")
+	assert seen[0]["devices"] == devices and seen[0]["memory_mb"] == 768 and seen[0]["expected_actions"] == 1
+
+
+def test_the_sound_card_never_depends_on_the_hosts_sound_system():
+	# A card on a host backend that cannot open a stream never takes a sample, and the guest's shutdown waits for its sound.
+	settings = imagebuild.Settings(4096, 8388608, 19, "ac97", 256, "t", "0" * 64, "p")
+	assert settings.devices[:2] == ("-audiodev", "none,id=remix-audio")
+	assert "AC97" not in settings.devices and "AC97,audiodev=remix-audio" in settings.devices
+	assert imagebuild.Settings(4096, 8388608, 19, "none", 256, "t", "0" * 64, "p").devices == ()
 
 
 def test_the_events_are_the_four_image_stages_of_four(machine, base, remix):

@@ -139,10 +139,19 @@ pub struct Settings {
 }
 
 impl Settings {
-	/// The extra QEMU arguments the sound card asks for.
+	/// The extra QEMU arguments the sound card asks for: the card on QEMU's `none` backend, so the guest's sound plays in real time on
+	/// any host. Left to QEMU, a host whose backend cannot open a stream (a CI runner) gives a card that never takes a sample, and the
+	/// guest's shutdown waits for its logoff sound for ever (RMX-381).
 	pub fn devices(&self) -> Vec<String> {
 		if self.audio == "ac97" {
-			vec!["-device".into(), "AC97".into()]
+			[
+				"-audiodev",
+				"none,id=remix-audio",
+				"-device",
+				"AC97,audiodev=remix-audio",
+			]
+			.map(String::from)
+			.to_vec()
 		} else {
 			Vec::new()
 		}
