@@ -314,6 +314,27 @@ def test_logon_files_reach_the_inf_the_first_logon_script_the_manifest_and_the_l
 	assert [row["source"] for row in lock["reg_files"]] == ["reg/l.reg"]
 
 
+def test_startmenu_remove_links_deletes_each_name_from_the_start_menu_and_quick_launch(base, tmp_path):
+	folder = base.remix({"startmenu.remove_links": ["ReactOS Applications Manager", "Wine Internet Explorer"]})
+	result = remix_iso.build(folder, base.kit, base.stage(), work=base.work)
+	out = tmp_path / "cab"
+	out.mkdir()
+	(out / "remix.cab").write_bytes(disc_files(result.iso)["i386/remix.cab"])
+	subprocess.run(["cabextract", "-q", "-d", str(out), str(out / "remix.cab")], check=True)
+	script = (out / "REMIX.CMD").read_text()
+	for name in ("ReactOS Applications Manager", "Wine Internet Explorer"):
+		for where in (
+			"%ALLUSERSPROFILE%\\Start Menu\\Programs",
+			"%USERPROFILE%\\Start Menu\\Programs",
+			"%ALLUSERSPROFILE%\\..\\Default User\\Start Menu\\Programs",
+			"%APPDATA%\\Microsoft\\Internet Explorer\\Quick Launch",
+			"%ALLUSERSPROFILE%\\..\\Default User\\Application Data\\Microsoft\\Internet Explorer\\Quick Launch",
+		):
+			assert f'if exist "{where}\\{name}.lnk" del /f /q "{where}\\{name}.lnk"' in script
+	ids = [action["id"] for action in json.loads(result.payload.read_text())["install"]["first_logon"]["actions"]]
+	assert ids == ["remove-menu-link-01", "remove-menu-link-02"]
+
+
 def test_the_first_logon_script_runs_reg_for_each_logon_operation(base, tmp_path):
 	sets = {"registry.logon_files": ["reg/l.reg"]}
 	folder = base.remix(sets, files={"reg/l.reg": LOGON_REG})

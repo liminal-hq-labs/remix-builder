@@ -25,6 +25,7 @@ SCALARS = {
 	"desktop.hide_icons_for": ("all_users", ["everyone", "HKLM", 1]),
 	"desktop.icon_size": (48, [15, 49, True, 32.5, "32"]),
 	"desktop.remove_links": (["Command Prompt"], ["Command Prompt", ["a/b"], ["a", "a"], [3]]),
+	"startmenu.remove_links": (["Wine Internet Explorer"], ["Wine Internet Explorer", ["a/b"], ["a", "a"], [3]]),
 	"mouse.linear": (True, ["on", 1]),
 	"typography.ui_face": (None, ["comic", "adwaita-sans"]),
 	"typography.smoothing": ("cleartype", ["lcd", 2]),

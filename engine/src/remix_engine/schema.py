@@ -304,6 +304,17 @@ SCALARS: tuple[Spec, ...] = (
 		words=lambda v: f"The first logon deletes {_plural(len(v), 'stock desktop link')}: {', '.join(v)}",
 	),
 	Spec(
+		"startmenu.remove_links",
+		"list",
+		[],
+		"Stock Start menu and Quick Launch links to delete at the first logon",
+		of="string",
+		max=64,
+		pattern=NAME_PATTERN,
+		where="first logon",
+		words=lambda v: f"The first logon deletes {_plural(len(v), 'stock Start menu link')}: {', '.join(v)}",
+	),
+	Spec(
 		"mouse.linear",
 		"bool",
 		False,

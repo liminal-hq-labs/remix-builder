@@ -35,6 +35,7 @@ Set by `remixreg.inf` for the default user. A key at its default writes nothing.
 | `desktop.icon_size` | 32, any whole number from 16 to 48 | `HKCU\Control Panel\Desktop\WindowMetrics` `Shell Icon Size` (`REG_SZ`) |
 | `mouse.linear` | `false`, `true` | `HKCU\Control Panel\Mouse` `MouseSpeed`, `MouseThreshold1` and `MouseThreshold2` (`REG_SZ`), each `"0"` |
 | `desktop.remove_links` | a list of link names | no registry value: the first logon deletes the named links from the All Users, the user's and the Default User desktops (setup makes the stock links in the Default User desktop) |
+| `startmenu.remove_links` | a list of link names | no registry value: the first logon deletes `NAME.lnk` from the Programs folder of the All Users, the user's and the Default User Start menus (`...\Start Menu\Programs`) and from the user's and the Default User Quick Launch folders (`...\Application Data\Microsoft\Internet Explorer\Quick Launch`), one action `remove-menu-link-NN` each |
 
 The value types of `Shell Icon Size` and the mouse values follow Windows' own (strings); that ReactOS reads them the same way is not verified.
 

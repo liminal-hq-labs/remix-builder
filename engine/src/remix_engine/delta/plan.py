@@ -25,6 +25,8 @@ LIVE_WALLPAPERS = "reactos/Web/Wallpaper/"
 LIVE_THEMES = "reactos/Resources/Themes/Afterglow/"
 LIVE_DESKTOP = "Profiles/All Users/Desktop/"
 ALL_USERS = "%ALLUSERSPROFILE%"
+# Where Setup puts a Quick Launch link (shortcuts.inf `QuickLaunchShortcuts`, CSIDL 26 under the profile's Application Data).
+QUICK_LAUNCH = "{}\\Microsoft\\Internet Explorer\\Quick Launch"
 # The links the fork's setup puts on the desktop (shortcuts.inf and afterglow's own; the install CD adds Install ReactOS).
 STOCK_LINKS = ("Afterglow Read Me", "Applications Manager", "Command Prompt", "Install ReactOS")
 STAGING = "Remix\\payload"
@@ -234,6 +236,28 @@ def _removals(resolved, tree: Path, plan: Plan, actions: list[firstlogon.Action]
 			plan.notes.append(f"the live desktop has no link called {name}")
 
 
+def _menu_removals(resolved, actions: list[firstlogon.Action]) -> None:
+	"""`startmenu.remove_links`: the links Setup puts in the Start menu's Programs folder and in Quick Launch. Setup may make them in the
+	All Users or the Default User profile, and the first logon copies the Default User's into the user's, so each name is cleared from all
+	three (Quick Launch from the user's and the Default User's).
+	The installed system only: the live environment is left as the disc has it."""
+	programs = (
+		f"{ALL_USERS}\\Start Menu\\Programs",
+		"%USERPROFILE%\\Start Menu\\Programs",
+		f"{ALL_USERS}\\..\\Default User\\Start Menu\\Programs",
+	)
+	quick = (QUICK_LAUNCH.format("%APPDATA%"), QUICK_LAUNCH.format(f"{ALL_USERS}\\..\\Default User\\Application Data"))
+	for number, name in enumerate(resolved.value("startmenu.remove_links"), 1):
+		firstlogon.check_text(name, "the link name")
+		actions.append(
+			firstlogon.Action(
+				f"remove-menu-link-{number:02d}",
+				f"delete {name}.lnk from the Start menu and Quick Launch",
+				tuple(f'if exist "{where}\\{name}.lnk" del /f /q "{where}\\{name}.lnk"' for where in (*programs, *quick)),
+			)
+		)
+
+
 def _logon_registry(resolved, actions: list[firstlogon.Action]) -> None:
 	"""`[registry] logon_files`: each write or value deletion as one `reg` command of the first-logon script."""
 	for number, op in enumerate(hiveinf.logon_ops(resolved), 1):
@@ -309,6 +333,7 @@ def build(resolved, kit, tree: Path, notices: dict[str, bytes], token: str, forc
 	_files(resolved, folder, plan, actions)
 	_shortcuts(resolved, plan, actions)
 	_removals(resolved, tree, plan, actions)
+	_menu_removals(resolved, actions)
 	_logon_registry(resolved, actions)
 	needs_script = bool(actions)
 	if needs_script or force_script:

@@ -37,6 +37,8 @@ const LIVE_WALLPAPERS: &str = "reactos/Web/Wallpaper/";
 const LIVE_THEMES: &str = "reactos/Resources/Themes/Afterglow/";
 const LIVE_DESKTOP: &str = "Profiles/All Users/Desktop/";
 const ALL_USERS: &str = "%ALLUSERSPROFILE%";
+/// Where Setup puts a Quick Launch link (shortcuts.inf `QuickLaunchShortcuts`, CSIDL 26 under the profile's Application Data), after the profile's folder.
+const QUICK_LAUNCH: &str = "\\Microsoft\\Internet Explorer\\Quick Launch";
 /// The links the fork's setup puts on the desktop (shortcuts.inf and afterglow's own; the install CD adds Install ReactOS).
 const STOCK_LINKS: [&str; 4] = [
 	"Afterglow Read Me",
@@ -478,6 +480,39 @@ fn removals_step(
 	Ok(())
 }
 
+/// `startmenu.remove_links`: the links Setup puts in the Start menu's Programs folder and in Quick Launch. Setup may make them in the All
+/// Users or the Default User profile, and the first logon copies the Default User's into the user's, so each name is cleared from all
+/// three (Quick Launch from the user's and the Default User's). The installed system only: the live environment is left as the disc has it.
+fn menu_removals_step(resolved: &Resolved, actions: &mut Vec<Action>) -> Result<(), EngineError> {
+	let places = [
+		format!("{ALL_USERS}\\Start Menu\\Programs"),
+		"%USERPROFILE%\\Start Menu\\Programs".to_string(),
+		format!("{ALL_USERS}\\..\\Default User\\Start Menu\\Programs"),
+		format!("%APPDATA%{QUICK_LAUNCH}"),
+		format!("{ALL_USERS}\\..\\Default User\\Application Data{QUICK_LAUNCH}"),
+	];
+	let value = resolved.value("startmenu.remove_links");
+	let names = value
+		.as_array()
+		.into_iter()
+		.flatten()
+		.filter_map(|item| item.as_str().map(str::to_string));
+	for (index, name) in names.enumerate() {
+		check_text(&name, "the link name")?;
+		actions.push(Action {
+			id: format!("remove-menu-link-{:02}", index + 1),
+			what: format!("delete {name}.lnk from the Start menu and Quick Launch"),
+			lines: places
+				.iter()
+				.map(|place| {
+					format!("if exist \"{place}\\{name}.lnk\" del /f /q \"{place}\\{name}.lnk\"")
+				})
+				.collect(),
+		});
+	}
+	Ok(())
+}
+
 /// `[registry] logon_files`: each write or value deletion as one `reg` command of the first-logon script.
 fn logon_registry_step(resolved: &Resolved, actions: &mut Vec<Action>) -> Result<(), EngineError> {
 	for (index, op) in hiveinf::logon_ops(resolved)?.iter().enumerate() {
@@ -661,6 +696,7 @@ pub fn build(
 	files_step(resolved, &folder, &mut plan, &mut actions)?;
 	shortcuts_step(resolved, &mut plan, &mut actions)?;
 	removals_step(resolved, tree, &mut plan, &mut actions)?;
+	menu_removals_step(resolved, &mut actions)?;
 	logon_registry_step(resolved, &mut actions)?;
 	let needs_script = !actions.is_empty();
 	if needs_script || force_script {

@@ -651,6 +651,22 @@ fn scalars(trim: &trimdata::Data) -> Vec<Spec> {
 			)
 		}),
 		Spec::new(
+			"startmenu.remove_links",
+			"list",
+			json!([]),
+			"Stock Start menu and Quick Launch links to delete at the first logon",
+		)
+		.of("string")
+		.max(64)
+		.pattern(NAME_PATTERN)
+		.at("first logon", |v| {
+			format!(
+				"The first logon deletes {}: {}",
+				plural(list_len(v), "stock Start menu link", None),
+				list_text(v)
+			)
+		}),
+		Spec::new(
 			"mouse.linear",
 			"bool",
 			json!(false),
