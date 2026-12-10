@@ -2,6 +2,16 @@
 
 A phase log, newest first. Each entry says what is done, what is not verified, the owner decisions waiting, and what is next, so a fresh agent can resume from this file, [work-packages.md](work-packages.md) and [decisions.md](decisions.md).
 
+## 2026-12-10 — `startmenu.remove_links`
+
+### Done
+
+- **A key for the stock Start menu entries (RMX-382, RMX-383).** `[trim]` cannot take "ReactOS Applications Manager" and "Wine Internet Explorer" out of the Start menu (`rapps.exe` and `iexplore.exe` are protected, and a trim that kept them left a dead Gecko browser item). `startmenu.remove_links` lists link names; the first logon deletes each from the Start menu Programs folders and Quick Launch, in the Python and the Rust engine (`remove-menu-link-NN` actions), with schema, parity cases, tests and docs.
+
+### Not verified
+
+- The live environment's Start menu (left as the disc has it).
+
 ## 2026-12-09 — `quill-contract/2` and `remix build` on the v86 pattern (WP-RB-1)
 
 ### Done

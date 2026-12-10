@@ -2188,6 +2188,16 @@ mod tests {
 				],
 			),
 			(
+				"startmenu.remove_links",
+				Some(json!(["Wine Internet Explorer"])),
+				vec![
+					json!("Wine Internet Explorer"),
+					json!(["a/b"]),
+					json!(["a", "a"]),
+					json!([3]),
+				],
+			),
+			(
 				"mouse.linear",
 				Some(json!(true)),
 				vec![json!("on"), json!(1)],

@@ -1,0 +1,11 @@
+# Decision-id block RMX-382 to RMX-383. Change the status here (reserved, in use, retired); do not edit by hand otherwise.
+#
+# (c) Copyright 2026 Liminal HQ, Scott Morris
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+prefix = "RMX"
+first = 382
+last = 383
+owner = "builder-startmenu-links"
+status = "in use"
+source = "docs/decisions.md"

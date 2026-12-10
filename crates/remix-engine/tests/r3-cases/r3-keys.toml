@@ -3107,3 +3107,108 @@ memory_mb = 4096
 files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
 kit = 'all'
 compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-good-startmenu.remove_links-wine-internet-explorer'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[startmenu]
+remove_links = ["Wine Internet Explorer"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-good-startmenu.remove_links-wine-internet-explorer'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[startmenu]
+remove_links = ["Wine Internet Explorer"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-startmenu.remove_links-wine-internet-explorer'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[startmenu]
+remove_links = "Wine Internet Explorer"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-startmenu.remove_links-wine-internet-explorer'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[startmenu]
+remove_links = "Wine Internet Explorer"
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-startmenu.remove_links-a-b'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[startmenu]
+remove_links = ["a/b"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-startmenu.remove_links-a-b'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[startmenu]
+remove_links = ["a/b"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-startmenu.remove_links-a-a'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[startmenu]
+remove_links = ["a", "a"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-startmenu.remove_links-a-a'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[startmenu]
+remove_links = ["a", "a"]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']
+
+[[case]]
+name = 'explain-bad-startmenu.remove_links-3'
+argv = ['explain', '--dir', '{remix}', '--kit', '{kit}', '--json']
+recipe = '''
+[startmenu]
+remove_links = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+
+[[case]]
+name = 'lock-bad-startmenu.remove_links-3'
+argv = ['lock', '--dir', '{remix}', '--kit', '{kit}']
+recipe = '''
+[startmenu]
+remove_links = [3]
+'''
+files = { "reg/a.reg" = "Windows Registry Editor Version 5.00\r\n" }
+kit = 'all'
+compare = ['exit', 'stderr', 'file:remix.lock.json']

@@ -27,6 +27,7 @@ twice = true
 "wallpapers.default" = "Lake"
 "wallpapers.fit" = "fit"
 "desktop.remove_links" = ["Command Prompt"]
+"startmenu.remove_links" = ["ReactOS Applications Manager"]
 "typography.smoothing" = "cleartype"
 "registry.files" = ["reg/q.reg"]
 "boot.media_title" = "ReactOS (Sunset) Boot Media"

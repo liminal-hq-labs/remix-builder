@@ -353,6 +353,23 @@
       "bases": [
         "afterglow-fork"
       ],
+      "default": [],
+      "key": "startmenu.remove_links",
+      "kind": "value",
+      "lock": "keys",
+      "max": 64,
+      "needs": [],
+      "of": "string",
+      "pattern": "[^\\\\/:*?\"<>|]+",
+      "required": false,
+      "summary": "Stock Start menu and Quick Launch links to delete at the first logon",
+      "test_only": false,
+      "type": "list"
+    },
+    {
+      "bases": [
+        "afterglow-fork"
+      ],
       "default": false,
       "key": "mouse.linear",
       "kind": "value",
